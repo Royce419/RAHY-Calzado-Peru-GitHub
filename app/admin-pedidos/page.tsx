@@ -1,8 +1,7 @@
-import { desc } from "drizzle-orm";
-import { getDb } from "../../db";
-import { orders } from "../../db/schema";
-import { requireChatGPTUser } from "../chatgpt-auth";
-import { isAdminEmail } from "../../lib/admin-auth";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { listOrders } from "../../db";
+import { ADMIN_COOKIE, isAdminCookie } from "../../lib/admin-auth";
 import AdminOrders from "./AdminOrders";
 
 export const dynamic = "force-dynamic";
@@ -19,23 +18,23 @@ function orderProducts(value: string): OrderProduct[] {
 }
 
 export default async function AdminPedidosPage() {
-  const user = await requireChatGPTUser("/admin-pedidos");
-  if (!isAdminEmail(user.email)) return <main className="adminDenied"><h1>Acceso restringido</h1><p>Esta sección contiene datos privados de clientes y está disponible únicamente para la administración de RAHY Perú.</p></main>;
-  const rows = await getDb().select().from(orders).orderBy(desc(orders.createdAt));
-  const data = rows.map((order) => { const products = orderProducts(order.itemsJson); return ({
+  const cookieStore = await cookies();
+  if (!isAdminCookie(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin-login");
+  const rows = await listOrders();
+  const data = rows.map((order) => { const products = orderProducts(order.items_json); return ({
     id: order.id,
-    createdAt: order.createdAt.toISOString(),
-    fullName: order.fullName,
+    createdAt: new Date(order.created_at).toISOString(),
+    fullName: order.full_name,
     dni: order.dni,
     phone: order.phone,
-    shalomAgency: order.shalomAgency,
-    items: products.map((item) => `${item.quantity}× ${item.model} · ${item.gender} · ${item.color} · talla ${item.size}`).join(", ") || order.itemsJson,
+    shalomAgency: order.shalom_agency,
+    items: products.map((item) => `${item.quantity}× ${item.model} · ${item.gender} · ${item.color} · talla ${item.size}`).join(", ") || order.items_json,
     products,
-    total: order.totalCents / 100,
+    total: order.total_cents / 100,
     status: order.status,
   })});
   return <main className="adminPage">
-    <header className="adminHeader"><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Pedidos y pagos Yape</h1><p>Consulta los registros y descarga el Excel con filtros.</p></div><a href="/signout-with-chatgpt?return_to=/">Cerrar sesión</a></header>
+    <header className="adminHeader"><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Pedidos y pagos Yape</h1><p>Consulta los registros y descarga el Excel con filtros.</p></div><a href="/api/admin/logout">Cerrar sesión</a></header>
     <AdminOrders orders={data} />
   </main>;
 }

@@ -1,13 +1,37 @@
-import { env } from "cloudflare:workers";
-import { drizzle } from "drizzle-orm/d1";
-import * as schema from "./schema";
+import { neon } from "@neondatabase/serverless";
+
+export type OrderRow = {
+  id: string; created_at: Date | string; full_name: string; dni: string; phone: string;
+  shalom_agency: string; proof_url: string; proof_key: string; proof_name: string;
+  proof_type: string; items_json: string; total_cents: number; status: string;
+};
 
 export function getDb() {
-  if (!env.DB) {
-    throw new Error(
-      "Cloudflare D1 binding `DB` is unavailable. Set the `d1` field in .openai/hosting.json to `DB` or let your control plane inject the real binding values before using the database."
-    );
-  }
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("Falta DATABASE_URL en las variables de Vercel.");
+  return neon(url);
+}
 
-  return drizzle(env.DB, { schema });
+export async function ensureOrdersTable() {
+  const sql = getDb();
+  await sql`CREATE TABLE IF NOT EXISTS rahy_orders (
+    id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    full_name TEXT NOT NULL, dni TEXT NOT NULL, phone TEXT NOT NULL,
+    shalom_agency TEXT NOT NULL, proof_url TEXT NOT NULL, proof_key TEXT NOT NULL,
+    proof_name TEXT NOT NULL, proof_type TEXT NOT NULL, items_json TEXT NOT NULL,
+    total_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Pendiente'
+  )`;
+}
+
+export async function listOrders(): Promise<OrderRow[]> {
+  await ensureOrdersTable();
+  const sql = getDb();
+  return (await sql`SELECT * FROM rahy_orders ORDER BY created_at DESC`) as OrderRow[];
+}
+
+export async function findOrder(id: string): Promise<OrderRow | undefined> {
+  await ensureOrdersTable();
+  const sql = getDb();
+  const rows = (await sql`SELECT * FROM rahy_orders WHERE id = ${id} LIMIT 1`) as OrderRow[];
+  return rows[0];
 }

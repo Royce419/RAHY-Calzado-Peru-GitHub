@@ -1,6 +1,5 @@
-import { env } from "cloudflare:workers";
-import { getDb } from "../../../db";
-import { orders } from "../../../db/schema";
+import { del, put } from "@vercel/blob";
+import { ensureOrdersTable, getDb } from "../../../db";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -40,29 +39,18 @@ export async function POST(request: Request) {
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
 
-    await env.BUCKET.put(proofKey, await proof.arrayBuffer(), {
-      httpMetadata: { contentType: proof.type },
-      customMetadata: { orderCode, dni },
-    });
-
-    await getDb().insert(orders).values({
-      id: orderCode,
-      createdAt: new Date(),
-      fullName,
-      dni,
-      phone,
-      shalomAgency,
-      proofKey,
-      proofName: proof.name.slice(0, 180) || `yape-${orderCode}.${extension}`,
-      proofType: proof.type,
-      itemsJson,
-      totalCents: Number.isFinite(total) ? Math.max(0, Math.round(total * 100)) : 0,
-      status: "Pendiente",
-    });
+    const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false });
+    await ensureOrdersTable();
+    const sql = getDb();
+    const proofName = proof.name.slice(0, 180) || `yape-${orderCode}.${extension}`;
+    const totalCents = Number.isFinite(total) ? Math.max(0, Math.round(total * 100)) : 0;
+    await sql`INSERT INTO rahy_orders
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${itemsJson}, ${totalCents}, 'Pendiente')`;
 
     return Response.json({ orderCode }, { status: 201 });
   } catch (cause) {
-    if (proofKey) await env.BUCKET.delete(proofKey).catch(() => undefined);
+    if (proofKey) await del(proofKey).catch(() => undefined);
     console.error("Unable to save order", cause);
     return error("No se pudo guardar el pedido. Inténtalo nuevamente.", 500);
   }
