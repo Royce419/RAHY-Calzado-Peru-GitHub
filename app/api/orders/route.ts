@@ -39,7 +39,11 @@ export async function POST(request: Request) {
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
 
-    const blob = await put(proofKey, proof, { access: "private", addRandomSuffix: false });
+   const blob = await put(proofKey, proof, { 
+  access: "public", 
+  addRandomSuffix: false,
+  token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
+});
     await ensureOrdersTable();
     const sql = getDb();
     const proofName = proof.name.slice(0, 180) || `yape-${orderCode}.${extension}`;
