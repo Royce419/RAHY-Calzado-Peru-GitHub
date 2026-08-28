@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 type P = {
   id: number;
   n: string;
@@ -2939,6 +2938,8 @@ function BestSellers({
 export default function Home() {
   const [g, setG] = useState("Todos"),
     [cat, setCat] = useState("Todos"),
+    [categoryPrompt, setCategoryPrompt] = useState<string | null>(null),
+    [hasCatalogSelection, setHasCatalogSelection] = useState(false),
     [sel, setSel] = useState<P | null>(null),
     [cart, setCart] = useState<C[]>([]),
     [open, setOpen] = useState(false),
@@ -2953,13 +2954,9 @@ export default function Home() {
     [proofPreview, setProofPreview] = useState("");
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
   const isSearching = normalizedSearch.length > 0;
-  const cats =
-    cat === "Originales CAT"
-      ? ["Originales CAT"]
-      : [
-          "Todos",
-          ...new Set(ps.filter((x) => belongsToGender(x, g)).map((x) => x.c)),
-        ];
+  const categories = Array.from(
+    new Set(ps.filter((product) => product.c !== "Originales CAT").map((product) => product.c)),
+  );
   const filtered = useMemo(
     () =>
       ps.filter((x) => {
@@ -2986,13 +2983,10 @@ export default function Home() {
   const variants = sel ? variantsFor(sel) : [];
   const bestSellers = useMemo(
     () =>
-      Array.from(
-        new Map(
-          ps
-            .filter((product) => product.p > 0)
-            .map((product) => [modelKey(product), cardProduct(product)]),
-        ).values(),
-      ).slice(0, 6),
+      [2, 1, 46]
+        .map((id) => ps.find((product) => product.id === id))
+        .filter((product): product is P => Boolean(product))
+        .map(cardProduct),
     [],
   );
   const total = cart.reduce((a, x) => a + x.p * x.q, 0),
@@ -3017,25 +3011,20 @@ export default function Home() {
   function chooseCollection(gender: string, category: string) {
     setG(gender);
     setCat(category);
-    window.scrollTo({ top: 450, behavior: "smooth" });
-  }
-  function categoryProducts(category: string) {
-    const matches = ps.filter(
-      (product) =>
-        belongsToGender(product, g) &&
-        (category === "Todos" || product.c === category),
-    );
-    return Array.from(
-      new Map(
-        matches.map((product) => [modelKey(product), cardProduct(product)]),
-      ).values(),
+    setCategoryPrompt(null);
+    setHasCatalogSelection(true);
+    window.setTimeout(
+      () => document.querySelector("#productos")?.scrollIntoView({ behavior: "smooth" }),
+      0,
     );
   }
-  function prepareCategory(category: string) {
-    preloadImages(categoryProducts(category));
-  }
-  function selectCategory(category: string) {
-    flushSync(() => setCat(category));
+  function openCategory(category: string) {
+    if (category === "Originales CAT") {
+      chooseCollection("CAT", category);
+      return;
+    }
+    setCategoryPrompt(category);
+    setHasCatalogSelection(false);
   }
   return (
     <main>
@@ -3103,6 +3092,7 @@ export default function Home() {
           <p>INDUSTRIAL · SPORT · ORIGINAL</p>
         </div>
       </section>
+      <BestSellers products={bestSellers} onOpen={showProduct} />
       <section className="catalog" id="catalogo">
         <div className="catalogIntro">
           <div className="catalogTitle">
@@ -3113,9 +3103,7 @@ export default function Home() {
             <h2>
               {isSearching
                 ? `RESULTADOS PARA “${search.trim()}”`
-                : g === "Todos"
-                  ? "TODO EL CALZADO"
-                  : `CALZADO ${g.toUpperCase()}`}
+                : "ELIGE TU CATEGORÍA"}
             </h2>
             <div className="catalogMeta">
               <span>{list.length} modelos disponibles</span>
@@ -3126,9 +3114,9 @@ export default function Home() {
             </div>
           </div>
           <div className="catalogSeal">
-            <strong>{list.length}</strong>
-            <span>MODELOS</span>
-            <small>PARA ELEGIR</small>
+            <strong>{categories.length + 1}</strong>
+            <span>CATEGORÍAS</span>
+            <small>PARA EXPLORAR</small>
           </div>
         </div>
         <div className="categoryArea">
@@ -3137,17 +3125,15 @@ export default function Home() {
             <p>Elige el tipo de calzado que buscas</p>
           </div>
           <div className="chips">
-            {cats.map((x) => (
+            {[...categories, "Originales CAT"].map((x) => (
               <button
                 key={x}
-                className={cat === x ? "on" : ""}
-                onPointerEnter={() => prepareCategory(x)}
-                onFocus={() => prepareCategory(x)}
-                onClick={() => selectCategory(x)}
+                className={(categoryPrompt === x || (hasCatalogSelection && cat === x)) ? "on" : ""}
+                onClick={() => openCategory(x)}
               >
                 <span className="chipIcon">
-                  {x === "Todos"
-                    ? "✦"
+                  {x === "Originales CAT"
+                    ? "CAT"
                     : x.toLowerCase().includes("sport")
                       ? "↗"
                       : x.toLowerCase().includes("industrial")
@@ -3159,8 +3145,8 @@ export default function Home() {
                 <span className="chipText">
                   <b>{x}</b>
                   <small>
-                    {x === "Todos"
-                      ? "Ver colección completa"
+                    {x === "Originales CAT"
+                      ? "Colección original aparte"
                       : x.toLowerCase().includes("sport")
                         ? "Comodidad urbana"
                         : x.toLowerCase().includes("industrial")
@@ -3175,11 +3161,29 @@ export default function Home() {
             ))}
           </div>
         </div>
-        <div
-          className={
-            g === "Hombre" || g === "Dama" ? "grid maleCatalog" : "grid"
-          }
-        >
+        {categoryPrompt && (
+          <div className="genderChoice" role="group" aria-label={`Elegir línea para ${categoryPrompt}`}>
+            <div>
+              <small>CATEGORÍA SELECCIONADA</small>
+              <h3>{categoryPrompt}</h3>
+              <p>¿Para quién estás buscando?</p>
+            </div>
+            <button type="button" onClick={() => chooseCollection("Hombre", categoryPrompt)}>
+              HOMBRE <span>→</span>
+            </button>
+            <button type="button" onClick={() => chooseCollection("Dama", categoryPrompt)}>
+              DAMA <span>→</span>
+            </button>
+          </div>
+        )}
+        {(hasCatalogSelection || isSearching) && (
+          <section className="productResults" id="productos">
+            <div className="resultsHead">
+              <small>{cat === "Originales CAT" ? "COLECCIÓN APARTE" : `${cat} · ${g}`}</small>
+              <h2>{cat === "Originales CAT" ? "CAT ORIGINAL" : `CALZADO PARA ${g.toUpperCase()}`}</h2>
+              <p>{list.length} modelos disponibles</p>
+            </div>
+            <div className={g === "Hombre" || g === "Dama" ? "grid maleCatalog" : "grid"}>
           {list.map((p) =>
             (p.g === "Hombre" || p.g === "Dama") && p.c !== "Originales CAT" ? (
               <article
@@ -3266,9 +3270,10 @@ export default function Home() {
               </article>
             ),
           )}
-        </div>
+            </div>
+          </section>
+        )}
       </section>
-      <BestSellers products={bestSellers} onOpen={showProduct} />
       <section className="promise">
         {[
           ["SEGURIDAD", "Modelos para trabajo exigente."],
