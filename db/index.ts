@@ -12,19 +12,25 @@ export function getDb() {
   return neon(url);
 }
 
+let ordersTableReady: Promise<void> | null = null;
+
 export async function ensureOrdersTable() {
-  const sql = getDb();
-  await sql`CREATE TABLE IF NOT EXISTS rahy_orders (
-    id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    full_name TEXT NOT NULL, dni TEXT NOT NULL, phone TEXT NOT NULL,
-    shalom_agency TEXT NOT NULL, proof_url TEXT NOT NULL, proof_key TEXT NOT NULL,
-    proof_name TEXT NOT NULL, proof_type TEXT NOT NULL, items_json TEXT NOT NULL,
-    total_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Debe',
-    shipping_status TEXT NOT NULL DEFAULT 'Pendiente envío'
-  )`;
-  await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS shipping_status TEXT NOT NULL DEFAULT 'Pendiente envío'`;
-  await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
-  await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
+  if (!ordersTableReady) ordersTableReady = (async () => {
+    const sql = getDb();
+    await sql`CREATE TABLE IF NOT EXISTS rahy_orders (
+      id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      full_name TEXT NOT NULL, dni TEXT NOT NULL, phone TEXT NOT NULL,
+      shalom_agency TEXT NOT NULL, proof_url TEXT NOT NULL, proof_key TEXT NOT NULL,
+      proof_name TEXT NOT NULL, proof_type TEXT NOT NULL, items_json TEXT NOT NULL,
+      total_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Debe',
+      shipping_status TEXT NOT NULL DEFAULT 'Pendiente envío'
+    )`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS shipping_status TEXT NOT NULL DEFAULT 'Pendiente envío'`;
+    await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
+    await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
+  })();
+  try { await ordersTableReady; }
+  catch (cause) { ordersTableReady = null; throw cause; }
 }
 
 export async function listOrders(): Promise<OrderRow[]> {

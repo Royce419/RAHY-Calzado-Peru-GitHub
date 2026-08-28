@@ -15,6 +15,14 @@ export type AdminOrder = {
 
 const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
 const shippingStatuses: ShippingStatus[] = ["Pendiente envío", "Enviado", "Entregado", "Retornado"];
+const preparedProofs = new Set<string>();
+
+function prepareProof(id: string) {
+  if (preparedProofs.has(id)) return;
+  preparedProofs.add(id);
+  const image = new Image();
+  image.src = `/api/admin/orders/proof?id=${encodeURIComponent(id)}`;
+}
 
 export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [orderList, setOrderList] = useState(orders);
@@ -74,7 +82,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       <tbody>{visible.map((order) => <tr key={order.id}>
         <td><strong>{order.id}</strong></td><td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td><td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td>
         <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
-        <td>S/ {order.total.toFixed(2)}</td><td><button type="button" className="viewProofButton" onClick={() => setPhotoOrder(order)}>VER FOTO</button></td>
+        <td>S/ {order.total.toFixed(2)}</td><td><button type="button" className="viewProofButton" onPointerEnter={() => prepareProof(order.id)} onPointerDown={() => prepareProof(order.id)} onFocus={() => prepareProof(order.id)} onClick={() => setPhotoOrder(order)}>VER FOTO</button></td>
         <td><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} value={order.paymentStatus} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Pendiente envío" ? "pending" : order.shippingStatus.toLowerCase()}`} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR PEDIDO"}</button></td>
