@@ -2938,7 +2938,6 @@ function BestSellers({
 export default function Home() {
   const [g, setG] = useState("Todos"),
     [cat, setCat] = useState("Todos"),
-    [categoryPrompt, setCategoryPrompt] = useState<string | null>(null),
     [hasCatalogSelection, setHasCatalogSelection] = useState(false),
     [sel, setSel] = useState<P | null>(null),
     [cart, setCart] = useState<C[]>([]),
@@ -2955,7 +2954,15 @@ export default function Home() {
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
   const isSearching = normalizedSearch.length > 0;
   const categories = Array.from(
-    new Set(ps.filter((product) => product.c !== "Originales CAT").map((product) => product.c)),
+    new Set(
+      ps
+        .filter(
+          (product) =>
+            product.c !== "Originales CAT" &&
+            (g === "Todos" || product.g === g),
+        )
+        .map((product) => product.c),
+    ),
   );
   const filtered = useMemo(
     () =>
@@ -3011,20 +3018,26 @@ export default function Home() {
   function chooseCollection(gender: string, category: string) {
     setG(gender);
     setCat(category);
-    setCategoryPrompt(null);
     setHasCatalogSelection(true);
     window.setTimeout(
       () => document.querySelector("#productos")?.scrollIntoView({ behavior: "smooth" }),
       0,
     );
   }
+  function showGenderCategories(gender: "Hombre" | "Dama") {
+    setG(gender);
+    setCat("Todos");
+    setHasCatalogSelection(false);
+    document.querySelector("#catalogo")?.scrollIntoView({ behavior: "smooth" });
+  }
   function openCategory(category: string) {
     if (category === "Originales CAT") {
       chooseCollection("CAT", category);
       return;
     }
-    setCategoryPrompt(category);
-    setHasCatalogSelection(false);
+    if (g === "Hombre" || g === "Dama") {
+      chooseCollection(g, category);
+    }
   }
   return (
     <main>
@@ -3035,7 +3048,10 @@ export default function Home() {
         </a>
         <nav>
           {["Dama", "Hombre"].map((x) => (
-            <button key={x} onClick={() => chooseCollection(x, "Todos")}>
+            <button
+              key={x}
+              onClick={() => showGenderCategories(x as "Hombre" | "Dama")}
+            >
               {x.toUpperCase()}
             </button>
           ))}
@@ -3103,7 +3119,9 @@ export default function Home() {
             <h2>
               {isSearching
                 ? `RESULTADOS PARA “${search.trim()}”`
-                : "ELIGE TU CATEGORÍA"}
+                : g === "Hombre" || g === "Dama"
+                  ? `CATEGORÍAS PARA ${g.toUpperCase()}`
+                  : "ELIGE HOMBRE O DAMA"}
             </h2>
             <div className="catalogMeta">
               <span>{list.length} modelos disponibles</span>
@@ -3114,21 +3132,25 @@ export default function Home() {
             </div>
           </div>
           <div className="catalogSeal">
-            <strong>{categories.length + 1}</strong>
-            <span>CATEGORÍAS</span>
+            <strong>{g === "Todos" ? 2 : categories.length}</strong>
+            <span>{g === "Todos" ? "LÍNEAS" : "CATEGORÍAS"}</span>
             <small>PARA EXPLORAR</small>
           </div>
         </div>
         <div className="categoryArea">
           <div className="categoryLabel">
             <span>CATEGORÍAS</span>
-            <p>Elige el tipo de calzado que buscas</p>
+            <p>
+              {g === "Hombre" || g === "Dama"
+                ? `Elige una categoría de ${g.toLowerCase()}`
+                : "Primero elige Hombre o Dama"}
+            </p>
           </div>
           <div className="chips">
-            {[...categories, "Originales CAT"].map((x) => (
+            {categories.map((x) => (
               <button
                 key={x}
-                className={(categoryPrompt === x || (hasCatalogSelection && cat === x)) ? "on" : ""}
+                className={hasCatalogSelection && cat === x ? "on" : ""}
                 onClick={() => openCategory(x)}
               >
                 <span className="chipIcon">
@@ -3159,23 +3181,13 @@ export default function Home() {
                 <i>→</i>
               </button>
             ))}
+            {g === "Todos" && (
+              <p className="categoryHint">
+                Selecciona HOMBRE o DAMA en el menú superior para ver sus categorías.
+              </p>
+            )}
           </div>
         </div>
-        {categoryPrompt && (
-          <div className="genderChoice" role="group" aria-label={`Elegir línea para ${categoryPrompt}`}>
-            <div>
-              <small>CATEGORÍA SELECCIONADA</small>
-              <h3>{categoryPrompt}</h3>
-              <p>¿Para quién estás buscando?</p>
-            </div>
-            <button type="button" onClick={() => chooseCollection("Hombre", categoryPrompt)}>
-              HOMBRE <span>→</span>
-            </button>
-            <button type="button" onClick={() => chooseCollection("Dama", categoryPrompt)}>
-              DAMA <span>→</span>
-            </button>
-          </div>
-        )}
         {(hasCatalogSelection || isSearching) && (
           <section className="productResults" id="productos">
             <div className="resultsHead">
