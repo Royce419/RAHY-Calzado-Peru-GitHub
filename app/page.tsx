@@ -3040,13 +3040,16 @@ export default function Home() {
     }
   }
   return (
-    <main>
+    <main id="inicio">
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
       <header>
-        <a className="logo">
+        <a className="logo" href="#inicio" aria-label="Ir al inicio">
           RAHY<small>PERÚ</small>
         </a>
         <nav>
+          <a className="homeNav" href="#inicio">
+            INICIO
+          </a>
           {["Dama", "Hombre"].map((x) => (
             <button
               key={x}
@@ -3295,7 +3298,7 @@ export default function Home() {
         ))}
       </section>
       <footer>
-        <a className="logo">
+        <a className="logo" href="#inicio" aria-label="Ir al inicio">
           RAHY<small>PERÚ</small>
         </a>
         <div>
