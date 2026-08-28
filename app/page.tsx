@@ -3181,11 +3181,6 @@ export default function Home() {
                 <i>→</i>
               </button>
             ))}
-            {g === "Todos" && (
-              <p className="categoryHint">
-                Selecciona HOMBRE o DAMA en el menú superior para ver sus categorías.
-              </p>
-            )}
           </div>
         </div>
         {(hasCatalogSelection || isSearching) && (
