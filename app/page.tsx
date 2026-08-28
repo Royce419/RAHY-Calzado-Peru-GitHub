@@ -2941,17 +2941,40 @@ export default function Home() {
     [hasCatalogSelection, setHasCatalogSelection] = useState(false),
     [sel, setSel] = useState<P | null>(null),
     [cart, setCart] = useState<C[]>([]),
+    [cartLoaded, setCartLoaded] = useState(false),
     [open, setOpen] = useState(false),
     [check, setCheck] = useState(false),
     [guide, setGuide] = useState(false),
     [size, setSize] = useState(38),
     [color, setColor] = useState(co[0]),
     [search, setSearch] = useState(""),
+    [priceRange, setPriceRange] = useState("Todos"),
+    [sortOrder, setSortOrder] = useState("Destacados"),
     [sending, setSending] = useState(false),
     [checkoutError, setCheckoutError] = useState(""),
     [orderSuccess, setOrderSuccess] = useState(""),
     [addNotice, setAddNotice] = useState(""),
     [proofPreview, setProofPreview] = useState("");
+  useEffect(() => {
+    let restored: C[] = [];
+    try {
+      const saved = window.localStorage.getItem("rahy-cart");
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) restored = parsed as C[];
+      }
+    } catch {
+      window.localStorage.removeItem("rahy-cart");
+    }
+    queueMicrotask(() => {
+      setCart(restored);
+      setCartLoaded(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (!cartLoaded) return;
+    window.localStorage.setItem("rahy-cart", JSON.stringify(cart));
+  }, [cart, cartLoaded]);
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
   const isSearching = normalizedSearch.length > 0;
   const categories = Array.from(
@@ -2981,13 +3004,28 @@ export default function Home() {
       }),
     [g, cat, normalizedSearch, isSearching],
   );
-  const list = useMemo(
+  const catalogList = useMemo(
     () =>
       Array.from(
         new Map(filtered.map((x) => [modelKey(x), cardProduct(x)])).values(),
       ),
     [filtered],
   );
+  const list = useMemo(() => {
+    const priced = catalogList.filter((product) => {
+      if (priceRange === "Menos de S/ 180") return product.p > 0 && product.p < 180;
+      if (priceRange === "S/ 180 a S/ 250") return product.p >= 180 && product.p <= 250;
+      if (priceRange === "Más de S/ 250") return product.p > 250;
+      return true;
+    });
+    if (sortOrder === "Menor precio") {
+      return [...priced].sort((a, b) => (a.p || Infinity) - (b.p || Infinity));
+    }
+    if (sortOrder === "Mayor precio") {
+      return [...priced].sort((a, b) => b.p - a.p);
+    }
+    return priced;
+  }, [catalogList, priceRange, sortOrder]);
   const variants = sel ? variantsFor(sel) : [];
   const bestSellers = useMemo(
     () =>
@@ -3210,9 +3248,29 @@ export default function Home() {
         {(hasCatalogSelection || isSearching) && (
           <section className="productResults" id="productos">
             <div className="resultsHead">
-              <small>{cat === "Originales CAT" ? "COLECCIÓN APARTE" : `${cat} · ${g}`}</small>
-              <h2>{cat === "Originales CAT" ? "CAT ORIGINAL" : `CALZADO PARA ${g.toUpperCase()}`}</h2>
-              <p>{list.length} modelos disponibles</p>
+              <div>
+                <small>{cat === "Originales CAT" ? "COLECCIÓN APARTE" : `${cat} · ${g}`}</small>
+                <h2>{cat === "Originales CAT" ? "CAT ORIGINAL" : `CALZADO PARA ${g.toUpperCase()}`}</h2>
+                <p>{list.length} modelos disponibles</p>
+              </div>
+              <div className="catalogFilters">
+                <label>
+                  PRECIO
+                  <select value={priceRange} onChange={(event) => setPriceRange(event.target.value)}>
+                    {["Todos", "Menos de S/ 180", "S/ 180 a S/ 250", "Más de S/ 250"].map((option) => (
+                      <option key={option}>{option}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  ORDENAR
+                  <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                    {["Destacados", "Menor precio", "Mayor precio"].map((option) => (
+                      <option key={option}>{option}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             </div>
             <div className={g === "Hombre" || g === "Dama" ? "grid maleCatalog" : "grid"}>
           {list.map((p) =>
@@ -3539,6 +3597,14 @@ export default function Home() {
                 <span>AÑADIR A LA BOLSA</span>
                 <b>→</b>
               </button>
+              <a
+                className="shareProduct"
+                href={`https://wa.me/?text=${encodeURIComponent(`Mira el modelo ${modelName(sel)} de RAHY Perú${sel.p > 0 ? ` a S/ ${sel.p.toFixed(2)}` : ""}: https://rahy-calzado-peru.vercel.app`)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                COMPARTIR POR WHATSAPP ↗
+              </a>
               <div className="detailBenefits">
                 <span>🔒 Compra segura</span>
                 <span>↺ Cambios fáciles</span>
