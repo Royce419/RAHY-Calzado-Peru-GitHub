@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { listOrders } from "../../db";
 import { ADMIN_COOKIE, isAdminCookie } from "../../lib/admin-auth";
-import AdminOrders from "./AdminOrders";
+import AdminOrders, { type AdminOrder } from "./AdminOrders";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default async function AdminPedidosPage() {
   const cookieStore = await cookies();
   if (!isAdminCookie(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin-login");
   const rows = await listOrders();
-  const data = rows.map((order) => { const products = orderProducts(order.items_json); return ({
+  const data: AdminOrder[] = rows.map((order) => { const products = orderProducts(order.items_json); return ({
     id: order.id,
     createdAt: new Date(order.created_at).toISOString(),
     fullName: order.full_name,
@@ -31,7 +31,8 @@ export default async function AdminPedidosPage() {
     items: products.map((item) => `${item.quantity}× ${item.model} · ${item.gender} · ${item.color} · talla ${item.size}`).join(", ") || order.items_json,
     products,
     total: order.total_cents / 100,
-    status: order.status,
+    paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe",
+    shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "Entregado" ? "Entregado" : order.shipping_status === "Retornado" ? "Retornado" : "Pendiente envío",
   })});
   return <main className="adminPage">
     <header className="adminHeader"><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Pedidos y pagos Yape</h1><p>Consulta los registros y descarga el Excel con filtros.</p></div><a href="/api/admin/logout">Cerrar sesión</a></header>

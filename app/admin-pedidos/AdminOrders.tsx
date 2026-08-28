@@ -3,63 +3,75 @@
 import { useEffect, useMemo, useState } from "react";
 import type { OrderProduct } from "./page";
 
+export type PaymentStatus = "Debe" | "Pago concluido";
+export type ShippingStatus = "Pendiente envío" | "Enviado" | "Entregado" | "Retornado";
+
 export type AdminOrder = {
-  id: string;
-  createdAt: string;
-  fullName: string;
-  dni: string;
-  phone: string;
-  shalomAgency: string;
-  items: string;
-  products: OrderProduct[];
-  total: number;
-  status: string;
+  id: string; createdAt: string; fullName: string; dni: string; phone: string;
+  shalomAgency: string; items: string; products: OrderProduct[]; total: number;
+  paymentStatus: PaymentStatus; shippingStatus: ShippingStatus;
 };
 
+const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
+const shippingStatuses: ShippingStatus[] = ["Pendiente envío", "Enviado", "Entregado", "Retornado"];
+
 export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
+  const [orderList, setOrderList] = useState(orders);
   const [search, setSearch] = useState("");
   const [photoOrder, setPhotoOrder] = useState<AdminOrder | null>(null);
+  const [working, setWorking] = useState("");
+  const [error, setError] = useState("");
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return term ? orders.filter((order) => Object.values(order).join(" ").toLowerCase().includes(term)) : orders;
-  }, [orders, search]);
+    return term ? orderList.filter((order) => Object.values(order).join(" ").toLowerCase().includes(term)) : orderList;
+  }, [orderList, search]);
 
   useEffect(() => {
     if (!photoOrder) return;
-    const closeWithEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPhotoOrder(null);
-    };
+    const closeWithEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setPhotoOrder(null); };
     window.addEventListener("keydown", closeWithEscape);
     return () => window.removeEventListener("keydown", closeWithEscape);
   }, [photoOrder]);
 
+  async function updateStatus(id: string, change: { paymentStatus: PaymentStatus } | { shippingStatus: ShippingStatus }) {
+    setWorking(id); setError("");
+    try {
+      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "No se pudo cambiar el estado");
+      setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change } : order));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado"); }
+    finally { setWorking(""); }
+  }
+
+  async function deleteOrder(order: AdminOrder) {
+    if (!window.confirm(`¿Eliminar completamente el pedido ${order.id} de ${order.fullName}? Esta acción no se puede deshacer.`)) return;
+    setWorking(order.id); setError("");
+    try {
+      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(order.id)}`, { method: "DELETE" });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "No se pudo eliminar el pedido");
+      setOrderList((current) => current.filter((item) => item.id !== order.id));
+      if (photoOrder?.id === order.id) setPhotoOrder(null);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo eliminar el pedido"); }
+    finally { setWorking(""); }
+  }
+
   return <>
-    <div className="adminActions">
-      <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" />
-      <a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a>
-    </div>
-    <p className="adminCount">Mostrando {visible.length} de {orders.length} pedidos</p>
+    <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
+    {error && <p className="adminOrderError" role="alert">{error}</p>}
+    <p className="adminCount">Mostrando {visible.length} de {orderList.length} pedidos</p>
     <div className="adminTableWrap"><table className="adminTable">
-      <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape</th></tr></thead>
+      <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape</th><th>Pago</th><th>Envío</th><th>Acciones</th></tr></thead>
       <tbody>{visible.map((order) => <tr key={order.id}>
-        <td><strong>{order.id}</strong><small>{order.status}</small></td>
-        <td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td>
-        <td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td><td><div className="adminProducts">{order.products.length?order.products.map((product,index)=><article key={`${order.id}-${index}`}>{product.image?<img src={product.image} alt={product.model}/>:<span className="adminNoImage">Sin foto</span>}<div><b>{product.model}</b><small>{product.gender}{product.category?` · ${product.category}`:""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>):<span>{order.items}</span>}</div></td><td>S/ {order.total.toFixed(2)}</td>
-        <td><button type="button" className="viewProofButton" onClick={() => setPhotoOrder(order)}>VER FOTO</button></td>
+        <td><strong>{order.id}</strong></td><td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td><td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td>
+        <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
+        <td>S/ {order.total.toFixed(2)}</td><td><button type="button" className="viewProofButton" onClick={() => setPhotoOrder(order)}>VER FOTO</button></td>
+        <td><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} value={order.paymentStatus} disabled={working === order.id} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
+        <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Pendiente envío" ? "pending" : order.shippingStatus.toLowerCase()}`} value={order.shippingStatus} disabled={working === order.id} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
+        <td><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR PEDIDO"}</button></td>
       </tr>)}</tbody>
     </table></div>
-    {photoOrder && <div className="proofModal" role="dialog" aria-modal="true" aria-label={`Comprobante Yape de ${photoOrder.fullName}`} onClick={() => setPhotoOrder(null)}>
-      <div className="proofModalCard" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="proofModalClose" aria-label="Cerrar foto" onClick={() => setPhotoOrder(null)}>×</button>
-        <div className="proofModalHead">
-          <small>COMPROBANTE YAPE</small>
-          <h2>{photoOrder.fullName}</h2>
-          <p>{photoOrder.id} · DNI {photoOrder.dni}</p>
-        </div>
-        <div className="proofModalImage">
-          <img src={`/api/admin/orders/proof?id=${encodeURIComponent(photoOrder.id)}`} alt={`Comprobante Yape de ${photoOrder.fullName}`} />
-        </div>
-      </div>
-    </div>}
+    {photoOrder && <div className="proofModal" role="dialog" aria-modal="true" aria-label={`Comprobante Yape de ${photoOrder.fullName}`} onClick={() => setPhotoOrder(null)}><div className="proofModalCard" onClick={(event) => event.stopPropagation()}><button type="button" className="proofModalClose" aria-label="Cerrar foto" onClick={() => setPhotoOrder(null)}>×</button><div className="proofModalHead"><small>COMPROBANTE YAPE</small><h2>{photoOrder.fullName}</h2><p>{photoOrder.id} · DNI {photoOrder.dni}</p></div><div className="proofModalImage"><img src={`/api/admin/orders/proof?id=${encodeURIComponent(photoOrder.id)}`} alt={`Comprobante Yape de ${photoOrder.fullName}`} /></div></div></div>}
   </>;
 }

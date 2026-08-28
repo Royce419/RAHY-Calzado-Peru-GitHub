@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     const totalCents = Number.isFinite(total) ? Math.max(0, Math.round(total * 100)) : 0;
     await sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${itemsJson}, ${totalCents}, 'Pendiente')`;
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${itemsJson}, ${totalCents}, 'Debe')`;
 
     return Response.json({ orderCode }, { status: 201 });
   } catch (cause) {

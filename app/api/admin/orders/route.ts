@@ -1,0 +1,50 @@
+import { del } from "@vercel/blob";
+import { ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
+import { isAdminRequest } from "../../../../lib/admin-auth";
+
+const PAYMENT_STATUSES = new Set(["Debe", "Pago concluido"]);
+const SHIPPING_STATUSES = new Set(["Pendiente envío", "Enviado", "Entregado", "Retornado"]);
+
+function orderId(request: Request) {
+  return new URL(request.url).searchParams.get("id")?.trim().slice(0, 80) || "";
+}
+
+export async function PATCH(request: Request) {
+  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  const id = orderId(request);
+  if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
+
+  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string } | null;
+  await ensureOrdersTable();
+  const sql = getDb();
+  let rows: OrderRow[] = [];
+
+  if (body?.paymentStatus && PAYMENT_STATUSES.has(body.paymentStatus)) {
+    rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus} WHERE id = ${id} RETURNING *` as OrderRow[];
+  } else if (body?.shippingStatus && SHIPPING_STATUSES.has(body.shippingStatus)) {
+    rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus} WHERE id = ${id} RETURNING *` as OrderRow[];
+  } else {
+    return Response.json({ error: "Estado inválido" }, { status: 400 });
+  }
+
+  if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
+  return Response.json({ ok: true });
+}
+
+export async function DELETE(request: Request) {
+  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  const id = orderId(request);
+  if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
+
+  await ensureOrdersTable();
+  const sql = getDb();
+  const rows = await sql`DELETE FROM rahy_orders WHERE id = ${id} RETURNING proof_key` as Pick<OrderRow, "proof_key">[];
+  if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
+
+  if (rows[0].proof_key) {
+    await del(rows[0].proof_key, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch((cause) => {
+      console.error("Unable to delete order proof", cause);
+    });
+  }
+  return Response.json({ ok: true });
+}
