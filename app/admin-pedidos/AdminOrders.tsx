@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import type { OrderProduct } from "./page";
 
 export type PaymentStatus = "Debe" | "Pago concluido";
@@ -35,8 +36,11 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
 
   async function updateStatus(id: string, change: { paymentStatus: PaymentStatus } | { shippingStatus: ShippingStatus }) {
     const previous = orderList.find((order) => order.id === id);
-    setWorking(id); setError("");
-    setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change } : order));
+    flushSync(() => {
+      setWorking(id);
+      setError("");
+      setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change } : order));
+    });
     try {
       const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
       const result = await response.json() as { error?: string };
@@ -71,8 +75,8 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         <td><strong>{order.id}</strong></td><td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td><td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td>
         <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
         <td>S/ {order.total.toFixed(2)}</td><td><button type="button" className="viewProofButton" onClick={() => setPhotoOrder(order)}>VER FOTO</button></td>
-        <td><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} value={order.paymentStatus} disabled={working === order.id} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
-        <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Pendiente envío" ? "pending" : order.shippingStatus.toLowerCase()}`} value={order.shippingStatus} disabled={working === order.id} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
+        <td><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} value={order.paymentStatus} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
+        <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Pendiente envío" ? "pending" : order.shippingStatus.toLowerCase()}`} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR PEDIDO"}</button></td>
       </tr>)}</tbody>
     </table></div>
