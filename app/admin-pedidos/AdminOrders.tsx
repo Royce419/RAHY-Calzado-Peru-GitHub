@@ -34,13 +34,17 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   }, [photoOrder]);
 
   async function updateStatus(id: string, change: { paymentStatus: PaymentStatus } | { shippingStatus: ShippingStatus }) {
+    const previous = orderList.find((order) => order.id === id);
     setWorking(id); setError("");
+    setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change } : order));
     try {
       const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "No se pudo cambiar el estado");
-      setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change } : order));
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado"); }
+    } catch (cause) {
+      if (previous) setOrderList((current) => current.map((order) => order.id === id ? previous : order));
+      setError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado");
+    }
     finally { setWorking(""); }
   }
 
