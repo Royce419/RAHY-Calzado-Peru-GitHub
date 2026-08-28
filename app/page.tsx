@@ -2950,6 +2950,7 @@ export default function Home() {
     [sending, setSending] = useState(false),
     [checkoutError, setCheckoutError] = useState(""),
     [orderSuccess, setOrderSuccess] = useState(""),
+    [addNotice, setAddNotice] = useState(""),
     [proofPreview, setProofPreview] = useState("");
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
   const isSearching = normalizedSearch.length > 0;
@@ -3008,7 +3009,8 @@ export default function Home() {
         : a.map((x, j) => (j === i ? { ...x, q: x.q + 1 } : x));
     });
     setSel(null);
-    setOpen(true);
+    setAddNotice(`${modelName(p)} fue añadido a tu bolsa`);
+    window.setTimeout(() => setAddNotice(""), 3200);
   }
   function showProduct(p: P) {
     setSel(p);
@@ -3030,6 +3032,12 @@ export default function Home() {
     setHasCatalogSelection(false);
     document.querySelector("#catalogo")?.scrollIntoView({ behavior: "smooth" });
   }
+  function goHome() {
+    setG("Todos");
+    setCat("Todos");
+    setHasCatalogSelection(false);
+    setSearch("");
+  }
   function openCategory(category: string) {
     if (category === "Originales CAT") {
       chooseCollection("CAT", category);
@@ -3043,22 +3051,35 @@ export default function Home() {
     <main id="inicio">
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
       <header>
-        <a className="logo" href="#inicio" aria-label="Ir al inicio">
+        <a
+          className="logo"
+          href="#inicio"
+          aria-label="Ir al inicio"
+          onClick={goHome}
+        >
           RAHY<small>PERÚ</small>
         </a>
         <nav>
-          <a className="homeNav" href="#inicio">
+          <a
+            className={`homeNav ${g === "Todos" ? "active" : ""}`}
+            href="#inicio"
+            onClick={goHome}
+          >
             INICIO
           </a>
           {["Dama", "Hombre"].map((x) => (
             <button
               key={x}
+              className={g === x ? "active" : ""}
               onClick={() => showGenderCategories(x as "Hombre" | "Dama")}
             >
               {x.toUpperCase()}
             </button>
           ))}
-          <button onClick={() => chooseCollection("CAT", "Originales CAT")}>
+          <button
+            className={cat === "Originales CAT" ? "active" : ""}
+            onClick={() => chooseCollection("CAT", "Originales CAT")}
+          >
             CAT ORIGINALES
           </button>
         </nav>
@@ -3214,7 +3235,7 @@ export default function Home() {
                   <div className="maleShoe">
                     <img
                       src={p.im}
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       alt={p.n}
                     />
@@ -3260,7 +3281,7 @@ export default function Home() {
                   onFocus={() => preloadImages(variantsFor(p))}
                   onClick={() => showProduct(p)}
                 >
-                  <img src={p.im} loading="eager" decoding="async" alt={p.n} />
+                  <img src={p.im} loading="lazy" decoding="async" alt={p.n} />
                   <span>VER DETALLE +</span>
                 </button>
                 <div className="info">
@@ -3297,8 +3318,35 @@ export default function Home() {
           </div>
         ))}
       </section>
+      <a
+        className="whatsappFloat"
+        href="https://wa.me/51912512980?text=Hola%20RAHY%20Per%C3%BA%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20calzados."
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Consultar por WhatsApp"
+      >
+        <span>WhatsApp</span>
+        <b>WA</b>
+      </a>
+      {addNotice && (
+        <div className="addToast" role="status" aria-live="polite">
+          <span>✓</span>
+          <p>
+            <b>Producto agregado</b>
+            {addNotice}
+          </p>
+          <button type="button" onClick={() => setOpen(true)}>
+            VER BOLSA
+          </button>
+        </div>
+      )}
       <footer>
-        <a className="logo" href="#inicio" aria-label="Ir al inicio">
+        <a
+          className="logo"
+          href="#inicio"
+          aria-label="Ir al inicio"
+          onClick={goHome}
+        >
           RAHY<small>PERÚ</small>
         </a>
         <div>
