@@ -121,6 +121,144 @@ header nav button.active::after {
   cursor: pointer;
 }
 
+/* Movimiento sutil para guiar la atención sin afectar la compra. */
+@keyframes categoryEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes productEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cartBounce {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes whatsappAttention {
+  0%, 84%, 100% { transform: scale(1); }
+  88% { transform: scale(1.08); }
+  92% { transform: scale(1); }
+  96% { transform: scale(1.06); }
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.categoryArea .chips button {
+  animation: categoryEnter 0.42s both;
+}
+
+.categoryArea .chips button:nth-child(2) { animation-delay: 55ms; }
+.categoryArea .chips button:nth-child(3) { animation-delay: 110ms; }
+.categoryArea .chips button:nth-child(4) { animation-delay: 165ms; }
+.categoryArea .chips button:nth-child(5) { animation-delay: 220ms; }
+.categoryArea .chips button:nth-child(6) { animation-delay: 275ms; }
+.categoryArea .chips button:nth-child(7) { animation-delay: 330ms; }
+.categoryArea .chips button:nth-child(8) { animation-delay: 385ms; }
+
+.productResults .grid article {
+  animation: productEnter 0.45s both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.productResults .grid article:nth-child(2) { animation-delay: 45ms; }
+.productResults .grid article:nth-child(3) { animation-delay: 90ms; }
+.productResults .grid article:nth-child(4) { animation-delay: 135ms; }
+.productResults .grid article:nth-child(5) { animation-delay: 180ms; }
+.productResults .grid article:nth-child(6) { animation-delay: 225ms; }
+.productResults .grid article:nth-child(7) { animation-delay: 270ms; }
+.productResults .grid article:nth-child(8) { animation-delay: 315ms; }
+
+.productResults .grid article:hover {
+  z-index: 2;
+  border-color: #9fa7a5;
+  box-shadow: 0 18px 38px #0714161c;
+  transform: translateY(-5px);
+}
+
+.productResults .grid article img {
+  transition: transform 0.38s ease, filter 0.38s ease;
+}
+
+.productResults .grid article:hover img {
+  filter: drop-shadow(0 15px 12px #0002);
+  transform: scale(1.045);
+}
+
+.categoryArea .chips button > i {
+  transition: transform 0.2s ease;
+}
+
+.categoryArea .chips button:hover > i {
+  transform: translateX(4px);
+}
+
+.cartCount {
+  display: inline-grid;
+  place-items: center;
+  animation: cartBounce 0.42s ease both;
+}
+
+.whatsappFloat {
+  animation: whatsappAttention 9s ease-in-out infinite;
+}
+
+.addToast {
+  animation: toastEnter 0.3s ease-out both;
+}
+
+@media (hover: none) {
+  .productResults .grid article:hover {
+    box-shadow: none;
+    transform: none;
+  }
+
+  .productResults .grid article:hover img {
+    filter: none;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @media (max-width: 600px) {
   body {
     min-width: 0;

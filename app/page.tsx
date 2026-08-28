@@ -3091,7 +3091,7 @@ export default function Home() {
             onChange={(e) => setSearch(e.target.value)}
           />
           <button onClick={() => setOpen(true)}>
-            BOLSA <b>{count}</b>
+            BOLSA <b className="cartCount" key={count}>{count}</b>
           </button>
         </div>
       </header>
