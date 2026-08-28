@@ -1,0 +1,129 @@
+/* Ajustes finales para teléfonos iPhone y Android. */
+@media (max-width: 600px) {
+  body {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .promo {
+    padding-inline: 12px;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+
+  header {
+    width: 100%;
+  }
+
+  header nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    overflow: visible;
+  }
+
+  header nav button {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 4px;
+    border-radius: 8px;
+    background: #f4f4f1;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .catalogIntro {
+    min-height: 190px;
+  }
+
+  .catalogTitle h2 {
+    max-width: 250px;
+    font-size: clamp(30px, 10vw, 40px);
+    line-height: 0.94;
+  }
+
+  .catalogMeta {
+    flex-wrap: wrap;
+  }
+
+  .categoryArea {
+    display: block;
+  }
+
+  .categoryLabel {
+    display: block;
+    margin-bottom: 15px;
+  }
+
+  .categoryLabel > p {
+    max-width: none;
+    margin-top: 5px;
+    text-align: left;
+  }
+
+  .categoryArea .chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .categoryArea .chips button {
+    width: 100%;
+    min-width: 0;
+    min-height: 104px;
+    padding: 12px 10px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px;
+    scroll-snap-align: none;
+  }
+
+  .categoryArea .chipIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .categoryArea .chipText b {
+    font-size: 13px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .categoryArea .chipText small {
+    margin-top: 5px;
+    font-size: 9px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .categoryArea .chips button > i {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  .productResults {
+    scroll-margin-top: 145px;
+  }
+
+  .resultsHead h2 {
+    font-size: 32px;
+    line-height: 0.98;
+  }
+}
+
+@media (max-width: 370px) {
+  .categoryArea .chips {
+    grid-template-columns: 1fr;
+  }
+
+  .categoryArea .chips button {
+    min-height: 84px;
+  }
+
+  header nav button {
+    font-size: 8px;
+  }
+}
