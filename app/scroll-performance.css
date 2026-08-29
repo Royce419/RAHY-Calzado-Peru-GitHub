@@ -1,0 +1,98 @@
+/* Authoritative scrolling rules. Loaded last to neutralize older overrides. */
+html {
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  scroll-behavior: auto;
+  overscroll-behavior-y: auto;
+}
+
+body {
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
+}
+
+main {
+  min-height: 100%;
+  overflow: visible;
+  touch-action: auto;
+}
+
+/* The promo remains visually identical, but no longer repaints continuously. */
+.promo::after {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  will-change: auto !important;
+}
+
+/* Alpha drop-shadows on large images are expensive while scrolling. */
+.photo img,
+.maleShoe img,
+.bestSellerImage img {
+  filter: none !important;
+  will-change: auto !important;
+}
+
+.grid article {
+  contain: layout paint;
+}
+
+/* Only actual horizontal rails participate in horizontal gestures. */
+header nav,
+.modelColors {
+  touch-action: pan-x pan-y;
+  overscroll-behavior-inline: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.categoryArea,
+.categoryArea .chips,
+.categoryArea .chips button,
+.bestSellers,
+.catalog,
+.promise,
+footer {
+  touch-action: auto !important;
+}
+
+.cart .items,
+.productModal .detail,
+.guideBox,
+.checkoutBeautiful {
+  overflow-y: auto;
+  overscroll-behavior-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 700px) {
+  main * {
+    touch-action: auto;
+  }
+
+  header nav,
+  header nav > *,
+  .modelColors,
+  .modelColors button {
+    touch-action: pan-x pan-y !important;
+  }
+
+  .grid article,
+  .grid article *,
+  .photo img,
+  .maleShoe img {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

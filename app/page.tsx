@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 type P = {
   id: number;
@@ -2882,7 +2883,7 @@ function BestSellers({
             <br />
             PERÚ
           </span>
-          <img src={product.im} alt={modelName(product)} decoding="async" />
+          <Image src={product.im} alt={modelName(product)} width={900} height={900} sizes="(max-width: 600px) 90vw, 42vw" />
         </div>
         <div className="bestSellerData">
           <small>
@@ -3200,7 +3201,7 @@ export default function Home() {
           <picture>
             <source media="(max-width: 700px)" srcSet="/hero-raip-cat-mobile.jpg" />
             <img
-              src="/hero-raip-cat.png"
+              src="/hero-raip-cat-desktop.jpg"
               alt="Colección urbana de calzado industrial y sport"
               fetchPriority="high"
               decoding="async"
@@ -3337,10 +3338,12 @@ export default function Home() {
                   onClick={() => showProduct(p)}
                 >
                   <div className="maleShoe">
-                    <img
+                    <Image
                       src={p.im}
+                      width={760}
+                      height={760}
+                      sizes="(max-width: 700px) 92vw, (max-width: 1100px) 48vw, 25vw"
                       loading="lazy"
-                      decoding="async"
                       alt={p.n}
                     />
                     <div className="pricePair">
@@ -3383,7 +3386,7 @@ export default function Home() {
                   className="photo"
                   onClick={() => showProduct(p)}
                 >
-                  <img src={p.im} loading="lazy" decoding="async" alt={p.n} />
+                  <Image src={p.im} width={760} height={760} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 48vw, 25vw" loading="lazy" alt={p.n} />
                   <span>VER DETALLE +</span>
                 </button>
                 <div className="info">
@@ -3512,7 +3515,7 @@ export default function Home() {
                 <span>NUEVO</span>
                 <b>{customerGender(sel)}</b>
               </div>
-              <img src={sel.im} alt={modelName(sel)} />
+              <Image src={sel.im} alt={modelName(sel)} width={1000} height={1000} sizes="(max-width: 900px) 100vw, 55vw" priority />
               <div className="imageAssurance">
                 <span>✓</span>
                 <p>
@@ -3586,8 +3589,11 @@ export default function Home() {
                           title={`${modelName(v)} · ${tone.name}`}
                           aria-label={`Ver ${modelName(v)} color ${tone.name}`}
                         >
-                          <img
+                          <Image
                             src={v.im}
+                            width={160}
+                            height={160}
+                            sizes="80px"
                             alt={`${modelName(v)} color ${tone.name}`}
                           />
                           <i style={{ background: tone.hex }} />
@@ -3767,7 +3773,7 @@ export default function Home() {
           {cart.map((x, i) => (
             <article className="item" key={`${x.id}-${x.s}-${x.co}-${i}`}>
               <div className="cartProductImage">
-                <img src={x.im} alt={x.n} />
+                <Image src={x.im} alt={x.n} width={160} height={160} sizes="112px" />
                 <span>{x.q}</span>
               </div>
               <div className="cartProductInfo">
@@ -3956,7 +3962,7 @@ export default function Home() {
                   <div className="checkoutProductSummary">
                     {cart.map((x, i) => (
                       <article key={`${x.id}-${x.s}-${i}`}>
-                        <img src={x.im} alt={x.n} />
+                        <Image src={x.im} alt={x.n} width={160} height={160} sizes="72px" />
                         <div>
                           <b>{x.n}</b>
                           <span>
