@@ -209,6 +209,59 @@ footer {
   }
 }
 
+/* Mobile product hierarchy: large hero model, compact color alternatives. */
+@media (max-width: 700px) {
+  .productModal .zoom {
+    height: clamp(300px, 44svh, 430px) !important;
+    min-height: 300px !important;
+    max-height: 44svh !important;
+  }
+
+  .productModal .zoom:not(.interactive360) > img {
+    transform: translate(-50%, -50%) scale(1.48) !important;
+  }
+
+  .productModal .interactive360 > img,
+  .productModal .interactive360:hover > img {
+    transform: translate(-50%, -50%) scale(1.08) !important;
+  }
+
+  .productModal .colorRail {
+    grid-template-columns: 34px minmax(0, 1fr) 34px !important;
+    gap: 5px !important;
+  }
+
+  .productModal .modelColors {
+    gap: 7px !important;
+    padding: 4px 1px 9px !important;
+  }
+
+  .productModal .modelColors button {
+    flex: 0 0 76px !important;
+    grid-template-rows: 65px auto !important;
+    width: 76px !important;
+    min-width: 76px !important;
+    height: 91px !important;
+    padding: 3px !important;
+  }
+
+  .productModal .modelColors button img {
+    width: 100% !important;
+    height: 65px !important;
+    padding: 3px !important;
+  }
+
+  .productModal .modelColors button small {
+    max-width: 68px !important;
+    font-size: 7px !important;
+  }
+
+  .productModal .colorNav {
+    width: 34px !important;
+    height: 48px !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
