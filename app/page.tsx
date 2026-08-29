@@ -2799,22 +2799,35 @@ function BestSellers({
   onOpen: (product: P) => void;
 }) {
   const [index, setIndex] = useState(0),
-    [paused, setPaused] = useState(false);
+    [paused, setPaused] = useState(false),
+    [visible, setVisible] = useState(false);
   const touchStart = useRef(0);
+  const sellerRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (paused || products.length < 2) return;
+    const section = sellerRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "160px 0px" },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (paused || !visible || products.length < 2) return;
     const timer = window.setInterval(
       () => setIndex((current) => (current + 1) % products.length),
       7000,
     );
     return () => window.clearInterval(timer);
-  }, [paused, products.length]);
+  }, [paused, visible, products.length]);
   const product = products[index];
   if (!product) return null;
   const tones = variantsFor(product).slice(0, 6);
   return (
     <section
       className="bestSellers"
+      ref={sellerRef}
       aria-label="Calzados más vendidos"
       onTouchStart={(event) => {
         touchStart.current = event.touches[0]?.clientX || 0;
@@ -2946,6 +2959,8 @@ export default function Home() {
     [orderSuccess, setOrderSuccess] = useState(""),
     [addNotice, setAddNotice] = useState(""),
     [proofPreview, setProofPreview] = useState("");
+  const [visibleCount, setVisibleCount] = useState(24);
+  const catalogSentinelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let restored: C[] = [];
     try {
@@ -3031,6 +3046,23 @@ export default function Home() {
     }
     return priced;
   }, [catalogList, priceRange, sortOrder]);
+  const visibleList = useMemo(
+    () => list.slice(0, visibleCount),
+    [list, visibleCount],
+  );
+  useEffect(() => {
+    const sentinel = catalogSentinelRef.current;
+    if (!sentinel || visibleCount >= list.length) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setVisibleCount((current) => Math.min(current + 16, list.length));
+      },
+      { rootMargin: "500px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [visibleCount, list.length]);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     document.documentElement.classList.add("motion-ready");
@@ -3100,6 +3132,7 @@ export default function Home() {
     setColor(productColor(p));
   }
   function chooseCollection(gender: string, category: string) {
+    setVisibleCount(24);
     setG(gender);
     setCat(category);
     setHasCatalogSelection(true);
@@ -3109,12 +3142,14 @@ export default function Home() {
     );
   }
   function showGenderCategories(gender: "Hombre" | "Dama") {
+    setVisibleCount(24);
     setG(gender);
     setCat("Todos");
     setHasCatalogSelection(false);
     document.querySelector("#catalogo")?.scrollIntoView({ behavior: "smooth" });
   }
   function goHome() {
+    setVisibleCount(24);
     setG("Todos");
     setCat("Todos");
     setHasCatalogSelection(false);
@@ -3170,7 +3205,10 @@ export default function Home() {
             aria-label="Buscar en todo el catálogo"
             placeholder="Buscar calzado"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setVisibleCount(24);
+            }}
           />
           <button onClick={() => setOpen(true)}>
             BOLSA <b className="cartCount" key={count}>{count}</b>
@@ -3305,7 +3343,7 @@ export default function Home() {
               <div className="catalogFilters">
                 <label>
                   PRECIO
-                  <select value={priceRange} onChange={(event) => setPriceRange(event.target.value)}>
+                  <select value={priceRange} onChange={(event) => { setPriceRange(event.target.value); setVisibleCount(24); }}>
                     {["Todos", "Menos de S/ 180", "S/ 180 a S/ 250", "Más de S/ 250"].map((option) => (
                       <option key={option}>{option}</option>
                     ))}
@@ -3313,7 +3351,7 @@ export default function Home() {
                 </label>
                 <label>
                   ORDENAR
-                  <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                  <select value={sortOrder} onChange={(event) => { setSortOrder(event.target.value); setVisibleCount(24); }}>
                     {["Destacados", "Menor precio", "Mayor precio"].map((option) => (
                       <option key={option}>{option}</option>
                     ))}
@@ -3322,7 +3360,7 @@ export default function Home() {
               </div>
             </div>
             <div className={g === "Hombre" || g === "Dama" ? "grid maleCatalog" : "grid"}>
-          {list.map((p) =>
+          {visibleList.map((p) =>
             (p.g === "Hombre" || p.g === "Dama") && p.c !== "Originales CAT" ? (
               <article
                 className="maleProductCard"
@@ -3407,6 +3445,16 @@ export default function Home() {
             ),
           )}
             </div>
+            {visibleCount < list.length && (
+              <div
+                ref={catalogSentinelRef}
+                className="catalogLoadSentinel"
+                role="status"
+                aria-label={`Mostrando ${visibleList.length} de ${list.length} productos`}
+              >
+                <span>Cargando más modelos…</span>
+              </div>
+            )}
           </section>
         )}
       </section>
