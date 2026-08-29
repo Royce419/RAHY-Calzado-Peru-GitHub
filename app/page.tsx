@@ -3204,7 +3204,7 @@ export default function Home() {
         <div className="tools">
           <input
             aria-label="Buscar en todo el catálogo"
-            placeholder="Buscar calzado"
+            placeholder="Buscar en todo RAHY"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -3337,8 +3337,20 @@ export default function Home() {
           <section className="productResults" id="productos">
             <div className="resultsHead">
               <div>
-                <small>{cat === "Originales CAT" ? "COLECCIÓN APARTE" : `${cat} · ${g}`}</small>
-                <h2>{cat === "Originales CAT" ? "CAT ORIGINAL" : `CALZADO PARA ${g.toUpperCase()}`}</h2>
+                <small>
+                  {isSearching
+                    ? "BÚSQUEDA GLOBAL · DAMA · HOMBRE · CAT"
+                    : cat === "Originales CAT"
+                      ? "COLECCIÓN APARTE"
+                      : `${cat} · ${g}`}
+                </small>
+                <h2>
+                  {isSearching
+                    ? `RESULTADOS PARA “${search.trim()}”`
+                    : cat === "Originales CAT"
+                      ? "CAT ORIGINAL"
+                      : `CALZADO PARA ${g.toUpperCase()}`}
+                </h2>
                 <p>{list.length} modelos disponibles</p>
               </div>
               <div className="catalogFilters">
@@ -3360,7 +3372,15 @@ export default function Home() {
                 </label>
               </div>
             </div>
-            <div className={g === "Hombre" || g === "Dama" ? "grid maleCatalog" : "grid"}>
+            <div
+              className={
+                isSearching
+                  ? "grid globalSearchGrid"
+                  : g === "Hombre" || g === "Dama"
+                    ? "grid maleCatalog"
+                    : "grid"
+              }
+            >
           {visibleList.map((p) =>
             (p.g === "Hombre" || p.g === "Dama") && p.c !== "Originales CAT" ? (
               <article
