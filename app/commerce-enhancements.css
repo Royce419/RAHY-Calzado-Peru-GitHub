@@ -62,6 +62,12 @@ html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
 
 /* Mobile motion: visible, shorter and safe for tall touch layouts. */
 @media(max-width:700px){
+  html,body{min-height:100%;overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}
+  main{touch-action:pan-y pinch-zoom}
+  header nav,.categoryArea,.categoryArea .chips,.categoryArea .chips button{touch-action:pan-x pan-y pinch-zoom!important}
+  .bestSellers{touch-action:pan-y pinch-zoom}
+  .modelColors,.modelColors button{touch-action:pan-x pan-y!important}
+  .cart .items,.productModal .detail,.guideBox,.checkoutBeautiful{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
   html.motion-ready .revealOnScroll{transform:translate3d(0,18px,0);transition-duration:.48s}
   .hero>div:first-child>small{animation-duration:.38s}
   .hero h1{animation-duration:.52s;animation-delay:.08s}
