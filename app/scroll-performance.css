@@ -28,6 +28,21 @@ main {
   will-change: auto !important;
 }
 
+/* Promo and navigation travel together while the page scrolls. */
+main > .promo {
+  position: sticky !important;
+  inset: auto !important;
+  top: 0 !important;
+  z-index: 100;
+}
+
+main > .promo + header {
+  position: sticky !important;
+  inset: auto !important;
+  top: 38px !important;
+  z-index: 99;
+}
+
 /* Alpha drop-shadows on large images are expensive while scrolling. */
 .photo img,
 .maleShoe img,
@@ -68,6 +83,10 @@ footer {
 }
 
 @media (max-width: 700px) {
+  main > .promo + header {
+    top: calc(38px + env(safe-area-inset-top)) !important;
+  }
+
   main * {
     touch-action: auto;
   }
