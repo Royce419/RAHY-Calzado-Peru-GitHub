@@ -2537,6 +2537,15 @@ const variantsFor = (p: P) => variantsByModel.get(modelKey(p)) || [p];
 const preloadedImages = new Set<string>();
 const preloadImages = (products: P[]) => {
   if (typeof window === "undefined") return;
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  if (
+    window.matchMedia("(pointer: coarse)").matches ||
+    connection?.saveData ||
+    connection?.effectiveType === "2g"
+  )
+    return;
   products.forEach((product) => {
     if (preloadedImages.has(product.im)) return;
     preloadedImages.add(product.im);
@@ -2808,22 +2817,35 @@ function BestSellers({
   onOpen: (product: P) => void;
 }) {
   const [index, setIndex] = useState(0),
-    [paused, setPaused] = useState(false);
+    [paused, setPaused] = useState(false),
+    [inView, setInView] = useState(false);
   const touchStart = useRef(0);
+  const sectionRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (paused || products.length < 2) return;
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (paused || !inView || document.hidden || products.length < 2) return;
     const timer = window.setInterval(
       () => setIndex((current) => (current + 1) % products.length),
       7000,
     );
     return () => window.clearInterval(timer);
-  }, [paused, products.length]);
+  }, [paused, inView, products.length]);
   const product = products[index];
   if (!product) return null;
   const tones = variantsFor(product).slice(0, 6);
   return (
     <section
       className="bestSellers revealOnScroll"
+      ref={sectionRef}
       aria-label="Calzados más vendidos"
       onTouchStart={(event) => {
         touchStart.current = event.touches[0]?.clientX || 0;
@@ -2892,7 +2914,7 @@ function BestSellers({
             <br />
             PERÚ
           </span>
-          <img src={product.im} alt={modelName(product)} />
+          <img src={product.im} alt={modelName(product)} loading="lazy" decoding="async" />
         </div>
         <div className="bestSellerData">
           <small>
@@ -3212,6 +3234,8 @@ export default function Home() {
             <img
               src="/hero-raip-cat.png"
               alt="Colección urbana de calzado industrial y sport"
+              fetchPriority="high"
+              decoding="async"
             />
           </picture>
           <div className="heroBrand">

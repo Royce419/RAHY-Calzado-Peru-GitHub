@@ -162,3 +162,16 @@ main{height:auto;min-height:100%}
   main>.promo+header nav{grid-template-columns:.75fr .7fr .9fr 1.65fr!important}
   main>.promo+header nav>a,main>.promo+header nav>button{padding-inline:1px!important;font-size:8px!important;letter-spacing:-.25px}
 }
+
+/* Rendering and scrolling performance across desktop, tablet and mobile. */
+.grid article{content-visibility:auto;contain:layout paint style;contain-intrinsic-size:430px}
+@media(min-width:701px){
+  main:has(> .promo){padding-top:0!important}
+  main>.promo{position:sticky!important;inset:auto!important;top:0!important;z-index:100}
+  main>.promo+header{position:sticky!important;inset:auto!important;top:38px!important;z-index:99}
+}
+@media(pointer:coarse){
+  .photo img,.maleShoe img,.bestSellerImage img{filter:none!important;transition:none!important}
+  .grid article:hover,.bestSellerStage:hover .bestSellerImage img{transform:none!important;box-shadow:none}
+  .productModal{backdrop-filter:none!important}
+}
