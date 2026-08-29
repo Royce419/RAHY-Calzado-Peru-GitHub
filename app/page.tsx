@@ -2817,35 +2817,22 @@ function BestSellers({
   onOpen: (product: P) => void;
 }) {
   const [index, setIndex] = useState(0),
-    [paused, setPaused] = useState(false),
-    [inView, setInView] = useState(false);
+    [paused, setPaused] = useState(false);
   const touchStart = useRef(0);
-  const sectionRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "120px 0px" },
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    if (paused || !inView || document.hidden || products.length < 2) return;
+    if (paused || products.length < 2) return;
     const timer = window.setInterval(
       () => setIndex((current) => (current + 1) % products.length),
       7000,
     );
     return () => window.clearInterval(timer);
-  }, [paused, inView, products.length]);
+  }, [paused, products.length]);
   const product = products[index];
   if (!product) return null;
   const tones = variantsFor(product).slice(0, 6);
   return (
     <section
-      className="bestSellers revealOnScroll"
-      ref={sectionRef}
+      className="bestSellers"
       aria-label="Calzados más vendidos"
       onTouchStart={(event) => {
         touchStart.current = event.touches[0]?.clientX || 0;
@@ -2914,7 +2901,7 @@ function BestSellers({
             <br />
             PERÚ
           </span>
-          <img src={product.im} alt={modelName(product)} loading="lazy" decoding="async" />
+          <img src={product.im} alt={modelName(product)} decoding="async" />
         </div>
         <div className="bestSellerData">
           <small>
