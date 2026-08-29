@@ -3210,10 +3210,13 @@ export default function Home() {
           </button>
         </div>
         <div className="heroCampaign">
-          <img
-            src="/hero-raip-cat.png"
-            alt="Colección urbana de calzado industrial y sport"
-          />
+          <picture>
+            <source media="(max-width: 700px)" srcSet="/hero-raip-cat-mobile.jpg" />
+            <img
+              src="/hero-raip-cat.png"
+              alt="Colección urbana de calzado industrial y sport"
+            />
+          </picture>
           <div className="heroBrand">
             <strong>
               RAHY <small>PERÚ</small>
