@@ -2982,19 +2982,20 @@ export default function Home() {
     window.localStorage.setItem("rahy-cart", JSON.stringify(cart));
   }, [cart, cartLoaded]);
   useEffect(() => {
-    const hasDialog = Boolean(sel || guide || check);
+    const hasDialog = Boolean(sel || guide || check || open);
     if (!hasDialog) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (guide) setGuide(false);
       else if (check) setCheck(false);
-      else setSel(null);
+      else if (sel) setSel(null);
+      else setOpen(false);
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [sel, guide, check]);
+  }, [sel, guide, check, open]);
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
   const isSearching = normalizedSearch.length > 0;
   const categories = Array.from(

@@ -67,6 +67,24 @@ main > .promo + header {
   height: 48px;
 }
 
+/* Cart sits above the fixed header; checkout dialogs remain above the cart. */
+.shade {
+  z-index: 200 !important;
+}
+
+.cart,
+.cart.show {
+  z-index: 210 !important;
+}
+
+.cart .carthead button {
+  position: relative;
+  z-index: 220;
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+}
+
 main:has(> .promo) {
   padding-top: 124px !important;
 }
