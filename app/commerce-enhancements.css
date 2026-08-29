@@ -80,7 +80,7 @@ html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
   .heroCampaign>picture>img{object-position:62% center;transition:none}
   .hero:hover .heroCampaign>picture>img{transform:none}
   .grid article:hover{transform:none;box-shadow:none}
-  .grid article{animation:none!important;transition:none!important}
+  .grid article{content-visibility:auto;contain-intrinsic-size:520px;animation:none!important;transition:none!important}
   .grid article:active{transform:none}
   .photo img,.maleShoe img{transition:none!important}
   .categoryArea .chips button:active{transform:scale(.97)!important}
@@ -164,6 +164,7 @@ main{height:auto;min-height:100%}
 }
 
 /* Rendering and scrolling performance across desktop, tablet and mobile. */
+.grid article{content-visibility:auto;contain:layout paint style;contain-intrinsic-size:430px}
 @media(min-width:701px){
   main:has(> .promo){padding-top:0!important}
   main>.promo{position:sticky!important;inset:auto!important;top:0!important;z-index:100}
