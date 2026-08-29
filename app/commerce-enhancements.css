@@ -150,10 +150,10 @@ main{height:auto;min-height:100%}
   .heroCampaign,.heroCampaign>picture>img{will-change:auto!important}
 }
 
-/* Definitive mobile header behavior — move naturally with the page. */
+/* Definitive mobile header behavior — follows the viewport while scrolling. */
 @media(max-width:700px){
-  main>.promo{position:relative!important;inset:auto!important;top:auto!important;z-index:auto;transform:none!important}
-  main>.promo+header{position:relative!important;inset:auto!important;top:auto!important;z-index:auto;box-shadow:0 3px 10px #0000000d;transform:none!important}
+  main>.promo{position:sticky!important;inset:auto!important;top:0!important;z-index:100;transform:none!important}
+  main>.promo+header{position:sticky!important;inset:auto!important;top:calc(38px + env(safe-area-inset-top))!important;z-index:99;box-shadow:0 3px 10px #0000000d;transform:none!important}
   main>.promo+header nav{display:grid!important;grid-template-columns:.78fr .72fr .92fr 1.58fr!important;column-gap:2px!important;width:100%!important;max-width:100%!important;margin:0!important;padding:2px 0 0!important;overflow:visible!important}
   main>.promo+header nav>a,main>.promo+header nav>button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0!important;min-height:42px;padding:9px 2px 11px!important;font-size:clamp(8px,2.55vw,10px)!important;letter-spacing:-.12px;line-height:1;white-space:nowrap!important;text-align:center}
 }
