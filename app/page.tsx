@@ -406,7 +406,6 @@ const baseProducts: P[] = [
     g: "Hombre",
     c: "Sport",
     p: 169,
-    op: 189,
     r: 0,
     im: "/catalog/sport/page-15.jpg",
     d: "Botín Tim Aja de estilo urbano.",
@@ -446,6 +445,18 @@ const baseProducts: P[] = [
     r: 0,
     im: "/catalog/sport/page-18.jpg",
     d: "Botín Tim TBR en amarillo, negro y tonos neutros.",
+  },
+  {
+    id: 176,
+    n: "Intruder Botín",
+    b: "RAHY SPORT",
+    g: "Hombre",
+    c: "Sport",
+    p: 169,
+    op: 189,
+    r: 0,
+    im: "/catalog/intruder-botin/download.png",
+    d: "Botín Intruder sport para hombre, disponible en seis combinaciones de color.",
   },
   {
     id: 37,
@@ -2300,6 +2311,14 @@ Object.assign(maleVariantImages, {
   34: sportPaths(16, [1, 2, 3, 4, 5]),
   35: sportPaths(17, [1, 2, 3, 4, 5, 6]),
   36: sportPaths(18, [1, 2, 3, 4, 5, 6]),
+  176: [
+    "/catalog/intruder-botin/download.png",
+    "/catalog/intruder-botin/download-1.png",
+    "/catalog/intruder-botin/download-2.png",
+    "/catalog/intruder-botin/download-3.png",
+    "/catalog/intruder-botin/download-4.png",
+    "/catalog/intruder-botin/download-5.png",
+  ],
 });
 Object.assign(maleVariantImages, {
   2: [
@@ -2624,6 +2643,7 @@ const sportPalette: Record<string, string[]> = {
     "#875737",
   ],
   "Tim TBR": ["#be8534", "#3f3c37", "#6f5134", "#7c4829", "#303030", "#d0b79c"],
+  "Intruder Botín": ["#f4f0df", "#f0c719", "#242424", "#776446", "#17489f", "#292929"],
   "Intruder Dama I": [
     "#bc7375",
     "#f2744d",
@@ -2669,6 +2689,16 @@ const sportPalette: Record<string, string[]> = {
   "Intruder Dama VI": ["#664f3a", "#e4e1de", "#624635"],
   "Cross Dama I": ["#cb8d33", "#262626", "#864d31", "#695950", "#715e47"],
   "Cross Dama II": ["#cb8480", "#95847c", "#b69e8a"],
+};
+const sportColorNames: Record<string, string[]> = {
+  "Intruder Botín": [
+    "Blanco y amarillo",
+    "Amarillo y negro",
+    "Negro y gris",
+    "Marrón",
+    "Azul",
+    "Negro y amarillo",
+  ],
 };
 const damaPalette: Record<string, string[]> = {
   "Strong Dama": ["#242424", "#de8c28", "#a95e33", "#25272f"],
@@ -2721,7 +2751,7 @@ const uniformColorModels = new Set([
 ]);
 const variantColor = (p: P, i: number) =>
   sportPalette[modelName(p)]?.[i]
-    ? { name: `Color ${i + 1}`, hex: sportPalette[modelName(p)][i] }
+    ? { name: sportColorNames[modelName(p)]?.[i] || `Color ${i + 1}`, hex: sportPalette[modelName(p)][i] }
     : damaPalette[modelName(p)]?.[i]
       ? { name: `Color ${i + 1}`, hex: damaPalette[modelName(p)][i] }
       : uniformColorModels.has(modelName(p))
