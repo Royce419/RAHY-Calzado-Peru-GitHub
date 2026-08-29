@@ -112,6 +112,45 @@ main:has(> .promo) {
   text-transform: uppercase;
 }
 
+.searchLocation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 18px;
+  padding: 10px 13px;
+  border: 1px solid #111;
+  border-left: 5px solid #73c2d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+}
+
+.searchLocation small {
+  color: #668085;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.searchLocation strong,
+.searchLocation span {
+  font-size: 11px;
+}
+
+.searchLocation span {
+  color: #666;
+}
+
+@media (max-width: 540px) {
+  .searchLocation {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
 /* Only actual horizontal rails participate in horizontal gestures. */
 header nav,
 .modelColors {

@@ -2998,6 +2998,27 @@ export default function Home() {
   }, [sel, guide, check, open]);
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
   const isSearching = normalizedSearch.length > 0;
+  const locatedProduct = useMemo(() => {
+    if (normalizedSearch.length < 3) return null;
+    const uniqueModels = Array.from(
+      new Map(ps.map((product) => [modelKey(product), product])).values(),
+    );
+    return (
+      uniqueModels.find(
+        (product) =>
+          modelName(product).toLocaleLowerCase("es-PE") === normalizedSearch,
+      ) ||
+      uniqueModels.find((product) =>
+        modelName(product)
+          .toLocaleLowerCase("es-PE")
+          .startsWith(normalizedSearch),
+      ) ||
+      uniqueModels.find((product) =>
+        modelName(product).toLocaleLowerCase("es-PE").includes(normalizedSearch),
+      ) ||
+      null
+    );
+  }, [normalizedSearch]);
   const categories = Array.from(
     new Set(
       ps
@@ -3051,6 +3072,28 @@ export default function Home() {
     () => list.slice(0, visibleCount),
     [list, visibleCount],
   );
+  useEffect(() => {
+    if (!locatedProduct) return;
+    const timer = window.setTimeout(() => {
+      setG(
+        locatedProduct.c === "Originales CAT" ? "CAT" : locatedProduct.g,
+      );
+      setCat(locatedProduct.c);
+      setHasCatalogSelection(true);
+      setVisibleCount(24);
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector("#catalogo")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document
+          .querySelector<HTMLElement>(
+            `[data-category="${locatedProduct.c.replaceAll('"', '\\"')}"]`,
+          )
+          ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [locatedProduct]);
   useEffect(() => {
     const sentinel = catalogSentinelRef.current;
     if (!sentinel || visibleCount >= list.length) return;
@@ -3280,6 +3323,17 @@ export default function Home() {
               <i />
               <span>Envíos a todo el Perú</span>
             </div>
+            {isSearching && locatedProduct && (
+              <div className="searchLocation" role="status">
+                <small>UBICACIÓN DEL MODELO</small>
+                <strong>{modelName(locatedProduct)}</strong>
+                <span>
+                  {locatedProduct.c === "Originales CAT"
+                    ? "CAT Original"
+                    : `${locatedProduct.g} → ${locatedProduct.c}`}
+                </span>
+              </div>
+            )}
           </div>
           <div className="catalogSeal">
             <strong>{g === "Todos" ? 2 : categories.length}</strong>
@@ -3300,6 +3354,7 @@ export default function Home() {
             {categories.map((x) => (
               <button
                 key={x}
+                data-category={x}
                 className={hasCatalogSelection && cat === x ? "on" : ""}
                 onClick={() => openCategory(x)}
               >
