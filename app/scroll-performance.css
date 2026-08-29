@@ -45,6 +45,28 @@ main > .promo + header {
   z-index: 99;
 }
 
+/* Dialogs must stay above the fixed storefront header. */
+.modal,
+.productModal,
+.guideModal,
+.paymentModal {
+  z-index: 300 !important;
+}
+
+.productModal .detailClose,
+.guideModal .close,
+.paymentModal .paymentClose {
+  z-index: 320 !important;
+  pointer-events: auto;
+}
+
+.productModal .detailClose {
+  top: 18px !important;
+  right: 22px !important;
+  width: 48px;
+  height: 48px;
+}
+
 main:has(> .promo) {
   padding-top: 124px !important;
 }
