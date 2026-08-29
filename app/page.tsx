@@ -2534,25 +2534,6 @@ ps.forEach((p) => {
   else variantsByModel.set(key, [p]);
 });
 const variantsFor = (p: P) => variantsByModel.get(modelKey(p)) || [p];
-const preloadedImages = new Set<string>();
-const preloadImages = (products: P[]) => {
-  if (typeof window === "undefined") return;
-  const connection = (navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-  }).connection;
-  if (
-    window.matchMedia("(pointer: coarse)").matches ||
-    connection?.saveData ||
-    connection?.effectiveType === "2g"
-  )
-    return;
-  products.forEach((product) => {
-    if (preloadedImages.has(product.im)) return;
-    preloadedImages.add(product.im);
-    const image = new Image();
-    image.src = product.im;
-  });
-};
 const gpColors = [
   { name: "Arena", hex: "#c89f63" },
   { name: "Negro", hex: "#111111" },
@@ -3345,7 +3326,6 @@ export default function Home() {
               <article
                 className="maleProductCard"
                 key={modelKey(p)}
-                onPointerEnter={() => preloadImages(variantsFor(p))}
               >
                 <div className="maleCardHead">
                   <span>COLOR: {productTone(p).name.toUpperCase()}</span>
@@ -3354,7 +3334,6 @@ export default function Home() {
                 <h3>{modelName(p)}</h3>
                 <button
                   className="maleCardBody"
-                  onFocus={() => preloadImages(variantsFor(p))}
                   onClick={() => showProduct(p)}
                 >
                   <div className="maleShoe">
@@ -3399,11 +3378,9 @@ export default function Home() {
             ) : (
               <article
                 key={modelKey(p)}
-                onPointerEnter={() => preloadImages(variantsFor(p))}
               >
                 <button
                   className="photo"
-                  onFocus={() => preloadImages(variantsFor(p))}
                   onClick={() => showProduct(p)}
                 >
                   <img src={p.im} loading="lazy" decoding="async" alt={p.n} />
