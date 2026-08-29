@@ -109,6 +109,18 @@ html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
   .cartProductInfo b,.cartProductInfo small,.cartProductPrice strong{overflow-wrap:anywhere}
 }
 
+/* Stable page scrolling on desktop and mobile. */
+html{height:auto;min-height:100%;overflow-y:auto;overscroll-behavior-y:auto}
+body{height:auto;min-height:100%;overflow-y:visible;overscroll-behavior-y:auto}
+main{height:auto;min-height:100%}
+
+@media(max-width:700px){
+  main:has(> .promo){padding-top:0!important}
+  main>.promo{position:sticky!important;inset:auto!important;top:0!important;z-index:100;transform:translateZ(0)}
+  main>.promo+header{position:sticky!important;inset:auto!important;top:calc(38px + env(safe-area-inset-top))!important;z-index:99;box-shadow:0 4px 12px #0000000d;transform:translateZ(0)}
+  main>.promo+header nav{overscroll-behavior-x:auto!important}
+}
+
 /* Final mobile scroll guard: one native vertical scroller, no gesture traps. */
 @media(max-width:700px){
   html{height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;overscroll-behavior:auto!important}
@@ -136,4 +148,10 @@ html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
   .promo:after{animation:none!important;transform:none!important;opacity:1!important}
   .hero>div:first-child>small,.hero h1,.hero>div:first-child>p,.hero>div:first-child>button,.heroCampaign{animation:none!important}
   .heroCampaign,.heroCampaign>picture>img{will-change:auto!important}
+}
+
+/* Definitive mobile header behavior — keep this last to avoid cascade conflicts. */
+@media(max-width:700px){
+  main>.promo{position:sticky!important;inset:auto!important;top:0!important;z-index:100;transform:none!important}
+  main>.promo+header{position:sticky!important;inset:auto!important;top:calc(38px + env(safe-area-inset-top))!important;z-index:99;box-shadow:0 3px 10px #0000000d;transform:none!important}
 }
