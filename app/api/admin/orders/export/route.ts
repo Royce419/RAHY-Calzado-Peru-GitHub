@@ -1,3 +1,4 @@
+import { get } from "@vercel/blob";
 import { listOrders } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { createOrdersWorkbook, type ExportOrder } from "../../../../../lib/orders-xlsx";
@@ -14,8 +15,9 @@ export async function GET(request: Request) {
     };
     if (order.proof_type !== "image/jpeg") return base;
     try {
-      const response = await fetch(order.proof_url, { cache: "no-store" });
-      return response.ok ? { ...base, proofImage: new Uint8Array(await response.arrayBuffer()) } : base;
+      const object = await get(order.proof_key, { access: "private" });
+      if (!object || object.statusCode !== 200 || !object.stream) return base;
+      return { ...base, proofImage: new Uint8Array(await new Response(object.stream).arrayBuffer()) };
     } catch { return base; }
   }));
   const workbook = createOrdersWorkbook(converted);

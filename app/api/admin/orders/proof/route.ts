@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   let stream: ReadableStream<Uint8Array> | null = null;
   let contentType = order.proof_type;
   try {
-    const object = await get(order.proof_key, { access: "private", token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
+    const object = await get(order.proof_key, { access: "private" });
     stream = object?.stream || null;
     contentType = object?.headers.get("content-type") || contentType;
   } catch {
