@@ -2823,7 +2823,7 @@ function BestSellers({
   const tones = variantsFor(product).slice(0, 6);
   return (
     <section
-      className="bestSellers"
+      className="bestSellers revealOnScroll"
       aria-label="Calzados más vendidos"
       onTouchStart={(event) => {
         touchStart.current = event.touches[0]?.clientX || 0;
@@ -3043,6 +3043,25 @@ export default function Home() {
     }
     return priced;
   }, [catalogList, priceRange, sortOrder]);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.documentElement.classList.add("motion-ready");
+    const elements = document.querySelectorAll<HTMLElement>(
+      ".revealOnScroll:not(.isVisible)",
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("isVisible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -45px" },
+    );
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [g, cat, isSearching, list.length]);
   const variants = sel ? variantsFor(sel) : [];
   const bestSellers = useMemo(
     () =>
@@ -3190,7 +3209,7 @@ export default function Home() {
       </section>
       <BestSellers products={bestSellers} onOpen={showProduct} />
       <section className="catalog" id="catalogo">
-        <div className="catalogIntro">
+        <div className="catalogIntro revealOnScroll">
           <div className="catalogTitle">
             <p>
               <span>RAHY</span>
@@ -3217,7 +3236,7 @@ export default function Home() {
             <small>PARA EXPLORAR</small>
           </div>
         </div>
-        <div className="categoryArea">
+        <div className="categoryArea revealOnScroll">
           <div className="categoryLabel">
             <span>CATEGORÍAS</span>
             <p>
@@ -3264,7 +3283,7 @@ export default function Home() {
           </div>
         </div>
         {(hasCatalogSelection || isSearching) && (
-          <section className="productResults" id="productos">
+          <section className="productResults revealOnScroll" id="productos">
             <div className="resultsHead">
               <div>
                 <small>{cat === "Originales CAT" ? "COLECCIÓN APARTE" : `${cat} · ${g}`}</small>
@@ -3381,7 +3400,7 @@ export default function Home() {
           </section>
         )}
       </section>
-      <section className="promise">
+      <section className="promise revealOnScroll">
         {[
           ["SEGURIDAD", "Modelos para trabajo exigente."],
           ["COMODIDAD", "Diseñados para cada paso."],
@@ -3416,7 +3435,7 @@ export default function Home() {
           </button>
         </div>
       )}
-      <footer>
+      <footer className="revealOnScroll">
         <a
           className="logo"
           href="#inicio"

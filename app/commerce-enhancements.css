@@ -2,3 +2,60 @@
 @media(max-width:600px){.resultsHead{display:block}.catalogFilters{display:grid;grid-template-columns:1fr 1fr;margin-top:18px}.catalogFilters select{width:100%;min-width:0;padding-right:8px;font-size:11px}.shareProduct{min-height:44px;display:grid;place-items:center}}
 @media(max-width:370px){.catalogFilters{grid-template-columns:1fr}}
 .paymentInstruction{margin:14px 0 0;padding:14px 16px;border:1px solid #ddd8ee;border-radius:10px;background:#faf8ff;color:#494453;font-size:12px;line-height:1.55}.paymentInstruction strong{color:#111}
+
+/* Motion system: short, GPU-friendly transitions with an accessible fallback. */
+@keyframes rahyFadeUp{from{opacity:0;transform:translate3d(0,28px,0)}to{opacity:1;transform:none}}
+@keyframes rahyFadeRight{from{opacity:0;transform:translate3d(42px,0,0) scale(1.025)}to{opacity:1;transform:none}}
+@keyframes rahyPanelIn{from{opacity:.45;transform:translate3d(44px,0,0) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rahyBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes rahyPop{0%{opacity:0;transform:scale(.55) rotate(-10deg)}70%{transform:scale(1.1) rotate(3deg)}100%{opacity:1;transform:scale(1)}}
+@keyframes rahyCountPop{50%{transform:scale(1.28);background:#f2c827}}
+@keyframes rahyShine{from{transform:translateX(-160%) skewX(-22deg)}to{transform:translateX(330%) skewX(-22deg)}}
+
+.hero>div:first-child>small{animation:rahyFadeUp .5s .08s both}
+.hero h1{animation:rahyFadeUp .72s .16s cubic-bezier(.2,.8,.2,1) both}
+.hero>div:first-child>p{animation:rahyFadeUp .62s .3s both}
+.hero>div:first-child>button{position:relative;overflow:hidden;animation:rahyFadeUp .58s .4s both;transition:transform .2s ease,box-shadow .2s ease}
+.hero>div:first-child>button:hover,.hero>div:first-child>button:focus-visible{transform:translateY(-3px);box-shadow:0 13px 30px #0004}
+.hero>div:first-child>button:after{content:"";position:absolute;inset:-30% auto -30% -30%;width:25%;background:linear-gradient(90deg,transparent,#fff9,transparent);transform:skewX(-22deg)}
+.hero>div:first-child>button:hover:after{animation:rahyShine .7s ease}
+.heroCampaign{animation:rahyFadeRight .9s .12s cubic-bezier(.2,.75,.2,1) both}
+.heroCampaign>img{transition:transform 7s cubic-bezier(.2,.7,.2,1),filter .45s ease}
+.hero:hover .heroCampaign>img{transform:scale(1.045)}
+
+html.motion-ready .revealOnScroll{opacity:0;transform:translate3d(0,34px,0);transition:opacity .72s ease,transform .72s cubic-bezier(.2,.75,.2,1)}
+html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
+.promise.isVisible>div{animation:rahyFadeUp .55s both}
+.promise.isVisible>div:nth-child(2){animation-delay:.1s}.promise.isVisible>div:nth-child(3){animation-delay:.2s}
+
+.categoryArea .chips button{transition:transform .2s ease,box-shadow .25s ease,border-color .2s ease,background-color .2s ease!important}
+.categoryArea .chips button:active{transform:translateY(0) scale(.97)!important}
+.categoryArea .chips button.on .chipIcon{animation:rahyPop .38s cubic-bezier(.2,.8,.2,1)}
+.catalogFilters select{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.catalogFilters select:focus{border-color:#71bfd5;box-shadow:0 0 0 4px #71bfd526;transform:translateY(-1px);outline:0}
+
+.grid article{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease,border-color .3s ease}
+.grid article:hover{transform:translateY(-7px);box-shadow:0 20px 38px #0714161c;border-color:#aebbbc}
+.sizes button:active{transform:scale(.88)}
+.sizes button.pick{animation:rahyPop .3s cubic-bezier(.2,.8,.2,1)}
+.modelColors button img{transition:transform .25s ease,opacity .2s ease}
+.modelColors button:hover img{transform:scale(1.1)}
+.cartCount{display:inline-grid;place-items:center;animation:rahyCountPop .32s ease}
+
+.shade{animation:rahyBackdropIn .25s ease both}
+.cart.show{animation:rahyPanelIn .38s cubic-bezier(.2,.8,.2,1) both}
+.cart.show .items article{animation:rahyFadeUp .4s both}
+.cart.show .items article:nth-child(2){animation-delay:.05s}.cart.show .items article:nth-child(3){animation-delay:.1s}.cart.show .items article:nth-child(4){animation-delay:.15s}
+.modal{animation:rahyBackdropIn .24s ease both}
+.productModal .detail,.guideModal .guideBox,.paymentModal .checkout{animation:rahyPanelIn .42s cubic-bezier(.2,.8,.2,1) both}
+.productModal .data>*{animation:rahyFadeUp .45s both}
+.productModal .data>*:nth-child(2){animation-delay:.04s}.productModal .data>*:nth-child(3){animation-delay:.08s}.productModal .data>*:nth-child(4){animation-delay:.12s}.productModal .data>*:nth-child(5){animation-delay:.16s}.productModal .data>*:nth-child(6){animation-delay:.2s}
+.orderSuccess>span{animation:rahyPop .55s cubic-bezier(.2,.8,.2,1) both}
+.orderSuccess>small,.orderSuccess>h2,.orderSuccess>p,.orderSuccess>button{animation:rahyFadeUp .45s both}
+.orderSuccess>small{animation-delay:.18s}.orderSuccess>h2{animation-delay:.25s}.orderSuccess>p{animation-delay:.32s}.orderSuccess>button{animation-delay:.4s}
+
+@media(prefers-reduced-motion:reduce){
+  html.motion-ready .revealOnScroll{opacity:1!important;transform:none!important}
+  .hero *,html.motion-ready .revealOnScroll,.promise>div,.cart.show,.cart.show .items article,.modal,.productModal .detail,.guideModal .guideBox,.paymentModal .checkout,.productModal .data>*,.orderSuccess>*{animation:none!important;transition:none!important}
+  .heroCampaign>img{transform:none!important;transition:none!important}
+}
