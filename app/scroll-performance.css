@@ -166,6 +166,47 @@ footer {
   .maleShoe img {
     animation: none !important;
   }
+
+  /* Larger model/color previews inside the mobile product detail. */
+  .productModal .colorRail {
+    grid-template-columns: 36px minmax(0, 1fr) 36px !important;
+    gap: 5px !important;
+  }
+
+  .productModal .modelColors {
+    gap: 10px !important;
+    padding: 5px 2px 12px !important;
+    scroll-snap-type: x mandatory;
+  }
+
+  .productModal .modelColors button {
+    flex: 0 0 106px !important;
+    display: grid !important;
+    grid-template-rows: 92px auto !important;
+    width: 106px !important;
+    min-width: 106px !important;
+    height: 124px !important;
+    padding: 5px !important;
+    scroll-snap-align: start;
+  }
+
+  .productModal .modelColors button img {
+    width: 100% !important;
+    height: 92px !important;
+    padding: 2px !important;
+    object-fit: contain !important;
+  }
+
+  .productModal .modelColors button small {
+    max-width: 94px !important;
+    font-size: 9px !important;
+    line-height: 1.2;
+  }
+
+  .productModal .colorNav {
+    width: 36px !important;
+    height: 56px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
