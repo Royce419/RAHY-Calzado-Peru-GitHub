@@ -14,41 +14,6 @@ type P = {
   d: string;
 };
 type C = P & { q: number; s: number; co: string; cn: string };
-const MAX_PROOF_UPLOAD_BYTES = 3_800_000;
-
-async function prepareProofUpload(file: File) {
-  if (file.size <= MAX_PROOF_UPLOAD_BYTES && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) return file;
-
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const element = document.createElement("img");
-      element.onload = () => resolve(element);
-      element.onerror = () => reject(new Error("El iPhone no pudo procesar esta foto. Elige JPG, PNG o WEBP."));
-      element.src = objectUrl;
-    });
-    const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("No se pudo preparar la foto del comprobante.");
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-    let quality = 0.86;
-    let blob: Blob | null = null;
-    do {
-      blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
-      quality -= 0.1;
-    } while (blob && blob.size > MAX_PROOF_UPLOAD_BYTES && quality >= 0.46);
-    if (!blob || blob.size > MAX_PROOF_UPLOAD_BYTES)
-      throw new Error("La foto es demasiado pesada. Toma otra foto con menor resolución.");
-    const baseName = file.name.replace(/\.[^.]+$/, "") || "comprobante-yape";
-    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 const baseProducts: P[] = [
   {
@@ -4046,30 +4011,18 @@ export default function Home() {
               );
               body.set("total", total.toFixed(2));
               try {
-                const selectedProof = body.get("yapeProof");
-                if (!(selectedProof instanceof File) || !selectedProof.size)
-                  throw new Error("Selecciona la foto del comprobante de Yape.");
-                body.set("yapeProof", await prepareProofUpload(selectedProof));
-                const ordersUrl = new URL("/api/orders", window.location.origin).toString();
-                const response = await fetch(ordersUrl, {
+                const response = await fetch("/api/orders", {
                     method: "POST",
                     body,
-                  });
-                const responseText = await response.text();
-                let result: {
+                  }),
+                  result = (await response.json()) as {
                     orderCode?: string;
                     error?: string;
-                  } = {};
-                try { result = JSON.parse(responseText) as typeof result; } catch { /* Preserve the raw server response below. */ }
-                if (!response.ok) {
-                  console.error("Order request failed", {
-                    url: ordersUrl,
-                    status: response.status,
-                    statusText: response.statusText,
-                    response: responseText,
-                  });
-                  throw new Error(result.error || `Error HTTP ${response.status}: ${responseText || response.statusText}`);
-                }
+                  };
+                if (!response.ok)
+                  throw new Error(
+                    result.error || "No se pudo guardar el pedido",
+                  );
                 setOrderSuccess(result.orderCode || "Pedido registrado");
                 setCart([]);
                 setOpen(false);
@@ -4240,7 +4193,7 @@ export default function Home() {
                         <div className="uploadPlaceholder">
                           <b>↑</b>
                           <strong>Sube la foto del Yape</strong>
-                          <small>JPG, PNG o WEBP · se optimiza antes de enviar</small>
+                          <small>JPG, PNG o WEBP · máximo 5 MB</small>
                         </div>
                       )}
                       <input

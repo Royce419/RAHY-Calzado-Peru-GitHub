@@ -42,7 +42,7 @@ export async function DELETE(request: Request) {
   if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
 
   if (rows[0].proof_key) {
-    await del(rows[0].proof_key).catch((cause) => {
+    await del(rows[0].proof_key, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch((cause) => {
       console.error("Unable to delete order proof", cause);
     });
   }
