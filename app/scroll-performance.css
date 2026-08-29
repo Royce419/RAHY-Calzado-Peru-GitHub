@@ -30,17 +30,23 @@ main {
 
 /* Promo and navigation travel together while the page scrolls. */
 main > .promo {
-  position: sticky !important;
-  inset: auto !important;
+  position: fixed !important;
+  inset: 0 0 auto !important;
   top: 0 !important;
+  width: 100%;
   z-index: 100;
 }
 
 main > .promo + header {
-  position: sticky !important;
-  inset: auto !important;
+  position: fixed !important;
+  inset: 38px 0 auto !important;
   top: 38px !important;
+  width: 100%;
   z-index: 99;
+}
+
+main:has(> .promo) {
+  padding-top: 124px !important;
 }
 
 /* Alpha drop-shadows on large images are expensive while scrolling. */
@@ -84,7 +90,12 @@ footer {
 
 @media (max-width: 700px) {
   main > .promo + header {
+    inset: calc(38px + env(safe-area-inset-top)) 0 auto !important;
     top: calc(38px + env(safe-area-inset-top)) !important;
+  }
+
+  main:has(> .promo) {
+    padding-top: calc(139px + env(safe-area-inset-top)) !important;
   }
 
   main * {
