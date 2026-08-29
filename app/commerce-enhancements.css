@@ -59,3 +59,22 @@ html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
   .hero *,html.motion-ready .revealOnScroll,.promise>div,.cart.show,.cart.show .items article,.modal,.productModal .detail,.guideModal .guideBox,.paymentModal .checkout,.productModal .data>*,.orderSuccess>*{animation:none!important;transition:none!important}
   .heroCampaign>img{transform:none!important;transition:none!important}
 }
+
+/* Mobile motion: visible, shorter and safe for tall touch layouts. */
+@media(max-width:700px){
+  html.motion-ready .revealOnScroll{transform:translate3d(0,18px,0);transition-duration:.48s}
+  .hero>div:first-child>small{animation-duration:.38s}
+  .hero h1{animation-duration:.52s;animation-delay:.08s}
+  .hero>div:first-child>p{animation-duration:.45s;animation-delay:.16s}
+  .hero>div:first-child>button{animation-duration:.42s;animation-delay:.24s}
+  .heroCampaign{animation:rahyBackdropIn .65s .05s both}
+  .heroCampaign>img{transition-duration:1.4s}
+  .hero:hover .heroCampaign>img{transform:none}
+  .grid article:hover{transform:none;box-shadow:none}
+  .grid article:active{transform:scale(.985);transition-duration:.12s}
+  .categoryArea .chips button:active{transform:scale(.97)!important}
+  .productModal .detail,.guideModal .guideBox,.paymentModal .checkout{animation-duration:.32s}
+  .productModal .data>*{animation-duration:.32s}
+  .cart.show{animation-duration:.3s}
+  .promise.isVisible>div{animation-duration:.4s}
+}

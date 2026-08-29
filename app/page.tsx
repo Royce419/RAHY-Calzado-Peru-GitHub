@@ -3057,10 +3057,29 @@ export default function Home() {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -45px" },
+      { threshold: 0.01, rootMargin: "0px 0px -24px" },
     );
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    elements.forEach((element) => {
+      const rect = element.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        element.classList.add("isVisible");
+      } else {
+        observer.observe(element);
+      }
+    });
+    const safetyTimer = window.setTimeout(() => {
+      document
+        .querySelectorAll<HTMLElement>(".revealOnScroll:not(.isVisible)")
+        .forEach((element) => {
+          const rect = element.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 1.25)
+            element.classList.add("isVisible");
+        });
+    }, 1200);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(safetyTimer);
+    };
   }, [g, cat, isSearching, list.length]);
   const variants = sel ? variantsFor(sel) : [];
   const bestSellers = useMemo(
@@ -3283,7 +3302,7 @@ export default function Home() {
           </div>
         </div>
         {(hasCatalogSelection || isSearching) && (
-          <section className="productResults revealOnScroll" id="productos">
+          <section className="productResults" id="productos">
             <div className="resultsHead">
               <div>
                 <small>{cat === "Originales CAT" ? "COLECCIÓN APARTE" : `${cat} · ${g}`}</small>
