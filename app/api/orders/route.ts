@@ -78,7 +78,7 @@ export async function POST(request: Request) {
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
 
    const blob = await put(proofKey, proof, { 
-  access: "private",
+  access: "public",
   addRandomSuffix: false,
   token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
 });
