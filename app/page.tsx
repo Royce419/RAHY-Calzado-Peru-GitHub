@@ -2975,6 +2975,23 @@ export default function Home() {
     if (!cartLoaded) return;
     window.localStorage.setItem("rahy-cart", JSON.stringify(cart));
   }, [cart, cartLoaded]);
+  useEffect(() => {
+    const hasDialog = Boolean(sel || guide || check);
+    if (!hasDialog) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (guide) setGuide(false);
+      else if (check) setCheck(false);
+      else setSel(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [sel, guide, check]);
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
   const isSearching = normalizedSearch.length > 0;
   const categories = Array.from(
@@ -3038,6 +3055,7 @@ export default function Home() {
   const total = cart.reduce((a, x) => a + x.p * x.q, 0),
     count = cart.reduce((a, x) => a + x.q, 0);
   function add(p: P) {
+    if (p.p <= 0) return;
     setCart((a) => {
       const i = a.findIndex(
         (x) => x.id === p.id && x.s === size && x.co === color,
@@ -3430,7 +3448,7 @@ export default function Home() {
         <small>© 2026 RAHY Perú · Calzado industrial y sport</small>
       </footer>
       {sel && (
-        <div className="modal productModal" onClick={() => setSel(null)}>
+        <div className="modal productModal" role="dialog" aria-modal="true" aria-labelledby="product-title" onClick={() => setSel(null)}>
           <div className="detail" onClick={(e) => e.stopPropagation()}>
             <button
               className="close detailClose"
@@ -3483,7 +3501,7 @@ export default function Home() {
                 <i>•</i>
                 <span>{sel.c}</span>
               </div>
-              <h2>{modelName(sel)}</h2>
+              <h2 id="product-title">{modelName(sel)}</h2>
               <p className="detailSubtitle">Colección oficial RAHY 2025</p>
               <div className="detailPrices">
                 {sel.p > 0 ? (
@@ -3593,10 +3611,15 @@ export default function Home() {
                   ))}
                 </div>
               </div>
-              <button className="black detailAdd" onClick={() => add(sel)}>
-                <span>AÑADIR A LA BOLSA</span>
-                <b>→</b>
-              </button>
+              {sel.p > 0 ? (
+                <button className="black detailAdd" onClick={() => add(sel)}>
+                  <span>AÑADIR A LA BOLSA</span><b>→</b>
+                </button>
+              ) : (
+                <a className="black detailAdd" href={`https://wa.me/51912512980?text=${encodeURIComponent(`Hola RAHY Perú, deseo consultar el precio y disponibilidad de ${modelName(sel)}.`)}`} target="_blank" rel="noreferrer">
+                  <span>CONSULTAR POR WHATSAPP</span><b>→</b>
+                </a>
+              )}
               <a
                 className="shareProduct"
                 href={`https://wa.me/?text=${encodeURIComponent(`Mira el modelo ${modelName(sel)} de RAHY Perú${sel.p > 0 ? ` a S/ ${sel.p.toFixed(2)}` : ""}: https://rahy-calzado-peru.vercel.app`)}`}
@@ -3637,12 +3660,12 @@ export default function Home() {
         </div>
       )}
       {guide && (
-        <div className="modal guideModal" onClick={() => setGuide(false)}>
+        <div className="modal guideModal" role="dialog" aria-modal="true" aria-labelledby="size-guide-title" onClick={() => setGuide(false)}>
           <div className="guideBox" onClick={(e) => e.stopPropagation()}>
-            <button className="close" onClick={() => setGuide(false)}>
+            <button className="close" aria-label="Cerrar guía de tallas" onClick={() => setGuide(false)}>
               ×
             </button>
-            <h2>Guía de tallas RAHY</h2>
+            <h2 id="size-guide-title">Guía de tallas RAHY</h2>
             <p>
               Mide tu pie desde el talón hasta el dedo más largo y compáralo.
             </p>
@@ -3804,7 +3827,7 @@ export default function Home() {
       </aside>
       {open && <div className="shade" onClick={() => setOpen(false)} />}
       {check && (
-        <div className="modal paymentModal">
+        <div className="modal paymentModal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
           <form
             className="checkout checkoutBeautiful"
             onSubmit={async (e) => {
@@ -3817,6 +3840,7 @@ export default function Home() {
                 "items",
                 JSON.stringify(
                   cart.map((x) => ({
+                    productId: x.id,
                     model: x.n,
                     size: x.s,
                     color: x.cn,
@@ -3898,7 +3922,7 @@ export default function Home() {
               <>
                 <div className="checkoutIntro">
                   <span>COMPRA SEGURA</span>
-                  <h2>Finaliza tu pedido</h2>
+                  <h2 id="checkout-title">Finaliza tu pedido</h2>
                   <p>
                     Completa tus datos y revisa el color, género y modelo antes
                     de confirmar.
@@ -3989,6 +4013,7 @@ export default function Home() {
                       </div>
                       <b>✓</b>
                     </div>
+                    <p className="paymentInstruction">Yapea exactamente <strong>S/ {total.toFixed(2)}</strong> al número <strong>912 512 980</strong> y luego adjunta tu comprobante. Validaremos el pago antes de confirmar el envío.</p>
                     <div className="orderMiniSummary">
                       <span>Resumen del pedido</span>
                       <p>
