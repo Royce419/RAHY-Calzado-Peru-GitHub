@@ -24,4 +24,3 @@ Lee `VERCEL_PASO_A_PASO.md`. La compilación de producción fue validada con `np
 - `DATABASE_URL`: conexión Postgres/Neon.
 - `BLOB_READ_WRITE_TOKEN`: almacenamiento Vercel Blob.
 - `ADMIN_PASSWORD`: contraseña privada del administrador.
-- `GOOGLE_MAPS_API_KEY`: clave de Google Cloud con Places API (New) habilitada para sugerir agencias Shalom según el destino.

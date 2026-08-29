@@ -14,7 +14,6 @@ type P = {
   d: string;
 };
 type C = P & { q: number; s: number; co: string; cn: string };
-type ShalomAgency = { id: string; name: string; address: string; mapsUrl: string };
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 const baseProducts: P[] = [
   {
@@ -2959,13 +2958,7 @@ export default function Home() {
     [checkoutError, setCheckoutError] = useState(""),
     [orderSuccess, setOrderSuccess] = useState(""),
     [addNotice, setAddNotice] = useState(""),
-    [proofPreview, setProofPreview] = useState(""),
-    [shippingDestination, setShippingDestination] = useState(""),
-    [shalomAgency, setShalomAgency] = useState(""),
-    [shalomAgencies, setShalomAgencies] = useState<ShalomAgency[]>([]),
-    [selectedShalom, setSelectedShalom] = useState<ShalomAgency | null>(null),
-    [searchingShalom, setSearchingShalom] = useState(false),
-    [shalomSearchError, setShalomSearchError] = useState("");
+    [proofPreview, setProofPreview] = useState("");
   const [visibleCount, setVisibleCount] = useState(24);
   const catalogSentinelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -2988,37 +2981,6 @@ export default function Home() {
     if (!cartLoaded) return;
     window.localStorage.setItem("rahy-cart", JSON.stringify(cart));
   }, [cart, cartLoaded]);
-  useEffect(() => {
-    const query = shippingDestination.trim();
-    if (!check || query.length < 3) return;
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      setSearchingShalom(true);
-      setShalomSearchError("");
-      try {
-        const response = await fetch(`/api/shalom-agencies?q=${encodeURIComponent(query)}`, { signal: controller.signal });
-        const result = await response.json() as { agencies?: ShalomAgency[]; error?: string };
-        if (!response.ok) throw new Error(result.error || "No se encontraron agencias.");
-        const agencies = result.agencies || [];
-        setShalomAgencies(agencies);
-        if (agencies.length) {
-          setSelectedShalom(agencies[0]);
-          setShalomAgency(`${agencies[0].name} — ${agencies[0].address}`);
-        } else {
-          setSelectedShalom(null);
-          setShalomSearchError("No encontramos una agencia. Puedes escribirla manualmente.");
-        }
-      } catch (cause) {
-        if (cause instanceof DOMException && cause.name === "AbortError") return;
-        setShalomAgencies([]);
-        setSelectedShalom(null);
-        setShalomSearchError(cause instanceof Error ? cause.message : "No se pudo buscar la agencia.");
-      } finally {
-        if (!controller.signal.aborted) setSearchingShalom(false);
-      }
-    }, 550);
-    return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [check, shippingDestination]);
   useEffect(() => {
     const hasDialog = Boolean(sel || guide || check || open);
     if (!hasDialog) return;
@@ -4065,10 +4027,6 @@ export default function Home() {
                 setCart([]);
                 setOpen(false);
                 form.reset();
-                setShippingDestination("");
-                setShalomAgency("");
-                setShalomAgencies([]);
-                setSelectedShalom(null);
                 if (proofPreview) URL.revokeObjectURL(proofPreview);
                 setProofPreview("");
               } catch (error) {
@@ -4185,39 +4143,13 @@ export default function Home() {
                           placeholder="Ejemplo: 912 512 980"
                         />
                       </label>
-                      <label className="destinationField">
-                        Destino del envío
+                      <label>
+                        Agencia Shalom
                         <input
-                          value={shippingDestination}
-                          onChange={(event) => {
-                            const value = event.target.value;
-                            setShippingDestination(value);
-                            if (value.trim().length < 3) {
-                              setShalomAgencies([]);
-                              setShalomSearchError("");
-                              setSelectedShalom(null);
-                            }
-                          }}
-                          autoComplete="address-level2"
-                          placeholder="Departamento, provincia o distrito"
+                          required
+                          name="shalomAgency"
+                          placeholder="Agencia y distrito"
                         />
-                        <small>Ejemplo: Trujillo, La Libertad</small>
-                      </label>
-                      <label className="shalomAgencyField">
-                        Agencia Shalom recomendada
-                        <input required name="shalomAgency" value={shalomAgency} onChange={(event) => { setShalomAgency(event.target.value); setSelectedShalom(null); }} placeholder={searchingShalom ? "Buscando agencias cercanas..." : "Dirección de la agencia Shalom"} />
-                        {searchingShalom && <small className="agencyStatus">Consultando Google Maps…</small>}
-                        {shalomSearchError && <small className="agencyError">{shalomSearchError}</small>}
-                        {!!shalomAgencies.length && (
-                          <span className="agencyOptions" role="listbox" aria-label="Agencias Shalom encontradas">
-                            {shalomAgencies.map((agency) => (
-                              <button type="button" role="option" aria-selected={selectedShalom?.id === agency.id} className={selectedShalom?.id === agency.id ? "selected" : ""} key={agency.id} onClick={() => { setSelectedShalom(agency); setShalomAgency(`${agency.name} — ${agency.address}`); }}>
-                                <b>{agency.name}</b><small>{agency.address}</small>
-                              </button>
-                            ))}
-                          </span>
-                        )}
-                        {selectedShalom?.mapsUrl && <a className="agencyMapsLink" href={selectedShalom.mapsUrl} target="_blank" rel="noreferrer">Ver agencia en Google Maps ↗</a>}
                       </label>
                     </div>
                   </section>
