@@ -62,10 +62,12 @@ html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
 
 /* Mobile motion: visible, shorter and safe for tall touch layouts. */
 @media(max-width:700px){
+  html{scroll-behavior:auto!important}
   html,body{min-height:100%;overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}
-  main{touch-action:pan-y pinch-zoom}
-  header nav,.categoryArea,.categoryArea .chips,.categoryArea .chips button{touch-action:pan-x pan-y pinch-zoom!important}
-  .bestSellers{touch-action:pan-y pinch-zoom}
+  body,main{touch-action:auto}
+  .hero,.catalog,.promise,footer{touch-action:pan-y pinch-zoom}
+  header nav{touch-action:pan-x!important}
+  .categoryArea,.categoryArea .chips,.categoryArea .chips button,.bestSellers{touch-action:pan-y!important}
   .modelColors,.modelColors button{touch-action:pan-x pan-y!important}
   .cart .items,.productModal .detail,.guideBox,.checkoutBeautiful{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
   html.motion-ready .revealOnScroll{transform:translate3d(0,18px,0);transition-duration:.48s}
@@ -77,10 +79,31 @@ html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
   .heroCampaign>img{transition-duration:1.4s}
   .hero:hover .heroCampaign>img{transform:none}
   .grid article:hover{transform:none;box-shadow:none}
-  .grid article:active{transform:scale(.985);transition-duration:.12s}
+  .grid article{content-visibility:auto;contain-intrinsic-size:520px;animation:none!important;transition:none!important}
+  .grid article:active{transform:none}
+  .photo img,.maleShoe img{transition:none!important}
   .categoryArea .chips button:active{transform:scale(.97)!important}
-  .productModal .detail,.guideModal .guideBox,.paymentModal .checkout{animation-duration:.32s}
+  .modal,.productModal{backdrop-filter:none!important}
+  .productModal .detail,.guideModal .guideBox,.paymentModal .checkout{animation-duration:.24s}
   .productModal .data>*{animation-duration:.32s}
   .cart.show{animation-duration:.3s}
   .promise.isVisible>div{animation-duration:.4s}
+
+  /* Keep labels readable and contained on narrow Android/iPhone screens. */
+  .categoryArea .chips{grid-template-columns:1fr!important;width:100%;gap:10px}
+  .categoryArea .chips button{grid-template-columns:38px minmax(0,1fr) 20px!important;width:100%;min-width:0;height:auto;min-height:74px;padding:12px!important}
+  .chipText{min-width:0;overflow:hidden}
+  .chipText b,.chipText small{max-width:100%;white-space:normal!important;overflow-wrap:anywhere;line-height:1.25}
+  .chipText b{font-size:14px}.chipText small{font-size:10px}
+  .categoryLabel{align-items:flex-start}
+  .categoryLabel>p{min-width:0;max-width:58%;line-height:1.35;overflow-wrap:anywhere}
+  .catalogTitle h2,.resultsHead h2,.bestSellerData h3,.maleProductCard h3,.info h3{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+  .maleCardHead{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .maleCardHead span,.maleCardHead small{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .maleFeatures p{overflow-wrap:anywhere;line-height:1.45}
+  .bestSellerBuy{align-items:flex-start;flex-direction:column}
+  .bestSellerBuy button{width:100%;min-height:46px;white-space:normal;line-height:1.25}
+  .detailAdd,.shareProduct,.checkoutSubmit,.keepShopping{white-space:normal!important;line-height:1.3;text-align:center}
+  .cartProductInfo,.cartProductPrice{min-width:0}
+  .cartProductInfo b,.cartProductInfo small,.cartProductPrice strong{overflow-wrap:anywhere}
 }
