@@ -2979,7 +2979,9 @@ export default function Home() {
     const hasDialog = Boolean(sel || guide || check);
     if (!hasDialog) return;
     const previousOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (guide) setGuide(false);
@@ -2989,6 +2991,7 @@ export default function Home() {
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [sel, guide, check]);

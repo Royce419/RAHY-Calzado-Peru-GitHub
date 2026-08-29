@@ -109,6 +109,19 @@ html.motion-ready .revealOnScroll.isVisible{opacity:1;transform:none}
   .cartProductInfo b,.cartProductInfo small,.cartProductPrice strong{overflow-wrap:anywhere}
 }
 
+/* Final mobile scroll guard: one native vertical scroller, no gesture traps. */
+@media(max-width:700px){
+  html{height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;overscroll-behavior:auto!important}
+  body{height:auto;min-height:100%;overflow-x:clip;overflow-y:visible;overscroll-behavior:auto!important}
+  main{height:auto;min-height:100%;overflow:visible;touch-action:auto!important}
+  main *{touch-action:auto!important}
+  .hero,.catalog,.bestSellers,.categoryArea,.categoryArea .chips,.categoryArea .chips button,.promise,footer{touch-action:pan-y!important}
+  header nav,.modelColors{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y!important}
+  header nav button,.modelColors button{touch-action:pan-x pan-y!important}
+  .bestSellers{overscroll-behavior:auto}
+  .cart .items,.productModal .detail,.guideBox,.checkoutBeautiful{overflow-y:auto;overscroll-behavior:auto!important;-webkit-overflow-scrolling:touch}
+}
+
 @media(max-width:700px){
   main:has(> .promo){padding-top:0!important}
   main>.promo{position:relative!important;inset:auto!important;padding-top:env(safe-area-inset-top)}
