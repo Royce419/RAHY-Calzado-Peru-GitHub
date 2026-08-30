@@ -448,7 +448,7 @@ const baseProducts: P[] = [
   },
   {
     id: 176,
-    n: "Intruder Botín",
+    n: "BOTIN INTRUDER",
     b: "RAHY SPORT",
     g: "Hombre",
     c: "Sport",
@@ -2643,7 +2643,7 @@ const sportPalette: Record<string, string[]> = {
     "#875737",
   ],
   "Tim TBR": ["#be8534", "#3f3c37", "#6f5134", "#7c4829", "#303030", "#d0b79c"],
-  "Intruder Botín": ["#f4f0df", "#f0c719", "#242424", "#776446", "#17489f", "#292929"],
+  "BOTIN INTRUDER": ["#f4f0df", "#f0c719", "#242424", "#776446", "#17489f", "#292929"],
   "Intruder Dama I": [
     "#bc7375",
     "#f2744d",
@@ -2691,7 +2691,7 @@ const sportPalette: Record<string, string[]> = {
   "Cross Dama II": ["#cb8480", "#95847c", "#b69e8a"],
 };
 const sportColorNames: Record<string, string[]> = {
-  "Intruder Botín": [
+  "BOTIN INTRUDER": [
     "Blanco y amarillo",
     "Amarillo y negro",
     "Negro y gris",
