@@ -3331,7 +3331,41 @@ export default function Home() {
           <p>INDUSTRIAL · SPORT · ORIGINAL</p>
         </div>
       </section>
+      <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
+        {[
+          ["01", "ENVÍOS NACIONALES", "Coordinamos entregas a todo el Perú."],
+          ["02", "CAMBIOS DE TALLA", "Te ayudamos a encontrar el ajuste correcto."],
+          ["03", "PAGO COORDINADO", "Validación del comprobante antes del envío."],
+          ["04", "ATENCIÓN DIRECTA", "Acompañamiento por WhatsApp durante tu compra."],
+        ].map(([number, title, description]) => (
+          <div key={number}>
+            <span>{number}</span>
+            <p><b>{title}</b><small>{description}</small></p>
+          </div>
+        ))}
+      </section>
       <BestSellers products={bestSellers} onOpen={showProduct} />
+      <section className="workFinder revealOnScroll" id="elige-tu-calzado">
+        <div className="workFinderIntro">
+          <small>TE AYUDAMOS A ELEGIR</small>
+          <h2>¿PARA QUÉ TRABAJO NECESITAS TU CALZADO?</h2>
+          <p>Encuentra una colección según el uso. Antes de comprar, revisa la ficha del modelo y confirma cualquier requisito técnico específico con nuestro equipo.</p>
+        </div>
+        <div className="workFinderGrid">
+          {[
+            ["⚡", "Electricidad", "Protección para labores eléctricas", "Dieléctricos"],
+            ["◆", "Construcción", "Resistencia para jornadas de obra", "Construcción"],
+            ["✦", "Soldadura", "Cobertura para trabajos de soldadura", "Soldadores"],
+            ["▲", "Uso industrial", "Modelos versátiles para trabajo exigente", "Industriales"],
+          ].map(([icon, title, description, category]) => (
+            <button key={title} type="button" onClick={() => chooseCollection("Hombre", category)}>
+              <i>{icon}</i>
+              <span><b>{title}</b><small>{description}</small></span>
+              <strong>VER MODELOS →</strong>
+            </button>
+          ))}
+        </div>
+      </section>
       <section className="catalog" id="catalogo">
         <div className="catalogIntro revealOnScroll">
           <div className="catalogTitle">
@@ -3577,6 +3611,42 @@ export default function Home() {
           </div>
         ))}
       </section>
+      <section className="businessQuote revealOnScroll" id="cotizacion-empresas">
+        <div>
+          <small>VENTAS CORPORATIVAS</small>
+          <h2>¿NECESITAS CALZADO PARA TU EQUIPO?</h2>
+          <p>Solicita atención para compras por volumen. Indícanos empresa, cantidad aproximada, tallas y tipo de trabajo para orientarte mejor.</p>
+        </div>
+        <a href={`https://wa.me/51912512980?text=${encodeURIComponent("Hola RAHY Perú, deseo solicitar una cotización empresarial. Empresa: ____. RUC: ____. Cantidad aproximada: ____. Tipo de trabajo: ____. Tallas: ____.")}`} target="_blank" rel="noreferrer">
+          SOLICITAR COTIZACIÓN <b>→</b>
+        </a>
+      </section>
+      <section className="helpCenter revealOnScroll" id="ayuda">
+        <div className="helpHeading">
+          <small>COMPRA CON CONFIANZA</small>
+          <h2>PREGUNTAS FRECUENTES</h2>
+          <p>Lo esencial antes de confirmar tu pedido.</p>
+        </div>
+        <div className="faqList">
+          {[
+            ["¿Cómo elijo mi talla?", "Abre cualquier modelo y consulta la guía de tallas. Mide el pie desde el talón hasta el dedo más largo. La disponibilidad depende de cada modelo."],
+            ["¿Realizan envíos a todo el Perú?", "Sí. Coordinamos destino, costo y plazo de entrega contigo antes de despachar el pedido."],
+            ["¿Cómo se confirma mi compra?", "Registra el pedido, adjunta el comprobante solicitado y espera nuestra validación por WhatsApp antes del envío."],
+            ["¿Puedo solicitar un cambio de talla?", "Contáctanos apenas recibas el producto. Revisaremos el estado del calzado y coordinaremos el cambio según disponibilidad; los costos de traslado se informan antes de proceder."],
+            ["¿Emiten comprobante de pago?", "Sí. Indica durante la coordinación si necesitas boleta o factura y proporciona los datos correspondientes."],
+          ].map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}<span>+</span></summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+        <div className="storePolicies" id="politicas">
+          <article id="como-comprar"><b>Cómo comprar</b><p>Elige modelo, color y talla; añádelo a tu bolsa, completa tus datos y registra el pago. Confirmaremos el pedido por WhatsApp.</p></article>
+          <article id="metodos-de-pago"><b>Métodos de pago</b><p>Actualmente coordinamos el pago mediante Yape y validamos el comprobante antes de confirmar el despacho.</p></article>
+          <article id="cambios"><b>Cambios</b><p>Solicita el cambio sin señales de uso y conservando el producto en buen estado. Está sujeto a evaluación y disponibilidad.</p></article>
+        </div>
+      </section>
       <a
         className="whatsappFloat"
         href="https://wa.me/51912512980?text=Hola%20RAHY%20Per%C3%BA%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20calzados."
@@ -3617,9 +3687,10 @@ export default function Home() {
         </div>
         <div>
           <h4>AYUDA</h4>
-          <p>Cómo comprar</p>
-          <p>Métodos de pago</p>
-          <p>Cambios y devoluciones</p>
+          <a href="#como-comprar">Cómo comprar</a>
+          <a href="#metodos-de-pago">Métodos de pago</a>
+          <a href="#cambios">Cambios y devoluciones</a>
+          <a href="#ayuda">Preguntas frecuentes</a>
         </div>
         <div>
           <h4>SÍGUENOS</h4>
