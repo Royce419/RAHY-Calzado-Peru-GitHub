@@ -2991,6 +2991,57 @@ export default function Home() {
     [proofPreview, setProofPreview] = useState("");
   const [visibleCount, setVisibleCount] = useState(24);
   const catalogSentinelRef = useRef<HTMLDivElement>(null);
+  const updateStoreUrl = (
+    next: { gender?: string | null; category?: string | null; product?: number | null },
+    mode: "push" | "replace" = "push",
+  ) => {
+    const url = new URL(window.location.href);
+    const setParam = (key: string, value: string | number | null | undefined) => {
+      if (value === null || value === undefined || value === "Todos") url.searchParams.delete(key);
+      else url.searchParams.set(key, String(value));
+    };
+    if ("gender" in next) setParam("genero", next.gender);
+    if ("category" in next) setParam("categoria", next.category);
+    if ("product" in next) setParam("producto", next.product);
+    url.hash = "";
+    window.history[mode === "replace" ? "replaceState" : "pushState"]({}, "", `${url.pathname}${url.search}`);
+  };
+  const applyStoreUrl = () => {
+    const params = new URLSearchParams(window.location.search);
+    const productId = Number(params.get("producto"));
+    const linkedProduct = productId ? ps.find((product) => product.id === productId) : null;
+    const linkedGender = params.get("genero");
+    const linkedCategory = params.get("categoria");
+    if (linkedProduct) {
+      setG(linkedProduct.c === "Originales CAT" ? "CAT" : linkedProduct.g);
+      setCat(linkedProduct.c);
+      setHasCatalogSelection(true);
+      setSel(linkedProduct);
+      setSize(linkedProduct.g === "Dama" ? 35 : 38);
+      setColor(productColor(linkedProduct));
+      return;
+    }
+    setSel(null);
+    if (linkedCategory) {
+      setG(linkedCategory === "Originales CAT" ? "CAT" : linkedGender === "Dama" ? "Dama" : "Hombre");
+      setCat(linkedCategory);
+      setHasCatalogSelection(true);
+    } else if (linkedGender === "Hombre" || linkedGender === "Dama") {
+      setG(linkedGender);
+      setCat("Todos");
+      setHasCatalogSelection(false);
+    } else {
+      setG("Todos");
+      setCat("Todos");
+      setHasCatalogSelection(false);
+    }
+  };
+  useEffect(() => {
+    const restoreFromAddress = () => applyStoreUrl();
+    queueMicrotask(restoreFromAddress);
+    window.addEventListener("popstate", restoreFromAddress);
+    return () => window.removeEventListener("popstate", restoreFromAddress);
+  }, []);
   useEffect(() => {
     let restored: C[] = [];
     try {
@@ -3018,7 +3069,7 @@ export default function Home() {
       if (event.key !== "Escape") return;
       if (guide) setGuide(false);
       else if (check) setCheck(false);
-      else if (sel) setSel(null);
+      else if (sel) closeProduct();
       else setOpen(false);
     };
     window.addEventListener("keydown", closeOnEscape);
@@ -3197,6 +3248,7 @@ export default function Home() {
         : a.map((x, j) => (j === i ? { ...x, q: x.q + 1 } : x));
     });
     setSel(null);
+    updateStoreUrl({ product: null }, "replace");
     setAddNotice(`${modelName(p)} fue añadido a tu bolsa`);
     window.setTimeout(() => setAddNotice(""), 3200);
   }
@@ -3204,12 +3256,26 @@ export default function Home() {
     setSel(p);
     setSize(p.g === "Dama" ? 35 : 38);
     setColor(productColor(p));
+    updateStoreUrl({
+      gender: p.c === "Originales CAT" ? null : p.g,
+      category: p.c,
+      product: p.id,
+    });
+  }
+  function closeProduct() {
+    setSel(null);
+    updateStoreUrl({ product: null });
   }
   function chooseCollection(gender: string, category: string) {
     setVisibleCount(24);
     setG(gender);
     setCat(category);
     setHasCatalogSelection(true);
+    updateStoreUrl({
+      gender: gender === "CAT" ? null : gender,
+      category,
+      product: null,
+    });
     window.setTimeout(
       () => document.querySelector("#productos")?.scrollIntoView({ behavior: "smooth" }),
       0,
@@ -3220,6 +3286,7 @@ export default function Home() {
     setG(gender);
     setCat("Todos");
     setHasCatalogSelection(false);
+    updateStoreUrl({ gender, category: null, product: null });
     document.querySelector("#catalogo")?.scrollIntoView({ behavior: "smooth" });
   }
   function goHome() {
@@ -3228,6 +3295,7 @@ export default function Home() {
     setCat("Todos");
     setHasCatalogSelection(false);
     setSearch("");
+    updateStoreUrl({ gender: null, category: null, product: null });
   }
   function openCategory(category: string) {
     if (category === "Originales CAT") {
@@ -3246,7 +3314,7 @@ export default function Home() {
           className="logo"
           href="#inicio"
           aria-label="Ir al inicio"
-          onClick={goHome}
+          onClick={(event) => { event.preventDefault(); goHome(); }}
         >
           RAHY<small>PERÚ</small>
         </a>
@@ -3254,7 +3322,7 @@ export default function Home() {
           <a
             className={`homeNav ${g === "Todos" ? "active" : ""}`}
             href="#inicio"
-            onClick={goHome}
+            onClick={(event) => { event.preventDefault(); goHome(); }}
           >
             INICIO
           </a>
@@ -3674,7 +3742,7 @@ export default function Home() {
           className="logo"
           href="#inicio"
           aria-label="Ir al inicio"
-          onClick={goHome}
+          onClick={(event) => { event.preventDefault(); goHome(); }}
         >
           RAHY<small>PERÚ</small>
         </a>
@@ -3702,12 +3770,12 @@ export default function Home() {
         <small>© 2026 RAHY Perú · Calzado industrial y sport</small>
       </footer>
       {sel && (
-        <div className="modal productModal" role="dialog" aria-modal="true" aria-labelledby="product-title" onClick={() => setSel(null)}>
+        <div className="modal productModal" role="dialog" aria-modal="true" aria-labelledby="product-title" onClick={closeProduct}>
           <div className="detail" onClick={(e) => e.stopPropagation()}>
             <button
               className="close detailClose"
               aria-label="Cerrar detalle"
-              onClick={() => setSel(null)}
+              onClick={closeProduct}
             >
               ×
             </button>
@@ -3810,6 +3878,7 @@ export default function Home() {
                           onClick={() => {
                             setSel(v);
                             setColor(tone.hex);
+                            updateStoreUrl({ product: v.id }, "replace");
                           }}
                           title={`${modelName(v)} · ${tone.name}`}
                           aria-label={`Ver ${modelName(v)} color ${tone.name}`}
@@ -3879,7 +3948,7 @@ export default function Home() {
               )}
               <a
                 className="shareProduct"
-                href={`https://wa.me/?text=${encodeURIComponent(`Mira el modelo ${modelName(sel)} de RAHY Perú${sel.p > 0 ? ` a S/ ${sel.p.toFixed(2)}` : ""}: https://rahy-calzado-peru.vercel.app`)}`}
+                href={`https://wa.me/?text=${encodeURIComponent(`Mira el modelo ${modelName(sel)} de RAHY Perú${sel.p > 0 ? ` a S/ ${sel.p.toFixed(2)}` : ""}: https://rahy-calzado-peru.vercel.app/?producto=${sel.id}`)}`}
                 target="_blank"
                 rel="noreferrer"
               >
