@@ -2545,6 +2545,22 @@ const ps: P[] = [
 const cleanModelName = (p: P) =>
   p.n.replace(/\s+(I|II|III|IV|V|VI)$/, "").trim();
 const modelName = (p: P) => (p.c === "Sport" ? p.n : cleanModelName(p));
+const damaCodes: Record<string, string> = {
+  "Flex Dama": "405",
+  "Cross Dama I": "CROSS D",
+  "Cross Dama II": "AJÁ D",
+  "Strong Dama": "154 D",
+  "Chelse Boost Dama": "050D",
+  "RBT Dama": "326D",
+  "Budu Dama": "770D",
+  "Winni Dama": "450D",
+  "Chelse Boost CAT Dama": "084D",
+  "Wolfi Trekking Dama": "ATUK D",
+};
+const productCode = (p: P) =>
+  p.g === "Dama" && p.n.startsWith("Intruder Dama") ? "255 D" : damaCodes[modelName(p)] || "";
+const normalizedTerm = (value: string) =>
+  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLocaleLowerCase("es-PE");
 const modelKey = (p: P) => p.g + "|" + p.c + "|" + modelName(p);
 const variantsByModel = new Map<string, P[]>();
 ps.forEach((p) => {
@@ -3078,6 +3094,7 @@ export default function Home() {
     };
   }, [sel, guide, check, open]);
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
+  const normalizedCodeSearch = normalizedTerm(search);
   const isSearching = normalizedSearch.length > 0;
   const locatedProduct = useMemo(() => {
     if (normalizedSearch.length < 3) return null;
@@ -3087,7 +3104,7 @@ export default function Home() {
     return (
       uniqueModels.find(
         (product) =>
-          modelName(product).toLocaleLowerCase("es-PE") === normalizedSearch,
+          modelName(product).toLocaleLowerCase("es-PE") === normalizedSearch || normalizedTerm(productCode(product)) === normalizedCodeSearch,
       ) ||
       uniqueModels.find((product) =>
         modelName(product)
@@ -3099,7 +3116,7 @@ export default function Home() {
       ) ||
       null
     );
-  }, [normalizedSearch]);
+  }, [normalizedSearch, normalizedCodeSearch]);
   const categories = Array.from(
     new Set(
       ps
@@ -3118,14 +3135,14 @@ export default function Home() {
           !normalizedSearch ||
           [x.n, x.b, x.g, x.c, x.d].some((value) =>
             value.toLocaleLowerCase("es-PE").includes(normalizedSearch),
-          );
+          ) || normalizedTerm(productCode(x)).includes(normalizedCodeSearch);
         const matchesSelection =
           cat === "Originales CAT"
             ? x.c === "Originales CAT"
             : belongsToGender(x, g) && (cat === "Todos" || x.c === cat);
         return matchesSearch && (isSearching || matchesSelection);
       }),
-    [g, cat, normalizedSearch, isSearching],
+    [g, cat, normalizedSearch, normalizedCodeSearch, isSearching],
   );
   const catalogList = useMemo(
     () =>
@@ -3580,6 +3597,7 @@ export default function Home() {
                   <small>{p.c}</small>
                 </div>
                 <h3>{modelName(p)}</h3>
+                {productCode(p) && <span className="productCode">CÓDIGO {productCode(p)}</span>}
                 <button
                   className="maleCardBody"
                   onClick={() => showProduct(p)}
