@@ -2580,7 +2580,7 @@ const damaCodes: Record<string, string> = {
   "Wolfi Trekking Dama": "ATUK D",
 };
 const productCode = (p: P) =>
-  p.g === "Dama" && p.n.includes("Intruder") ? "255 D" : damaCodes[modelName(p)] || "";
+  p.g === "Dama" && p.n.includes("Intruder") ? (p.n === "Botín Intruder Dama" ? "250 D" : "255 D") : damaCodes[modelName(p)] || "";
 const normalizedTerm = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLocaleLowerCase("es-PE");
 const modelKey = (p: P) => p.g + "|" + p.c + "|" + modelName(p);
