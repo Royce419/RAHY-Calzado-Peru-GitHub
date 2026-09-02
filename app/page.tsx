@@ -3341,7 +3341,7 @@ export default function Home() {
           >
             CAT ORIGINALES
           </button>
-          <a href="/seguimiento-pedido">SEGUIR PEDIDO</a>
+          <a className="trackingNav" href="/seguimiento-pedido"><span aria-hidden="true">⌖</span><b>SEGUIR PEDIDO</b><i aria-hidden="true">→</i></a>
         </nav>
         <div className="tools">
           <input
