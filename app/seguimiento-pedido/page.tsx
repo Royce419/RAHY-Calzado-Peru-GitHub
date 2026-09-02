@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacando" | "Enviado" | "En destino"; pickupCode: string | null };
+type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacando" | "Enviado" | "En destino"; pickupCode: string | null; balanceProofReceived: boolean };
 const steps = ["Empacando", "Enviado", "En destino"] as const;
 
 export default function SeguimientoPedido() {
@@ -11,6 +11,8 @@ export default function SeguimientoPedido() {
   const [orders, setOrders] = useState<TrackedOrder[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState("");
+  const [proofs, setProofs] = useState<Record<string, File | undefined>>({});
 
   async function search(event: FormEvent) {
     event.preventDefault(); setError(""); setOrders([]); setLoading(true);
@@ -21,6 +23,22 @@ export default function SeguimientoPedido() {
       setOrders(result.orders || []);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo consultar el pedido."); }
     finally { setLoading(false); }
+  }
+
+  async function sendProof(order: TrackedOrder) {
+    const proof = proofs[order.id];
+    if (!proof) { setError("Selecciona primero la foto del comprobante de saldo."); return; }
+    setUploading(order.id); setError("");
+    try {
+      const form = new FormData(); form.set("dni", dni); form.set("orderId", order.id); form.set("proof", proof);
+      const response = await fetch("/api/seguimiento/comprobante", { method: "POST", body: form });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "No se pudo subir el comprobante.");
+      setOrders((current) => current.map((item) => item.id === order.id ? { ...item, balanceProofReceived: true } : item));
+      const message = `Hola RAHY, ya pagué el saldo de mi pedido.%0A%0APedido: ${encodeURIComponent(order.id)}%0ADNI: ${encodeURIComponent(dni)}%0ASaldo: S/ ${order.balance.toFixed(2)}%0A%0AEl comprobante ya fue subido en la web. Por favor validar el Yape y brindarme mi código de recojo Shalom.`;
+      window.open(`https://wa.me/51912512980?text=${message}`, "_blank", "noopener,noreferrer");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo subir el comprobante."); }
+    finally { setUploading(""); }
   }
 
   return <main className="trackingPage">
@@ -37,6 +55,10 @@ export default function SeguimientoPedido() {
         <div className="trackingSteps">{steps.map((step, index) => <div className={index <= current ? "active" : ""} key={step}><i>{index < current ? "✓" : index + 1}</i><b>{step}</b></div>)}</div>
         <div className="trackingInfo"><div><small>AGENCIA SHALOM</small><strong>{order.agency}</strong></div><div><small>TOTAL DEL PEDIDO</small><strong>S/ {order.total.toFixed(2)}</strong></div><div className={order.balance > 0 ? "balanceDue" : ""}><small>SALDO PENDIENTE</small><strong>S/ {order.balance.toFixed(2)}</strong></div></div>
         {order.shippingStatus === "En destino" && order.paymentStatus !== "Pago concluido" && <div className="trackingNotice"><b>Tu pedido ya está en destino</b><p>Paga el saldo pendiente y espera la confirmación de RAHY para visualizar tu código de recojo.</p></div>}
+        {order.shippingStatus === "En destino" && order.paymentStatus !== "Pago concluido" && <div className="destinationPayment">
+          <div className="yapeQr"><small>ESCANEA Y PAGA CON YAPE</small><img src="/yape-qr.jpg" alt="QR de Yape de RAHY"/><b>Saldo: S/ {order.balance.toFixed(2)}</b><span>Yape: 912 512 980</span></div>
+          <div className="balanceUpload"><small>ÚLTIMO PASO</small><h3>Envía tu comprobante</h3><p>Sube una foto clara. La guardaremos junto con tu DNI y pedido para validarla.</p><label><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProofs((current) => ({ ...current, [order.id]: event.target.files?.[0] }))}/><span>{proofs[order.id]?.name || "Seleccionar comprobante"}</span></label><button type="button" disabled={uploading === order.id} onClick={() => sendProof(order)}>{uploading === order.id ? "SUBIENDO…" : order.balanceProofReceived ? "REENVIAR Y ABRIR WHATSAPP" : "SUBIR Y ABRIR WHATSAPP"}</button>{order.balanceProofReceived && <em>✓ Comprobante recibido por RAHY</em>}</div>
+        </div>}
         {order.pickupCode && <div className="pickupCode"><small>CÓDIGO DE RECOJO SHALOM</small><strong>{order.pickupCode}</strong><p>Presenta este código y tu DNI en la agencia.</p></div>}
         {order.shippingStatus === "En destino" && order.paymentStatus === "Pago concluido" && !order.pickupCode && <div className="trackingNotice ready"><b>Pago confirmado</b><p>Estamos registrando tu código de recojo. Vuelve a consultar en unos minutos.</p></div>}
       </article>;

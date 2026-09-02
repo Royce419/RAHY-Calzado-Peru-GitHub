@@ -35,6 +35,7 @@ export default async function AdminPedidosPage() {
     shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacando",
     balance: order.balance_cents / 100,
     pickupCode: order.pickup_code,
+    balanceProofReceived: Boolean(order.balance_proof_key),
   })});
   return <main className="adminPage">
     <header className="adminHeader"><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Pedidos y pagos Yape</h1><p>Consulta los registros y descarga el Excel con filtros.</p></div><a href="/api/admin/logout">Cerrar sesión</a></header>

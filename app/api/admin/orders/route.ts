@@ -44,7 +44,7 @@ export async function DELETE(request: Request) {
 
   await ensureOrdersTable();
   const sql = getDb();
-  const rows = await sql`DELETE FROM rahy_orders WHERE id = ${id} RETURNING proof_key` as Pick<OrderRow, "proof_key">[];
+  const rows = await sql`DELETE FROM rahy_orders WHERE id = ${id} RETURNING proof_key, balance_proof_key` as Pick<OrderRow, "proof_key" | "balance_proof_key">[];
   if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
 
   if (rows[0].proof_key) {
@@ -52,5 +52,6 @@ export async function DELETE(request: Request) {
       console.error("Unable to delete order proof", cause);
     });
   }
+  if (rows[0].balance_proof_key) await del(rows[0].balance_proof_key, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
   return Response.json({ ok: true });
 }

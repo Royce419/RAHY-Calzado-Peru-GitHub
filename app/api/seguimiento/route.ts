@@ -21,5 +21,6 @@ export async function POST(request: Request) {
     paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe",
     shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacando",
     pickupCode: order.status === "Pago concluido" && order.pickup_code ? order.pickup_code : null,
+    balanceProofReceived: Boolean(order.balance_proof_key),
   })) });
 }

@@ -5,6 +5,7 @@ export type OrderRow = {
   shalom_agency: string; proof_url: string; proof_key: string; proof_name: string;
   proof_type: string; items_json: string; total_cents: number; status: string; shipping_status: string;
   balance_cents: number; pickup_code: string;
+  balance_proof_url: string; balance_proof_key: string; balance_proof_type: string;
 };
 
 export function getDb() {
@@ -30,6 +31,9 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS shipping_status TEXT NOT NULL DEFAULT 'Pendiente envío'`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_cents INTEGER NOT NULL DEFAULT 0`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS pickup_code TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_proof_url TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_proof_key TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_proof_type TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
     await sql`UPDATE rahy_orders SET shipping_status = 'Empacando' WHERE shipping_status = 'Pendiente envío'`;
