@@ -566,6 +566,17 @@ const baseProducts: P[] = [
     im: "/catalog/sport/page-28.jpg",
     d: "Variantes Cross para dama en tonos rosados y neutros.",
   },
+  {
+    id: 177,
+    n: "Botín Intruder Dama",
+    b: "RAHY SPORT",
+    g: "Dama",
+    c: "Sport",
+    p: 159,
+    r: 0,
+    im: "/catalog/dama-intruder-botin/pink.png",
+    d: "Botín Intruder para dama con suela robusta, diseño urbano y nueve colores disponibles.",
+  },
 ];
 const damaIndustrial: P[] = [
   {
@@ -2483,6 +2494,17 @@ const damaSportVariantImages: Record<number, string[]> = {
   43: damaSportPaths(26, 3),
   44: damaSportPaths(27, 5),
   45: damaSportPaths(28, 3),
+  177: [
+    "/catalog/dama-intruder-botin/pink.png",
+    "/catalog/dama-intruder-botin/brown.png",
+    "/catalog/dama-intruder-botin/white-orange.png",
+    "/catalog/dama-intruder-botin/yellow.png",
+    "/catalog/dama-intruder-botin/black.png",
+    "/catalog/dama-intruder-botin/black-yellow.png",
+    "/catalog/dama-intruder-botin/white-black.png",
+    "/catalog/dama-intruder-botin/olive.png",
+    "/catalog/dama-intruder-botin/white-yellow.png",
+  ],
 };
 const displayBase = baseProducts.map((p) =>
   whiteTechnicalPrimary[p.id]
@@ -2558,7 +2580,7 @@ const damaCodes: Record<string, string> = {
   "Wolfi Trekking Dama": "ATUK D",
 };
 const productCode = (p: P) =>
-  p.g === "Dama" && p.n.startsWith("Intruder Dama") ? "255 D" : damaCodes[modelName(p)] || "";
+  p.g === "Dama" && p.n.includes("Intruder") ? "255 D" : damaCodes[modelName(p)] || "";
 const normalizedTerm = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLocaleLowerCase("es-PE");
 const modelKey = (p: P) => p.g + "|" + p.c + "|" + modelName(p);
@@ -2705,6 +2727,7 @@ const sportPalette: Record<string, string[]> = {
   "Intruder Dama VI": ["#664f3a", "#e4e1de", "#624635"],
   "Cross Dama I": ["#cb8d33", "#262626", "#864d31", "#695950", "#715e47"],
   "Cross Dama II": ["#cb8480", "#95847c", "#b69e8a"],
+  "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
   "BOTIN INTRUDER": [
