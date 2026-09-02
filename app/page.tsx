@@ -3341,6 +3341,7 @@ export default function Home() {
           >
             CAT ORIGINALES
           </button>
+          <a href="/seguimiento-pedido">SEGUIR PEDIDO</a>
         </nav>
         <div className="tools">
           <input
@@ -4339,7 +4340,7 @@ export default function Home() {
                       </div>
                       <b>✓</b>
                     </div>
-                    <p className="paymentInstruction">Yapea exactamente <strong>S/ {total.toFixed(2)}</strong> al número <strong>912 512 980</strong> y luego adjunta tu comprobante. Validaremos el pago antes de confirmar el envío.</p>
+                    <p className="paymentInstruction">Yapea <strong>S/ {Math.min(50, total).toFixed(2)}</strong> al número <strong>912 512 980</strong> para separar tu pedido y luego adjunta tu comprobante. El saldo de <strong>S/ {Math.max(0, total - 50).toFixed(2)}</strong> se paga cuando el pedido llegue a destino.</p>
                     <div className="orderMiniSummary">
                       <span>Resumen del pedido</span>
                       <p>

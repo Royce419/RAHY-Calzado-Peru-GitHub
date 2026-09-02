@@ -4,6 +4,7 @@ export type OrderRow = {
   id: string; created_at: Date | string; full_name: string; dni: string; phone: string;
   shalom_agency: string; proof_url: string; proof_key: string; proof_name: string;
   proof_type: string; items_json: string; total_cents: number; status: string; shipping_status: string;
+  balance_cents: number; pickup_code: string;
 };
 
 export function getDb() {
@@ -23,11 +24,15 @@ export async function ensureOrdersTable() {
       shalom_agency TEXT NOT NULL, proof_url TEXT NOT NULL, proof_key TEXT NOT NULL,
       proof_name TEXT NOT NULL, proof_type TEXT NOT NULL, items_json TEXT NOT NULL,
       total_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Debe',
-      shipping_status TEXT NOT NULL DEFAULT 'Pendiente envío'
+      shipping_status TEXT NOT NULL DEFAULT 'Empacando',
+      balance_cents INTEGER NOT NULL DEFAULT 0, pickup_code TEXT NOT NULL DEFAULT ''
     )`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS shipping_status TEXT NOT NULL DEFAULT 'Pendiente envío'`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_cents INTEGER NOT NULL DEFAULT 0`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS pickup_code TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
+    await sql`UPDATE rahy_orders SET shipping_status = 'Empacando' WHERE shipping_status = 'Pendiente envío'`;
   })();
   try { await ordersTableReady; }
   catch (cause) { ordersTableReady = null; throw cause; }

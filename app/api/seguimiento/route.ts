@@ -1,0 +1,25 @@
+import { ensureOrdersTable, getDb, type OrderRow } from "../../../db";
+
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null) as { dni?: unknown } | null;
+  const dni = typeof body?.dni === "string" ? body.dni.trim() : "";
+  if (!/^\d{8}$/.test(dni)) return Response.json({ error: "Ingresa un DNI válido de 8 números." }, { status: 400 });
+
+  await ensureOrdersTable();
+  const sql = getDb();
+  const rows = await sql`SELECT id, created_at, full_name, shalom_agency, total_cents, status, shipping_status, balance_cents, pickup_code
+    FROM rahy_orders WHERE dni = ${dni} ORDER BY created_at DESC LIMIT 10` as OrderRow[];
+  if (!rows.length) return Response.json({ error: "No encontramos pedidos registrados con ese DNI." }, { status: 404 });
+
+  return Response.json({ orders: rows.map((order) => ({
+    id: order.id,
+    createdAt: new Date(order.created_at).toISOString(),
+    customerName: order.full_name.split(/\s+/).slice(0, 2).join(" "),
+    agency: order.shalom_agency,
+    total: order.total_cents / 100,
+    balance: order.balance_cents / 100,
+    paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe",
+    shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacando",
+    pickupCode: order.status === "Pago concluido" && order.pickup_code ? order.pickup_code : null,
+  })) });
+}
