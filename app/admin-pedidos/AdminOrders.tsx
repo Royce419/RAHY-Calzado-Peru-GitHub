@@ -6,6 +6,7 @@ import type { OrderProduct } from "./page";
 
 export type PaymentStatus = "Debe" | "Pago concluido";
 export type ShippingStatus = "Empacando" | "Enviado" | "En destino";
+export type BalanceStatus = "Pendiente" | "En revisión" | "Confirmado";
 
 export type AdminOrder = {
   id: string; createdAt: string; fullName: string; dni: string; phone: string;
@@ -13,10 +14,12 @@ export type AdminOrder = {
   paymentStatus: PaymentStatus; shippingStatus: ShippingStatus;
   balance: number; pickupCode: string;
   balanceProofReceived: boolean;
+  balanceStatus: BalanceStatus;
 };
 
 const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
 const shippingStatuses: ShippingStatus[] = ["Empacando", "Enviado", "En destino"];
+const balanceStatuses: BalanceStatus[] = ["Pendiente", "En revisión", "Confirmado"];
 const preparedProofs = new Set<string>();
 
 function prepareProof(id: string) {
@@ -44,7 +47,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     return () => window.removeEventListener("keydown", closeWithEscape);
   }, [photoOrder]);
 
-  async function updateStatus(id: string, change: { paymentStatus: PaymentStatus } | { shippingStatus: ShippingStatus }) {
+  async function updateStatus(id: string, change: { paymentStatus: PaymentStatus } | { shippingStatus: ShippingStatus } | { balanceStatus: BalanceStatus }) {
     const previous = orderList.find((order) => order.id === id);
     flushSync(() => {
       setWorking(id);
@@ -94,7 +97,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     <p className="adminCount">Mostrando {visible.length} de {orderList.length} pedidos</p>
     <div className="adminTableWrap"><table className="adminTable">
-      <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape inicial</th><th>Pago</th><th>Envío</th><th>Saldo pendiente</th><th>Comprobante saldo</th><th>Código Shalom</th><th>Acciones</th></tr></thead>
+      <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape inicial</th><th>Adelanto S/ 50</th><th>Envío</th><th>Saldo pendiente</th><th>Comprobante saldo</th><th>Validar saldo</th><th>Código Shalom</th><th>Acciones</th></tr></thead>
       <tbody>{visible.map((order) => <tr key={order.id}>
         <td><strong>{order.id}</strong></td><td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td><td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td>
         <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
@@ -103,6 +106,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Empacando" ? "pending" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><div className="adminInlineEdit"><span>S/</span><input type="number" min="0" step="0.01" defaultValue={order.balance.toFixed(2)} aria-label={`Saldo pendiente de ${order.id}`} onBlur={(event) => updateTracking(order.id, { balance: Number(event.target.value) })}/></div></td>
         <td>{order.balanceProofReceived ? <button type="button" className="viewProofButton balanceProofButton" onClick={() => window.open(`/api/admin/orders/proof?id=${encodeURIComponent(order.id)}&type=balance`, "_blank", "noopener,noreferrer")}>VER PAGO</button> : <span className="proofPending">Aún no enviado</span>}</td>
+        <td><select aria-label={`Validación del saldo de ${order.id}`} className={`orderStatus balance-${order.balanceStatus === "Confirmado" ? "confirmed" : order.balanceStatus === "En revisión" ? "review" : "pending"}`} value={order.balanceStatus} onChange={(event) => updateStatus(order.id, { balanceStatus: event.target.value as BalanceStatus })}>{balanceStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><input className="adminCodeInput" defaultValue={order.pickupCode} placeholder="Ingresar código" aria-label={`Código de recojo de ${order.id}`} onBlur={(event) => updateTracking(order.id, { pickupCode: event.target.value })}/><small>Visible solo con pago concluido</small></td>
         <td><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR PEDIDO"}</button></td>
       </tr>)}</tbody>

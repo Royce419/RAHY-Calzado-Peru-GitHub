@@ -36,6 +36,7 @@ export default async function AdminPedidosPage() {
     balance: order.balance_cents / 100,
     pickupCode: order.pickup_code,
     balanceProofReceived: Boolean(order.balance_proof_key),
+    balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente",
   })});
   return <main className="adminPage">
     <header className="adminHeader"><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Pedidos y pagos Yape</h1><p>Consulta los registros y descarga el Excel con filtros.</p></div><a href="/api/admin/logout">Cerrar sesión</a></header>

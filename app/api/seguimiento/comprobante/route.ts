@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
     uploadedKey = `saldo/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${extension}`;
     const blob = await put(uploadedKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
-    await sql`UPDATE rahy_orders SET balance_proof_url = ${blob.url}, balance_proof_key = ${uploadedKey}, balance_proof_type = ${proof.type} WHERE id = ${id}`;
+    await sql`UPDATE rahy_orders SET balance_proof_url = ${blob.url}, balance_proof_key = ${uploadedKey}, balance_proof_type = ${proof.type}, balance_status = 'En revisión' WHERE id = ${id}`;
     if (order.balance_proof_key) await del(order.balance_proof_key, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
     return Response.json({ ok: true });
   } catch (cause) {

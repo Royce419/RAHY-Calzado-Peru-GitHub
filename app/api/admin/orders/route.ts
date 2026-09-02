@@ -4,6 +4,7 @@ import { isAdminRequest } from "../../../../lib/admin-auth";
 
 const PAYMENT_STATUSES = new Set(["Debe", "Pago concluido"]);
 const SHIPPING_STATUSES = new Set(["Empacando", "Enviado", "En destino"]);
+const BALANCE_STATUSES = new Set(["Pendiente", "En revisión", "Confirmado"]);
 
 function orderId(request: Request) {
   return new URL(request.url).searchParams.get("id")?.trim().slice(0, 80) || "";
@@ -14,7 +15,7 @@ export async function PATCH(request: Request) {
   const id = orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
-  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balance?: number; pickupCode?: string } | null;
+  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; pickupCode?: string } | null;
   await ensureOrdersTable();
   const sql = getDb();
   let rows: OrderRow[] = [];
@@ -23,6 +24,8 @@ export async function PATCH(request: Request) {
     rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus} WHERE id = ${id} RETURNING *` as OrderRow[];
   } else if (body?.shippingStatus && SHIPPING_STATUSES.has(body.shippingStatus)) {
     rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus} WHERE id = ${id} RETURNING *` as OrderRow[];
+  } else if (body?.balanceStatus && BALANCE_STATUSES.has(body.balanceStatus)) {
+    rows = await sql`UPDATE rahy_orders SET balance_status = ${body.balanceStatus} WHERE id = ${id} RETURNING *` as OrderRow[];
   } else if (typeof body?.balance === "number" && Number.isFinite(body.balance) && body.balance >= 0 && body.balance <= 100000) {
     const balanceCents = Math.round(body.balance * 100);
     rows = await sql`UPDATE rahy_orders SET balance_cents = ${balanceCents} WHERE id = ${id} RETURNING *` as OrderRow[];
