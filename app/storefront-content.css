@@ -16,6 +16,6 @@ main>.promo+header nav .trackingNav:active{transform:scale(.97)}
 @media(max-width:540px){main>.promo+header nav{grid-template-columns:.7fr .65fr .85fr 1.45fr 1.35fr!important;gap:3px!important}main>.promo+header nav .trackingNav{min-width:0!important;min-height:38px!important;gap:4px!important;margin:2px 0!important;padding:5px 6px!important;border-radius:9px;font-size:7.5px!important;letter-spacing:-.15px;box-shadow:none}main>.promo+header nav .trackingNav span{width:19px;height:19px;font-size:12px}main>.promo+header nav .trackingNav i{display:none}}
 @media(min-width:541px) and (max-width:900px){main>.promo+header nav .trackingNav{padding:8px 12px;font-size:9px}}
  .maleProductCard>.productCode{display:inline-flex;margin:-6px 18px 10px;padding:5px 9px;border-radius:999px;background:#eaf4f5;color:#0b4548;font-size:9px;font-weight:950;letter-spacing:.8px}
-.intruderDamaCard .maleShoe img,.intruderDamaZoom>img{padding:7%!important;object-fit:contain!important;background:#fff!important;transform:none!important;filter:none!important}
-.intruderDamaCard .maleCardBody:hover .maleShoe img,.intruderDamaCard .maleCardBody:focus-visible .maleShoe img{transform:scale(1.035)!important}
-@media(max-width:540px){.intruderDamaCard .maleShoe img,.intruderDamaZoom>img{padding:5%!important}}
+.damaSportCard .maleShoe img,.damaSportZoom>img{padding:7%!important;object-fit:contain!important;background:#fff!important;transform:none!important;filter:none!important}
+.damaSportCard .maleCardBody:hover .maleShoe img,.damaSportCard .maleCardBody:focus-visible .maleShoe img{transform:scale(1.035)!important}
+@media(max-width:540px){.damaSportCard .maleShoe img,.damaSportZoom>img{padding:5%!important}}

@@ -3612,7 +3612,7 @@ export default function Home() {
           {visibleList.map((p) =>
             (p.g === "Hombre" || p.g === "Dama") && p.c !== "Originales CAT" ? (
               <article
-                className={`maleProductCard ${modelName(p) === "Botín Intruder Dama" ? "intruderDamaCard" : ""}`}
+                className={`maleProductCard ${p.g === "Dama" && p.c === "Sport" ? "damaSportCard" : ""}`}
                 key={modelKey(p)}
               >
                 <div className="maleCardHead">
@@ -3825,7 +3825,7 @@ export default function Home() {
               className={
                 sel.g === "Hombre" && sel.c !== "Originales CAT"
                   ? "zoom interactive360"
-                  : `zoom ${modelName(sel) === "Botín Intruder Dama" ? "intruderDamaZoom" : ""}`
+                  : `zoom ${sel.g === "Dama" && sel.c === "Sport" ? "damaSportZoom" : ""}`
               }
               onPointerMove={(e) => {
                 if (sel.g !== "Hombre" || sel.c === "Originales CAT") return;
