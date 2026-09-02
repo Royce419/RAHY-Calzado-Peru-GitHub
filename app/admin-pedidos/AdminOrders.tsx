@@ -32,7 +32,7 @@ function prepareProof(id: string) {
 export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [orderList, setOrderList] = useState(orders);
   const [search, setSearch] = useState("");
-  const [photoOrder, setPhotoOrder] = useState<AdminOrder | null>(null);
+  const [photoViewer, setPhotoViewer] = useState<{ order: AdminOrder; type: "initial" | "balance" } | null>(null);
   const [working, setWorking] = useState("");
   const [error, setError] = useState("");
   const visible = useMemo(() => {
@@ -41,11 +41,11 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   }, [orderList, search]);
 
   useEffect(() => {
-    if (!photoOrder) return;
-    const closeWithEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setPhotoOrder(null); };
+    if (!photoViewer) return;
+    const closeWithEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setPhotoViewer(null); };
     window.addEventListener("keydown", closeWithEscape);
     return () => window.removeEventListener("keydown", closeWithEscape);
-  }, [photoOrder]);
+  }, [photoViewer]);
 
   async function updateStatus(id: string, change: { paymentStatus: PaymentStatus } | { shippingStatus: ShippingStatus } | { balanceStatus: BalanceStatus }) {
     const previous = orderList.find((order) => order.id === id);
@@ -87,7 +87,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "No se pudo eliminar el pedido");
       setOrderList((current) => current.filter((item) => item.id !== order.id));
-      if (photoOrder?.id === order.id) setPhotoOrder(null);
+      if (photoViewer?.order.id === order.id) setPhotoViewer(null);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo eliminar el pedido"); }
     finally { setWorking(""); }
   }
@@ -101,16 +101,16 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       <tbody>{visible.map((order) => <tr key={order.id}>
         <td><strong>{order.id}</strong></td><td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td><td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td>
         <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
-        <td>S/ {order.total.toFixed(2)}</td><td><button type="button" className="viewProofButton" onPointerEnter={() => prepareProof(order.id)} onPointerDown={() => prepareProof(order.id)} onFocus={() => prepareProof(order.id)} onClick={() => setPhotoOrder(order)}>VER FOTO</button></td>
+        <td>S/ {order.total.toFixed(2)}</td><td><button type="button" className="viewProofButton" onPointerEnter={() => prepareProof(order.id)} onPointerDown={() => prepareProof(order.id)} onFocus={() => prepareProof(order.id)} onClick={() => setPhotoViewer({ order, type: "initial" })}>VER FOTO</button></td>
         <td><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} value={order.paymentStatus} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Empacando" ? "pending" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><div className="adminInlineEdit"><span>S/</span><input type="number" min="0" step="0.01" defaultValue={order.balance.toFixed(2)} aria-label={`Saldo pendiente de ${order.id}`} onBlur={(event) => updateTracking(order.id, { balance: Number(event.target.value) })}/></div></td>
-        <td>{order.balanceProofReceived ? <button type="button" className="viewProofButton balanceProofButton" onClick={() => window.open(`/api/admin/orders/proof?id=${encodeURIComponent(order.id)}&type=balance`, "_blank", "noopener,noreferrer")}>VER PAGO</button> : <span className="proofPending">Aún no enviado</span>}</td>
+        <td>{order.balanceProofReceived ? <button type="button" className="viewProofButton balanceProofButton" onClick={() => setPhotoViewer({ order, type: "balance" })}>VER PAGO</button> : <span className="proofPending">Aún no enviado</span>}</td>
         <td><select aria-label={`Validación del saldo de ${order.id}`} className={`orderStatus balance-${order.balanceStatus === "Confirmado" ? "confirmed" : order.balanceStatus === "En revisión" ? "review" : "pending"}`} value={order.balanceStatus} onChange={(event) => updateStatus(order.id, { balanceStatus: event.target.value as BalanceStatus })}>{balanceStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><input className="adminCodeInput" defaultValue={order.pickupCode} placeholder="Ingresar código" aria-label={`Código de recojo de ${order.id}`} onBlur={(event) => updateTracking(order.id, { pickupCode: event.target.value })}/><small>Visible solo con pago concluido</small></td>
         <td><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR PEDIDO"}</button></td>
       </tr>)}</tbody>
     </table></div>
-    {photoOrder && <div className="proofModal" role="dialog" aria-modal="true" aria-label={`Comprobante Yape de ${photoOrder.fullName}`} onClick={() => setPhotoOrder(null)}><div className="proofModalCard" onClick={(event) => event.stopPropagation()}><button type="button" className="proofModalClose" aria-label="Cerrar foto" onClick={() => setPhotoOrder(null)}>×</button><div className="proofModalHead"><small>COMPROBANTE YAPE</small><h2>{photoOrder.fullName}</h2><p>{photoOrder.id} · DNI {photoOrder.dni}</p></div><div className="proofModalImage"><img src={`/api/admin/orders/proof?id=${encodeURIComponent(photoOrder.id)}`} alt={`Comprobante Yape de ${photoOrder.fullName}`} /></div></div></div>}
+    {photoViewer && <div className="proofModal" role="dialog" aria-modal="true" aria-label={`Comprobante ${photoViewer.type === "balance" ? "del saldo" : "Yape inicial"} de ${photoViewer.order.fullName}`} onClick={() => setPhotoViewer(null)}><div className="proofModalCard" onClick={(event) => event.stopPropagation()}><button type="button" className="proofModalClose" aria-label="Cerrar foto" onClick={() => setPhotoViewer(null)}>×</button><div className="proofModalHead"><small>{photoViewer.type === "balance" ? "COMPROBANTE DEL SALDO" : "COMPROBANTE YAPE INICIAL"}</small><h2>{photoViewer.order.fullName}</h2><p>{photoViewer.order.id} · DNI {photoViewer.order.dni}{photoViewer.type === "balance" ? ` · Saldo S/ ${photoViewer.order.balance.toFixed(2)}` : ""}</p></div><div className="proofModalImage"><img src={`/api/admin/orders/proof?id=${encodeURIComponent(photoViewer.order.id)}${photoViewer.type === "balance" ? "&type=balance" : ""}`} alt={`Comprobante ${photoViewer.type === "balance" ? "del saldo" : "Yape inicial"} de ${photoViewer.order.fullName}`} /></div></div></div>}
   </>;
 }
