@@ -21,6 +21,14 @@ let ordersTableReady: Promise<void> | null = null;
 export async function ensureOrdersTable() {
   if (!ordersTableReady) ordersTableReady = (async () => {
     const sql = getDb();
+    // En producción el esquema normalmente ya está listo. Esta comprobación evita
+    // repetir todas las migraciones en cada arranque de una función de Vercel.
+    try {
+      await sql`SELECT tracking_number, status_history FROM rahy_orders LIMIT 0`;
+      return;
+    } catch {
+      // Instalación nueva o esquema anterior: continúa con la preparación completa.
+    }
     await sql`CREATE TABLE IF NOT EXISTS rahy_orders (
       id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       full_name TEXT NOT NULL, dni TEXT NOT NULL, phone TEXT NOT NULL,

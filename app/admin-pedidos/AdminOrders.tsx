@@ -26,6 +26,13 @@ const shippingStatuses: ShippingStatus[] = ["Empacado", "Enviado", "En destino"]
 const balanceStatuses: BalanceStatus[] = ["Pendiente", "En revisión", "Confirmado"];
 const preparedProofs = new Set<string>();
 
+async function responseData<T extends { error?: string }>(response: Response): Promise<T> {
+  const text = await response.text();
+  if (!text) return { error: `El servidor no respondió (${response.status}). Inténtalo nuevamente.` } as T;
+  try { return JSON.parse(text) as T; }
+  catch { return { error: `El servidor devolvió una respuesta inválida (${response.status}).` } as T; }
+}
+
 function prepareProof(id: string) {
   if (preparedProofs.has(id)) return;
   preparedProofs.add(id);
@@ -78,7 +85,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     });
     try {
       const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
-      const result = await response.json() as { error?: string };
+      const result = await responseData<{ error?: string }>(response);
       if (!response.ok) throw new Error(result.error || "No se pudo cambiar el estado");
     } catch (cause) {
       if (previous) setOrderList((current) => current.map((order) => order.id === id ? previous : order));
@@ -100,7 +107,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     setWorking(editing.id); setError("");
     try {
       const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(editing.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edit: { fullName: editing.fullName, dni: editing.dni, phone: editing.phone, shalomAgency: editing.shalomAgency, productId: Number(editing.productId), color: editing.color, size: Number(editing.size) } }) });
-      const result = await response.json() as { order?: AdminOrder; error?: string };
+      const result = await responseData<{ order?: AdminOrder; error?: string }>(response);
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo editar el pedido");
       setOrderList((current) => current.map((order) => order.id === editing.id ? result.order! : order));
       setEditing(null); setSuccess(`Pedido ${editing.id} actualizado correctamente.`);
@@ -113,7 +120,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     setWorking(id); setError("");
     try {
       const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
-      const result = await response.json() as { error?: string };
+      const result = await responseData<{ error?: string }>(response);
       if (!response.ok) throw new Error(result.error || "No se pudo guardar");
       setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change } : order));
     } catch (cause) {
@@ -127,7 +134,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     setWorking(order.id); setError("");
     try {
       const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(order.id)}`, { method: "DELETE" });
-      const result = await response.json() as { error?: string };
+      const result = await responseData<{ error?: string }>(response);
       if (!response.ok) throw new Error(result.error || "No se pudo eliminar el pedido");
       setOrderList((current) => current.filter((item) => item.id !== order.id));
       if (photoViewer?.order.id === order.id) setPhotoViewer(null);
@@ -178,7 +185,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     if (proof) form.set("yapeProof", proof);
     try {
       const response = await fetch("/api/admin/orders", { method: "POST", body: form });
-      const result = await response.json() as { order?: AdminOrder; error?: string };
+      const result = await responseData<{ order?: AdminOrder; error?: string }>(response);
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
       setOrderList((current) => [result.order!, ...current]);
       setSuccess(`Pedido ${result.order.id} registrado correctamente.`);

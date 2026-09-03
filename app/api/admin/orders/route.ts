@@ -65,7 +65,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function PATCH(request: Request) {
+async function patchOrder(request: Request) {
   if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const id = orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
@@ -113,6 +113,15 @@ export async function PATCH(request: Request) {
 
   if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
   return Response.json({ ok: true });
+}
+
+export async function PATCH(request: Request) {
+  try {
+    return await patchOrder(request);
+  } catch (cause) {
+    console.error("Unable to update admin order", cause);
+    return Response.json({ error: "No se pudo actualizar el pedido. Recarga la página e inténtalo nuevamente." }, { status: 500 });
+  }
 }
 
 export async function DELETE(request: Request) {
