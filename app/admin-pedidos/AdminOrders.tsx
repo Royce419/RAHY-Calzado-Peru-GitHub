@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { type DragEvent, type FormEvent, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import type { OrderProduct } from "./page";
+import { manualOrderCatalog, normalizeCatalogSearch } from "../../lib/manual-order-catalog";
 
 export type PaymentStatus = "Debe" | "Pago concluido";
-export type ShippingStatus = "Empacando" | "Enviado" | "En destino";
+export type ShippingStatus = "Empacado" | "Enviado" | "En destino";
 export type BalanceStatus = "Pendiente" | "En revisión" | "Confirmado";
 
 export type AdminOrder = {
@@ -18,7 +19,7 @@ export type AdminOrder = {
 };
 
 const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
-const shippingStatuses: ShippingStatus[] = ["Empacando", "Enviado", "En destino"];
+const shippingStatuses: ShippingStatus[] = ["Empacado", "Enviado", "En destino"];
 const balanceStatuses: BalanceStatus[] = ["Pendiente", "En revisión", "Confirmado"];
 const preparedProofs = new Set<string>();
 
@@ -35,6 +36,17 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [photoViewer, setPhotoViewer] = useState<{ order: AdminOrder; type: "initial" | "balance" } | null>(null);
   const [working, setWorking] = useState("");
   const [error, setError] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
+  const [codeSearch, setCodeSearch] = useState("");
+  const [productId, setProductId] = useState("");
+  const [color, setColor] = useState("");
+  const [proof, setProof] = useState<File>();
+  const [dragging, setDragging] = useState(false);
+  const matches = useMemo(() => {
+    const term = normalizeCatalogSearch(codeSearch);
+    return term ? manualOrderCatalog.filter((product) => normalizeCatalogSearch(`${product.code} ${product.model} ${product.gender}`).includes(term)) : [];
+  }, [codeSearch]);
+  const selectedProduct = manualOrderCatalog.find((product) => String(product.id) === productId);
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
     return term ? orderList.filter((order) => Object.values(order).join(" ").toLowerCase().includes(term)) : orderList;
@@ -92,18 +104,63 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     finally { setWorking(""); }
   }
 
+  function selectProduct(id: number) {
+    const product = manualOrderCatalog.find((entry) => entry.id === id);
+    if (!product) return;
+    setProductId(String(id));
+    setColor(product.colors[0]?.name || "");
+    setCodeSearch(product.code);
+  }
+
+  function acceptProof(file?: File) {
+    if (file) setProof(file);
+    setDragging(false);
+  }
+
+  async function createOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setWorking("create"); setError("");
+    const form = new FormData(event.currentTarget);
+    form.set("productId", productId); form.set("color", color);
+    if (proof) form.set("yapeProof", proof);
+    try {
+      const response = await fetch("/api/admin/orders", { method: "POST", body: form });
+      const result = await response.json() as { order?: AdminOrder; error?: string };
+      if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
+      setOrderList((current) => [result.order!, ...current]);
+      event.currentTarget.reset(); setCodeSearch(""); setProductId(""); setColor(""); setProof(undefined); setShowCreate(false);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido"); }
+    finally { setWorking(""); }
+  }
+
   return <>
-    <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
+    <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><button type="button" className="newOrderButton" onClick={() => setShowCreate((value) => !value)}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
     {error && <p className="adminOrderError" role="alert">{error}</p>}
+    {showCreate && <form className="manualOrderForm" onSubmit={createOrder}>
+      <div className="manualOrderTitle"><div><small>NUEVO PEDIDO YAPE</small><h2>Registrar por código de calzado</h2><p>El saldo se calcula automáticamente restando el adelanto de S/ 50.00.</p></div>{selectedProduct && <div className="manualBalance"><span>PRECIO S/ {selectedProduct.price.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, selectedProduct.price - 50).toFixed(2)}</strong></div>}</div>
+      <div className="manualOrderGrid">
+        <div className="catalogPicker"><label>CÓDIGO O MODELO<input value={codeSearch} onChange={(event) => { setCodeSearch(event.target.value); setProductId(""); setColor(""); }} placeholder="Ejemplo: 255 D o Intruder D" required /></label>{codeSearch && !selectedProduct && <div className="catalogMatches">{matches.length ? matches.map((product) => <button type="button" key={product.id} onClick={() => selectProduct(product.id)}><img src={product.image} alt=""/><span><b>{product.code}</b>{product.model}<small>{product.gender} · S/ {product.price.toFixed(2)}</small></span></button>) : <p>No se encontraron modelos con ese código.</p>}</div>}</div>
+        <label>MODELO<select value={productId} onChange={(event) => selectProduct(Number(event.target.value))} required><option value="">Seleccionar modelo</option>{matches.map((product) => <option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label>
+        <label>COLOR<select value={color} onChange={(event) => setColor(event.target.value)} disabled={!selectedProduct} required><option value="">Seleccionar color</option>{selectedProduct?.colors.map((item) => <option key={item.name}>{item.name}</option>)}</select></label>
+        <label>TALLA<input name="size" type="number" min="30" max="50" placeholder="Ejemplo: 37" required /></label>
+        <label>NOMBRE COMPLETO<input name="fullName" minLength={3} required /></label>
+        <label>DNI<input name="dni" inputMode="numeric" pattern="[0-9]{8}" maxLength={8} required /></label>
+        <label>TELÉFONO<input name="phone" inputMode="tel" required /></label>
+        <label>AGENCIA SHALOM<input name="shalomAgency" placeholder="Distrito y agencia" required /></label>
+        <label>ESTADO DE PAGO<select name="paymentStatus" defaultValue="Debe">{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
+        <label>ESTADO DEL ENVÍO<select name="shippingStatus" defaultValue="Empacado">{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
+        <label className={`adminDropPhoto ${dragging ? "dragging" : ""}`} onDragOver={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); acceptProof(event.dataTransfer.files[0]); }}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => acceptProof(event.target.files?.[0])}/><b>FOTO DEL PAGO YAPE</b><span>{proof ? `✓ ${proof.name}` : "Arrastra la foto aquí o toca para seleccionarla"}</span><small>JPG, PNG o WEBP · máximo 5 MB</small></label>
+      </div>
+      <button className="saveManualOrder" disabled={working === "create" || !selectedProduct || !proof}>{working === "create" ? "REGISTRANDO…" : "REGISTRAR PEDIDO"}</button>
+    </form>}
     <p className="adminCount">Mostrando {visible.length} de {orderList.length} pedidos</p>
     <div className="adminTableWrap"><table className="adminTable">
       <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape inicial</th><th>Adelanto S/ 50</th><th>Envío</th><th>Saldo pendiente</th><th>Comprobante saldo</th><th>Validar saldo</th><th>Código Shalom</th><th>Acciones</th></tr></thead>
       <tbody>{visible.map((order) => <tr key={order.id}>
         <td><strong>{order.id}</strong></td><td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td><td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td>
-        <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
+        <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.code ? `${product.code} · ` : ""}{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
         <td>S/ {order.total.toFixed(2)}</td><td><button type="button" className="viewProofButton" onPointerEnter={() => prepareProof(order.id)} onPointerDown={() => prepareProof(order.id)} onFocus={() => prepareProof(order.id)} onClick={() => setPhotoViewer({ order, type: "initial" })}>VER FOTO</button></td>
         <td><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} value={order.paymentStatus} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
-        <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Empacando" ? "pending" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
+        <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Empacado" ? "pending" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><div className="adminInlineEdit"><span>S/</span><input type="number" min="0" step="0.01" defaultValue={order.balance.toFixed(2)} aria-label={`Saldo pendiente de ${order.id}`} onBlur={(event) => updateTracking(order.id, { balance: Number(event.target.value) })}/></div></td>
         <td>{order.balanceProofReceived ? <button type="button" className="viewProofButton balanceProofButton" onClick={() => setPhotoViewer({ order, type: "balance" })}>VER PAGO</button> : <span className="proofPending">Aún no enviado</span>}</td>
         <td><select aria-label={`Validación del saldo de ${order.id}`} className={`orderStatus balance-${order.balanceStatus === "Confirmado" ? "confirmed" : order.balanceStatus === "En revisión" ? "review" : "pending"}`} value={order.balanceStatus} onChange={(event) => updateStatus(order.id, { balanceStatus: event.target.value as BalanceStatus })}>{balanceStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>

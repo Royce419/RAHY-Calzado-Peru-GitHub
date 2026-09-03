@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     const balanceCents = Math.max(0, totalCents - 5000);
     await sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacando', ${balanceCents})`;
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents})`;
 
     return Response.json({ orderCode }, { status: 201 });
   } catch (cause) {

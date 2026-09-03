@@ -1,13 +1,67 @@
-import { del } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
+import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
 
 const PAYMENT_STATUSES = new Set(["Debe", "Pago concluido"]);
-const SHIPPING_STATUSES = new Set(["Empacando", "Enviado", "En destino"]);
+const SHIPPING_STATUSES = new Set(["Empacado", "Enviado", "En destino"]);
 const BALANCE_STATUSES = new Set(["Pendiente", "En revisión", "Confirmado"]);
 
 function orderId(request: Request) {
   return new URL(request.url).searchParams.get("id")?.trim().slice(0, 80) || "";
+}
+
+function formText(form: FormData, name: string, maxLength: number) {
+  const value = form.get(name);
+  return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+}
+
+export async function POST(request: Request) {
+  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  let proofKey = "";
+  try {
+    const form = await request.formData();
+    const fullName = formText(form, "fullName", 120);
+    const dni = formText(form, "dni", 8);
+    const phone = formText(form, "phone", 15);
+    const shalomAgency = formText(form, "shalomAgency", 160);
+    const productId = Number(formText(form, "productId", 10));
+    const colorName = formText(form, "color", 60);
+    const size = Number(formText(form, "size", 2));
+    const paymentStatus = formText(form, "paymentStatus", 30) || "Debe";
+    const shippingStatus = formText(form, "shippingStatus", 30) || "Empacado";
+    const proof = form.get("yapeProof");
+    const product = manualOrderCatalog.find((entry) => entry.id === productId);
+    const color = product?.colors.find((entry) => entry.name === colorName);
+    if (fullName.length < 3) return Response.json({ error: "Ingresa el nombre completo." }, { status: 400 });
+    if (!/^\d{8}$/.test(dni)) return Response.json({ error: "El DNI debe tener 8 números." }, { status: 400 });
+    if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return Response.json({ error: "Ingresa un teléfono válido." }, { status: 400 });
+    if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia Shalom." }, { status: 400 });
+    if (!product || !color) return Response.json({ error: "Selecciona un modelo y color válidos." }, { status: 400 });
+    if (!Number.isInteger(size) || size < 30 || size > 50) return Response.json({ error: "Ingresa una talla válida." }, { status: 400 });
+    if (!PAYMENT_STATUSES.has(paymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
+    if (!(proof instanceof File) || !proof.size) return Response.json({ error: "Adjunta la foto del Yape." }, { status: 400 });
+    if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
+
+    const id = crypto.randomUUID();
+    const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
+    const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
+    proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
+    const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
+    const totalCents = Math.round(product.price * 100);
+    const balanceCents = Math.max(0, totalCents - 5000);
+    const item = { productId: product.id, code: product.code, model: product.model, size, color: color.name, colorHex: color.hex, gender: product.gender, category: product.category, image: product.image, quantity: 1, price: product.price };
+    await ensureOrdersTable();
+    const sql = getDb();
+    await sql`INSERT INTO rahy_orders
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify([item])}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents})`;
+    return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items: `1× ${product.model}`, products: [item], total: product.price, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente" } }, { status: 201 });
+  } catch (cause) {
+    if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
+    console.error("Unable to create admin order", cause);
+    return Response.json({ error: "No se pudo registrar el pedido." }, { status: 500 });
+  }
 }
 
 export async function PATCH(request: Request) {

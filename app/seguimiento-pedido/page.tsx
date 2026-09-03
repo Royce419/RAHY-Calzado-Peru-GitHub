@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacando" | "Enviado" | "En destino"; pickupCode: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado" };
-const steps = ["Empacando", "Enviado", "En destino"] as const;
+type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacado" | "Enviado" | "En destino"; pickupCode: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado" };
+const steps = ["Empacado", "Enviado", "En destino"] as const;
 
 export default function SeguimientoPedido() {
   const [dni, setDni] = useState("");

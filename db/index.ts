@@ -26,7 +26,7 @@ export async function ensureOrdersTable() {
       shalom_agency TEXT NOT NULL, proof_url TEXT NOT NULL, proof_key TEXT NOT NULL,
       proof_name TEXT NOT NULL, proof_type TEXT NOT NULL, items_json TEXT NOT NULL,
       total_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Debe',
-      shipping_status TEXT NOT NULL DEFAULT 'Empacando',
+      shipping_status TEXT NOT NULL DEFAULT 'Empacado',
       balance_cents INTEGER NOT NULL DEFAULT 0, pickup_code TEXT NOT NULL DEFAULT ''
     )`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS shipping_status TEXT NOT NULL DEFAULT 'Pendiente envío'`;
@@ -38,7 +38,7 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_status TEXT NOT NULL DEFAULT 'Pendiente'`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
-    await sql`UPDATE rahy_orders SET shipping_status = 'Empacando' WHERE shipping_status = 'Pendiente envío'`;
+    await sql`UPDATE rahy_orders SET shipping_status = 'Empacado' WHERE shipping_status IN ('Pendiente envío', 'Empacando')`;
   })();
   try { await ordersTableReady; }
   catch (cause) { ordersTableReady = null; throw cause; }

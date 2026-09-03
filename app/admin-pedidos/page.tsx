@@ -6,12 +6,12 @@ import AdminOrders, { type AdminOrder } from "./AdminOrders";
 
 export const dynamic = "force-dynamic";
 
-export type OrderProduct = { model: string; size: number | string; quantity: number; color: string; colorHex: string; gender: string; category: string; image: string };
+export type OrderProduct = { code?: string; model: string; size: number | string; quantity: number; color: string; colorHex: string; gender: string; category: string; image: string };
 
 function orderProducts(value: string): OrderProduct[] {
   try {
     const items = JSON.parse(value) as Array<Partial<OrderProduct>>;
-    return items.map((item) => ({ model: item.model || "Calzado", size: item.size || "-", quantity: item.quantity || 1, color: item.color || item.colorHex || "No especificado", colorHex: item.colorHex || item.color || "#777", gender: item.gender || "No especificado", category: item.category || "", image: item.image || "" }));
+    return items.map((item) => ({ code: item.code || "", model: item.model || "Calzado", size: item.size || "-", quantity: item.quantity || 1, color: item.color || item.colorHex || "No especificado", colorHex: item.colorHex || item.color || "#777", gender: item.gender || "No especificado", category: item.category || "", image: item.image || "" }));
   } catch {
     return [];
   }
@@ -32,7 +32,7 @@ export default async function AdminPedidosPage() {
     products,
     total: order.total_cents / 100,
     paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe",
-    shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacando",
+    shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado",
     balance: order.balance_cents / 100,
     pickupCode: order.pickup_code,
     balanceProofReceived: Boolean(order.balance_proof_key),
