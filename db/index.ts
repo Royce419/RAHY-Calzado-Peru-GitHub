@@ -36,6 +36,7 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_proof_key TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_proof_type TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_status TEXT NOT NULL DEFAULT 'Pendiente'`;
+    await sql`CREATE INDEX IF NOT EXISTS rahy_orders_dni_created_idx ON rahy_orders (dni, created_at DESC)`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
     await sql`UPDATE rahy_orders SET shipping_status = 'Empacado' WHERE shipping_status IN ('Pendiente envío', 'Empacando')`;

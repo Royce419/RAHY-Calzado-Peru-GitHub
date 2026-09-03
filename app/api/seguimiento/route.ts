@@ -5,10 +5,20 @@ export async function POST(request: Request) {
   const dni = typeof body?.dni === "string" ? body.dni.trim() : "";
   if (!/^\d{8}$/.test(dni)) return Response.json({ error: "Ingresa un DNI válido de 8 números." }, { status: 400 });
 
-  await ensureOrdersTable();
   const sql = getDb();
-  const rows = await sql`SELECT id, created_at, full_name, shalom_agency, total_cents, status, shipping_status, balance_cents, pickup_code, balance_proof_key, balance_status
+  const findOrders = async () => await sql`SELECT id, created_at, full_name, shalom_agency, total_cents, status, shipping_status, balance_cents, pickup_code, balance_proof_key, balance_status
     FROM rahy_orders WHERE dni = ${dni} ORDER BY created_at DESC LIMIT 10` as OrderRow[];
+  let rows: OrderRow[];
+  try {
+    // Ruta rápida: la tabla ya existe en producción y la consulta usa el índice por DNI.
+    rows = await findOrders();
+  } catch (cause) {
+    // En una instalación nueva se prepara el esquema una sola vez y se reintenta.
+    const code = typeof cause === "object" && cause && "code" in cause ? String(cause.code) : "";
+    if (code !== "42P01" && code !== "42703") throw cause;
+    await ensureOrdersTable();
+    rows = await findOrders();
+  }
   if (!rows.length) return Response.json({ error: "No encontramos pedidos registrados con ese DNI." }, { status: 404 });
 
   return Response.json({ orders: rows.map((order) => ({
