@@ -17,6 +17,7 @@ export type AdminOrder = {
   balanceProofReceived: boolean;
   balanceStatus: BalanceStatus;
 };
+type EditDraft = { id: string; fullName: string; dni: string; phone: string; shalomAgency: string; productId: string; color: string; size: string };
 
 const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
 const shippingStatuses: ShippingStatus[] = ["Empacado", "Enviado", "En destino"];
@@ -42,6 +43,9 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [color, setColor] = useState("");
   const [proof, setProof] = useState<File>();
   const [dragging, setDragging] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("Todos");
+  const [success, setSuccess] = useState("");
+  const [editing, setEditing] = useState<EditDraft | null>(null);
   const matches = useMemo(() => {
     const term = normalizeCatalogSearch(codeSearch);
     return term ? manualOrderCatalog.filter((product) => normalizeCatalogSearch(`${product.code} ${product.model} ${product.gender}`).includes(term)) : [];
@@ -49,8 +53,12 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const selectedProduct = manualOrderCatalog.find((product) => String(product.id) === productId);
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return term ? orderList.filter((order) => Object.values(order).join(" ").toLowerCase().includes(term)) : orderList;
-  }, [orderList, search]);
+    return orderList.filter((order) => {
+      const matchesSearch = !term || Object.values(order).join(" ").toLowerCase().includes(term);
+      const matchesStatus = statusFilter === "Todos" || order.paymentStatus === statusFilter || order.shippingStatus === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [orderList, search, statusFilter]);
 
   useEffect(() => {
     if (!photoViewer) return;
@@ -74,6 +82,27 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       if (previous) setOrderList((current) => current.map((order) => order.id === id ? previous : order));
       setError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado");
     }
+    finally { setWorking(""); }
+  }
+
+  function openEditor(order: AdminOrder) {
+    const product = order.products[0];
+    const catalogProduct = manualOrderCatalog.find((entry) => entry.id === product?.productId) || manualOrderCatalog.find((entry) => entry.model.toLowerCase() === product?.model.toLowerCase());
+    setError(""); setSuccess("");
+    setEditing({ id: order.id, fullName: order.fullName, dni: order.dni, phone: order.phone, shalomAgency: order.shalomAgency, productId: catalogProduct ? String(catalogProduct.id) : "", color: product?.color || "", size: String(product?.size || "") });
+  }
+
+  async function saveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editing) return;
+    setWorking(editing.id); setError("");
+    try {
+      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(editing.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edit: { fullName: editing.fullName, dni: editing.dni, phone: editing.phone, shalomAgency: editing.shalomAgency, productId: Number(editing.productId), color: editing.color, size: Number(editing.size) } }) });
+      const result = await response.json() as { order?: AdminOrder; error?: string };
+      if (!response.ok || !result.order) throw new Error(result.error || "No se pudo editar el pedido");
+      setOrderList((current) => current.map((order) => order.id === editing.id ? result.order! : order));
+      setEditing(null); setSuccess(`Pedido ${editing.id} actualizado correctamente.`);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo editar el pedido"); }
     finally { setWorking(""); }
   }
 
@@ -142,14 +171,16 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       const result = await response.json() as { order?: AdminOrder; error?: string };
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
       setOrderList((current) => [result.order!, ...current]);
+      setSuccess(`Pedido ${result.order.id} registrado correctamente.`);
       setCodeSearch(""); setProductId(""); setColor(""); setProof(undefined); setShowCreate(false);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido"); }
     finally { setWorking(""); }
   }
 
   return <>
-    <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><button type="button" className="newOrderButton" onClick={() => { setError(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
+    <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><button type="button" className="newOrderButton" onClick={() => { setError(""); setSuccess(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
     {error && <p className="adminOrderError" role="alert">{error}</p>}
+    {success && <div className="adminOrderSuccess" role="status"><b>✓ {success}</b><button type="button" onClick={() => navigator.clipboard.writeText(success.match(/RAHY-[A-Z0-9]+/)?.[0] || "")}>COPIAR CÓDIGO</button><button type="button" aria-label="Cerrar" onClick={() => setSuccess("")}>×</button></div>}
     {showCreate && <form className="manualOrderForm" onSubmit={createOrder}>
       <div className="manualOrderTitle"><div><small>NUEVO PEDIDO YAPE</small><h2>Registrar por código de calzado</h2><p>El saldo se calcula automáticamente restando el adelanto de S/ 50.00.</p></div>{selectedProduct && <div className="manualBalance"><span>PRECIO S/ {selectedProduct.price.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, selectedProduct.price - 50).toFixed(2)}</strong></div>}</div>
       <div className="manualOrderGrid">
@@ -167,6 +198,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       </div>
       <button className="saveManualOrder" disabled={working === "create" || !selectedProduct || !proof}>{working === "create" ? "REGISTRANDO…" : "REGISTRAR PEDIDO"}</button>
     </form>}
+    <div className="quickFilters">{["Todos", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} onClick={() => setStatusFilter(status)} key={status}>{status}<b>{status === "Todos" ? orderList.length : orderList.filter((order) => order.paymentStatus === status || order.shippingStatus === status).length}</b></button>)}</div>
     <p className="adminCount">Mostrando {visible.length} de {orderList.length} pedidos</p>
     <div className="adminTableWrap"><table className="adminTable">
       <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape inicial</th><th>Adelanto S/ 50</th><th>Envío</th><th>Avisar al cliente</th><th>Saldo pendiente</th><th>Comprobante saldo</th><th>Validar saldo</th><th>Código Shalom</th><th>Acciones</th></tr></thead>
@@ -181,9 +213,10 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         <td>{order.balanceProofReceived ? <button type="button" className="viewProofButton balanceProofButton" onClick={() => setPhotoViewer({ order, type: "balance" })}>VER PAGO</button> : <span className="proofPending">Aún no enviado</span>}</td>
         <td><select aria-label={`Validación del saldo de ${order.id}`} className={`orderStatus balance-${order.balanceStatus === "Confirmado" ? "confirmed" : order.balanceStatus === "En revisión" ? "review" : "pending"}`} value={order.balanceStatus} onChange={(event) => updateStatus(order.id, { balanceStatus: event.target.value as BalanceStatus })}>{balanceStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><input className="adminCodeInput" defaultValue={order.pickupCode} placeholder="Ingresar código" aria-label={`Código de recojo de ${order.id}`} onBlur={(event) => updateTracking(order.id, { pickupCode: event.target.value })}/><small>Visible solo con pago concluido</small></td>
-        <td><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR PEDIDO"}</button></td>
+        <td><div className="rowActions"><button type="button" className="editOrderButton" disabled={working === order.id} onClick={() => openEditor(order)}>EDITAR</button><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR"}</button></div></td>
       </tr>)}</tbody>
     </table></div>
+    {editing && (() => { const editProduct = manualOrderCatalog.find((product) => String(product.id) === editing.productId); return <div className="editOrderModal" role="dialog" aria-modal="true"><form onSubmit={saveEdit}><button type="button" className="editClose" onClick={() => setEditing(null)}>×</button><small>EDITAR PEDIDO {editing.id}</small><h2>Corregir información</h2><div className="editOrderGrid"><label>NOMBRE<input value={editing.fullName} onChange={(event) => setEditing({...editing,fullName:event.target.value})} required/></label><label>DNI<input value={editing.dni} onChange={(event) => setEditing({...editing,dni:event.target.value.replace(/\D/g,"").slice(0,8)})} required/></label><label>TELÉFONO<input value={editing.phone} onChange={(event) => setEditing({...editing,phone:event.target.value})} required/></label><label>AGENCIA SHALOM<input value={editing.shalomAgency} onChange={(event) => setEditing({...editing,shalomAgency:event.target.value})} required/></label><label>MODELO<select value={editing.productId} onChange={(event) => { const product = manualOrderCatalog.find((item) => String(item.id) === event.target.value); setEditing({...editing,productId:event.target.value,color:product?.colors[0]?.name || ""}); }} required><option value="">Seleccionar</option>{manualOrderCatalog.map((product)=><option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label><label>COLOR<select value={editing.color} onChange={(event) => setEditing({...editing,color:event.target.value})} required>{editProduct?.colors.map((item)=><option key={item.name}>{item.name}</option>)}</select></label><label>TALLA<input type="number" min="30" max="50" value={editing.size} onChange={(event) => setEditing({...editing,size:event.target.value})} required/></label></div><button className="saveEditButton" disabled={working === editing.id}>{working === editing.id ? "GUARDANDO…" : "GUARDAR CAMBIOS"}</button></form></div>; })()}
     {photoViewer && <div className="proofModal" role="dialog" aria-modal="true" aria-label={`Comprobante ${photoViewer.type === "balance" ? "del saldo" : "Yape inicial"} de ${photoViewer.order.fullName}`} onClick={() => setPhotoViewer(null)}><div className="proofModalCard" onClick={(event) => event.stopPropagation()}><button type="button" className="proofModalClose" aria-label="Cerrar foto" onClick={() => setPhotoViewer(null)}>×</button><div className="proofModalHead"><small>{photoViewer.type === "balance" ? "COMPROBANTE DEL SALDO" : "COMPROBANTE YAPE INICIAL"}</small><h2>{photoViewer.order.fullName}</h2><p>{photoViewer.order.id} · DNI {photoViewer.order.dni}{photoViewer.type === "balance" ? ` · Saldo S/ ${photoViewer.order.balance.toFixed(2)}` : ""}</p></div><div className="proofModalImage"><img src={`/api/admin/orders/proof?id=${encodeURIComponent(photoViewer.order.id)}${photoViewer.type === "balance" ? "&type=balance" : ""}`} alt={`Comprobante ${photoViewer.type === "balance" ? "del saldo" : "Yape inicial"} de ${photoViewer.order.fullName}`} /></div></div></div>}
   </>;
 }
