@@ -104,6 +104,21 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     finally { setWorking(""); }
   }
 
+  function notifyDestination(order: AdminOrder) {
+    const digits = order.phone.replace(/\D/g, "");
+    const whatsappPhone = digits.length === 9 ? `51${digits}` : digits;
+    const firstName = order.fullName.trim().split(/\s+/)[0] || "cliente";
+    const trackingUrl = `${window.location.origin}/seguimiento-pedido`;
+    const message = [
+      `Hola ${firstName}, te escribimos de RAHY Perú.`,
+      `Tu pedido ${order.id} ya se encuentra en destino en la agencia Shalom: ${order.shalomAgency}.`,
+      order.balance > 0 ? `Tu saldo pendiente es S/ ${order.balance.toFixed(2)}.` : "Tu pedido no tiene saldo pendiente.",
+      `Puedes revisar el estado de tu pedido ingresando tu DNI aquí: ${trackingUrl}`,
+      "Gracias por tu compra.",
+    ].join("\n\n");
+    window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  }
+
   function selectProduct(id: number) {
     const product = manualOrderCatalog.find((entry) => entry.id === id);
     if (!product) return;
@@ -154,13 +169,14 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     </form>}
     <p className="adminCount">Mostrando {visible.length} de {orderList.length} pedidos</p>
     <div className="adminTableWrap"><table className="adminTable">
-      <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape inicial</th><th>Adelanto S/ 50</th><th>Envío</th><th>Saldo pendiente</th><th>Comprobante saldo</th><th>Validar saldo</th><th>Código Shalom</th><th>Acciones</th></tr></thead>
+      <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape inicial</th><th>Adelanto S/ 50</th><th>Envío</th><th>Avisar al cliente</th><th>Saldo pendiente</th><th>Comprobante saldo</th><th>Validar saldo</th><th>Código Shalom</th><th>Acciones</th></tr></thead>
       <tbody>{visible.map((order) => <tr key={order.id}>
         <td><strong>{order.id}</strong></td><td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td><td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td>
         <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.code ? `${product.code} · ` : ""}{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
         <td>S/ {order.total.toFixed(2)}</td><td><button type="button" className="viewProofButton" onPointerEnter={() => prepareProof(order.id)} onPointerDown={() => prepareProof(order.id)} onFocus={() => prepareProof(order.id)} onClick={() => setPhotoViewer({ order, type: "initial" })}>VER FOTO</button></td>
         <td><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} value={order.paymentStatus} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Empacado" ? "pending" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
+        <td><button type="button" className="notifyCustomerButton" disabled={order.shippingStatus !== "En destino" || !order.phone.replace(/\D/g, "")} onClick={() => notifyDestination(order)}><span aria-hidden="true">WA</span>{order.shippingStatus === "En destino" ? "AVISAR DESTINO" : "ESPERANDO DESTINO"}</button><small>{order.shippingStatus === "En destino" ? "Abre WhatsApp con el mensaje listo" : "Se habilita al llegar a destino"}</small></td>
         <td><div className="adminInlineEdit"><span>S/</span><input type="number" min="0" step="0.01" defaultValue={order.balance.toFixed(2)} aria-label={`Saldo pendiente de ${order.id}`} onBlur={(event) => updateTracking(order.id, { balance: Number(event.target.value) })}/></div></td>
         <td>{order.balanceProofReceived ? <button type="button" className="viewProofButton balanceProofButton" onClick={() => setPhotoViewer({ order, type: "balance" })}>VER PAGO</button> : <span className="proofPending">Aún no enviado</span>}</td>
         <td><select aria-label={`Validación del saldo de ${order.id}`} className={`orderStatus balance-${order.balanceStatus === "Confirmado" ? "confirmed" : order.balanceStatus === "En revisión" ? "review" : "pending"}`} value={order.balanceStatus} onChange={(event) => updateStatus(order.id, { balanceStatus: event.target.value as BalanceStatus })}>{balanceStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
