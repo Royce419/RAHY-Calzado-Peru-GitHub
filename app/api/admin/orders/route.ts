@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
     const totalCents = Math.round(product.price * 100);
     const balanceCents = Math.max(0, totalCents - 5000);
-    const item = { productId: product.id, code: product.code, model: product.model, size, color: color.name, colorHex: color.hex, gender: product.gender, category: product.category, image: product.image, quantity: 1, price: product.price };
+    const item = { productId: product.id, code: product.code, model: product.model, size, color: color.name, colorHex: color.hex, gender: product.gender, category: product.category, image: color.image || product.image, quantity: 1, price: product.price };
     await ensureOrdersTable();
     const sql = getDb();
     await sql`INSERT INTO rahy_orders

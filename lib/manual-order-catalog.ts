@@ -1,4 +1,4 @@
-export type ManualCatalogColor = { name: string; hex: string };
+export type ManualCatalogColor = { name: string; hex: string; image?: string };
 export type ManualCatalogProduct = {
   id: number; code: string; model: string; gender: "Hombre" | "Dama";
   category: string; price: number; image: string; colors: ManualCatalogColor[];
@@ -6,12 +6,12 @@ export type ManualCatalogProduct = {
 
 const colors = (...values: Array<[string, string]>): ManualCatalogColor[] =>
   values.map(([name, hex]) => ({ name, hex }));
-const standard = colors(["Negro", "#242424"], ["Marrón", "#704e3d"], ["Arena", "#b58a54"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"]);
+const standard = colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"]);
 const dama = colors(["Rosado", "#d07f84"], ["Naranja", "#f2744d"], ["Negro", "#29292a"], ["Blanco", "#e7e4df"], ["Beige", "#d3a04f"], ["Plomo", "#77757a"]);
 const item = (id: number, code: string, model: string, gender: "Hombre" | "Dama", price: number, image: string, productColors = standard, category = "Sport"): ManualCatalogProduct =>
   ({ id, code, model, gender, category, price, image, colors: productColors });
 
-export const manualOrderCatalog: ManualCatalogProduct[] = [
+const catalog: ManualCatalogProduct[] = [
   item(1,"090","GP Anti Clavo","Hombre",209,"/catalog/industrial/page-02.jpg",standard,"Industriales"),
   item(2,"070","Rayker 501","Hombre",199,"/catalog/industrial/page-03.jpg",standard,"Industriales"),
   item(3,"010","Tacoma","Hombre",179,"/catalog/industrial/page-04.jpg",standard,"Industriales"),
@@ -66,6 +66,37 @@ export const manualOrderCatalog: ManualCatalogProduct[] = [
   item(45,"AJÁ D","Cross Dama II","Dama",149,"/catalog/dama-sport-white/p28-v1.webp",dama),
   item(177,"250 D","Botín Intruder Dama","Dama",159,"/catalog/dama-intruder-botin/pink.png",dama),
 ];
+
+const folders: Record<number, string> = { 2:"rayker",3:"tacoma",4:"jaguar",5:"chelse",7:"colorado",8:"raichu",9:"renur",10:"robot",11:"ecot",12:"eqt",13:"holton",14:"expies",15:"ken",16:"wuldu",17:"calu",18:"templarios",19:"tempest" };
+const sportPages: Record<number, [number, number]> = {20:[2,6],21:[3,6],22:[4,6],23:[5,4],24:[6,6],25:[7,6],26:[8,6],27:[9,2],28:[10,6],29:[11,6],30:[12,2],31:[13,5],32:[14,6],33:[15,5],34:[16,5],35:[17,6],36:[18,6]};
+const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39:[22,6],40:[23,6],41:[24,5],42:[25,7],43:[26,3],44:[27,5],45:[28,3]};
+const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
+const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
+const specialImages: Record<number, string[]> = {
+  1:["/catalog/hombre-white/gp-white.png?v=47","/catalog/hombre-white/gp-negro.png?v=47","/catalog/hombre-white/gp-marron.png?v=47","/catalog/hombre-white/gp-plomo.png?v=47","/catalog/hombre-white/gp-gris-claro.png?v=47","/catalog/hombre-white/gp-amarillo.png?v=47"],
+  176:Array.from({length:6},(_,index)=>`/catalog/intruder-botin/download${index ? `-${index}` : ""}.png`),
+  177:["pink.png","brown.png","white-orange.png","yellow.png","black.png","black-yellow.png","white-black.png","olive.png","white-yellow.png"].map((name)=>`/catalog/dama-intruder-botin/${name}`),
+};
+
+function productImages(product: ManualCatalogProduct) {
+  if (specialImages[product.id]) return specialImages[product.id];
+  const sport = sportPages[product.id];
+  if (sport) return Array.from({length:sport[1]},(_,index)=>`/catalog/hombre-sport-white/p${sport[0]}-v${index + 1}.webp`);
+  const damaSport = damaSportPages[product.id];
+  if (damaSport) return Array.from({length:damaSport[1]},(_,index)=>`/catalog/dama-sport-white/p${damaSport[0]}-v${index + 1}.webp`);
+  const damaIndustrial = damaIndustrialPages[product.id];
+  if (damaIndustrial) return Array.from({length:damaIndustrial[1]},(_,index)=>`/catalog/dama-white/p${damaIndustrial[0]}-v${index + 1}.webp`);
+  const individual = technicalIndividual[product.id];
+  if (individual) return individual[1].map((variant)=>`/catalog/hombre-individual/industrial/p${individual[0]}-v${variant}.webp`);
+  const folder = folders[product.id];
+  if (folder) return ["arena","negro","marron","plomo","gris-claro","amarillo"].map((name)=>`/catalog/hombre-variants/${folder}/${name}.webp`);
+  return [product.image];
+}
+
+export const manualOrderCatalog = catalog.map((product) => {
+  const images = productImages(product);
+  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ ...(product.colors[index] || { name: `Color ${index + 1}`, hex: "#777777" }), image })) };
+});
 
 export function normalizeCatalogSearch(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase();
