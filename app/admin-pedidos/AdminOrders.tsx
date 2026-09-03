@@ -127,13 +127,13 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       const result = await response.json() as { order?: AdminOrder; error?: string };
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
       setOrderList((current) => [result.order!, ...current]);
-      event.currentTarget.reset(); setCodeSearch(""); setProductId(""); setColor(""); setProof(undefined); setShowCreate(false);
+      setCodeSearch(""); setProductId(""); setColor(""); setProof(undefined); setShowCreate(false);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido"); }
     finally { setWorking(""); }
   }
 
   return <>
-    <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><button type="button" className="newOrderButton" onClick={() => setShowCreate((value) => !value)}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
+    <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><button type="button" className="newOrderButton" onClick={() => { setError(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     {showCreate && <form className="manualOrderForm" onSubmit={createOrder}>
       <div className="manualOrderTitle"><div><small>NUEVO PEDIDO YAPE</small><h2>Registrar por código de calzado</h2><p>El saldo se calcula automáticamente restando el adelanto de S/ 50.00.</p></div>{selectedProduct && <div className="manualBalance"><span>PRECIO S/ {selectedProduct.price.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, selectedProduct.price - 50).toFixed(2)}</strong></div>}</div>
