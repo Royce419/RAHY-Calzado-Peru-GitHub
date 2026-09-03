@@ -93,11 +93,17 @@ async function patchOrder(request: Request) {
     const order = rows[0];
     return Response.json({ order: { id: order.id, createdAt: new Date(order.created_at).toISOString(), fullName: order.full_name, dni: order.dni, phone: order.phone, shalomAgency: order.shalom_agency, items: `1× ${product.model}`, products: [item], total: order.total_cents / 100, paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe", shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado", balance: order.balance_cents / 100, pickupCode: order.pickup_code, balanceProofReceived: Boolean(order.balance_proof_key), balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente", trackingNumber: order.tracking_number || "", statusHistory: Array.isArray(order.status_history) ? order.status_history : [] } });
   } else if (body?.paymentStatus && PAYMENT_STATUSES.has(body.paymentStatus)) {
-    rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus}, status_history = status_history || jsonb_build_array(jsonb_build_object('status', ${`Pago: ${body.paymentStatus}`}, 'at', NOW())) WHERE id = ${id} RETURNING *` as OrderRow[];
+    const historyLabel = `Pago: ${body.paymentStatus}`;
+    try { rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus}, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }
+    catch { rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus} WHERE id = ${id} RETURNING *` as OrderRow[]; }
   } else if (body?.shippingStatus && SHIPPING_STATUSES.has(body.shippingStatus)) {
-    rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus}, status_history = status_history || jsonb_build_array(jsonb_build_object('status', ${`Envío: ${body.shippingStatus}`}, 'at', NOW())) WHERE id = ${id} RETURNING *` as OrderRow[];
+    const historyLabel = `Envío: ${body.shippingStatus}`;
+    try { rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus}, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }
+    catch { rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus} WHERE id = ${id} RETURNING *` as OrderRow[]; }
   } else if (body?.balanceStatus && BALANCE_STATUSES.has(body.balanceStatus)) {
-    rows = await sql`UPDATE rahy_orders SET balance_status = ${body.balanceStatus}, status_history = status_history || jsonb_build_array(jsonb_build_object('status', ${`Saldo: ${body.balanceStatus}`}, 'at', NOW())) WHERE id = ${id} RETURNING *` as OrderRow[];
+    const historyLabel = `Saldo: ${body.balanceStatus}`;
+    try { rows = await sql`UPDATE rahy_orders SET balance_status = ${body.balanceStatus}, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }
+    catch { rows = await sql`UPDATE rahy_orders SET balance_status = ${body.balanceStatus} WHERE id = ${id} RETURNING *` as OrderRow[]; }
   } else if (typeof body?.balance === "number" && Number.isFinite(body.balance) && body.balance >= 0 && body.balance <= 100000) {
     const balanceCents = Math.round(body.balance * 100);
     rows = await sql`UPDATE rahy_orders SET balance_cents = ${balanceCents} WHERE id = ${id} RETURNING *` as OrderRow[];
@@ -120,7 +126,8 @@ export async function PATCH(request: Request) {
     return await patchOrder(request);
   } catch (cause) {
     console.error("Unable to update admin order", cause);
-    return Response.json({ error: "No se pudo actualizar el pedido. Recarga la página e inténtalo nuevamente." }, { status: 500 });
+    const code = typeof cause === "object" && cause && "code" in cause ? String(cause.code) : "";
+    return Response.json({ error: `No se pudo actualizar el pedido${code ? ` (código ${code})` : ""}. Inténtalo nuevamente.` }, { status: 500 });
   }
 }
 
