@@ -7,6 +7,7 @@ export type OrderRow = {
   balance_cents: number; pickup_code: string;
   balance_proof_url: string; balance_proof_key: string; balance_proof_type: string;
   balance_status: string;
+  tracking_number: string; status_history: unknown;
 };
 
 export function getDb() {
@@ -36,6 +37,8 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_proof_key TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_proof_type TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_status TEXT NOT NULL DEFAULT 'Pendiente'`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS tracking_number TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS status_history JSONB NOT NULL DEFAULT '[]'::jsonb`;
     await sql`CREATE INDEX IF NOT EXISTS rahy_orders_dni_created_idx ON rahy_orders (dni, created_at DESC)`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacado" | "Enviado" | "En destino"; pickupCode: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado" };
+type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacado" | "Enviado" | "En destino"; pickupCode: string | null; trackingNumber: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado" };
 const steps = ["Empacado", "Enviado", "En destino"] as const;
 
 export default function SeguimientoPedido() {
@@ -54,6 +54,7 @@ export default function SeguimientoPedido() {
         <div className="trackingOrderHead"><div><small>PEDIDO {order.id}</small><h2>Hola, {order.customerName}</h2><p>{new Intl.DateTimeFormat("es-PE", { dateStyle: "long" }).format(new Date(order.createdAt))}</p></div><span className={`trackingPayment ${order.paymentStatus === "Pago concluido" ? "paid" : "due"}`}>{order.paymentStatus === "Pago concluido" ? "Adelanto validado" : "Adelanto por validar"}</span></div>
         <div className="trackingSteps">{steps.map((step, index) => <div className={index <= current ? "active" : ""} key={step}><i>{index < current ? "✓" : index + 1}</i><b>{step}</b></div>)}</div>
         <div className="trackingInfo"><div><small>AGENCIA SHALOM</small><strong>{order.agency}</strong></div><div><small>TOTAL DEL PEDIDO</small><strong>S/ {order.total.toFixed(2)}</strong></div><div className={order.balance > 0 ? "balanceDue" : ""}><small>SALDO PENDIENTE</small><strong>S/ {order.balance.toFixed(2)}</strong></div></div>
+        {order.trackingNumber && <div className="trackingNotice ready"><b>Número de guía Shalom</b><p>{order.trackingNumber}</p></div>}
         {order.shippingStatus === "En destino" && order.balanceStatus !== "Confirmado" && <div className="trackingNotice"><b>Tu pedido ya está en destino</b><p>Ya abonaste S/ 50.00. Paga el saldo pendiente con el QR y envía tu comprobante para recibir la clave de recojo.</p></div>}
         {order.shippingStatus === "En destino" && order.balanceStatus !== "Confirmado" && <div className="destinationPayment">
           <div className="yapeQr"><small>ESCANEA Y PAGA CON YAPE</small><img src="/yape-qr.jpg" alt="QR de Yape de RAHY"/><b>Saldo: S/ {order.balance.toFixed(2)}</b><span>Yape: 912 512 980</span></div>

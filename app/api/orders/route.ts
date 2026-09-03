@@ -88,9 +88,10 @@ export async function POST(request: Request) {
     const verifiedItemsJson = JSON.stringify(items);
     const totalCents = items.reduce((sum, item) => sum + item.price * item.quantity * 100, 0);
     const balanceCents = Math.max(0, totalCents - 5000);
+    const initialHistory = JSON.stringify([{ status: "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
     await sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents})`;
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb)`;
 
     return Response.json({ orderCode }, { status: 201 });
   } catch (cause) {

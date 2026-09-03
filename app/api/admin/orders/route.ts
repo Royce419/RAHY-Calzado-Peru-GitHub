@@ -53,10 +53,11 @@ export async function POST(request: Request) {
     const item = { productId: product.id, code: product.code, model: product.model, size, color: color.name, colorHex: color.hex, gender: product.gender, category: product.category, image: color.image || product.image, quantity: 1, price: product.price };
     await ensureOrdersTable();
     const sql = getDb();
+    const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }]);
     await sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify([item])}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents})`;
-    return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items: `1× ${product.model}`, products: [item], total: product.price, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente" } }, { status: 201 });
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify([item])}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb)`;
+    return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items: `1× ${product.model}`, products: [item], total: product.price, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }] } }, { status: 201 });
   } catch (cause) {
     if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
     console.error("Unable to create admin order", cause);
@@ -69,7 +70,7 @@ export async function PATCH(request: Request) {
   const id = orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
-  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; pickupCode?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; productId?: unknown; color?: unknown; size?: unknown } } | null;
+  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; pickupCode?: string; trackingNumber?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; productId?: unknown; color?: unknown; size?: unknown } } | null;
   await ensureOrdersTable();
   const sql = getDb();
   let rows: OrderRow[] = [];
@@ -90,19 +91,22 @@ export async function PATCH(request: Request) {
     rows = await sql`UPDATE rahy_orders SET full_name=${fullName}, dni=${dni}, phone=${phone}, shalom_agency=${shalomAgency}, items_json=${JSON.stringify([item])}, total_cents=${totalCents}, balance_cents=${balanceCents} WHERE id=${id} RETURNING *` as OrderRow[];
     if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
     const order = rows[0];
-    return Response.json({ order: { id: order.id, createdAt: new Date(order.created_at).toISOString(), fullName: order.full_name, dni: order.dni, phone: order.phone, shalomAgency: order.shalom_agency, items: `1× ${product.model}`, products: [item], total: order.total_cents / 100, paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe", shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado", balance: order.balance_cents / 100, pickupCode: order.pickup_code, balanceProofReceived: Boolean(order.balance_proof_key), balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente" } });
+    return Response.json({ order: { id: order.id, createdAt: new Date(order.created_at).toISOString(), fullName: order.full_name, dni: order.dni, phone: order.phone, shalomAgency: order.shalom_agency, items: `1× ${product.model}`, products: [item], total: order.total_cents / 100, paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe", shippingStatus: order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado", balance: order.balance_cents / 100, pickupCode: order.pickup_code, balanceProofReceived: Boolean(order.balance_proof_key), balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente", trackingNumber: order.tracking_number || "", statusHistory: Array.isArray(order.status_history) ? order.status_history : [] } });
   } else if (body?.paymentStatus && PAYMENT_STATUSES.has(body.paymentStatus)) {
-    rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus} WHERE id = ${id} RETURNING *` as OrderRow[];
+    rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus}, status_history = status_history || jsonb_build_array(jsonb_build_object('status', ${`Pago: ${body.paymentStatus}`}, 'at', NOW())) WHERE id = ${id} RETURNING *` as OrderRow[];
   } else if (body?.shippingStatus && SHIPPING_STATUSES.has(body.shippingStatus)) {
-    rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus} WHERE id = ${id} RETURNING *` as OrderRow[];
+    rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus}, status_history = status_history || jsonb_build_array(jsonb_build_object('status', ${`Envío: ${body.shippingStatus}`}, 'at', NOW())) WHERE id = ${id} RETURNING *` as OrderRow[];
   } else if (body?.balanceStatus && BALANCE_STATUSES.has(body.balanceStatus)) {
-    rows = await sql`UPDATE rahy_orders SET balance_status = ${body.balanceStatus} WHERE id = ${id} RETURNING *` as OrderRow[];
+    rows = await sql`UPDATE rahy_orders SET balance_status = ${body.balanceStatus}, status_history = status_history || jsonb_build_array(jsonb_build_object('status', ${`Saldo: ${body.balanceStatus}`}, 'at', NOW())) WHERE id = ${id} RETURNING *` as OrderRow[];
   } else if (typeof body?.balance === "number" && Number.isFinite(body.balance) && body.balance >= 0 && body.balance <= 100000) {
     const balanceCents = Math.round(body.balance * 100);
     rows = await sql`UPDATE rahy_orders SET balance_cents = ${balanceCents} WHERE id = ${id} RETURNING *` as OrderRow[];
   } else if (typeof body?.pickupCode === "string") {
     const pickupCode = body.pickupCode.trim().slice(0, 80);
     rows = await sql`UPDATE rahy_orders SET pickup_code = ${pickupCode} WHERE id = ${id} RETURNING *` as OrderRow[];
+  } else if (typeof body?.trackingNumber === "string") {
+    const trackingNumber = body.trackingNumber.trim().slice(0, 100);
+    rows = await sql`UPDATE rahy_orders SET tracking_number = ${trackingNumber} WHERE id = ${id} RETURNING *` as OrderRow[];
   } else {
     return Response.json({ error: "Estado inválido" }, { status: 400 });
   }

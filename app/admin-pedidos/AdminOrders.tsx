@@ -8,6 +8,7 @@ import { manualOrderCatalog, normalizeCatalogSearch } from "../../lib/manual-ord
 export type PaymentStatus = "Debe" | "Pago concluido";
 export type ShippingStatus = "Empacado" | "Enviado" | "En destino";
 export type BalanceStatus = "Pendiente" | "En revisión" | "Confirmado";
+export type StatusEvent = { status: string; at: string };
 
 export type AdminOrder = {
   id: string; createdAt: string; fullName: string; dni: string; phone: string;
@@ -16,6 +17,7 @@ export type AdminOrder = {
   balance: number; pickupCode: string;
   balanceProofReceived: boolean;
   balanceStatus: BalanceStatus;
+  trackingNumber: string; statusHistory: StatusEvent[];
 };
 type EditDraft = { id: string; fullName: string; dni: string; phone: string; shalomAgency: string; productId: string; color: string; size: string };
 
@@ -72,7 +74,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     flushSync(() => {
       setWorking(id);
       setError("");
-      setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change } : order));
+      setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change, statusHistory: [...order.statusHistory, { status: "paymentStatus" in change ? `Pago: ${change.paymentStatus}` : "shippingStatus" in change ? `Envío: ${change.shippingStatus}` : `Saldo: ${change.balanceStatus}`, at: new Date().toISOString() }] } : order));
     });
     try {
       const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
@@ -106,7 +108,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     finally { setWorking(""); }
   }
 
-  async function updateTracking(id: string, change: { balance: number } | { pickupCode: string }) {
+  async function updateTracking(id: string, change: { balance: number } | { pickupCode: string } | { trackingNumber: string }) {
     const previous = orderList.find((order) => order.id === id);
     setWorking(id); setError("");
     try {
@@ -148,6 +150,14 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   }
 
+  function remindBalance(order: AdminOrder) {
+    const digits = order.phone.replace(/\D/g, "");
+    const whatsappPhone = digits.length === 9 ? `51${digits}` : digits;
+    const firstName = order.fullName.trim().split(/\s+/)[0] || "cliente";
+    const message = `Hola ${firstName}, te escribimos de RAHY Perú.%0A%0ATu pedido ${encodeURIComponent(order.id)} tiene un saldo pendiente de S/ ${order.balance.toFixed(2)}.%0APuedes revisar y completar el pago aquí: ${encodeURIComponent(`${window.location.origin}/seguimiento-pedido`)}%0A%0AGracias por tu compra.`;
+    window.open(`https://wa.me/${whatsappPhone}?text=${message}`, "_blank", "noopener,noreferrer");
+  }
+
   function selectProduct(id: number) {
     const product = manualOrderCatalog.find((entry) => entry.id === id);
     if (!product) return;
@@ -178,6 +188,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   }
 
   return <>
+    <section className="adminDashboard"><article><span>PEDIDOS DE HOY</span><strong>{orderList.filter((order) => new Date(order.createdAt).toDateString() === new Date().toDateString()).length}</strong></article><article><span>VENTAS REGISTRADAS</span><strong>S/ {orderList.reduce((sum,order)=>sum+order.total,0).toFixed(2)}</strong></article><article><span>ADELANTOS / PAGOS</span><strong>S/ {orderList.reduce((sum,order)=>sum+(order.paymentStatus === "Pago concluido" ? order.total : Math.min(50,order.total)),0).toFixed(2)}</strong></article><article><span>SALDO PENDIENTE</span><strong>S/ {orderList.reduce((sum,order)=>sum+order.balance,0).toFixed(2)}</strong></article><article><span>EN DESTINO</span><strong>{orderList.filter((order)=>order.shippingStatus === "En destino").length}</strong></article></section>
     <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><button type="button" className="newOrderButton" onClick={() => { setError(""); setSuccess(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     {success && <div className="adminOrderSuccess" role="status"><b>✓ {success}</b><button type="button" onClick={() => navigator.clipboard.writeText(success.match(/RAHY-[A-Z0-9]+/)?.[0] || "")}>COPIAR CÓDIGO</button><button type="button" aria-label="Cerrar" onClick={() => setSuccess("")}>×</button></div>}
@@ -201,7 +212,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     <div className="quickFilters">{["Todos", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} onClick={() => setStatusFilter(status)} key={status}>{status}<b>{status === "Todos" ? orderList.length : orderList.filter((order) => order.paymentStatus === status || order.shippingStatus === status).length}</b></button>)}</div>
     <p className="adminCount">Mostrando {visible.length} de {orderList.length} pedidos</p>
     <div className="adminTableWrap"><table className="adminTable">
-      <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape inicial</th><th>Adelanto S/ 50</th><th>Envío</th><th>Avisar al cliente</th><th>Saldo pendiente</th><th>Comprobante saldo</th><th>Validar saldo</th><th>Código Shalom</th><th>Acciones</th></tr></thead>
+      <thead><tr><th>Pedido</th><th>Fecha</th><th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Agencia Shalom</th><th>Calzado elegido</th><th>Total</th><th>Yape inicial</th><th>Adelanto S/ 50</th><th>Envío</th><th>Avisar al cliente</th><th>Recordar saldo</th><th>Saldo pendiente</th><th>Comprobante saldo</th><th>Validar saldo</th><th>N.º guía Shalom</th><th>Código de recojo</th><th>Historial</th><th>Acciones</th></tr></thead>
       <tbody>{visible.map((order) => <tr key={order.id}>
         <td><strong>{order.id}</strong></td><td>{new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short" }).format(new Date(order.createdAt))}</td><td>{order.fullName}</td><td>{order.dni}</td><td>{order.phone}</td><td>{order.shalomAgency}</td>
         <td><div className="adminProducts">{order.products.length ? order.products.map((product,index) => <article key={`${order.id}-${index}`}>{product.image ? <img src={product.image} alt={product.model}/> : <span className="adminNoImage">Sin foto</span>}<div><b>{product.code ? `${product.code} · ` : ""}{product.model}</b><small>{product.gender}{product.category ? ` · ${product.category}` : ""}</small><small><i style={{background:product.colorHex}}/> Color: {product.color}</small><small>Talla {product.size} · Cantidad {product.quantity}</small></div></article>) : <span>{order.items}</span>}</div></td>
@@ -209,10 +220,13 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         <td><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} value={order.paymentStatus} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Empacado" ? "pending" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
         <td><button type="button" className="notifyCustomerButton" disabled={order.shippingStatus !== "En destino" || !order.phone.replace(/\D/g, "")} onClick={() => notifyDestination(order)}><span aria-hidden="true">WA</span>{order.shippingStatus === "En destino" ? "AVISAR DESTINO" : "ESPERANDO DESTINO"}</button><small>{order.shippingStatus === "En destino" ? "Abre WhatsApp con el mensaje listo" : "Se habilita al llegar a destino"}</small></td>
+        <td><button type="button" className="balanceReminderButton" disabled={order.balance <= 0 || order.paymentStatus === "Pago concluido"} onClick={() => remindBalance(order)}>RECORDAR PAGO</button></td>
         <td><div className="adminInlineEdit"><span>S/</span><input type="number" min="0" step="0.01" defaultValue={order.balance.toFixed(2)} aria-label={`Saldo pendiente de ${order.id}`} onBlur={(event) => updateTracking(order.id, { balance: Number(event.target.value) })}/></div></td>
         <td>{order.balanceProofReceived ? <button type="button" className="viewProofButton balanceProofButton" onClick={() => setPhotoViewer({ order, type: "balance" })}>VER PAGO</button> : <span className="proofPending">Aún no enviado</span>}</td>
         <td><select aria-label={`Validación del saldo de ${order.id}`} className={`orderStatus balance-${order.balanceStatus === "Confirmado" ? "confirmed" : order.balanceStatus === "En revisión" ? "review" : "pending"}`} value={order.balanceStatus} onChange={(event) => updateStatus(order.id, { balanceStatus: event.target.value as BalanceStatus })}>{balanceStatuses.map((status) => <option key={status}>{status}</option>)}</select></td>
+        <td><input className="adminCodeInput" defaultValue={order.trackingNumber} placeholder="Número de guía" aria-label={`Número de guía de ${order.id}`} onBlur={(event) => updateTracking(order.id, { trackingNumber: event.target.value })}/><small>Guía del envío</small></td>
         <td><input className="adminCodeInput" defaultValue={order.pickupCode} placeholder="Ingresar código" aria-label={`Código de recojo de ${order.id}`} onBlur={(event) => updateTracking(order.id, { pickupCode: event.target.value })}/><small>Visible solo con pago concluido</small></td>
+        <td><details className="statusHistory"><summary>VER ({order.statusHistory.length})</summary>{order.statusHistory.length ? [...order.statusHistory].reverse().map((event,index)=><p key={`${event.at}-${index}`}><b>{event.status}</b><small>{new Intl.DateTimeFormat("es-PE",{dateStyle:"short",timeStyle:"short"}).format(new Date(event.at))}</small></p>) : <p>Sin cambios registrados</p>}</details></td>
         <td><div className="rowActions"><button type="button" className="editOrderButton" disabled={working === order.id} onClick={() => openEditor(order)}>EDITAR</button><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR"}</button></div></td>
       </tr>)}</tbody>
     </table></div>

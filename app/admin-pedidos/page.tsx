@@ -16,6 +16,10 @@ function orderProducts(value: string): OrderProduct[] {
     return [];
   }
 }
+function statusHistory(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is { status: string; at: string } => Boolean(item && typeof item === "object" && "status" in item && "at" in item));
+}
 
 export default async function AdminPedidosPage() {
   const cookieStore = await cookies();
@@ -37,6 +41,8 @@ export default async function AdminPedidosPage() {
     pickupCode: order.pickup_code,
     balanceProofReceived: Boolean(order.balance_proof_key),
     balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente",
+    trackingNumber: order.tracking_number || "",
+    statusHistory: statusHistory(order.status_history),
   })});
   return <main className="adminPage">
     <header className="adminHeader"><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Pedidos y pagos Yape</h1><p>Consulta los registros y descarga el Excel con filtros.</p></div><a href="/api/admin/logout">Cerrar sesión</a></header>
