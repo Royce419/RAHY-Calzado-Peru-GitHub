@@ -2579,8 +2579,32 @@ const damaCodes: Record<string, string> = {
   "Chelse Boost CAT Dama": "084D",
   "Wolfi Trekking Dama": "ATUK D",
 };
+const hombreCodes: Record<string, string> = {
+  "GP Anti Clavo": "090",
+  "Rayker 501": "070",
+  "Tacoma": "010",
+  "Jaguar": "040",
+  "Chelse Boost": "050",
+  "Colorado": "156",
+  "Raichu 18K Electric": "030",
+  "Renur 18K Electric": "040",
+  "Robot": "325",
+  "Ecot": "325",
+  "EQT": "505",
+  "Holton": "055",
+  "Expies": "770",
+  "Ken": "080",
+  "Wuldu": "775",
+  "Calu": "450",
+  "TNT Sander": "TEMPLARIOS",
+  "Tempest": "TEMPEST",
+};
 const productCode = (p: P) =>
-  p.g === "Dama" && p.n.includes("Intruder") ? (p.n === "Botín Intruder Dama" ? "250 D" : "255 D") : damaCodes[modelName(p)] || "";
+  p.g === "Dama" && p.n.includes("Intruder")
+    ? (p.n === "Botín Intruder Dama" ? "250 D" : "255 D")
+    : p.g === "Dama"
+      ? damaCodes[modelName(p)] || ""
+      : hombreCodes[modelName(p)] || "";
 const normalizedTerm = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLocaleLowerCase("es-PE");
 const modelKey = (p: P) => p.g + "|" + p.c + "|" + modelName(p);
