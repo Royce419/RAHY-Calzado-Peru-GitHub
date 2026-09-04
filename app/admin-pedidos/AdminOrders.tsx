@@ -34,6 +34,14 @@ async function responseData<T extends { error?: string }>(response: Response): P
   try { return JSON.parse(text) as T; }
   catch { return { error: `El servidor devolvió una respuesta inválida (${response.status}).` } as T; }
 }
+async function reliableFetch(input: RequestInfo | URL, init?: RequestInit) {
+  try { return await fetch(input, init); }
+  catch {
+    await new Promise((resolve) => window.setTimeout(resolve, 450));
+    try { return await fetch(input, init); }
+    catch { throw new Error("No se pudo conectar con el servidor. Verifica tu internet y vuelve a intentarlo."); }
+  }
+}
 
 function prepareProof(id: string) {
   if (preparedProofs.has(id)) return;
@@ -91,7 +99,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change, statusHistory: [...order.statusHistory, { status: "paymentStatus" in change ? `Pago: ${change.paymentStatus}` : "shippingStatus" in change ? `Envío: ${change.shippingStatus}` : `Saldo: ${change.balanceStatus}`, at: new Date().toISOString() }] } : order));
     });
     try {
-      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
+      const response = await reliableFetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
       const result = await responseData<{ error?: string }>(response);
       if (!response.ok) throw new Error(result.error || "No se pudo cambiar el estado");
     } catch (cause) {
@@ -113,7 +121,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     if (!editing) return;
     setWorking(editing.id); setError("");
     try {
-      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(editing.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edit: { fullName: editing.fullName, dni: editing.dni, phone: editing.phone, shalomAgency: editing.shalomAgency, productId: Number(editing.productId), color: editing.color, size: Number(editing.size), adminNotes: editing.adminNotes } }) });
+      const response = await reliableFetch(`/api/admin/orders?id=${encodeURIComponent(editing.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edit: { fullName: editing.fullName, dni: editing.dni, phone: editing.phone, shalomAgency: editing.shalomAgency, productId: Number(editing.productId), color: editing.color, size: Number(editing.size), adminNotes: editing.adminNotes } }) });
       const result = await responseData<{ order?: AdminOrder; error?: string }>(response);
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo editar el pedido");
       setOrderList((current) => current.map((order) => order.id === editing.id ? result.order! : order));
@@ -125,14 +133,14 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   async function toggleInventory() {
     const next = !showInventory; setShowInventory(next); setError("");
     if (!next) return;
-    try { const response = await fetch("/api/admin/inventory"); const result = await responseData<{ inventory?: InventoryRow[]; error?: string }>(response); if (!response.ok) throw new Error(result.error); setInventory(result.inventory || []); }
+    try { const response = await reliableFetch("/api/admin/inventory"); const result = await responseData<{ inventory?: InventoryRow[]; error?: string }>(response); if (!response.ok) throw new Error(result.error); setInventory(result.inventory || []); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo cargar el inventario"); }
   }
 
   async function saveInventory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setWorking("inventory"); setError("");
     const values = new FormData(event.currentTarget);
-    try { const response = await fetch("/api/admin/inventory", { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({productId:Number(inventoryProductId),color:inventoryColor,size:Number(values.get("inventorySize")),stock:Number(values.get("inventoryStock"))}) }); const result = await responseData<{item?:InventoryRow;error?:string}>(response); if (!response.ok || !result.item) throw new Error(result.error); setInventory((current)=>[result.item!,...current.filter((item)=>!(item.product_id===result.item!.product_id&&item.color===result.item!.color&&item.size===result.item!.size))]); setSuccess("Inventario actualizado correctamente."); }
+    try { const response = await reliableFetch("/api/admin/inventory", { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({productId:Number(inventoryProductId),color:inventoryColor,size:Number(values.get("inventorySize")),stock:Number(values.get("inventoryStock"))}) }); const result = await responseData<{item?:InventoryRow;error?:string}>(response); if (!response.ok || !result.item) throw new Error(result.error); setInventory((current)=>[result.item!,...current.filter((item)=>!(item.product_id===result.item!.product_id&&item.color===result.item!.color&&item.size===result.item!.size))]); setSuccess("Inventario actualizado correctamente."); }
     catch(cause){setError(cause instanceof Error?cause.message:"No se pudo guardar el inventario");} finally{setWorking("");}
   }
 
@@ -140,7 +148,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     const previous = orderList.find((order) => order.id === id);
     setWorking(id); setError("");
     try {
-      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
+      const response = await reliableFetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
       const result = await responseData<{ error?: string }>(response);
       if (!response.ok) throw new Error(result.error || "No se pudo guardar");
       setOrderList((current) => current.map((order) => order.id === id ? { ...order, ...change } : order));

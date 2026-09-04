@@ -4,10 +4,8 @@ import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
 
 export async function GET(request: Request) {
   if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
-  await ensureInventoryTable();
-  const sql = getDb();
-  const rows = await sql`SELECT product_id, color, size, stock, updated_at FROM rahy_inventory ORDER BY updated_at DESC LIMIT 500`;
-  return Response.json({ inventory: rows });
+  try { await ensureInventoryTable(); const sql = getDb(); const rows = await sql`SELECT product_id, color, size, stock, updated_at FROM rahy_inventory ORDER BY updated_at DESC LIMIT 500`; return Response.json({ inventory: rows }); }
+  catch (cause) { console.error("Unable to load inventory", cause); return Response.json({ error: "No se pudo conectar con el inventario." }, { status: 500 }); }
 }
 
 export async function PUT(request: Request) {
@@ -18,9 +16,7 @@ export async function PUT(request: Request) {
   const size = Number(body?.size), stock = Number(body?.stock);
   if (!product || !color || !Number.isInteger(size) || size < 30 || size > 50 || !Number.isInteger(stock) || stock < 0 || stock > 10000)
     return Response.json({ error: "Datos de inventario inválidos." }, { status: 400 });
-  await ensureInventoryTable();
-  const sql = getDb();
-  const rows = await sql`INSERT INTO rahy_inventory (product_id,color,size,stock) VALUES (${product.id},${color},${size},${stock})
-    ON CONFLICT (product_id,color,size) DO UPDATE SET stock=${stock},updated_at=NOW() RETURNING product_id,color,size,stock,updated_at`;
-  return Response.json({ item: rows[0] });
+  try { await ensureInventoryTable(); const sql = getDb(); const rows = await sql`INSERT INTO rahy_inventory (product_id,color,size,stock) VALUES (${product.id},${color},${size},${stock})
+    ON CONFLICT (product_id,color,size) DO UPDATE SET stock=${stock},updated_at=NOW() RETURNING product_id,color,size,stock,updated_at`; return Response.json({ item: rows[0] }); }
+  catch (cause) { console.error("Unable to save inventory", cause); return Response.json({ error: "No se pudo guardar el inventario." }, { status: 500 }); }
 }

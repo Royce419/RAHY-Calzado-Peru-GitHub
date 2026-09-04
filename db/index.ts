@@ -58,13 +58,19 @@ export async function ensureOrdersTable() {
   catch (cause) { ordersTableReady = null; throw cause; }
 }
 
+let inventoryTableReady: Promise<void> | null = null;
 export async function ensureInventoryTable() {
-  const sql = getDb();
-  await sql`CREATE TABLE IF NOT EXISTS rahy_inventory (
-    product_id INTEGER NOT NULL, color TEXT NOT NULL, size INTEGER NOT NULL,
-    stock INTEGER NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (product_id, color, size)
-  )`;
+  if (!inventoryTableReady) inventoryTableReady = (async () => {
+    const sql = getDb();
+    try { await sql`SELECT product_id FROM rahy_inventory LIMIT 0`; return; } catch { /* primera instalación */ }
+    await sql`CREATE TABLE IF NOT EXISTS rahy_inventory (
+      product_id INTEGER NOT NULL, color TEXT NOT NULL, size INTEGER NOT NULL,
+      stock INTEGER NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (product_id, color, size)
+    )`;
+  })();
+  try { await inventoryTableReady; }
+  catch (cause) { inventoryTableReady = null; throw cause; }
 }
 
 export async function listOrders(): Promise<OrderRow[]> {
