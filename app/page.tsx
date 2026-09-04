@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { baseProductId } from "../lib/catalog-prices";
 type P = {
   id: number;
   n: string;
@@ -14,6 +15,7 @@ type P = {
   d: string;
 };
 type C = P & { q: number; s: number; co: string; cn: string };
+type PublicStock = { product_id: number; color: string; size: number; stock: number };
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 const baseProducts: P[] = [
   {
@@ -3070,6 +3072,7 @@ export default function Home() {
     [orderSuccess, setOrderSuccess] = useState(""),
     [addNotice, setAddNotice] = useState(""),
     [proofPreview, setProofPreview] = useState("");
+  const [publicStock, setPublicStock] = useState<PublicStock[]>([]);
   const [visibleCount, setVisibleCount] = useState(24);
   const catalogSentinelRef = useRef<HTMLDivElement>(null);
   const updateStoreUrl = (
@@ -3117,6 +3120,9 @@ export default function Home() {
       setHasCatalogSelection(false);
     }
   };
+  useEffect(() => {
+    fetch("/api/inventory").then((response)=>response.json()).then((result:{inventory?:PublicStock[]})=>setPublicStock(result.inventory||[])).catch(()=>undefined);
+  }, []);
   useEffect(() => {
     const restoreFromAddress = () => applyStoreUrl();
     queueMicrotask(restoreFromAddress);
@@ -3319,8 +3325,11 @@ export default function Home() {
   );
   const total = cart.reduce((a, x) => a + x.p * x.q, 0),
     count = cart.reduce((a, x) => a + x.q, 0);
+  const inventoryFor = (product: P, selectedSize: number) => publicStock.find((item)=>item.product_id===baseProductId(product.id)&&item.color===customerColor(product)&&item.size===selectedSize);
   function add(p: P) {
     if (p.p <= 0) return;
+    const inventory = inventoryFor(p,size);
+    if (inventory && inventory.stock <= 0) { setAddNotice("Esta talla y color están agotados"); window.setTimeout(()=>setAddNotice(""),3200); return; }
     setCart((a) => {
       const i = a.findIndex(
         (x) => x.id === p.id && x.s === size && x.co === color,
@@ -3930,7 +3939,7 @@ export default function Home() {
                 ) : (
                   <strong>PRECIO A CONSULTAR</strong>
                 )}
-                <span className="stockBadge">● DISPONIBLE</span>
+                {(() => { const inventory=inventoryFor(sel,size); return <span className={`stockBadge ${inventory?.stock===0?"soldOut":inventory&&inventory.stock<=2?"lowStock":""}`}>{inventory?.stock===0?"AGOTADO":inventory&&inventory.stock<=2?`ÚLTIMAS ${inventory.stock} UNIDADES`:"● DISPONIBLE"}</span>; })()}
               </div>
               <div className="selectionBlock">
                 <div className="selectionTitle">
@@ -4014,7 +4023,9 @@ export default function Home() {
                     <button
                       key={s}
                       className={size === s ? "pick" : ""}
+                      disabled={inventoryFor(sel,s)?.stock === 0}
                       onClick={() => setSize(s)}
+                      title={inventoryFor(sel,s)?.stock===0?"Talla agotada":undefined}
                     >
                       {s}
                     </button>
@@ -4022,7 +4033,7 @@ export default function Home() {
                 </div>
               </div>
               {sel.p > 0 ? (
-                <button className="black detailAdd" onClick={() => add(sel)}>
+                <button className="black detailAdd" disabled={inventoryFor(sel,size)?.stock===0} onClick={() => add(sel)}>
                   <span>AÑADIR A LA BOLSA</span><b>→</b>
                 </button>
               ) : (

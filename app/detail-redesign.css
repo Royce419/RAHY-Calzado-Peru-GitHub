@@ -18,6 +18,7 @@
 .productModal .detailPrices>div small{display:block;margin-bottom:6px;color:#999;font-size:8px;font-weight:900;letter-spacing:1px}
 .productModal .detailPrices .salePrice{display:block;color:#d71920;font-size:32px!important;line-height:1}.oldPriceBlock{margin-left:3px}.productModal .detailPrices .regularPrice{font-size:15px;color:#555}
 .stockBadge{margin-left:auto;padding:7px 9px;border-radius:4px;background:#edf7ef;color:#27723b;font-size:8px;font-weight:900;letter-spacing:.5px}
+.stockBadge.lowStock{background:#fff2cd;color:#9a5c00}.stockBadge.soldOut{background:#fde5e5;color:#b51f27}.productModal .sizes button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}.productModal .sizes button:disabled:hover{border-color:#d7d7d2}.detailAdd:disabled{background:#aaa!important;color:#fff!important;cursor:not-allowed;transform:none!important;box-shadow:none!important}
 .selectionBlock{margin-top:20px;padding:17px;border:1px solid #e4e4df;border-radius:12px;background:#fafaf8}
 .selectionTitle,.sizeHead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:13px}
 .selectionTitle label,.sizeHead label{margin:0!important;font-size:10px;letter-spacing:.8px}.selectionTitle>span,.sizeHead span{color:#777;font-size:9px}.sizeHead>div>span{display:block;margin-top:5px}

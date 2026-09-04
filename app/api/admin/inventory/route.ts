@@ -20,3 +20,20 @@ export async function PUT(request: Request) {
     ON CONFLICT (product_id,color,size) DO UPDATE SET stock=${stock},updated_at=NOW() RETURNING product_id,color,size,stock,updated_at`; return Response.json({ item: rows[0] }); }
   catch (cause) { console.error("Unable to save inventory", cause); return Response.json({ error: "No se pudo guardar el inventario." }, { status: 500 }); }
 }
+
+export async function DELETE(request: Request) {
+  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  const url = new URL(request.url);
+  const productId = Number(url.searchParams.get("productId"));
+  const color = url.searchParams.get("color") || "";
+  const size = Number(url.searchParams.get("size"));
+  if (!Number.isInteger(productId) || !color || !Number.isInteger(size)) return Response.json({ error: "Registro inválido." }, { status: 400 });
+  try {
+    await ensureInventoryTable(); const sql = getDb();
+    await sql`DELETE FROM rahy_inventory WHERE product_id=${productId} AND color=${color} AND size=${size}`;
+    return Response.json({ ok: true });
+  } catch (cause) {
+    console.error("Unable to delete inventory", cause);
+    return Response.json({ error: "No se pudo eliminar el registro." }, { status: 500 });
+  }
+}

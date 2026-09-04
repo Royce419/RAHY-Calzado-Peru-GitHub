@@ -19,7 +19,7 @@ const prices = new Map<number, number>([
   [172,549],[173,549],[174,519],[175,589],[176,169],[177,159],
 ]);
 
-function baseProductId(id: number) {
+export function baseProductId(id: number) {
   if (id >= 6540 && id < 6560) return 177;
   if (id >= 5520 && id < 5540) return 176;
   if (id >= 4000) return Math.floor((id - 4000) / 20);

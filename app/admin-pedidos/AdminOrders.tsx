@@ -69,12 +69,23 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
   const [inventoryProductId, setInventoryProductId] = useState("");
   const [inventoryColor, setInventoryColor] = useState("");
+  const [inventorySize, setInventorySize] = useState("");
+  const [inventoryStock, setInventoryStock] = useState("");
+  const [inventorySearch, setInventorySearch] = useState("");
   const matches = useMemo(() => {
     const term = normalizeCatalogSearch(codeSearch);
     return term ? manualOrderCatalog.filter((product) => normalizeCatalogSearch(`${product.code} ${product.model} ${product.gender}`).includes(term)) : [];
   }, [codeSearch]);
   const selectedProduct = manualOrderCatalog.find((product) => String(product.id) === productId);
   const inventoryProduct = manualOrderCatalog.find((product) => String(product.id) === inventoryProductId);
+  const visibleInventory = useMemo(() => {
+    const term = normalizeCatalogSearch(inventorySearch);
+    if (!term) return inventory;
+    return inventory.filter((row) => {
+      const product = manualOrderCatalog.find((item) => item.id === row.product_id);
+      return normalizeCatalogSearch(`${product?.code || ""} ${product?.model || ""} ${row.color} ${row.size} ${row.stock}`).includes(term);
+    });
+  }, [inventory, inventorySearch]);
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
     return orderList.filter((order) => {
@@ -139,9 +150,29 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
 
   async function saveInventory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setWorking("inventory"); setError("");
-    const values = new FormData(event.currentTarget);
-    try { const response = await reliableFetch("/api/admin/inventory", { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({productId:Number(inventoryProductId),color:inventoryColor,size:Number(values.get("inventorySize")),stock:Number(values.get("inventoryStock"))}) }); const result = await responseData<{item?:InventoryRow;error?:string}>(response); if (!response.ok || !result.item) throw new Error(result.error); setInventory((current)=>[result.item!,...current.filter((item)=>!(item.product_id===result.item!.product_id&&item.color===result.item!.color&&item.size===result.item!.size))]); setSuccess("Inventario actualizado correctamente."); }
+    try { const response = await reliableFetch("/api/admin/inventory", { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({productId:Number(inventoryProductId),color:inventoryColor,size:Number(inventorySize),stock:Number(inventoryStock)}) }); const result = await responseData<{item?:InventoryRow;error?:string}>(response); if (!response.ok || !result.item) throw new Error(result.error); setInventory((current)=>[result.item!,...current.filter((item)=>!(item.product_id===result.item!.product_id&&item.color===result.item!.color&&item.size===result.item!.size))]); setSuccess("Inventario actualizado correctamente."); }
     catch(cause){setError(cause instanceof Error?cause.message:"No se pudo guardar el inventario");} finally{setWorking("");}
+  }
+
+  function editInventory(row: InventoryRow) {
+    setInventoryProductId(String(row.product_id)); setInventoryColor(row.color);
+    setInventorySize(String(row.size)); setInventoryStock(String(row.stock));
+    setSuccess("Existencia cargada para editar. Cambia las unidades y guarda.");
+  }
+
+  async function deleteInventory(row: InventoryRow) {
+    const product = manualOrderCatalog.find((item) => item.id === row.product_id);
+    if (!window.confirm(`¿Eliminar el stock de ${product?.model || "este modelo"}, ${row.color}, talla ${row.size}?`)) return;
+    setWorking("inventory"); setError("");
+    try {
+      const query = new URLSearchParams({ productId:String(row.product_id), color:row.color, size:String(row.size) });
+      const response = await reliableFetch(`/api/admin/inventory?${query}`, { method:"DELETE" });
+      const result = await responseData<{error?:string}>(response);
+      if (!response.ok) throw new Error(result.error || "No se pudo eliminar la existencia");
+      setInventory((current) => current.filter((item) => !(item.product_id===row.product_id && item.color===row.color && item.size===row.size)));
+      setSuccess("Existencia eliminada correctamente.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo eliminar la existencia"); }
+    finally { setWorking(""); }
   }
 
   async function updateTracking(id: string, change: { balance: number } | { pickupCode: string } | { trackingNumber: string }) {
@@ -231,7 +262,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   return <>
     <section className="adminDashboard"><article><span>PEDIDOS DE HOY</span><strong>{orderList.filter((order) => new Date(order.createdAt).toDateString() === new Date().toDateString()).length}</strong></article><article><span>VENTAS REGISTRADAS</span><strong>S/ {orderList.reduce((sum,order)=>sum+order.total,0).toFixed(2)}</strong></article><article><span>ADELANTOS / PAGOS</span><strong>S/ {orderList.reduce((sum,order)=>sum+(order.paymentStatus === "Pago concluido" ? order.total : Math.min(50,order.total)),0).toFixed(2)}</strong></article><article><span>SALDO PENDIENTE</span><strong>S/ {orderList.reduce((sum,order)=>sum+order.balance,0).toFixed(2)}</strong></article><article><span>EN DESTINO</span><strong>{orderList.filter((order)=>order.shippingStatus === "En destino").length}</strong></article></section>
     <button type="button" className="inventoryToggle" onClick={toggleInventory}>{showInventory ? "CERRAR INVENTARIO" : "GESTIONAR INVENTARIO"}</button>
-    {showInventory && <section className="inventoryPanel"><div><small>CONTROL DE EXISTENCIAS</small><h2>Stock por modelo, color y talla</h2></div><form onSubmit={saveInventory}><label className="inventoryModel">MODELO<select value={inventoryProductId} onChange={(event)=>{const product=manualOrderCatalog.find((item)=>String(item.id)===event.target.value);setInventoryProductId(event.target.value);setInventoryColor(product?.colors[0]?.name||"");}} required><option value="">Seleccionar</option>{manualOrderCatalog.map((product)=><option key={product.id} value={product.id}>{product.code} · {product.model}</option>)}</select></label>{inventoryProduct && <fieldset className="inventoryColors"><legend>ELIGE EL COLOR POR SU FOTO</legend>{inventoryProduct.colors.map((item)=><button type="button" className={inventoryColor===item.name?"selected":""} onClick={()=>setInventoryColor(item.name)} key={`${item.name}-${item.image}`}><img src={item.image||inventoryProduct.image} alt={`${inventoryProduct.model} color ${item.name}`}/><span><i style={{background:item.hex}}/>{item.name}</span>{inventoryColor===item.name&&<b>✓</b>}</button>)}</fieldset>}<label>TALLA<input name="inventorySize" type="number" min="30" max="50" required/></label><label>UNIDADES<input name="inventoryStock" type="number" min="0" max="10000" required/></label><button disabled={working==="inventory"}>{working==="inventory"?"GUARDANDO…":"GUARDAR STOCK"}</button></form><div className="inventoryList">{inventory.length?inventory.map((row,index)=>{const product=manualOrderCatalog.find((item)=>item.id===row.product_id);return <article key={`${row.product_id}-${row.color}-${row.size}-${index}`} className={row.stock<=2?"low":""}><b>{product?.code} · {product?.model||"Modelo"}</b><span>{row.color} · Talla {row.size}</span><strong>{row.stock} unidades</strong></article>}):<p>Aún no has registrado existencias.</p>}</div></section>}
+    {showInventory && <section className="inventoryPanel"><div><small>CONTROL DE EXISTENCIAS</small><h2>Stock por modelo, color y talla</h2></div><form onSubmit={saveInventory}><label className="inventoryModel">MODELO<select value={inventoryProductId} onChange={(event)=>{const product=manualOrderCatalog.find((item)=>String(item.id)===event.target.value);setInventoryProductId(event.target.value);setInventoryColor(product?.colors[0]?.name||"");}} required><option value="">Seleccionar</option>{manualOrderCatalog.map((product)=><option key={product.id} value={product.id}>{product.code} · {product.model}</option>)}</select></label>{inventoryProduct && <fieldset className="inventoryColors"><legend>ELIGE EL COLOR POR SU FOTO</legend>{inventoryProduct.colors.map((item)=><button type="button" className={inventoryColor===item.name?"selected":""} onClick={()=>setInventoryColor(item.name)} key={`${item.name}-${item.image}`}><img src={item.image||inventoryProduct.image} alt={`${inventoryProduct.model} color ${item.name}`}/><span><i style={{background:item.hex}}/>{item.name}</span>{inventoryColor===item.name&&<b>✓</b>}</button>)}</fieldset>}<label>TALLA<input value={inventorySize} onChange={(event)=>setInventorySize(event.target.value)} type="number" min="30" max="50" required/></label><label>UNIDADES<input value={inventoryStock} onChange={(event)=>setInventoryStock(event.target.value)} type="number" min="0" max="10000" required/></label><button disabled={working==="inventory"}>{working==="inventory"?"GUARDANDO…":"GUARDAR STOCK"}</button></form><input className="inventorySearch" value={inventorySearch} onChange={(event)=>setInventorySearch(event.target.value)} placeholder="Buscar por código, modelo, color o talla"/><div className="inventoryList">{visibleInventory.length?visibleInventory.map((row,index)=>{const product=manualOrderCatalog.find((item)=>item.id===row.product_id);return <article key={`${row.product_id}-${row.color}-${row.size}-${index}`} className={row.stock<=2?"low":""}><b>{product?.code} · {product?.model||"Modelo"}</b><span>{row.color} · Talla {row.size}</span><strong>{row.stock} unidades</strong><div className="inventoryItemActions"><button type="button" onClick={()=>editInventory(row)}>EDITAR</button><button type="button" onClick={()=>deleteInventory(row)}>ELIMINAR</button></div></article>}):<p>{inventory.length?"No hay existencias que coincidan.":"Aún no has registrado existencias."}</p>}</div></section>}
     <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><button type="button" className="newOrderButton" onClick={() => { setError(""); setSuccess(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     {success && <div className="adminOrderSuccess" role="status"><b>✓ {success}</b><button type="button" onClick={() => navigator.clipboard.writeText(success.match(/RAHY-[A-Z0-9]+/)?.[0] || "")}>COPIAR CÓDIGO</button><button type="button" aria-label="Cerrar" onClick={() => setSuccess("")}>×</button></div>}

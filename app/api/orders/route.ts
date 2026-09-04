@@ -1,6 +1,6 @@
 import { del, put } from "@vercel/blob";
-import { ensureOrdersTable, getDb } from "../../../db";
-import { catalogPrice } from "../../../lib/catalog-prices";
+import { ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
+import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -88,10 +88,19 @@ export async function POST(request: Request) {
     const verifiedItemsJson = JSON.stringify(items);
     const totalCents = items.reduce((sum, item) => sum + item.price * item.quantity * 100, 0);
     const balanceCents = Math.max(0, totalCents - 5000);
+    await ensureInventoryTable();
+    const stockRecords: Array<{ productId: number; color: string; size: number; quantity: number; tracked: boolean }> = [];
+    for (const item of items) {
+      const productId = baseProductId(item.productId);
+      const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>;
+      if (stockRows.length && stockRows[0].stock < item.quantity) { await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`); }
+      stockRecords.push({ productId, color: item.color, size: item.size, quantity: item.quantity, tracked: Boolean(stockRows.length) });
+    }
     const initialHistory = JSON.stringify([{ status: "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
     await sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
       VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb)`;
+    for (const item of stockRecords) if (item.tracked) await sql`UPDATE rahy_inventory SET stock=GREATEST(0,stock-${item.quantity}),updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size}`;
 
     return Response.json({ orderCode }, { status: 201 });
   } catch (cause) {
