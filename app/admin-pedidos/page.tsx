@@ -6,12 +6,12 @@ import AdminOrders, { type AdminOrder } from "./AdminOrders";
 
 export const dynamic = "force-dynamic";
 
-export type OrderProduct = { productId?: number; code?: string; model: string; size: number | string; quantity: number; color: string; colorHex: string; gender: string; category: string; image: string };
+export type OrderProduct = { productId?: number; code?: string; model: string; size: number | string; quantity: number; price?: number; color: string; colorHex: string; gender: string; category: string; image: string };
 
 function orderProducts(value: string): OrderProduct[] {
   try {
     const items = JSON.parse(value) as Array<Partial<OrderProduct>>;
-    return items.map((item) => ({ productId: Number(item.productId) || undefined, code: item.code || "", model: item.model || "Calzado", size: item.size || "-", quantity: item.quantity || 1, color: item.color || item.colorHex || "No especificado", colorHex: item.colorHex || item.color || "#777", gender: item.gender || "No especificado", category: item.category || "", image: item.image || "" }));
+    return items.map((item) => ({ productId: Number(item.productId) || undefined, code: item.code || "", model: item.model || "Calzado", size: item.size || "-", quantity: item.quantity || 1, price: Number(item.price) || undefined, color: item.color || item.colorHex || "No especificado", colorHex: item.colorHex || item.color || "#777", gender: item.gender || "No especificado", category: item.category || "", image: item.image || "" }));
   } catch {
     return [];
   }
