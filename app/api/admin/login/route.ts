@@ -6,6 +6,12 @@ export async function POST(request: Request) {
   const password = String(form.get("password") || "");
   if (!validAdminPassword(password)) return NextResponse.redirect(new URL("/admin-login?error=1", request.url), 303);
   const response = NextResponse.redirect(new URL("/admin-pedidos", request.url), 303);
-  response.cookies.set(ADMIN_COOKIE, adminCookieValue(), { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 12 });
+  response.cookies.set(ADMIN_COOKIE, adminCookieValue(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+  });
+  response.headers.set("Cache-Control", "no-store");
   return response;
 }

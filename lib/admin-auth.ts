@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-export const ADMIN_COOKIE = "rahy_admin";
+// La versión del nombre invalida las sesiones antiguas que permanecían 12 horas.
+export const ADMIN_COOKIE = "rahy_admin_session_v2";
 
 function token() {
   const password = process.env.ADMIN_PASSWORD || "";
