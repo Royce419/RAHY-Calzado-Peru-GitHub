@@ -8,7 +8,8 @@ let ready: Promise<void> | null = null;
 function fingerprint(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const address = forwarded || request.headers.get("x-real-ip") || "unknown";
-  return createHash("sha256").update(`rahy-admin:${address}`).digest("hex");
+  // v2 reinicia de forma segura los bloqueos anteriores sin tocar pedidos ni inventario.
+  return createHash("sha256").update(`rahy-admin-v2:${address}`).digest("hex");
 }
 
 async function ensureTable() {
