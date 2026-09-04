@@ -51,7 +51,9 @@ export async function POST(request: Request) {
       if (duplicates.length) return Response.json({ error: `Ya existe un pedido reciente para este DNI o teléfono: ${duplicates.map((item)=>item.id).join(", ")}`, duplicate: true }, { status: 409 });
     }
     await ensureInventoryTable();
+    const productStockRows = await sql`SELECT 1 FROM rahy_inventory WHERE product_id=${product.id} LIMIT 1`;
     const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${product.id} AND color=${color.name} AND size=${size} LIMIT 1` as Array<{stock:number}>;
+    if (productStockRows.length && !stockRows.length) return Response.json({ error: `No registraste stock para ${product.model}, color ${color.name}, talla ${size}. Registra esa talla antes de venderla.` }, { status: 409 });
     if (stockRows.length && stockRows[0].stock <= 0) return Response.json({ error: "Esta combinación y talla está agotada en el inventario." }, { status: 409 });
     const id = crypto.randomUUID();
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
@@ -65,7 +67,7 @@ export async function POST(request: Request) {
     await sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
       VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify([item])}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb)`;
-    if (stockRows.length) await sql`UPDATE rahy_inventory SET stock=GREATEST(0,stock-1),updated_at=NOW() WHERE product_id=${product.id} AND color=${color.name} AND size=${size}`;
+    if (stockRows.length) await sql`UPDATE rahy_inventory SET stock=stock-1,updated_at=NOW() WHERE product_id=${product.id} AND color=${color.name} AND size=${size} AND stock>0`;
     return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items: `1× ${product.model}`, products: [item], total: product.price, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "" } }, { status: 201 });
   } catch (cause) {
     if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);

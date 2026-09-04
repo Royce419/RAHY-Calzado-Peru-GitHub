@@ -92,7 +92,9 @@ export async function POST(request: Request) {
     const stockRecords: Array<{ productId: number; color: string; size: number; quantity: number; tracked: boolean }> = [];
     for (const item of items) {
       const productId = baseProductId(item.productId);
+      const productStockRows = await sql`SELECT 1 FROM rahy_inventory WHERE product_id=${productId} LIMIT 1`;
       const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>;
+      if (productStockRows.length && !stockRows.length) { await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; return error(`No hay stock registrado de ${item.model}, ${item.color}, talla ${item.size}.`); }
       if (stockRows.length && stockRows[0].stock < item.quantity) { await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`); }
       stockRecords.push({ productId, color: item.color, size: item.size, quantity: item.quantity, tracked: Boolean(stockRows.length) });
     }
@@ -100,7 +102,7 @@ export async function POST(request: Request) {
     await sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
       VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb)`;
-    for (const item of stockRecords) if (item.tracked) await sql`UPDATE rahy_inventory SET stock=GREATEST(0,stock-${item.quantity}),updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size}`;
+    for (const item of stockRecords) if (item.tracked) await sql`UPDATE rahy_inventory SET stock=stock-${item.quantity},updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND stock>=${item.quantity}`;
 
     return Response.json({ orderCode }, { status: 201 });
   } catch (cause) {
