@@ -22,6 +22,7 @@ export type AdminOrder = {
 };
 type EditDraft = { id: string; fullName: string; dni: string; phone: string; shalomAgency: string; productId: string; color: string; size: string; adminNotes: string };
 type InventoryRow = { product_id: number; color: string; size: number; stock: number; updated_at: string };
+type ManualItem = { productId: number; color: string; size: number; quantity: number };
 
 const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
 const shippingStatuses: ShippingStatus[] = ["Empacado", "Enviado", "En destino"];
@@ -61,6 +62,8 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [productId, setProductId] = useState("");
   const [color, setColor] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [manualSize, setManualSize] = useState("");
+  const [manualItems, setManualItems] = useState<ManualItem[]>([]);
   const [proof, setProof] = useState<File>();
   const [dragging, setDragging] = useState(false);
   const [statusFilter, setStatusFilter] = useState("Todos");
@@ -78,6 +81,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     return term ? manualOrderCatalog.filter((product) => normalizeCatalogSearch(`${product.code} ${product.model} ${product.gender}`).includes(term)) : [];
   }, [codeSearch]);
   const selectedProduct = manualOrderCatalog.find((product) => String(product.id) === productId);
+  const manualTotal = manualItems.reduce((sum, item) => sum + (manualOrderCatalog.find((product) => product.id === item.productId)?.price || 0) * item.quantity, 0);
   const inventoryProduct = manualOrderCatalog.find((product) => String(product.id) === inventoryProductId);
   const visibleInventory = useMemo(() => {
     const term = normalizeCatalogSearch(inventorySearch);
@@ -234,6 +238,18 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     setCodeSearch(product.code);
   }
 
+  function addManualItem() {
+    if (!selectedProduct || !color || !Number.isInteger(Number(manualSize)) || Number(manualSize) < 30 || Number(manualSize) > 50) {
+      setError("Selecciona el modelo, color y una talla válida antes de agregarlo."); return;
+    }
+    const next = { productId:selectedProduct.id, color, size:Number(manualSize), quantity };
+    setManualItems((current) => {
+      const found = current.find((item) => item.productId===next.productId && item.color===next.color && item.size===next.size);
+      return found ? current.map((item) => item===found ? {...item, quantity:Math.min(100,item.quantity+next.quantity)} : item) : [...current,next];
+    });
+    setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setError("");
+  }
+
   function acceptProof(file?: File) {
     if (file) setProof(file);
     setDragging(false);
@@ -242,11 +258,8 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   async function createOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setWorking("create"); setError("");
     const form = new FormData(event.currentTarget);
-    form.set("productId", productId); form.set("color", color);
-    const soldProductId = Number(productId);
-    const soldColor = color;
-    const soldSize = Number(form.get("size"));
-    const soldQuantity = Number(form.get("quantity"));
+    if (!manualItems.length) { setWorking(""); setError("Agrega al menos un calzado al pedido."); return; }
+    form.set("items", JSON.stringify(manualItems));
     if (proof) form.set("yapeProof", proof);
     try {
       let response = await fetch("/api/admin/orders", { method: "POST", body: form });
@@ -258,9 +271,9 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       }
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
       setOrderList((current) => [result.order!, ...current]);
-      setInventory((current) => current.map((item) => item.product_id === soldProductId && item.color === soldColor && item.size === soldSize ? { ...item, stock: Math.max(0, item.stock - soldQuantity) } : item));
+      setInventory((current) => current.map((stock) => { const sold=manualItems.find((item)=>item.productId===stock.product_id&&item.color===stock.color&&item.size===stock.size); return sold?{...stock,stock:Math.max(0,stock.stock-sold.quantity)}:stock; }));
       setSuccess(`Pedido ${result.order.id} registrado correctamente.`);
-      setCodeSearch(""); setProductId(""); setColor(""); setQuantity(1); setProof(undefined); setShowCreate(false);
+      setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setManualItems([]); setProof(undefined); setShowCreate(false);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido"); }
     finally { setWorking(""); }
   }
@@ -273,13 +286,15 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     {success && <div className="adminOrderSuccess" role="status"><b>✓ {success}</b><button type="button" onClick={() => navigator.clipboard.writeText(success.match(/RAHY-[A-Z0-9]+/)?.[0] || "")}>COPIAR CÓDIGO</button><button type="button" aria-label="Cerrar" onClick={() => setSuccess("")}>×</button></div>}
     {showCreate && <form className="manualOrderForm" onSubmit={createOrder}>
-      <div className="manualOrderTitle"><div><small>NUEVO PEDIDO YAPE</small><h2>Registrar por código de calzado</h2><p>El saldo se calcula automáticamente restando el adelanto de S/ 50.00.</p></div>{selectedProduct && <div className="manualBalance"><span>{quantity} × S/ {selectedProduct.price.toFixed(2)} · TOTAL S/ {(selectedProduct.price * quantity).toFixed(2)}</span><strong>SALDO S/ {Math.max(0, selectedProduct.price * quantity - 50).toFixed(2)}</strong></div>}</div>
+      <div className="manualOrderTitle"><div><small>NUEVO PEDIDO YAPE</small><h2>Registrar varios calzados</h2><p>Agrega todos los modelos del cliente. El saldo resta automáticamente el adelanto de S/ 50.00.</p></div><div className="manualBalance"><span>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES · TOTAL S/ {manualTotal.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, manualTotal - 50).toFixed(2)}</strong></div></div>
       <div className="manualOrderGrid">
-        <div className="catalogPicker"><label>CÓDIGO O MODELO<input value={codeSearch} onChange={(event) => { setCodeSearch(event.target.value); setProductId(""); setColor(""); }} placeholder="Busca en todo Dama y Hombre" required /></label>{codeSearch && !selectedProduct && <div className="catalogMatches">{matches.length ? matches.map((product) => <button type="button" key={product.id} onClick={() => selectProduct(product.id)}><img src={product.image} alt=""/><span><b>{product.code}</b>{product.model}<small>{product.gender} · {product.category} · S/ {product.price.toFixed(2)}</small></span></button>) : <p>No se encontraron modelos con ese código.</p>}</div>}</div>
-        <label className="productModelLabel">MODELO<select value={productId} onChange={(event) => selectProduct(Number(event.target.value))} required><option value="">Seleccionar modelo</option>{matches.map((product) => <option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label>
+        <div className="catalogPicker"><label>CÓDIGO O MODELO<input value={codeSearch} onChange={(event) => { setCodeSearch(event.target.value); setProductId(""); setColor(""); }} placeholder="Busca en todo Dama y Hombre" /></label>{codeSearch && !selectedProduct && <div className="catalogMatches">{matches.length ? matches.map((product) => <button type="button" key={product.id} onClick={() => selectProduct(product.id)}><img src={product.image} alt=""/><span><b>{product.code}</b>{product.model}<small>{product.gender} · {product.category} · S/ {product.price.toFixed(2)}</small></span></button>) : <p>No se encontraron modelos con ese código.</p>}</div>}</div>
+        <label className="productModelLabel">MODELO<select value={productId} onChange={(event) => selectProduct(Number(event.target.value))}><option value="">Seleccionar modelo</option>{matches.map((product) => <option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label>
         <fieldset className="visualColorPicker" disabled={!selectedProduct}><legend>ELIGE EL COLOR SEGÚN LA FOTO</legend>{selectedProduct ? <div>{selectedProduct.colors.map((item) => <button type="button" className={color === item.name ? "selected" : ""} key={`${item.name}-${item.image}`} onClick={() => setColor(item.name)}><img src={item.image || selectedProduct.image} alt={`${selectedProduct.model} ${item.name}`}/><span>{item.name}</span>{color === item.name && <b>✓</b>}</button>)}</div> : <p>Primero selecciona un modelo para ver sus colores disponibles.</p>}</fieldset>
-        <label>TALLA<input name="size" type="number" min="30" max="50" placeholder="Ejemplo: 37" required /></label>
-        <label>CANTIDAD<input name="quantity" type="number" min="1" max="100" value={quantity} onChange={(event)=>setQuantity(Math.max(1, Math.min(100, Number(event.target.value)||1)))} required /></label>
+        <label>TALLA<input type="number" min="30" max="50" value={manualSize} onChange={(event)=>setManualSize(event.target.value)} placeholder="Ejemplo: 37" /></label>
+        <label>CANTIDAD<input type="number" min="1" max="100" value={quantity} onChange={(event)=>setQuantity(Math.max(1, Math.min(100, Number(event.target.value)||1)))} /></label>
+        <button type="button" className="addManualItem" disabled={!selectedProduct} onClick={addManualItem}>+ AGREGAR CALZADO</button>
+        <div className="manualItems">{manualItems.length?<>{manualItems.map((item,index)=>{const product=manualOrderCatalog.find((entry)=>entry.id===item.productId);const image=product?.colors.find((entry)=>entry.name===item.color)?.image||product?.image;return <article key={`${item.productId}-${item.color}-${item.size}`}><img src={image} alt=""/><div><b>{product?.code} · {product?.model}</b><span>{item.color} · Talla {item.size} · Cantidad {item.quantity}</span><strong>S/ {((product?.price||0)*item.quantity).toFixed(2)}</strong></div><button type="button" aria-label="Quitar calzado" onClick={()=>setManualItems((current)=>current.filter((_,position)=>position!==index))}>×</button></article>})}</>:<p>Aún no agregaste calzados al pedido.</p>}</div>
         <label>NOMBRE COMPLETO<input name="fullName" minLength={3} required /></label>
         <label>DNI<input name="dni" inputMode="numeric" pattern="[0-9]{8}" maxLength={8} required /></label>
         <label>TELÉFONO<input name="phone" inputMode="tel" required /></label>
@@ -288,7 +303,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         <label>ESTADO DEL ENVÍO<select name="shippingStatus" defaultValue="Empacado">{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
         <label className={`adminDropPhoto ${dragging ? "dragging" : ""}`} onDragOver={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); acceptProof(event.dataTransfer.files[0]); }}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => acceptProof(event.target.files?.[0])}/><b>FOTO DEL PAGO YAPE</b><span>{proof ? `✓ ${proof.name}` : "Arrastra la foto aquí o toca para seleccionarla"}</span><small>JPG, PNG o WEBP · máximo 5 MB</small></label>
       </div>
-      <button className="saveManualOrder" disabled={working === "create" || !selectedProduct || !proof}>{working === "create" ? "REGISTRANDO…" : "REGISTRAR PEDIDO"}</button>
+      <button className="saveManualOrder" disabled={working === "create" || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button>
     </form>}
     <div className="quickFilters">{["Todos", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} onClick={() => setStatusFilter(status)} key={status}>{status}<b>{status === "Todos" ? orderList.length : orderList.filter((order) => order.paymentStatus === status || order.shippingStatus === status).length}</b></button>)}</div>
     <p className="adminCount">Mostrando {visible.length} de {orderList.length} pedidos</p>

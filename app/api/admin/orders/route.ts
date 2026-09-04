@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     const dni = formText(form, "dni", 8);
     const phone = formText(form, "phone", 15);
     const shalomAgency = formText(form, "shalomAgency", 160);
+    const itemsJson = formText(form, "items", 20_000);
     const productId = Number(formText(form, "productId", 10));
     const colorName = formText(form, "color", 60);
     const size = Number(formText(form, "size", 2));
@@ -33,15 +34,23 @@ export async function POST(request: Request) {
     const shippingStatus = formText(form, "shippingStatus", 30) || "Empacado";
     const allowDuplicate = formText(form, "allowDuplicate", 5) === "yes";
     const proof = form.get("yapeProof");
-    const product = manualOrderCatalog.find((entry) => entry.id === productId);
-    const color = product?.colors.find((entry) => entry.name === colorName);
+    let submittedItems: Array<{productId:number;color:string;size:number;quantity:number}> = [];
+    try { submittedItems = itemsJson ? JSON.parse(itemsJson) : [{ productId, color:colorName, size, quantity }]; }
+    catch { return Response.json({ error:"La lista de calzados no es válida." }, { status:400 }); }
+    if (!Array.isArray(submittedItems) || !submittedItems.length || submittedItems.length > 30) return Response.json({ error:"Agrega entre 1 y 30 calzados diferentes." }, { status:400 });
+    const items = [];
+    for (const submitted of submittedItems) {
+      const product = manualOrderCatalog.find((entry) => entry.id === Number(submitted.productId));
+      const color = product?.colors.find((entry) => entry.name === String(submitted.color));
+      const itemSize = Number(submitted.size); const itemQuantity = Number(submitted.quantity);
+      if (!product || !color || !Number.isInteger(itemSize) || itemSize < 30 || itemSize > 50 || !Number.isInteger(itemQuantity) || itemQuantity < 1 || itemQuantity > 100)
+        return Response.json({ error:"Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status:400 });
+      items.push({ productId:product.id, code:product.code, model:product.model, size:itemSize, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity:itemQuantity, price:product.price });
+    }
     if (fullName.length < 3) return Response.json({ error: "Ingresa el nombre completo." }, { status: 400 });
     if (!/^\d{8}$/.test(dni)) return Response.json({ error: "El DNI debe tener 8 números." }, { status: 400 });
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return Response.json({ error: "Ingresa un teléfono válido." }, { status: 400 });
     if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia Shalom." }, { status: 400 });
-    if (!product || !color) return Response.json({ error: "Selecciona un modelo y color válidos." }, { status: 400 });
-    if (!Number.isInteger(size) || size < 30 || size > 50) return Response.json({ error: "Ingresa una talla válida." }, { status: 400 });
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) return Response.json({ error: "La cantidad debe estar entre 1 y 100 unidades." }, { status: 400 });
     if (!PAYMENT_STATUSES.has(paymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
     if (!(proof instanceof File) || !proof.size) return Response.json({ error: "Adjunta la foto del Yape." }, { status: 400 });
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
@@ -53,24 +62,28 @@ export async function POST(request: Request) {
       if (duplicates.length) return Response.json({ error: `Ya existe un pedido reciente para este DNI o teléfono: ${duplicates.map((item)=>item.id).join(", ")}`, duplicate: true }, { status: 409 });
     }
     await ensureInventoryTable();
-    const productStockRows = await sql`SELECT 1 FROM rahy_inventory WHERE product_id=${product.id} LIMIT 1`;
-    const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${product.id} AND color=${color.name} AND size=${size} LIMIT 1` as Array<{stock:number}>;
-    if (productStockRows.length && !stockRows.length) return Response.json({ error: `No registraste stock para ${product.model}, color ${color.name}, talla ${size}. Registra esa talla antes de venderla.` }, { status: 409 });
-    if (stockRows.length && stockRows[0].stock < quantity) return Response.json({ error: `Solo quedan ${stockRows[0].stock} unidades de ${product.model}, color ${color.name}, talla ${size}.` }, { status: 409 });
+    const stockRecords: Array<{productId:number;color:string;size:number;quantity:number;tracked:boolean}> = [];
+    for (const item of items) {
+      const productStockRows = await sql`SELECT 1 FROM rahy_inventory WHERE product_id=${item.productId} LIMIT 1`;
+      const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>;
+      if (productStockRows.length && !stockRows.length) return Response.json({ error:`No registraste stock para ${item.model}, color ${item.color}, talla ${item.size}.` }, { status:409 });
+      if (stockRows.length && stockRows[0].stock < item.quantity) return Response.json({ error:`Solo quedan ${stockRows[0].stock} unidades de ${item.model}, color ${item.color}, talla ${item.size}.` }, { status:409 });
+      stockRecords.push({productId:item.productId,color:item.color,size:item.size,quantity:item.quantity,tracked:Boolean(stockRows.length)});
+    }
     const id = crypto.randomUUID();
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
     const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
     const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
-    const totalCents = Math.round(product.price * quantity * 100);
+    const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0) * 100);
     const balanceCents = Math.max(0, totalCents - 5000);
-    const item = { productId: product.id, code: product.code, model: product.model, size, color: color.name, colorHex: color.hex, gender: product.gender, category: product.category, image: color.image || product.image, quantity, price: product.price };
     const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }]);
     await sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify([item])}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb)`;
-    if (stockRows.length) await sql`UPDATE rahy_inventory SET stock=stock-${quantity},updated_at=NOW() WHERE product_id=${product.id} AND color=${color.name} AND size=${size} AND stock>=${quantity}`;
-    return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items: `${quantity}× ${product.model}`, products: [item], total: product.price * quantity, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "" } }, { status: 201 });
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb)`;
+    for (const stock of stockRecords) if (stock.tracked) await sql`UPDATE rahy_inventory SET stock=stock-${stock.quantity},updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND stock>=${stock.quantity}`;
+    const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
+    return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "" } }, { status: 201 });
   } catch (cause) {
     if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
     console.error("Unable to create admin order", cause);
