@@ -76,6 +76,9 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [inventorySize, setInventorySize] = useState("");
   const [inventoryStock, setInventoryStock] = useState("");
   const [inventorySearch, setInventorySearch] = useState("");
+  const [tabLocked, setTabLocked] = useState(true);
+  const [tabPassword, setTabPassword] = useState("");
+  const [unlockError, setUnlockError] = useState("");
   const matches = useMemo(() => {
     const term = normalizeCatalogSearch(codeSearch);
     return term ? manualOrderCatalog.filter((product) => normalizeCatalogSearch(`${product.code} ${product.model} ${product.gender}`).includes(term)) : [];
@@ -99,6 +102,26 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       return matchesSearch && matchesStatus;
     });
   }, [orderList, search, statusFilter]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("unlocked") === "1") {
+      url.searchParams.delete("unlocked");
+      window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+      setTabLocked(false);
+    }
+  }, []);
+
+  async function unlockTab(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setWorking("unlock"); setUnlockError("");
+    try {
+      const response = await fetch("/api/admin/unlock", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password:tabPassword}) });
+      const result = await responseData<{error?:string}>(response);
+      if (!response.ok) throw new Error(result.error || "Contraseña incorrecta.");
+      setTabPassword(""); setTabLocked(false);
+    } catch (cause) { setUnlockError(cause instanceof Error ? cause.message : "No se pudo desbloquear el panel."); }
+    finally { setWorking(""); }
+  }
 
   useEffect(() => {
     if (!photoViewer) return;
@@ -281,6 +304,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   }
 
   return <>
+    {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
     <section className="adminDashboard"><article><span>PEDIDOS DE HOY</span><strong>{orderList.filter((order) => new Date(order.createdAt).toDateString() === new Date().toDateString()).length}</strong></article><article><span>VENTAS REGISTRADAS</span><strong>S/ {orderList.reduce((sum,order)=>sum+order.total,0).toFixed(2)}</strong></article><article><span>ADELANTOS / PAGOS</span><strong>S/ {orderList.reduce((sum,order)=>sum+(order.paymentStatus === "Pago concluido" ? order.total : Math.min(50,order.total)),0).toFixed(2)}</strong></article><article><span>SALDO PENDIENTE</span><strong>S/ {orderList.reduce((sum,order)=>sum+order.balance,0).toFixed(2)}</strong></article><article><span>EN DESTINO</span><strong>{orderList.filter((order)=>order.shippingStatus === "En destino").length}</strong></article></section>
     <button type="button" className="inventoryToggle" onClick={toggleInventory}>{showInventory ? "CERRAR INVENTARIO" : "GESTIONAR INVENTARIO"}</button>
     {showInventory && <section className="inventoryPanel"><div><small>CONTROL DE EXISTENCIAS</small><h2>Stock por modelo, color y talla</h2></div><form onSubmit={saveInventory}><label className="inventoryModel">MODELO<select value={inventoryProductId} onChange={(event)=>{const product=manualOrderCatalog.find((item)=>String(item.id)===event.target.value);setInventoryProductId(event.target.value);setInventoryColor(product?.colors[0]?.name||"");}} required><option value="">Seleccionar</option>{manualOrderCatalog.map((product)=><option key={product.id} value={product.id}>{product.code} · {product.model}</option>)}</select></label>{inventoryProduct && <fieldset className="inventoryColors"><legend>ELIGE EL COLOR POR SU FOTO</legend>{inventoryProduct.colors.map((item)=><button type="button" className={inventoryColor===item.name?"selected":""} onClick={()=>setInventoryColor(item.name)} key={`${item.name}-${item.image}`}><img src={item.image||inventoryProduct.image} alt={`${inventoryProduct.model} color ${item.name}`}/><span><i style={{background:item.hex}}/>{item.name}</span>{inventoryColor===item.name&&<b>✓</b>}</button>)}</fieldset>}<label>TALLA<input value={inventorySize} onChange={(event)=>setInventorySize(event.target.value)} type="number" min="30" max="50" required/></label><label>UNIDADES<input value={inventoryStock} onChange={(event)=>setInventoryStock(event.target.value)} type="number" min="0" max="10000" required/></label><button disabled={working==="inventory"}>{working==="inventory"?"GUARDANDO…":"GUARDAR STOCK"}</button></form><input className="inventorySearch" value={inventorySearch} onChange={(event)=>setInventorySearch(event.target.value)} placeholder="Buscar por código, modelo, color o talla"/><div className="inventoryList">{visibleInventory.length?visibleInventory.map((row,index)=>{const product=manualOrderCatalog.find((item)=>item.id===row.product_id);return <article key={`${row.product_id}-${row.color}-${row.size}-${index}`} className={row.stock<=2?"low":""}><b>{product?.code} · {product?.model||"Modelo"}</b><span>{row.color} · Talla {row.size}</span><strong>{row.stock} unidades</strong><div className="inventoryItemActions"><button type="button" onClick={()=>editInventory(row)}>EDITAR</button><button type="button" onClick={()=>deleteInventory(row)}>ELIMINAR</button></div></article>}):<p>{inventory.length?"No hay existencias que coincidan.":"Aún no has registrado existencias."}</p>}</div></section>}
