@@ -16,6 +16,19 @@ function formText(form: FormData, name: string, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
+type StockItem = { productId: number; color: string; size: number; quantity: number };
+function stockItems(value: string): StockItem[] {
+  try {
+    const parsed = JSON.parse(value) as Array<Partial<StockItem>>;
+    return Array.isArray(parsed) ? parsed.map((item)=>({productId:Number(item.productId),color:String(item.color||""),size:Number(item.size),quantity:Number(item.quantity)||1})).filter((item)=>Number.isInteger(item.productId)&&item.color&&Number.isInteger(item.size)&&item.quantity>0) : [];
+  } catch { return []; }
+}
+function stockTotals(items: StockItem[]) {
+  const totals = new Map<string,StockItem>();
+  for (const item of items) { const key=`${item.productId}|${item.color}|${item.size}`; const current=totals.get(key); totals.set(key,current?{...current,quantity:current.quantity+item.quantity}:{...item}); }
+  return totals;
+}
+
 export async function POST(request: Request) {
   if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   let proofKey = "";
@@ -94,7 +107,7 @@ async function patchOrder(request: Request) {
   const id = orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
-  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; pickupCode?: string; trackingNumber?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown } } | null;
+  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; partialPayment?: number; pickupCode?: string; trackingNumber?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown } } | null;
   await ensureOrdersTable();
   const sql = getDb();
   let rows: OrderRow[] = [];
@@ -118,6 +131,21 @@ async function patchOrder(request: Request) {
     }
     const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0)*100);
     const historyLabel = `Pedido editado · ${items.reduce((sum,item)=>sum+item.quantity,0)} unidades`;
+    await ensureInventoryTable();
+    const previousRows = await sql`SELECT items_json FROM rahy_orders WHERE id=${id} LIMIT 1` as Array<{items_json:string}>;
+    if (!previousRows.length) return Response.json({ error:"Pedido no encontrado" }, { status:404 });
+    const previousStock = stockTotals(stockItems(previousRows[0].items_json));
+    const nextStock = stockTotals(items);
+    const keys = new Set([...previousStock.keys(),...nextStock.keys()]);
+    for (const key of keys) {
+      const oldItem=previousStock.get(key); const newItem=nextStock.get(key); const sample=newItem||oldItem!;
+      const available = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${sample.productId} AND color=${sample.color} AND size=${sample.size} LIMIT 1` as Array<{stock:number}>;
+      if (available.length && available[0].stock+(oldItem?.quantity||0)<(newItem?.quantity||0)) return Response.json({error:`No hay stock suficiente de ${sample.color}, talla ${sample.size}.`},{status:409});
+    }
+    for (const key of keys) {
+      const oldItem=previousStock.get(key); const newItem=nextStock.get(key); const sample=newItem||oldItem!; const delta=(oldItem?.quantity||0)-(newItem?.quantity||0);
+      if (delta) await sql`UPDATE rahy_inventory SET stock=stock+${delta},updated_at=NOW() WHERE product_id=${sample.productId} AND color=${sample.color} AND size=${sample.size}`;
+    }
     rows = await sql`UPDATE rahy_orders SET full_name=${fullName}, dni=${dni}, phone=${phone}, shalom_agency=${shalomAgency}, items_json=${JSON.stringify(items)}, balance_cents=GREATEST(0,${totalCents}-(total_cents-balance_cents)), total_cents=${totalCents}, admin_notes=${adminNotes}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} RETURNING *` as OrderRow[];
     if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
     const order = rows[0];
@@ -137,6 +165,13 @@ async function patchOrder(request: Request) {
   } else if (typeof body?.balance === "number" && Number.isFinite(body.balance) && body.balance >= 0 && body.balance <= 100000) {
     const balanceCents = Math.round(body.balance * 100);
     rows = await sql`UPDATE rahy_orders SET balance_cents = ${balanceCents} WHERE id = ${id} RETURNING *` as OrderRow[];
+  } else if (typeof body?.partialPayment === "number" && Number.isFinite(body.partialPayment) && body.partialPayment > 0) {
+    const paymentCents = Math.round(body.partialPayment * 100);
+    const historyLabel = `Pago parcial recibido: S/ ${body.partialPayment.toFixed(2)}`;
+    rows = await sql`UPDATE rahy_orders SET balance_cents=GREATEST(0,balance_cents-${paymentCents}),status=CASE WHEN balance_cents-${paymentCents}<=0 THEN 'Pago concluido' ELSE 'Debe' END,balance_status='Confirmado',status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND balance_cents>0 RETURNING *` as OrderRow[];
+    if (!rows.length) return Response.json({error:"El pedido no tiene saldo pendiente o no existe."},{status:400});
+    const order=rows[0];
+    return Response.json({ok:true,balance:order.balance_cents/100,paymentStatus:order.status,statusHistory:Array.isArray(order.status_history)?order.status_history:[]});
   } else if (typeof body?.pickupCode === "string") {
     const pickupCode = body.pickupCode.trim().slice(0, 80);
     rows = await sql`UPDATE rahy_orders SET pickup_code = ${pickupCode} WHERE id = ${id} RETURNING *` as OrderRow[];
@@ -168,8 +203,11 @@ export async function DELETE(request: Request) {
 
   await ensureOrdersTable();
   const sql = getDb();
-  const rows = await sql`DELETE FROM rahy_orders WHERE id = ${id} RETURNING proof_key, balance_proof_key` as Pick<OrderRow, "proof_key" | "balance_proof_key">[];
+  await ensureInventoryTable();
+  const rows = await sql`DELETE FROM rahy_orders WHERE id = ${id} RETURNING proof_key, balance_proof_key, items_json` as Pick<OrderRow, "proof_key" | "balance_proof_key" | "items_json">[];
   if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
+  for (const item of stockTotals(stockItems(rows[0].items_json)).values())
+    await sql`UPDATE rahy_inventory SET stock=stock+${item.quantity},updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size}`;
 
   if (rows[0].proof_key) {
     await del(rows[0].proof_key, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch((cause) => {
