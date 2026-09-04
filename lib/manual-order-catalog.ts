@@ -80,6 +80,58 @@ const specialImages: Record<number, string[]> = {
   177:["pink.png","brown.png","white-orange.png","yellow.png","black.png","black-yellow.png","white-black.png","olive.png","white-yellow.png"].map((name)=>`/catalog/dama-intruder-botin/${name}`),
 };
 
+const colorHex: Record<string, string> = {
+  Amarillo: "#e5ae21", Arena: "#b58a54", Azul: "#315b86", "Azul acero": "#526d7e",
+  "Azul marino": "#17243d", Beige: "#cbb994", Blanco: "#e7e4df", Camuflado: "#59613a",
+  "Gris claro": "#d8d8d6", Marrón: "#704e3d", "Marrón claro": "#9a6a45",
+  "Marrón oscuro": "#4b382f", Naranja: "#e66f32", Negro: "#242424", Plomo: "#666a6d",
+  "Plomo oscuro": "#4f5356", Rosado: "#d07f84", "Verde olivo": "#59613a",
+  "Verde olivo oscuro": "#4a4c37", "Amarillo oscuro": "#c58a24",
+};
+
+const namedColors = (...names: string[]): ManualCatalogColor[] =>
+  names.map((name) => ({ name, hex: Object.entries(colorHex).find(([color]) => name.startsWith(color))?.[1] || "#777777" }));
+
+// Los archivos de Sport y Dama no siguen una paleta genérica. Este mapa conserva
+// el orden exacto de cada fotografía para que pedido e inventario usen el color real.
+const productColorOverrides: Record<number, ManualCatalogColor[]> = {
+  20: namedColors("Blanco y amarillo", "Negro y amarillo multicolor", "Negro y gris", "Marrón y verde olivo", "Azul", "Negro y amarillo"),
+  21: namedColors("Negro", "Negro y azul", "Gris claro y negro", "Gris claro y naranja", "Amarillo", "Camuflado verde"),
+  22: namedColors("Negro y blanco", "Blanco, gris y naranja", "Blanco y negro", "Amarillo", "Azul", "Negro y gris"),
+  23: namedColors("Marrón", "Negro", "Azul marino", "Blanco"),
+  24: namedColors("Negro y rojo", "Blanco y negro", "Negro y turquesa", "Blanco", "Negro y amarillo", "Arena"),
+  25: namedColors("Amarillo", "Marrón", "Beige y marrón", "Azul acero", "Azul marino", "Verde olivo"),
+  26: namedColors("Marrón", "Azul marino", "Beige", "Plomo", "Marrón oscuro", "Amarillo"),
+  27: namedColors("Negro", "Verde olivo"),
+  28: namedColors("Azul marino", "Marrón", "Beige", "Marrón oscuro", "Negro", "Amarillo"),
+  29: namedColors("Arena y amarillo", "Marrón claro", "Marrón oscuro", "Beige", "Azul marino", "Plomo"),
+  30: namedColors("Marrón y azul marino", "Negro y rojo"),
+  31: namedColors("Amarillo", "Negro", "Marrón", "Plomo", "Verde olivo"),
+  32: namedColors("Amarillo", "Arena y marrón", "Negro y amarillo", "Plomo y azul", "Verde olivo", "Marrón y rojo"),
+  33: namedColors("Verde olivo", "Marrón claro", "Amarillo", "Negro", "Marrón oscuro"),
+  34: namedColors("Plomo, azul y naranja", "Marrón y negro", "Negro", "Amarillo y negro", "Negro y naranja"),
+  35: namedColors("Negro", "Beige y marrón", "Marrón", "Verde olivo", "Amarillo", "Marrón claro"),
+  36: namedColors("Amarillo", "Plomo oscuro", "Marrón", "Marrón claro", "Negro", "Beige"),
+  37: namedColors("Rosado", "Blanco, gris y naranja", "Negro", "Negro y amarillo", "Blanco y lila", "Amarillo y negro"),
+  38: namedColors("Rosado", "Blanco, gris y naranja", "Negro", "Negro y amarillo", "Blanco y lila", "Amarillo y negro"),
+  39: namedColors("Blanco y amarillo", "Blanco y negro", "Blanco camuflado", "Azul", "Blanco, gris y rosado", "Negro y amarillo"),
+  40: namedColors("Negro", "Blanco y rosado", "Camuflado verde", "Marrón", "Amarillo", "Blanco, gris y verde"),
+  41: namedColors("Negro y blanco", "Blanco, negro y naranja", "Blanco, gris y rosado", "Negro y amarillo multicolor", "Blanco y negro"),
+  42: namedColors("Amarillo", "Azul marino", "Marrón y verde olivo", "Gris claro", "Negro", "Marrón claro", "Rosado"),
+  43: namedColors("Marrón y verde olivo", "Blanco y amarillo", "Marrón"),
+  44: namedColors("Amarillo", "Negro", "Marrón", "Plomo", "Verde olivo"),
+  45: namedColors("Rosado", "Plomo", "Beige y rosado"),
+  46: namedColors("Negro", "Amarillo y marrón", "Marrón y rojo", "Plomo y azul"),
+  47: namedColors("Negro", "Arena", "Marrón claro", "Marrón", "Verde olivo", "Verde olivo oscuro", "Amarillo oscuro"),
+  48: namedColors("Rosado", "Verde olivo", "Amarillo", "Beige", "Marrón", "Negro"),
+  49: namedColors("Negro", "Amarillo", "Marrón", "Rosado", "Beige"),
+  50: namedColors("Negro", "Marrón", "Beige", "Amarillo", "Marrón claro"),
+  51: namedColors("Negro", "Marrón", "Beige"),
+  52: namedColors("Negro", "Amarillo", "Verde olivo", "Marrón claro", "Plomo"),
+  176: namedColors("Blanco y amarillo", "Amarillo y negro multicolor", "Negro y gris", "Verde olivo y marrón", "Azul marino y azul", "Negro y amarillo"),
+  177: namedColors("Rosado", "Marrón", "Blanco y naranja", "Amarillo", "Negro", "Negro y amarillo", "Blanco y negro", "Verde olivo", "Blanco y amarillo"),
+};
+
 function productImages(product: ManualCatalogProduct) {
   if (specialImages[product.id]) return specialImages[product.id];
   const sport = sportPages[product.id];
@@ -97,7 +149,8 @@ function productImages(product: ManualCatalogProduct) {
 
 export const manualOrderCatalog = catalog.map((product) => {
   const images = productImages(product);
-  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: product.colors[index]?.name || `Color ${index + 1}`, hex: product.colors[index]?.hex || "#777777", image })) };
+  const productColors = productColorOverrides[product.id] || product.colors;
+  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: productColors[index]?.name || `Color ${index + 1}`, hex: productColors[index]?.hex || "#777777", image })) };
 });
 
 export function normalizeCatalogSearch(value: string) {
