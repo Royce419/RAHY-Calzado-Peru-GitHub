@@ -52,7 +52,12 @@ export default function SeguimientoPedido() {
       const current = steps.indexOf(order.shippingStatus);
       return <article className="trackingCard" key={order.id}>
         <div className="trackingOrderHead"><div><small>PEDIDO {order.id}</small><h2>Hola, {order.customerName}</h2><p>{new Intl.DateTimeFormat("es-PE", { dateStyle: "long" }).format(new Date(order.createdAt))}</p></div><span className={`trackingPayment ${order.paymentStatus === "Pago concluido" ? "paid" : "due"}`}>{order.paymentStatus === "Pago concluido" ? "Adelanto validado" : "Adelanto por validar"}</span></div>
-        <div className="trackingSteps">{steps.map((step, index) => <div className={index <= current ? "active" : ""} key={step}><i>{index < current ? "✓" : index + 1}</i><b>{step}</b></div>)}</div>
+        <div className="trackingSteps">
+          <span className="trackingCart" style={{ left: ["16.666%", "50%", "83.333%"][Math.max(0, current)] }} aria-hidden="true">
+            <svg viewBox="0 0 64 40" role="img"><path d="M4 5h8l5 22h34l7-16H15"/><path d="M22 11h14v16H18M36 11h13l8 9-5 7H36z"/><circle cx="24" cy="34" r="4"/><circle cx="49" cy="34" r="4"/></svg>
+          </span>
+          {steps.map((step, index) => <div className={index <= current ? "active" : ""} key={step}><i>{index < current ? "✓" : index + 1}</i><b>{step}</b></div>)}
+        </div>
         <div className="trackingInfo"><div><small>AGENCIA SHALOM</small><strong>{order.agency}</strong></div><div><small>TOTAL DEL PEDIDO</small><strong>S/ {order.total.toFixed(2)}</strong></div><div className={order.balance > 0 ? "balanceDue" : ""}><small>SALDO PENDIENTE</small><strong>S/ {order.balance.toFixed(2)}</strong></div></div>
         {order.trackingNumber && <div className="trackingNotice ready"><b>Número de guía Shalom</b><p>{order.trackingNumber}</p></div>}
         {order.shippingStatus === "En destino" && order.balanceStatus !== "Confirmado" && <div className="trackingNotice"><b>Tu pedido ya está en destino</b><p>Ya abonaste S/ 50.00. Paga el saldo pendiente con el QR y envía tu comprobante para recibir la clave de recojo.</p></div>}
