@@ -92,9 +92,7 @@ export async function POST(request: Request) {
     const stockRecords: Array<{ productId: number; color: string; size: number; quantity: number; tracked: boolean }> = [];
     for (const item of items) {
       const productId = baseProductId(item.productId);
-      const productStockRows = await sql`SELECT 1 FROM rahy_inventory WHERE product_id=${productId} LIMIT 1`;
       const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>;
-      if (productStockRows.length && !stockRows.length) { await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; return error(`No hay stock registrado de ${item.model}, ${item.color}, talla ${item.size}.`); }
       if (stockRows.length && stockRows[0].stock < item.quantity) { await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`); }
       stockRecords.push({ productId, color: item.color, size: item.size, quantity: item.quantity, tracked: Boolean(stockRows.length) });
     }

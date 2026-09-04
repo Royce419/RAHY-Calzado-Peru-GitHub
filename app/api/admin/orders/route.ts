@@ -64,9 +64,7 @@ export async function POST(request: Request) {
     await ensureInventoryTable();
     const stockRecords: Array<{productId:number;color:string;size:number;quantity:number;tracked:boolean}> = [];
     for (const item of items) {
-      const productStockRows = await sql`SELECT 1 FROM rahy_inventory WHERE product_id=${item.productId} LIMIT 1`;
       const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>;
-      if (productStockRows.length && !stockRows.length) return Response.json({ error:`No registraste stock para ${item.model}, color ${item.color}, talla ${item.size}.` }, { status:409 });
       if (stockRows.length && stockRows[0].stock < item.quantity) return Response.json({ error:`Solo quedan ${stockRows[0].stock} unidades de ${item.model}, color ${item.color}, talla ${item.size}.` }, { status:409 });
       stockRecords.push({productId:item.productId,color:item.color,size:item.size,quantity:item.quantity,tracked:Boolean(stockRows.length)});
     }
