@@ -3386,7 +3386,12 @@ export default function Home() {
     setCat("Todos");
     setHasCatalogSelection(false);
     setSearch("");
+    setSel(null);
     updateStoreUrl({ gender: null, category: null, product: null });
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      document.documentElement.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    });
   }
   function openCategory(category: string) {
     if (category === "Originales CAT") {
