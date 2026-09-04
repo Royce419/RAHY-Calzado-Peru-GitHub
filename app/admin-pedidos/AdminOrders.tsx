@@ -242,6 +242,9 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     event.preventDefault(); setWorking("create"); setError("");
     const form = new FormData(event.currentTarget);
     form.set("productId", productId); form.set("color", color);
+    const soldProductId = Number(productId);
+    const soldColor = color;
+    const soldSize = Number(form.get("size"));
     if (proof) form.set("yapeProof", proof);
     try {
       let response = await fetch("/api/admin/orders", { method: "POST", body: form });
@@ -253,6 +256,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       }
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
       setOrderList((current) => [result.order!, ...current]);
+      setInventory((current) => current.map((item) => item.product_id === soldProductId && item.color === soldColor && item.size === soldSize ? { ...item, stock: Math.max(0, item.stock - 1) } : item));
       setSuccess(`Pedido ${result.order.id} registrado correctamente.`);
       setCodeSearch(""); setProductId(""); setColor(""); setProof(undefined); setShowCreate(false);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido"); }
