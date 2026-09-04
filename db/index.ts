@@ -7,7 +7,7 @@ export type OrderRow = {
   balance_cents: number; pickup_code: string;
   balance_proof_url: string; balance_proof_key: string; balance_proof_type: string;
   balance_status: string;
-  tracking_number: string; status_history: unknown;
+  tracking_number: string; status_history: unknown; payments: unknown;
   admin_notes: string;
 };
 
@@ -25,7 +25,7 @@ export async function ensureOrdersTable() {
     // En producción el esquema normalmente ya está listo. Esta comprobación evita
     // repetir todas las migraciones en cada arranque de una función de Vercel.
     try {
-      await sql`SELECT tracking_number, status_history, admin_notes FROM rahy_orders LIMIT 0`;
+      await sql`SELECT tracking_number, status_history, admin_notes, payments FROM rahy_orders LIMIT 0`;
       return;
     } catch {
       // Instalación nueva o esquema anterior: continúa con la preparación completa.
@@ -49,6 +49,7 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS tracking_number TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS status_history JSONB NOT NULL DEFAULT '[]'::jsonb`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS admin_notes TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS payments JSONB NOT NULL DEFAULT '[]'::jsonb`;
     await sql`CREATE INDEX IF NOT EXISTS rahy_orders_dni_created_idx ON rahy_orders (dni, created_at DESC)`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
