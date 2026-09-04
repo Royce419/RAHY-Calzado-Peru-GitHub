@@ -3,7 +3,7 @@ import { clearLoginFailures, loginRateStatus, recordLoginFailure } from "../../.
 
 export async function POST(request: Request) {
   const rate = await loginRateStatus(request);
-  if (rate.blocked) return Response.json({ error: "Demasiados intentos. Espera 15 minutos." }, { status: 429, headers: { "Cache-Control":"no-store", "Retry-After":String(rate.retryAfter) } });
+  if (rate.blocked) return Response.json({ error: "Demasiados intentos. Espera 5 minutos." }, { status: 429, headers: { "Cache-Control":"no-store", "Retry-After":String(rate.retryAfter) } });
   const body = await request.json().catch(() => null) as { password?: unknown } | null;
   const password = typeof body?.password === "string" ? body.password : "";
   if (!validAdminPassword(password)) { await recordLoginFailure(rate.key);

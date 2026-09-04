@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { getDb } from "../db";
 
 const LIMIT = 5;
-const WINDOW_MINUTES = 15;
+const WINDOW_MINUTES = 5;
 let ready: Promise<void> | null = null;
 
 function fingerprint(request: Request) {
@@ -38,9 +38,9 @@ export async function recordLoginFailure(key: string) {
   await sql`INSERT INTO rahy_login_attempts (fingerprint,failures,window_started,blocked_until)
     VALUES (${key},1,NOW(),NULL)
     ON CONFLICT (fingerprint) DO UPDATE SET
-      failures=CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '15 minutes' THEN 1 ELSE rahy_login_attempts.failures+1 END,
-      window_started=CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '15 minutes' THEN NOW() ELSE rahy_login_attempts.window_started END,
-      blocked_until=CASE WHEN (CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '15 minutes' THEN 1 ELSE rahy_login_attempts.failures+1 END)>=${LIMIT} THEN NOW()+INTERVAL '15 minutes' ELSE NULL END`;
+      failures=CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '5 minutes' THEN 1 ELSE rahy_login_attempts.failures+1 END,
+      window_started=CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '5 minutes' THEN NOW() ELSE rahy_login_attempts.window_started END,
+      blocked_until=CASE WHEN (CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '5 minutes' THEN 1 ELSE rahy_login_attempts.failures+1 END)>=${LIMIT} THEN NOW()+INTERVAL '5 minutes' ELSE NULL END`;
 }
 
 export async function clearLoginFailures(key: string) {
