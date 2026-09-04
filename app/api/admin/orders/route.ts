@@ -46,6 +46,7 @@ export async function POST(request: Request) {
     const paymentStatus = formText(form, "paymentStatus", 30) || "Debe";
     const shippingStatus = formText(form, "shippingStatus", 30) || "Empacado";
     const allowDuplicate = formText(form, "allowDuplicate", 5) === "yes";
+    const requestKey = formText(form, "requestKey", 80);
     const proof = form.get("yapeProof");
     let submittedItems: Array<{productId:number;color:string;size:number;quantity:number}> = [];
     try { submittedItems = itemsJson ? JSON.parse(itemsJson) : [{ productId, color:colorName, size, quantity }]; }
@@ -66,10 +67,13 @@ export async function POST(request: Request) {
     if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia Shalom." }, { status: 400 });
     if (!PAYMENT_STATUSES.has(paymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
     if (!(proof instanceof File) || !proof.size) return Response.json({ error: "Adjunta la foto del Yape." }, { status: 400 });
+    if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return Response.json({error:"Actualiza la página e intenta registrar nuevamente."},{status:400});
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
 
     await ensureOrdersTable();
     const sql = getDb();
+    const previous = await sql`SELECT * FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as OrderRow[];
+    if (previous.length) return Response.json({ error:`Este formulario ya registró el pedido ${previous[0].id}.`, duplicateRequest:true }, {status:409});
     if (!allowDuplicate) {
       const duplicates = await sql`SELECT id, full_name FROM rahy_orders WHERE (dni=${dni} OR phone=${phone}) AND created_at > NOW() - INTERVAL '30 days' LIMIT 3`;
       if (duplicates.length) return Response.json({ error: `Ya existe un pedido reciente para este DNI o teléfono: ${duplicates.map((item)=>item.id).join(", ")}`, duplicate: true }, { status: 409 });
@@ -85,13 +89,15 @@ export async function POST(request: Request) {
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
     const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
-    const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
+    const blob = await put(proofKey, proof, { access: "private", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
     const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0) * 100);
     const balanceCents = Math.max(0, totalCents - 5000);
     const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }]);
-    await sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb)`;
+    const inserted = await sql`INSERT INTO rahy_orders
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb, ${requestKey})
+      ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id` as Array<{id:string}>;
+    if (!inserted.length) { await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined); proofKey=""; return Response.json({error:"Este formulario ya fue registrado.",duplicateRequest:true},{status:409}); }
     for (const stock of stockRecords) if (stock.tracked) await sql`UPDATE rahy_inventory SET stock=stock-${stock.quantity},updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND stock>=${stock.quantity}`;
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
     return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", payments: [] } }, { status: 201 });

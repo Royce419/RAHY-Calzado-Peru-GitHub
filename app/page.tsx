@@ -4262,6 +4262,9 @@ export default function Home() {
               setCheckoutError("");
               const form = e.currentTarget,
                 body = new FormData(form);
+              const requestKey = form.dataset.requestKey || crypto.randomUUID();
+              form.dataset.requestKey = requestKey;
+              body.set("requestKey", requestKey);
               body.set(
                 "items",
                 JSON.stringify(
@@ -4297,6 +4300,7 @@ export default function Home() {
                 setCart([]);
                 setOpen(false);
                 form.reset();
+                delete form.dataset.requestKey;
                 if (proofPreview) URL.revokeObjectURL(proofPreview);
                 setProofPreview("");
               } catch (error) {

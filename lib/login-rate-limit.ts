@@ -1,0 +1,51 @@
+import { createHash } from "node:crypto";
+import { getDb } from "../db";
+
+const LIMIT = 5;
+const WINDOW_MINUTES = 15;
+let ready: Promise<void> | null = null;
+
+function fingerprint(request: Request) {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const address = forwarded || request.headers.get("x-real-ip") || "unknown";
+  return createHash("sha256").update(`rahy-admin:${address}`).digest("hex");
+}
+
+async function ensureTable() {
+  if (!ready) ready = (async () => {
+    const sql = getDb();
+    await sql`CREATE TABLE IF NOT EXISTS rahy_login_attempts (
+      fingerprint TEXT PRIMARY KEY,
+      failures INTEGER NOT NULL DEFAULT 0,
+      window_started TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      blocked_until TIMESTAMPTZ
+    )`;
+  })();
+  try { await ready; } catch (cause) { ready = null; throw cause; }
+}
+
+export async function loginRateStatus(request: Request) {
+  await ensureTable();
+  const sql = getDb();
+  const key = fingerprint(request);
+  const rows = await sql`SELECT blocked_until FROM rahy_login_attempts WHERE fingerprint=${key} LIMIT 1` as Array<{blocked_until:string|null}>;
+  const blockedUntil = rows[0]?.blocked_until ? new Date(rows[0].blocked_until) : null;
+  return { key, blocked: Boolean(blockedUntil && blockedUntil.getTime() > Date.now()), retryAfter: blockedUntil ? Math.max(1, Math.ceil((blockedUntil.getTime()-Date.now())/1000)) : 0 };
+}
+
+export async function recordLoginFailure(key: string) {
+  const sql = getDb();
+  await sql`INSERT INTO rahy_login_attempts (fingerprint,failures,window_started,blocked_until)
+    VALUES (${key},1,NOW(),NULL)
+    ON CONFLICT (fingerprint) DO UPDATE SET
+      failures=CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '15 minutes' THEN 1 ELSE rahy_login_attempts.failures+1 END,
+      window_started=CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '15 minutes' THEN NOW() ELSE rahy_login_attempts.window_started END,
+      blocked_until=CASE WHEN (CASE WHEN rahy_login_attempts.window_started < NOW()-INTERVAL '15 minutes' THEN 1 ELSE rahy_login_attempts.failures+1 END)>=${LIMIT} THEN NOW()+INTERVAL '15 minutes' ELSE NULL END`;
+}
+
+export async function clearLoginFailures(key: string) {
+  const sql = getDb();
+  await sql`DELETE FROM rahy_login_attempts WHERE fingerprint=${key}`;
+}
+
+export const LOGIN_WINDOW_MINUTES = WINDOW_MINUTES;

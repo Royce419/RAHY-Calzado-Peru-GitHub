@@ -1,6 +1,7 @@
 import { listOrders } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { createOrdersWorkbook, type ExportOrder } from "../../../../../lib/orders-xlsx";
+import { get } from "@vercel/blob";
 
 export async function GET(request: Request) {
   if (!isAdminRequest(request)) return new Response("No autorizado", { status: 403 });
@@ -14,8 +15,12 @@ export async function GET(request: Request) {
     };
     if (order.proof_type !== "image/jpeg") return base;
     try {
-      const response = await fetch(order.proof_url, { cache: "no-store" });
-      return response.ok ? { ...base, proofImage: new Uint8Array(await response.arrayBuffer()) } : base;
+      try {
+        const object = await get(order.proof_key, { access:"private", token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
+        if (object?.stream) return { ...base, proofImage:new Uint8Array(await new Response(object.stream).arrayBuffer()) };
+      } catch { /* comprobante antiguo almacenado como público */ }
+      const response = await fetch(order.proof_url, { cache:"no-store" });
+      return response.ok ? { ...base, proofImage:new Uint8Array(await response.arrayBuffer()) } : base;
     } catch { return base; }
   }));
   const workbook = createOrdersWorkbook(converted);

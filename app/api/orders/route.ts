@@ -58,6 +58,7 @@ export async function POST(request: Request) {
     const phone = field(form, "phone", 15);
     const shalomAgency = field(form, "shalomAgency", 160);
     const itemsJson = field(form, "items", 80_000);
+    const requestKey = field(form, "requestKey", 80);
     const proof = form.get("yapeProof");
 
     if (fullName.length < 3) return error("Ingresa el nombre completo.");
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return error("Ingresa un teléfono válido.");
     if (shalomAgency.length < 3) return error("Ingresa la agencia Shalom.");
     if (!itemsJson) return error("El pedido no contiene productos.");
+    if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return error("Actualiza la página e intenta registrar nuevamente.");
     let items;
     try { items = validatedItems(itemsJson); }
     catch (cause) { return error(cause instanceof Error ? cause.message : "El pedido es inválido."); }
@@ -77,13 +79,16 @@ export async function POST(request: Request) {
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
 
+    await ensureOrdersTable();
+    const sql = getDb();
+    const previous = await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>;
+    if (previous.length) return Response.json({ orderCode:previous[0].id, duplicate:true }, { status:200 });
+
    const blob = await put(proofKey, proof, { 
-  access: "public",
+  access: "private",
   addRandomSuffix: false,
   token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
 });
-    await ensureOrdersTable();
-    const sql = getDb();
     const proofName = proof.name.slice(0, 180) || `yape-${orderCode}.${extension}`;
     const verifiedItemsJson = JSON.stringify(items);
     const totalCents = items.reduce((sum, item) => sum + item.price * item.quantity * 100, 0);
@@ -97,9 +102,11 @@ export async function POST(request: Request) {
       stockRecords.push({ productId, color: item.color, size: item.size, quantity: item.quantity, tracked: Boolean(stockRows.length) });
     }
     const initialHistory = JSON.stringify([{ status: "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
-    await sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb)`;
+    const inserted = await sql`INSERT INTO rahy_orders
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb, ${requestKey})
+      ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id` as Array<{id:string}>;
+    if (!inserted.length) { await del(proofKey, { token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>; return Response.json({orderCode:existing[0]?.id||orderCode,duplicate:true}); }
     for (const item of stockRecords) if (item.tracked) await sql`UPDATE rahy_inventory SET stock=stock-${item.quantity},updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND stock>=${item.quantity}`;
 
     return Response.json({ orderCode }, { status: 201 });
