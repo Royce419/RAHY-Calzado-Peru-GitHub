@@ -18,8 +18,10 @@ export type AdminOrder = {
   balanceProofReceived: boolean;
   balanceStatus: BalanceStatus;
   trackingNumber: string; statusHistory: StatusEvent[];
+  adminNotes: string;
 };
-type EditDraft = { id: string; fullName: string; dni: string; phone: string; shalomAgency: string; productId: string; color: string; size: string };
+type EditDraft = { id: string; fullName: string; dni: string; phone: string; shalomAgency: string; productId: string; color: string; size: string; adminNotes: string };
+type InventoryRow = { product_id: number; color: string; size: number; stock: number; updated_at: string };
 
 const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
 const shippingStatuses: ShippingStatus[] = ["Empacado", "Enviado", "En destino"];
@@ -55,11 +57,16 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [statusFilter, setStatusFilter] = useState("Todos");
   const [success, setSuccess] = useState("");
   const [editing, setEditing] = useState<EditDraft | null>(null);
+  const [showInventory, setShowInventory] = useState(false);
+  const [inventory, setInventory] = useState<InventoryRow[]>([]);
+  const [inventoryProductId, setInventoryProductId] = useState("");
+  const [inventoryColor, setInventoryColor] = useState("");
   const matches = useMemo(() => {
     const term = normalizeCatalogSearch(codeSearch);
     return term ? manualOrderCatalog.filter((product) => normalizeCatalogSearch(`${product.code} ${product.model} ${product.gender}`).includes(term)) : [];
   }, [codeSearch]);
   const selectedProduct = manualOrderCatalog.find((product) => String(product.id) === productId);
+  const inventoryProduct = manualOrderCatalog.find((product) => String(product.id) === inventoryProductId);
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
     return orderList.filter((order) => {
@@ -98,7 +105,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     const product = order.products[0];
     const catalogProduct = manualOrderCatalog.find((entry) => entry.id === product?.productId) || manualOrderCatalog.find((entry) => entry.model.toLowerCase() === product?.model.toLowerCase());
     setError(""); setSuccess("");
-    setEditing({ id: order.id, fullName: order.fullName, dni: order.dni, phone: order.phone, shalomAgency: order.shalomAgency, productId: catalogProduct ? String(catalogProduct.id) : "", color: product?.color || "", size: String(product?.size || "") });
+    setEditing({ id: order.id, fullName: order.fullName, dni: order.dni, phone: order.phone, shalomAgency: order.shalomAgency, productId: catalogProduct ? String(catalogProduct.id) : "", color: product?.color || "", size: String(product?.size || ""), adminNotes: order.adminNotes });
   }
 
   async function saveEdit(event: FormEvent<HTMLFormElement>) {
@@ -106,13 +113,27 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     if (!editing) return;
     setWorking(editing.id); setError("");
     try {
-      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(editing.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edit: { fullName: editing.fullName, dni: editing.dni, phone: editing.phone, shalomAgency: editing.shalomAgency, productId: Number(editing.productId), color: editing.color, size: Number(editing.size) } }) });
+      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(editing.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edit: { fullName: editing.fullName, dni: editing.dni, phone: editing.phone, shalomAgency: editing.shalomAgency, productId: Number(editing.productId), color: editing.color, size: Number(editing.size), adminNotes: editing.adminNotes } }) });
       const result = await responseData<{ order?: AdminOrder; error?: string }>(response);
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo editar el pedido");
       setOrderList((current) => current.map((order) => order.id === editing.id ? result.order! : order));
       setEditing(null); setSuccess(`Pedido ${editing.id} actualizado correctamente.`);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo editar el pedido"); }
     finally { setWorking(""); }
+  }
+
+  async function toggleInventory() {
+    const next = !showInventory; setShowInventory(next); setError("");
+    if (!next) return;
+    try { const response = await fetch("/api/admin/inventory"); const result = await responseData<{ inventory?: InventoryRow[]; error?: string }>(response); if (!response.ok) throw new Error(result.error); setInventory(result.inventory || []); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo cargar el inventario"); }
+  }
+
+  async function saveInventory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setWorking("inventory"); setError("");
+    const values = new FormData(event.currentTarget);
+    try { const response = await fetch("/api/admin/inventory", { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({productId:Number(inventoryProductId),color:inventoryColor,size:Number(values.get("inventorySize")),stock:Number(values.get("inventoryStock"))}) }); const result = await responseData<{item?:InventoryRow;error?:string}>(response); if (!response.ok || !result.item) throw new Error(result.error); setInventory((current)=>[result.item!,...current.filter((item)=>!(item.product_id===result.item!.product_id&&item.color===result.item!.color&&item.size===result.item!.size))]); setSuccess("Inventario actualizado correctamente."); }
+    catch(cause){setError(cause instanceof Error?cause.message:"No se pudo guardar el inventario");} finally{setWorking("");}
   }
 
   async function updateTracking(id: string, change: { balance: number } | { pickupCode: string } | { trackingNumber: string }) {
@@ -184,8 +205,13 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     form.set("productId", productId); form.set("color", color);
     if (proof) form.set("yapeProof", proof);
     try {
-      const response = await fetch("/api/admin/orders", { method: "POST", body: form });
-      const result = await responseData<{ order?: AdminOrder; error?: string }>(response);
+      let response = await fetch("/api/admin/orders", { method: "POST", body: form });
+      let result = await responseData<{ order?: AdminOrder; error?: string; duplicate?: boolean }>(response);
+      if (response.status === 409 && result.duplicate && window.confirm(`${result.error}\n\n¿Deseas registrar el pedido de todas formas?`)) {
+        form.set("allowDuplicate", "yes");
+        response = await fetch("/api/admin/orders", { method: "POST", body: form });
+        result = await responseData<{ order?: AdminOrder; error?: string; duplicate?: boolean }>(response);
+      }
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
       setOrderList((current) => [result.order!, ...current]);
       setSuccess(`Pedido ${result.order.id} registrado correctamente.`);
@@ -196,6 +222,8 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
 
   return <>
     <section className="adminDashboard"><article><span>PEDIDOS DE HOY</span><strong>{orderList.filter((order) => new Date(order.createdAt).toDateString() === new Date().toDateString()).length}</strong></article><article><span>VENTAS REGISTRADAS</span><strong>S/ {orderList.reduce((sum,order)=>sum+order.total,0).toFixed(2)}</strong></article><article><span>ADELANTOS / PAGOS</span><strong>S/ {orderList.reduce((sum,order)=>sum+(order.paymentStatus === "Pago concluido" ? order.total : Math.min(50,order.total)),0).toFixed(2)}</strong></article><article><span>SALDO PENDIENTE</span><strong>S/ {orderList.reduce((sum,order)=>sum+order.balance,0).toFixed(2)}</strong></article><article><span>EN DESTINO</span><strong>{orderList.filter((order)=>order.shippingStatus === "En destino").length}</strong></article></section>
+    <button type="button" className="inventoryToggle" onClick={toggleInventory}>{showInventory ? "CERRAR INVENTARIO" : "GESTIONAR INVENTARIO"}</button>
+    {showInventory && <section className="inventoryPanel"><div><small>CONTROL DE EXISTENCIAS</small><h2>Stock por modelo, combinación y talla</h2></div><form onSubmit={saveInventory}><label>MODELO<select value={inventoryProductId} onChange={(event)=>{const product=manualOrderCatalog.find((item)=>String(item.id)===event.target.value);setInventoryProductId(event.target.value);setInventoryColor(product?.colors[0]?.name||"");}} required><option value="">Seleccionar</option>{manualOrderCatalog.map((product)=><option key={product.id} value={product.id}>{product.code} · {product.model}</option>)}</select></label><label>COMBINACIÓN<select value={inventoryColor} onChange={(event)=>setInventoryColor(event.target.value)} required><option value="">Seleccionar</option>{inventoryProduct?.colors.map((item)=><option key={item.name}>{item.name}</option>)}</select></label><label>TALLA<input name="inventorySize" type="number" min="30" max="50" required/></label><label>UNIDADES<input name="inventoryStock" type="number" min="0" max="10000" required/></label><button disabled={working==="inventory"}>{working==="inventory"?"GUARDANDO…":"GUARDAR STOCK"}</button></form><div className="inventoryList">{inventory.length?inventory.map((row,index)=>{const product=manualOrderCatalog.find((item)=>item.id===row.product_id);return <article key={`${row.product_id}-${row.color}-${row.size}-${index}`} className={row.stock<=2?"low":""}><b>{product?.code} · {product?.model||"Modelo"}</b><span>{row.color} · Talla {row.size}</span><strong>{row.stock} unidades</strong></article>}):<p>Aún no has registrado existencias.</p>}</div></section>}
     <div className="adminActions"><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI, teléfono o agencia" aria-label="Buscar pedidos" /><button type="button" className="newOrderButton" onClick={() => { setError(""); setSuccess(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button><a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a></div>
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     {success && <div className="adminOrderSuccess" role="status"><b>✓ {success}</b><button type="button" onClick={() => navigator.clipboard.writeText(success.match(/RAHY-[A-Z0-9]+/)?.[0] || "")}>COPIAR CÓDIGO</button><button type="button" aria-label="Cerrar" onClick={() => setSuccess("")}>×</button></div>}
@@ -237,7 +265,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         <td><div className="rowActions"><button type="button" className="editOrderButton" disabled={working === order.id} onClick={() => openEditor(order)}>EDITAR</button><button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR"}</button></div></td>
       </tr>)}</tbody>
     </table></div>
-    {editing && (() => { const editProduct = manualOrderCatalog.find((product) => String(product.id) === editing.productId); return <div className="editOrderModal" role="dialog" aria-modal="true"><form onSubmit={saveEdit}><button type="button" className="editClose" onClick={() => setEditing(null)}>×</button><small>EDITAR PEDIDO {editing.id}</small><h2>Corregir información</h2><div className="editOrderGrid"><label>NOMBRE<input value={editing.fullName} onChange={(event) => setEditing({...editing,fullName:event.target.value})} required/></label><label>DNI<input value={editing.dni} onChange={(event) => setEditing({...editing,dni:event.target.value.replace(/\D/g,"").slice(0,8)})} required/></label><label>TELÉFONO<input value={editing.phone} onChange={(event) => setEditing({...editing,phone:event.target.value})} required/></label><label>AGENCIA SHALOM<input value={editing.shalomAgency} onChange={(event) => setEditing({...editing,shalomAgency:event.target.value})} required/></label><label>MODELO<select value={editing.productId} onChange={(event) => { const product = manualOrderCatalog.find((item) => String(item.id) === event.target.value); setEditing({...editing,productId:event.target.value,color:product?.colors[0]?.name || ""}); }} required><option value="">Seleccionar</option>{manualOrderCatalog.map((product)=><option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label><label>COLOR<select value={editing.color} onChange={(event) => setEditing({...editing,color:event.target.value})} required>{editProduct?.colors.map((item)=><option key={item.name}>{item.name}</option>)}</select></label><label>TALLA<input type="number" min="30" max="50" value={editing.size} onChange={(event) => setEditing({...editing,size:event.target.value})} required/></label></div><button className="saveEditButton" disabled={working === editing.id}>{working === editing.id ? "GUARDANDO…" : "GUARDAR CAMBIOS"}</button></form></div>; })()}
+    {editing && (() => { const editProduct = manualOrderCatalog.find((product) => String(product.id) === editing.productId); return <div className="editOrderModal" role="dialog" aria-modal="true"><form onSubmit={saveEdit}><button type="button" className="editClose" onClick={() => setEditing(null)}>×</button><small>EDITAR PEDIDO {editing.id}</small><h2>Corregir información</h2><div className="editOrderGrid"><label>NOMBRE<input value={editing.fullName} onChange={(event) => setEditing({...editing,fullName:event.target.value})} required/></label><label>DNI<input value={editing.dni} onChange={(event) => setEditing({...editing,dni:event.target.value.replace(/\D/g,"").slice(0,8)})} required/></label><label>TELÉFONO<input value={editing.phone} onChange={(event) => setEditing({...editing,phone:event.target.value})} required/></label><label>AGENCIA SHALOM<input value={editing.shalomAgency} onChange={(event) => setEditing({...editing,shalomAgency:event.target.value})} required/></label><label>MODELO<select value={editing.productId} onChange={(event) => { const product = manualOrderCatalog.find((item) => String(item.id) === event.target.value); setEditing({...editing,productId:event.target.value,color:product?.colors[0]?.name || ""}); }} required><option value="">Seleccionar</option>{manualOrderCatalog.map((product)=><option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label><label>COLOR<select value={editing.color} onChange={(event) => setEditing({...editing,color:event.target.value})} required>{editProduct?.colors.map((item)=><option key={item.name}>{item.name}</option>)}</select></label><label>TALLA<input type="number" min="30" max="50" value={editing.size} onChange={(event) => setEditing({...editing,size:event.target.value})} required/></label><label className="editNotes">NOTAS INTERNAS<textarea value={editing.adminNotes} onChange={(event) => setEditing({...editing,adminNotes:event.target.value})} placeholder="Ejemplo: llamar antes de enviar" maxLength={1000}/></label></div><button className="saveEditButton" disabled={working === editing.id}>{working === editing.id ? "GUARDANDO…" : "GUARDAR CAMBIOS"}</button></form></div>; })()}
     {photoViewer && <div className="proofModal" role="dialog" aria-modal="true" aria-label={`Comprobante ${photoViewer.type === "balance" ? "del saldo" : "Yape inicial"} de ${photoViewer.order.fullName}`} onClick={() => setPhotoViewer(null)}><div className="proofModalCard" onClick={(event) => event.stopPropagation()}><button type="button" className="proofModalClose" aria-label="Cerrar foto" onClick={() => setPhotoViewer(null)}>×</button><div className="proofModalHead"><small>{photoViewer.type === "balance" ? "COMPROBANTE DEL SALDO" : "COMPROBANTE YAPE INICIAL"}</small><h2>{photoViewer.order.fullName}</h2><p>{photoViewer.order.id} · DNI {photoViewer.order.dni}{photoViewer.type === "balance" ? ` · Saldo S/ ${photoViewer.order.balance.toFixed(2)}` : ""}</p></div><div className="proofModalImage"><img src={`/api/admin/orders/proof?id=${encodeURIComponent(photoViewer.order.id)}${photoViewer.type === "balance" ? "&type=balance" : ""}`} alt={`Comprobante ${photoViewer.type === "balance" ? "del saldo" : "Yape inicial"} de ${photoViewer.order.fullName}`} /></div></div></div>}
   </>;
 }

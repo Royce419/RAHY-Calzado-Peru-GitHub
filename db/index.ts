@@ -8,6 +8,7 @@ export type OrderRow = {
   balance_proof_url: string; balance_proof_key: string; balance_proof_type: string;
   balance_status: string;
   tracking_number: string; status_history: unknown;
+  admin_notes: string;
 };
 
 export function getDb() {
@@ -24,7 +25,7 @@ export async function ensureOrdersTable() {
     // En producción el esquema normalmente ya está listo. Esta comprobación evita
     // repetir todas las migraciones en cada arranque de una función de Vercel.
     try {
-      await sql`SELECT tracking_number, status_history FROM rahy_orders LIMIT 0`;
+      await sql`SELECT tracking_number, status_history, admin_notes FROM rahy_orders LIMIT 0`;
       return;
     } catch {
       // Instalación nueva o esquema anterior: continúa con la preparación completa.
@@ -47,6 +48,7 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS balance_status TEXT NOT NULL DEFAULT 'Pendiente'`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS tracking_number TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS status_history JSONB NOT NULL DEFAULT '[]'::jsonb`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS admin_notes TEXT NOT NULL DEFAULT ''`;
     await sql`CREATE INDEX IF NOT EXISTS rahy_orders_dni_created_idx ON rahy_orders (dni, created_at DESC)`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
@@ -54,6 +56,15 @@ export async function ensureOrdersTable() {
   })();
   try { await ordersTableReady; }
   catch (cause) { ordersTableReady = null; throw cause; }
+}
+
+export async function ensureInventoryTable() {
+  const sql = getDb();
+  await sql`CREATE TABLE IF NOT EXISTS rahy_inventory (
+    product_id INTEGER NOT NULL, color TEXT NOT NULL, size INTEGER NOT NULL,
+    stock INTEGER NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (product_id, color, size)
+  )`;
 }
 
 export async function listOrders(): Promise<OrderRow[]> {
