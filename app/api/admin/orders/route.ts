@@ -28,6 +28,7 @@ export async function POST(request: Request) {
     const productId = Number(formText(form, "productId", 10));
     const colorName = formText(form, "color", 60);
     const size = Number(formText(form, "size", 2));
+    const quantity = Number(formText(form, "quantity", 3) || "1");
     const paymentStatus = formText(form, "paymentStatus", 30) || "Debe";
     const shippingStatus = formText(form, "shippingStatus", 30) || "Empacado";
     const allowDuplicate = formText(form, "allowDuplicate", 5) === "yes";
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
     if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia Shalom." }, { status: 400 });
     if (!product || !color) return Response.json({ error: "Selecciona un modelo y color válidos." }, { status: 400 });
     if (!Number.isInteger(size) || size < 30 || size > 50) return Response.json({ error: "Ingresa una talla válida." }, { status: 400 });
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) return Response.json({ error: "La cantidad debe estar entre 1 y 100 unidades." }, { status: 400 });
     if (!PAYMENT_STATUSES.has(paymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
     if (!(proof instanceof File) || !proof.size) return Response.json({ error: "Adjunta la foto del Yape." }, { status: 400 });
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
@@ -54,21 +56,21 @@ export async function POST(request: Request) {
     const productStockRows = await sql`SELECT 1 FROM rahy_inventory WHERE product_id=${product.id} LIMIT 1`;
     const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${product.id} AND color=${color.name} AND size=${size} LIMIT 1` as Array<{stock:number}>;
     if (productStockRows.length && !stockRows.length) return Response.json({ error: `No registraste stock para ${product.model}, color ${color.name}, talla ${size}. Registra esa talla antes de venderla.` }, { status: 409 });
-    if (stockRows.length && stockRows[0].stock <= 0) return Response.json({ error: "Esta combinación y talla está agotada en el inventario." }, { status: 409 });
+    if (stockRows.length && stockRows[0].stock < quantity) return Response.json({ error: `Solo quedan ${stockRows[0].stock} unidades de ${product.model}, color ${color.name}, talla ${size}.` }, { status: 409 });
     const id = crypto.randomUUID();
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
     const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
     const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
-    const totalCents = Math.round(product.price * 100);
+    const totalCents = Math.round(product.price * quantity * 100);
     const balanceCents = Math.max(0, totalCents - 5000);
-    const item = { productId: product.id, code: product.code, model: product.model, size, color: color.name, colorHex: color.hex, gender: product.gender, category: product.category, image: color.image || product.image, quantity: 1, price: product.price };
+    const item = { productId: product.id, code: product.code, model: product.model, size, color: color.name, colorHex: color.hex, gender: product.gender, category: product.category, image: color.image || product.image, quantity, price: product.price };
     const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }]);
     await sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history)
       VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify([item])}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb)`;
-    if (stockRows.length) await sql`UPDATE rahy_inventory SET stock=stock-1,updated_at=NOW() WHERE product_id=${product.id} AND color=${color.name} AND size=${size} AND stock>0`;
-    return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items: `1× ${product.model}`, products: [item], total: product.price, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "" } }, { status: 201 });
+    if (stockRows.length) await sql`UPDATE rahy_inventory SET stock=stock-${quantity},updated_at=NOW() WHERE product_id=${product.id} AND color=${color.name} AND size=${size} AND stock>=${quantity}`;
+    return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items: `${quantity}× ${product.model}`, products: [item], total: product.price * quantity, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "" } }, { status: 201 });
   } catch (cause) {
     if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
     console.error("Unable to create admin order", cause);
