@@ -97,7 +97,7 @@ function productImages(product: ManualCatalogProduct) {
 
 export const manualOrderCatalog = catalog.map((product) => {
   const images = productImages(product);
-  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: `Combinación ${index + 1}`, hex: product.colors[index]?.hex || "#777777", image })) };
+  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: product.colors[index]?.name || `Color ${index + 1}`, hex: product.colors[index]?.hex || "#777777", image })) };
 });
 
 export function normalizeCatalogSearch(value: string) {
