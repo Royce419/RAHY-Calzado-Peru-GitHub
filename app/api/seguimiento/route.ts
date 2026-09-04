@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   if (!/^\d{8}$/.test(dni)) return Response.json({ error: "Ingresa un DNI válido de 8 números." }, { status: 400 });
 
   const sql = getDb();
-  const findOrders = async () => await sql`SELECT id, created_at, full_name, shalom_agency, total_cents, status, shipping_status, balance_cents, pickup_code, tracking_number, balance_proof_key, balance_status
+  const findOrders = async () => await sql`SELECT id, created_at, full_name, shalom_agency, items_json, total_cents, status, shipping_status, balance_cents, pickup_code, tracking_number, balance_proof_key, balance_status
     FROM rahy_orders WHERE dni = ${dni} ORDER BY created_at DESC LIMIT 10` as OrderRow[];
   let rows: OrderRow[];
   try {
@@ -21,7 +21,10 @@ export async function POST(request: Request) {
   }
   if (!rows.length) return Response.json({ error: "No encontramos pedidos registrados con ese DNI." }, { status: 404 });
 
-  return Response.json({ orders: rows.map((order) => ({
+  return Response.json({ orders: rows.map((order) => {
+    let products: unknown[] = [];
+    try { const parsed = JSON.parse(order.items_json); products = Array.isArray(parsed) ? parsed : []; } catch { products = []; }
+    return ({
     id: order.id,
     createdAt: new Date(order.created_at).toISOString(),
     customerName: order.full_name.split(/\s+/).slice(0, 2).join(" "),
@@ -34,5 +37,6 @@ export async function POST(request: Request) {
     trackingNumber: order.tracking_number || null,
     balanceProofReceived: Boolean(order.balance_proof_key),
     balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente",
-  })) });
+    products,
+  }); }) });
 }

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacado" | "Enviado" | "En destino"; pickupCode: string | null; trackingNumber: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado" };
+type TrackedProduct = { model?: string; code?: string; image?: string; color?: string; size?: number | string; quantity?: number };
+type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacado" | "Enviado" | "En destino"; pickupCode: string | null; trackingNumber: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado"; products: TrackedProduct[] };
 const steps = ["Empacado", "Enviado", "En destino"] as const;
 
 export default function SeguimientoPedido() {
@@ -52,6 +53,7 @@ export default function SeguimientoPedido() {
       const current = steps.indexOf(order.shippingStatus);
       return <article className="trackingCard" key={order.id}>
         <div className="trackingOrderHead"><div><small>PEDIDO {order.id}</small><h2>Hola, {order.customerName}</h2><p>{new Intl.DateTimeFormat("es-PE", { dateStyle: "long" }).format(new Date(order.createdAt))}</p></div><span className={`trackingPayment ${order.paymentStatus === "Pago concluido" ? "paid" : "due"}`}>{order.paymentStatus === "Pago concluido" ? "Adelanto validado" : "Adelanto por validar"}</span></div>
+        {order.products.length > 0 && <div className="trackingProducts"><small>CALZADO DE TU PEDIDO</small><div>{order.products.map((product,index)=><article key={`${product.model}-${index}`}>{product.image ? <img src={product.image} alt={product.model || "Calzado"}/> : <span className="trackingNoPhoto">RAHY</span>}<div><b>{product.code ? `${product.code} · ` : ""}{product.model || "Calzado"}</b><p>{product.color || "Combinación seleccionada"}</p><small>Talla {product.size || "-"} · Cantidad {product.quantity || 1}</small></div></article>)}</div></div>}
         <div className="trackingSteps">
           <span className="trackingCart" style={{ left: ["16.666%", "50%", "83.333%"][Math.max(0, current)] }} aria-hidden="true">
             <svg viewBox="0 0 64 40" role="img"><path d="M4 5h8l5 22h34l7-16H15"/><path d="M22 11h14v16H18M36 11h13l8 9-5 7H36z"/><circle cx="24" cy="34" r="4"/><circle cx="49" cy="34" r="4"/></svg>
