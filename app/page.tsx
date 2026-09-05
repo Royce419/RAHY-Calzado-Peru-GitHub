@@ -3072,7 +3072,8 @@ export default function Home() {
     [checkoutError, setCheckoutError] = useState(""),
     [orderSuccess, setOrderSuccess] = useState(""),
     [addNotice, setAddNotice] = useState(""),
-    [proofPreview, setProofPreview] = useState("");
+    [proofPreview, setProofPreview] = useState(""),
+    [authMessage, setAuthMessage] = useState("");
   const [customer, setCustomer] = useState<{ name: string; email: string } | null>(null);
   const [publicStock, setPublicStock] = useState<PublicStock[]>([]);
   const [visibleCount, setVisibleCount] = useState(24);
@@ -4259,14 +4260,22 @@ export default function Home() {
               El color, la talla y la disponibilidad se confirman antes del
               envío.
             </small>
+            {authMessage && (
+              <p className="checkoutError" role="alert" style={{ margin: "0 0 12px" }}>
+                {authMessage}
+              </p>
+            )}
             <button
               className="black"
               onClick={() => {
                 if (!customer) {
+                  const message = "Para finalizar tu compra, primero crea tu cuenta desde el icono de usuario en la parte superior derecha.";
+                  setAuthMessage(message);
                   window.dispatchEvent(new CustomEvent("rahy:open-account"));
                   setOpen(false);
                   return;
                 }
+                setAuthMessage("");
                 setCheck(true);
               }}
             >
