@@ -1,0 +1,20 @@
+.accountDrawer form .accountSubmit {
+  display: flex !important;
+  visibility: visible !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  margin: 4px 0 0;
+  border: 0;
+  background: #111 !important;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.accountDrawer form .accountSubmit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
