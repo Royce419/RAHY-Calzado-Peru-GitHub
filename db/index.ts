@@ -99,6 +99,9 @@ export async function ensureCustomersTable() {
       full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, dni TEXT NOT NULL UNIQUE,
       phone TEXT NOT NULL, password_hash TEXT NOT NULL, password_salt TEXT NOT NULL
     )`;
+    await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS reset_code_hash TEXT`;
+    await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS reset_expires_at TIMESTAMPTZ`;
+    await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS reset_attempts INTEGER NOT NULL DEFAULT 0`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS rahy_customers_email_lower_idx ON rahy_customers (LOWER(email))`;
   })();
   try { await customersTableReady; } catch (cause) { customersTableReady=null; throw cause; }

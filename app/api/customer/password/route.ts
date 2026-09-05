@@ -1,0 +1,21 @@
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { ensureCustomersTable, getDb } from "../../../../db";
+import { hashCustomerPassword } from "../../../../lib/customer-auth";
+
+const clean=(value:unknown,max:number)=>typeof value==="string"?value.trim().slice(0,max):"";
+function codeHash(email:string,code:string){const secret=process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_PASSWORD||"";return createHmac("sha256",secret).update(`${email}:${code}`).digest("hex");}
+function sameHash(a:string,b:string){try{const x=Buffer.from(a,"hex"),y=Buffer.from(b,"hex");return x.length===y.length&&timingSafeEqual(x,y)}catch{return false}}
+function safe(value:string){return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]!));}
+
+export async function POST(request:Request){
+ const body=await request.json().catch(()=>null) as Record<string,unknown>|null;const action=clean(body?.action,10),email=clean(body?.email,160).toLowerCase();
+ if(!/^\S+@\S+\.\S+$/.test(email))return Response.json({error:"Ingresa un correo válido."},{status:400});await ensureCustomersTable();const sql=getDb();
+ if(action==="request"){
+  const rows=await sql`SELECT id,full_name FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1` as Array<{id:string;full_name:string}>;
+  if(rows.length){const key=process.env.RESEND_API_KEY,from=process.env.EMAIL_FROM;if(!key||!from)return Response.json({error:"El correo de recuperación todavía no está configurado."},{status:503});const code=String(randomInt(100000,1000000));await sql`UPDATE rahy_customers SET reset_code_hash=${codeHash(email,code)},reset_expires_at=NOW()+INTERVAL '10 minutes',reset_attempts=0 WHERE id=${rows[0].id}`;const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({from,to:[email],subject:"Código para recuperar tu cuenta RAHY",html:`<div style="font-family:Arial;padding:24px"><h2>Hola, ${safe(rows[0].full_name)}</h2><p>Tu código para recuperar tu cuenta RAHY es:</p><p style="font-size:34px;font-weight:bold;letter-spacing:8px">${code}</p><p>El código vence en 10 minutos. Si no solicitaste este cambio, ignora el mensaje.</p></div>`})});if(!sent.ok){await sql`UPDATE rahy_customers SET reset_code_hash=NULL,reset_expires_at=NULL WHERE id=${rows[0].id}`;return Response.json({error:"No pudimos enviar el correo. Inténtalo nuevamente."},{status:502});}}
+  return Response.json({ok:true,message:"Si el correo está registrado, recibirás un código de 6 números."});
+ }
+ const code=clean(body?.code,6),password=clean(body?.password,100);if(!/^\d{6}$/.test(code)||password.length<8)return Response.json({error:"Revisa el código y usa una contraseña de al menos 8 caracteres."},{status:400});
+ const rows=await sql`SELECT id,reset_code_hash,reset_expires_at,reset_attempts FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1` as Array<{id:string;reset_code_hash:string|null;reset_expires_at:string|null;reset_attempts:number}>;const customer=rows[0];if(!customer||customer.reset_attempts>=5||!customer.reset_expires_at||new Date(customer.reset_expires_at).getTime()<Date.now()||!customer.reset_code_hash||!sameHash(customer.reset_code_hash,codeHash(email,code))){if(customer)await sql`UPDATE rahy_customers SET reset_attempts=reset_attempts+1 WHERE id=${customer.id}`;return Response.json({error:"El código es incorrecto o ya venció."},{status:400});}
+ const secured=hashCustomerPassword(password);await sql`UPDATE rahy_customers SET password_hash=${secured.hash},password_salt=${secured.salt},reset_code_hash=NULL,reset_expires_at=NULL,reset_attempts=0 WHERE id=${customer.id}`;return Response.json({ok:true,message:"Contraseña actualizada. Ya puedes iniciar sesión."});
+}
