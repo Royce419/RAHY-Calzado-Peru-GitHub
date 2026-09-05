@@ -3124,9 +3124,12 @@ export default function Home() {
   };
   useEffect(() => {
     const syncCustomer = (event?: Event) => {
-      const nextCustomer = event && "detail" in event ? (event.detail?.customer as { name: string; email: string } | null | undefined) : null;
+      const detail = event instanceof CustomEvent
+        ? (event.detail as { customer?: { name: string; email: string } | null } | undefined)
+        : undefined;
+      const nextCustomer = detail?.customer ?? null;
       if (event) {
-        setCustomer(nextCustomer ?? null);
+        setCustomer(nextCustomer);
         return;
       }
       fetch("/api/customer/me", { cache: "no-store" })
