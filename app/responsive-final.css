@@ -17,6 +17,7 @@ img{max-width:100%}
 }
 
 @media(max-width:900px){
+ main:has(>.promo)>.promo+header:has(.accountOverlay){z-index:650!important}
  main:has(>.promo){padding-top:151px}
  main:has(>.promo)>.promo+header{height:113px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:52px 44px;gap:5px 15px;padding:8px 18px}
  main:has(>.promo)>header .logo{align-self:center}
@@ -28,7 +29,10 @@ img{max-width:100%}
  .checkoutBeautiful{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
  .checkoutColumns{grid-template-columns:1fr;padding:0 16px 20px}
  .checkoutPanel{margin-top:12px}
- .accountDrawer{width:min(500px,100%);height:100dvh;padding-bottom:calc(30px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+ .accountOverlay{top:0!important;height:100dvh}
+ .accountDrawer{width:100%;max-width:none;height:100dvh;padding-bottom:calc(30px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+ .tools .accountDrawer input{display:block!important;width:100%!important;min-width:0!important}
+ .accountClose{position:fixed;z-index:5}
 }
 
 @media(max-width:600px){
