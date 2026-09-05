@@ -4269,7 +4269,7 @@ export default function Home() {
               className="black"
               onClick={() => {
                 if (!customer) {
-                  const message = "Para finalizar tu compra, primero crea tu cuenta desde el icono de usuario en la parte superior derecha.";
+                  const message = "Registro obligatorio para pagar: crea tu cuenta en el icono de usuario de la parte superior derecha →";
                   setAuthMessage(message);
                   window.dispatchEvent(new CustomEvent("rahy:open-account"));
                   setOpen(false);
