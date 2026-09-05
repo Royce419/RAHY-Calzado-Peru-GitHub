@@ -89,3 +89,17 @@ export async function findOrder(id: string): Promise<OrderRow | undefined> {
   const rows = (await sql`SELECT * FROM rahy_orders WHERE id = ${id} LIMIT 1`) as OrderRow[];
   return rows[0];
 }
+
+let customersTableReady: Promise<void> | null = null;
+export async function ensureCustomersTable() {
+  if (!customersTableReady) customersTableReady = (async () => {
+    const sql=getDb();
+    await sql`CREATE TABLE IF NOT EXISTS rahy_customers (
+      id UUID PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, dni TEXT NOT NULL UNIQUE,
+      phone TEXT NOT NULL, password_hash TEXT NOT NULL, password_salt TEXT NOT NULL
+    )`;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS rahy_customers_email_lower_idx ON rahy_customers (LOWER(email))`;
+  })();
+  try { await customersTableReady; } catch (cause) { customersTableReady=null; throw cause; }
+}

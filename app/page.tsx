@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { baseProductId } from "../lib/catalog-prices";
+import CustomerAccount from "./CustomerAccount";
 type P = {
   id: number;
   n: string;
@@ -3440,6 +3441,7 @@ export default function Home() {
           <a className="trackingNav" href="/seguimiento-pedido"><span aria-hidden="true">⌖</span><b>SEGUIR PEDIDO</b><i aria-hidden="true">→</i></a>
         </nav>
         <div className="tools">
+          <CustomerAccount />
           <input
             aria-label="Buscar en todo el catálogo"
             placeholder="Buscar en todo RAHY"
