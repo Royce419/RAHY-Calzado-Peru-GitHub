@@ -10,6 +10,7 @@ export type OrderRow = {
   tracking_number: string; status_history: unknown; payments: unknown;
   admin_notes: string;
   request_key: string;
+  customer_id: string | null;
 };
 
 export function getDb() {
@@ -26,7 +27,7 @@ export async function ensureOrdersTable() {
     // En producción el esquema normalmente ya está listo. Esta comprobación evita
     // repetir todas las migraciones en cada arranque de una función de Vercel.
     try {
-      await sql`SELECT tracking_number, status_history, admin_notes, payments, request_key FROM rahy_orders LIMIT 0`;
+      await sql`SELECT tracking_number, status_history, admin_notes, payments, request_key, customer_id FROM rahy_orders LIMIT 0`;
       return;
     } catch {
       // Instalación nueva o esquema anterior: continúa con la preparación completa.
@@ -52,8 +53,10 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS admin_notes TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS payments JSONB NOT NULL DEFAULT '[]'::jsonb`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS request_key TEXT`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS customer_id UUID`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS rahy_orders_request_key_idx ON rahy_orders (request_key) WHERE request_key IS NOT NULL`;
     await sql`CREATE INDEX IF NOT EXISTS rahy_orders_dni_created_idx ON rahy_orders (dni, created_at DESC)`;
+    await sql`CREATE INDEX IF NOT EXISTS rahy_orders_customer_created_idx ON rahy_orders (customer_id, created_at DESC) WHERE customer_id IS NOT NULL`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
     await sql`UPDATE rahy_orders SET shipping_status = 'Empacado' WHERE shipping_status IN ('Pendiente envío', 'Empacando')`;

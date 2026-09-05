@@ -1,6 +1,7 @@
 import { del, put } from "@vercel/blob";
-import { ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
+import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
+import { customerIdFromRequest } from "../../../lib/customer-auth";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -53,14 +54,20 @@ export async function POST(request: Request) {
   let proofKey = "";
   try {
     const form = await request.formData();
-    const fullName = field(form, "fullName", 120);
-    const dni = field(form, "dni", 8);
-    const phone = field(form, "phone", 15);
+    let fullName = field(form, "fullName", 120);
+    let dni = field(form, "dni", 8);
+    let phone = field(form, "phone", 15);
     const shalomAgency = field(form, "shalomAgency", 160);
     const itemsJson = field(form, "items", 80_000);
     const requestKey = field(form, "requestKey", 80);
     const proof = form.get("yapeProof");
 
+    const customerId = customerIdFromRequest(request);
+    if (customerId) {
+      await ensureCustomersTable();
+      const customerRows = await getDb()`SELECT full_name,dni,phone FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string;phone:string}>;
+      if (customerRows[0]) ({ full_name:fullName, dni, phone } = customerRows[0]);
+    }
     if (fullName.length < 3) return error("Ingresa el nombre completo.");
     if (!/^\d{8}$/.test(dni)) return error("El DNI debe tener 8 números.");
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return error("Ingresa un teléfono válido.");
@@ -94,21 +101,22 @@ export async function POST(request: Request) {
     const totalCents = items.reduce((sum, item) => sum + item.price * item.quantity * 100, 0);
     const balanceCents = Math.max(0, totalCents - 5000);
     await ensureInventoryTable();
-    const stockRecords: Array<{ productId: number; color: string; size: number; quantity: number; tracked: boolean }> = [];
+    const stockMap = new Map<string,{ productId: number; color: string; size: number; quantity: number; model:string }>();
     for (const item of items) {
       const productId = baseProductId(item.productId);
-      const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>;
-      if (stockRows.length && stockRows[0].stock < item.quantity) { await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`); }
-      stockRecords.push({ productId, color: item.color, size: item.size, quantity: item.quantity, tracked: Boolean(stockRows.length) });
+      const key=`${productId}|${item.color}|${item.size}`, existing=stockMap.get(key);
+      stockMap.set(key,existing?{...existing,quantity:existing.quantity+item.quantity}:{productId,color:item.color,size:item.size,quantity:item.quantity,model:item.model});
     }
+    const stockRecords: Array<{ productId: number; color: string; size: number; quantity: number; tracked: boolean }> = [];
+    for (const item of stockMap.values()) { const stockRows=await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>; if(stockRows.length&&stockRows[0].stock<item.quantity){await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined);proofKey="";return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`);} stockRecords.push({...item,tracked:Boolean(stockRows.length)}); }
     const initialHistory = JSON.stringify([{ status: "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
-    const inserted = await sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb, ${requestKey})
-      ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id` as Array<{id:string}>;
+    const queries=[sql`INSERT INTO rahy_orders
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId})
+      ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(item=>item.tracked).map(item=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${item.quantity} THEN stock-${item.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE id=${orderCode})`)];
+    const results=await sql.transaction(queries);
+    const inserted = results[0] as Array<{id:string}>;
     if (!inserted.length) { await del(proofKey, { token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>; return Response.json({orderCode:existing[0]?.id||orderCode,duplicate:true}); }
-    for (const item of stockRecords) if (item.tracked) await sql`UPDATE rahy_inventory SET stock=stock-${item.quantity},updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND stock>=${item.quantity}`;
-
     return Response.json({ orderCode }, { status: 201 });
   } catch (cause) {
     if (proofKey) await del(proofKey).catch(() => undefined);

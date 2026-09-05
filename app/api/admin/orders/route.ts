@@ -1,5 +1,5 @@
 import { del, put } from "@vercel/blob";
-import { ensureInventoryTable, ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
+import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
 import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
 
@@ -93,12 +93,16 @@ export async function POST(request: Request) {
     const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0) * 100);
     const balanceCents = Math.max(0, totalCents - 5000);
     const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }]);
-    const inserted = await sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb, ${requestKey})
-      ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id` as Array<{id:string}>;
+    await ensureCustomersTable();
+    const customers=await sql`SELECT id FROM rahy_customers WHERE dni=${dni} LIMIT 1` as Array<{id:string}>;
+    const customerId=customers[0]?.id||null;
+    const queries=[sql`INSERT INTO rahy_orders
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId})
+      ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(stock=>stock.tracked).map(stock=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${stock.quantity} THEN stock-${stock.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE id=${orderCode})`)];
+    const results=await sql.transaction(queries);
+    const inserted = results[0] as Array<{id:string}>;
     if (!inserted.length) { await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined); proofKey=""; return Response.json({error:"Este formulario ya fue registrado.",duplicateRequest:true},{status:409}); }
-    for (const stock of stockRecords) if (stock.tracked) await sql`UPDATE rahy_inventory SET stock=stock-${stock.quantity},updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND stock>=${stock.quantity}`;
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
     return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", payments: [] } }, { status: 201 });
   } catch (cause) {
