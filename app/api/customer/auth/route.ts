@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { ensureCustomersTable, getDb } from "../../../../db";
 import { CUSTOMER_COOKIE, customerCookieOptions, customerSessionValue, hashCustomerPassword, validCustomerPassword } from "../../../../lib/customer-auth";
+import { decryptTotp, recoveryHash, verifyTotp } from "../../../../lib/customer-totp";
 
-type Customer={id:string;full_name:string;email:string;dni:string;phone:string;password_hash:string;password_salt:string};
+type Customer={id:string;full_name:string;email:string;dni:string;phone:string;password_hash:string;password_salt:string;totp_enabled:boolean;totp_secret:string|null;recovery_codes:unknown};
 const clean=(value:unknown,max:number)=>typeof value==="string"?value.trim().slice(0,max):"";
 export async function POST(request:Request){
   const body=await request.json().catch(()=>null) as Record<string,unknown>|null;const action=clean(body?.action,10);const email=clean(body?.email,160).toLowerCase();const password=clean(body?.password,100);
@@ -18,6 +19,7 @@ export async function POST(request:Request){
   }else{
     const rows=await sql`SELECT * FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1` as Customer[];customer=rows[0];
     if(!customer||!validCustomerPassword(password,customer.password_salt,customer.password_hash))return Response.json({error:"Correo o contraseña incorrectos."},{status:401});
+    if(customer.totp_enabled){const otp=clean(body?.otp,20).replace(/\s|-/g,"");let valid=false;try{valid=Boolean(customer.totp_secret&&verifyTotp(decryptTotp(customer.totp_secret),otp))}catch{valid=false}if(!valid&&Array.isArray(customer.recovery_codes)){const hash=recoveryHash(otp);const codes=customer.recovery_codes.filter((item):item is string=>typeof item==="string");if(codes.includes(hash)){valid=true;await sql`UPDATE rahy_customers SET recovery_codes=${JSON.stringify(codes.filter(item=>item!==hash))}::jsonb WHERE id=${customer.id}`;}}if(!otp)return Response.json({requiresTwoFactor:true},{status:202});if(!valid)return Response.json({error:"El código de Authenticator no es válido.",requiresTwoFactor:true},{status:401});}
   }
   const response=NextResponse.json({customer:{name:customer.full_name,email:customer.email}});response.cookies.set(CUSTOMER_COOKIE,customerSessionValue(customer.id),customerCookieOptions);response.headers.set("Cache-Control","no-store");return response;
 }

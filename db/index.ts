@@ -102,6 +102,10 @@ export async function ensureCustomersTable() {
     await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS reset_code_hash TEXT`;
     await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS reset_expires_at TIMESTAMPTZ`;
     await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS reset_attempts INTEGER NOT NULL DEFAULT 0`;
+    await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS totp_secret TEXT`;
+    await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS totp_pending_secret TEXT`;
+    await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS totp_enabled BOOLEAN NOT NULL DEFAULT FALSE`;
+    await sql`ALTER TABLE rahy_customers ADD COLUMN IF NOT EXISTS recovery_codes JSONB NOT NULL DEFAULT '[]'::jsonb`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS rahy_customers_email_lower_idx ON rahy_customers (LOWER(email))`;
   })();
   try { await customersTableReady; } catch (cause) { customersTableReady=null; throw cause; }
