@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     if (previous.length) return Response.json({ orderCode:previous[0].id, duplicate:true }, { status:200 });
 
    const blob = await put(proofKey, proof, { 
-  access: "private",
+  access: "public",
   addRandomSuffix: false,
   token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
 });

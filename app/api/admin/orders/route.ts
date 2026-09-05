@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
     const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
-    const blob = await put(proofKey, proof, { access: "private", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
+    const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
     const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0) * 100);
     const balanceCents = Math.max(0, totalCents - 5000);
     const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }]);
