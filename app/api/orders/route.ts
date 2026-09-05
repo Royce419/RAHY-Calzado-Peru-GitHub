@@ -1,7 +1,7 @@
 import { del, put } from "@vercel/blob";
 import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
-import { customerIdFromRequest } from "../../../lib/customer-auth";
+import { requireCustomerIdFromRequest } from "../../../lib/customer-auth";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -62,12 +62,10 @@ export async function POST(request: Request) {
     const requestKey = field(form, "requestKey", 80);
     const proof = form.get("yapeProof");
 
-    const customerId = customerIdFromRequest(request);
-    if (customerId) {
-      await ensureCustomersTable();
-      const customerRows = await getDb()`SELECT full_name,dni,phone FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string;phone:string}>;
-      if (customerRows[0]) ({ full_name:fullName, dni, phone } = customerRows[0]);
-    }
+    const customerId = requireCustomerIdFromRequest(request);
+    await ensureCustomersTable();
+    const customerRows = await getDb()`SELECT full_name,dni,phone FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string;phone:string}>;
+    if (customerRows[0]) ({ full_name:fullName, dni, phone } = customerRows[0]);
     if (fullName.length < 3) return error("Ingresa el nombre completo.");
     if (!/^\d{8}$/.test(dni)) return error("El DNI debe tener 8 números.");
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return error("Ingresa un teléfono válido.");

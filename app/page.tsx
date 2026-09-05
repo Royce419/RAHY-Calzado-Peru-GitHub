@@ -3073,6 +3073,7 @@ export default function Home() {
     [orderSuccess, setOrderSuccess] = useState(""),
     [addNotice, setAddNotice] = useState(""),
     [proofPreview, setProofPreview] = useState("");
+  const [customer, setCustomer] = useState<{ name: string; email: string } | null>(null);
   const [publicStock, setPublicStock] = useState<PublicStock[]>([]);
   const [visibleCount, setVisibleCount] = useState(24);
   const catalogSentinelRef = useRef<HTMLDivElement>(null);
@@ -3122,7 +3123,21 @@ export default function Home() {
     }
   };
   useEffect(() => {
+    const syncCustomer = (event?: Event) => {
+      const nextCustomer = event && "detail" in event ? (event.detail?.customer as { name: string; email: string } | null | undefined) : null;
+      if (event) {
+        setCustomer(nextCustomer ?? null);
+        return;
+      }
+      fetch("/api/customer/me", { cache: "no-store" })
+        .then((response) => response.json())
+        .then((result: { customer?: { name: string; email: string } | null }) => setCustomer(result.customer ?? null))
+        .catch(() => setCustomer(null));
+    };
+    syncCustomer();
+    window.addEventListener("rahy:customer-changed", syncCustomer);
     fetch("/api/inventory").then((response)=>response.json()).then((result:{inventory?:PublicStock[]})=>setPublicStock(result.inventory||[])).catch(()=>undefined);
+    return () => window.removeEventListener("rahy:customer-changed", syncCustomer);
   }, []);
   useEffect(() => {
     const restoreFromAddress = () => applyStoreUrl();
@@ -4241,7 +4256,17 @@ export default function Home() {
               El color, la talla y la disponibilidad se confirman antes del
               envío.
             </small>
-            <button className="black" onClick={() => setCheck(true)}>
+            <button
+              className="black"
+              onClick={() => {
+                if (!customer) {
+                  window.dispatchEvent(new CustomEvent("rahy:open-account"));
+                  setOpen(false);
+                  return;
+                }
+                setCheck(true);
+              }}
+            >
               CONTINUAR CON EL PEDIDO <span>→</span>
             </button>
             <button className="keepShopping" onClick={() => setOpen(false)}>
