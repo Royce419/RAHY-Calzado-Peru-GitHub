@@ -9,6 +9,7 @@ export type OrderRow = {
   balance_status: string;
   tracking_number: string; status_history: unknown; payments: unknown;
   admin_notes: string;
+  seller: string;
   request_key: string;
   customer_id: string | null;
 };
@@ -27,7 +28,7 @@ export async function ensureOrdersTable() {
     // En producción el esquema normalmente ya está listo. Esta comprobación evita
     // repetir todas las migraciones en cada arranque de una función de Vercel.
     try {
-      await sql`SELECT tracking_number, status_history, admin_notes, payments, request_key, customer_id FROM rahy_orders LIMIT 0`;
+      await sql`SELECT tracking_number, status_history, admin_notes, payments, request_key, customer_id, seller FROM rahy_orders LIMIT 0`;
       return;
     } catch {
       // Instalación nueva o esquema anterior: continúa con la preparación completa.
@@ -51,6 +52,7 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS tracking_number TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS status_history JSONB NOT NULL DEFAULT '[]'::jsonb`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS admin_notes TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS seller TEXT NOT NULL DEFAULT ''`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS payments JSONB NOT NULL DEFAULT '[]'::jsonb`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS request_key TEXT`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS customer_id UUID`;

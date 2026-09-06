@@ -45,6 +45,7 @@ export default async function AdminPedidosPage() {
     trackingNumber: order.tracking_number || "",
     statusHistory: statusHistory(order.status_history),
     adminNotes: order.admin_notes || "",
+    seller: order.seller || "",
     payments: payments(order.payments),
   })});
   return <main className="adminPage">
