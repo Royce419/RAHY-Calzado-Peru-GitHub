@@ -174,7 +174,9 @@ async function patchOrder(request: Request) {
     catch { rows = await sql`UPDATE rahy_orders SET balance_status = ${body.balanceStatus} WHERE id = ${id} RETURNING *` as OrderRow[]; }
   } else if (typeof body?.balance === "number" && Number.isFinite(body.balance) && body.balance >= 0 && body.balance <= 100000) {
     const balanceCents = Math.round(body.balance * 100);
-    rows = await sql`UPDATE rahy_orders SET balance_cents = ${balanceCents} WHERE id = ${id} RETURNING *` as OrderRow[];
+    const historyLabel = `Saldo actualizado: S/ ${body.balance.toFixed(2)}`;
+    try { rows = await sql`UPDATE rahy_orders SET balance_cents = ${balanceCents}, status = CASE WHEN ${balanceCents} <= 0 THEN 'Pago concluido' ELSE 'Debe' END, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }
+    catch { rows = await sql`UPDATE rahy_orders SET balance_cents = ${balanceCents}, status = CASE WHEN ${balanceCents} <= 0 THEN 'Pago concluido' ELSE 'Debe' END WHERE id = ${id} RETURNING *` as OrderRow[]; }
   } else if (typeof body?.partialPayment === "number" && Number.isFinite(body.partialPayment) && body.partialPayment > 0) {
     const paymentCents = Math.round(body.partialPayment * 100);
     const historyLabel = `Pago parcial recibido: S/ ${body.partialPayment.toFixed(2)}`;
