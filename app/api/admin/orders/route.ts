@@ -117,7 +117,7 @@ async function patchOrder(request: Request) {
   const id = orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
-  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; partialPayment?: number; pickupCode?: string; trackingNumber?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown } } | null;
+  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; partialPayment?: number; pickupCode?: string; trackingNumber?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown }; recolor?: { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown } } | null;
   await ensureOrdersTable();
   const sql = getDb();
   let rows: OrderRow[] = [];
@@ -188,6 +188,31 @@ async function patchOrder(request: Request) {
   } else if (typeof body?.trackingNumber === "string") {
     const trackingNumber = body.trackingNumber.trim().slice(0, 100);
     rows = await sql`UPDATE rahy_orders SET tracking_number = ${trackingNumber} WHERE id = ${id} RETURNING *` as OrderRow[];
+  } else if (body?.recolor && typeof body.recolor === "object" && !Array.isArray(body.recolor)) {
+    const recolor = body.recolor as { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown };
+    const product = manualOrderCatalog.find((entry) => entry.id === Number(recolor.productId));
+    const toColorName = typeof recolor.toColor === "string" ? recolor.toColor.trim() : "";
+    const targetColor = product?.colors.find((entry) => entry.name === toColorName);
+    const fromColor = typeof recolor.color === "string" ? recolor.color : "";
+    const recolorSize = Number(recolor.size);
+    if (!product || !targetColor || !fromColor || !Number.isFinite(recolorSize) || recolorSize < 30 || recolorSize > 50)
+      return Response.json({ error: "Selecciona un modelo y un color válidos." }, { status: 400 });
+    const existingRows = await sql`SELECT items_json FROM rahy_orders WHERE id=${id} LIMIT 1` as Array<{ items_json: string }>;
+    if (!existingRows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
+    let recolorItems: Array<Record<string, unknown>> = [];
+    try { recolorItems = JSON.parse(existingRows[0].items_json) as Array<Record<string, unknown>>; } catch { return Response.json({ error: "Pedido inválido" }, { status: 400 }); }
+    const targetIndex = recolorItems.findIndex((item) => Number(item.productId) === product.id && String(item.color) === fromColor && Number(item.size) === recolorSize && Number(item.quantity) > 0);
+    if (targetIndex === -1) return Response.json({ error: "No se encontró el calzado indicado." }, { status: 404 });
+    const quantity = Number(recolorItems[targetIndex].quantity) || 1;
+    recolorItems[targetIndex] = { productId: product.id, code: product.code, model: product.model, size: recolorSize, color: targetColor.name, colorHex: targetColor.hex, gender: product.gender, category: product.category, image: targetColor.image || product.image, quantity, price: product.price };
+    await ensureInventoryTable();
+    await sql`UPDATE rahy_inventory SET stock=stock-${quantity},updated_at=NOW() WHERE product_id=${product.id} AND color=${fromColor} AND size=${recolorSize}`;
+    await sql`UPDATE rahy_inventory SET stock=stock+${quantity},updated_at=NOW() WHERE product_id=${product.id} AND color=${targetColor.name} AND size=${recolorSize}`;
+    const historyLabel = `Color de ${product.model} (${fromColor}) cambiado a ${targetColor.name}`;
+    rows = await sql`UPDATE rahy_orders SET items_json=${JSON.stringify(recolorItems)}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} RETURNING *` as OrderRow[];
+    if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
+    const recolorOrder = rows[0];
+    return Response.json({ order: { id: recolorOrder.id, createdAt: new Date(recolorOrder.created_at).toISOString(), fullName: recolorOrder.full_name, dni: recolorOrder.dni, phone: recolorOrder.phone, shalomAgency: recolorOrder.shalom_agency, items: recolorItems.map((item) => `${item.quantity}× ${item.model}`).join(", "), products: recolorItems, total: recolorOrder.total_cents / 100, paymentStatus: recolorOrder.status === "Pago concluido" ? "Pago concluido" : "Debe", shippingStatus: recolorOrder.shipping_status === "Enviado" ? "Enviado" : recolorOrder.shipping_status === "En destino" ? "En destino" : "Empacado", balance: recolorOrder.balance_cents / 100, pickupCode: recolorOrder.pickup_code, balanceProofReceived: Boolean(recolorOrder.balance_proof_key), balanceStatus: recolorOrder.balance_status === "Confirmado" ? "Confirmado" : recolorOrder.balance_status === "En revisión" ? "En revisión" : "Pendiente", trackingNumber: recolorOrder.tracking_number || "", statusHistory: Array.isArray(recolorOrder.status_history) ? recolorOrder.status_history : [], adminNotes: recolorOrder.admin_notes || "", payments: Array.isArray(recolorOrder.payments) ? recolorOrder.payments : [] } });
   } else {
     return Response.json({ error: "Estado inválido" }, { status: 400 });
   }
