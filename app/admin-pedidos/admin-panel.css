@@ -177,3 +177,15 @@
 }
 .ordersWorkspace .adminActions .orderSearchMode{min-height:46px;max-width:100%;padding:12px 34px 12px 14px;border:1px solid var(--panel-line);border-radius:10px;background:#edf5f7;color:var(--panel-brand);font-size:12px;font-weight:700}
 @media(max-width:600px){.ordersWorkspace .adminActions .orderSearchMode{width:100%}}
+
+/* Order detail uses the same surfaces and accents as the workspace. */
+.ordersWorkspace .orderDetailModal>section{background:#f5f6f7;color:var(--panel-ink)}
+.ordersWorkspace .orderDetailModal :is(.orderDetailGrid>article,.detailProducts,.detailHistory,.detailPayments,aside){border-color:var(--panel-line);background:#fff}
+.ordersWorkspace .orderDetailModal h3{color:var(--panel-brand)}
+.ordersWorkspace .orderDetailModal :is(.detailProducts img,.detailProducts>article>span){background:var(--panel-soft);color:var(--panel-muted)}
+.ordersWorkspace .orderDetailModal :is(.detailProducts small,.detailHistory span small,.detailPayments small,.detailStatusStrip small){color:var(--panel-muted)}
+.ordersWorkspace .orderDetailModal .detailProducts>article>strong{color:var(--panel-brand)}
+.ordersWorkspace .orderDetailModal .detailStatusStrip .info{background:var(--panel-soft);border-color:#c5dce4;color:#316879}
+.ordersWorkspace .orderDetailModal aside{background:var(--panel-soft)}
+.ordersWorkspace .orderDetailModal>section>footer{border-color:var(--panel-line);color:var(--panel-ink)}
+.ordersWorkspace .orderDetailModal button:focus-visible{outline:3px solid #478ca0;outline-offset:3px}

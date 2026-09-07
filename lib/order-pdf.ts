@@ -23,15 +23,15 @@ const PAGE_W = 420;
 const PAGE_H = 595;
 const MARGIN = 32;
 const BOTTOM = 535;
-const BRAND_DARK = "0.30 0.05 0.33";
+const BRAND_DARK = "0.078 0.169 0.212";
 
-const BRAND = "0.42 0.11 0.47";
-const DARK = "0.16 0.16 0.16";
-const GRAY = "0.52 0.52 0.52";
-const SOFT = "0.95 0.92 0.96";
-const ZEBRA = "0.969 0.957 0.976";
+const BRAND = "0.094 0.208 0.259";
+const DARK = "0.094 0.153 0.180";
+const GRAY = "0.392 0.482 0.525";
+const SOFT = "0.929 0.961 0.969";
+const ZEBRA = "0.973 0.980 0.984";
 const WHITE = "1 1 1";
-const CREAM = "0.92 0.86 0.95";
+const ACCENT = "0.549 0.827 0.898";
 
 function latin1(text: string): string {
   let out = "";
@@ -87,7 +87,7 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
     emit(`BT /${font} ${size} Tf ${color} rg 1 0 0 1 ${x} ${yTop(top)} Tm (${pdfText(value)}) Tj ET`);
   const textRight = (right: number, top: number, size: number, value: string, font = "F1", color = DARK) =>
     text(right - approxWidth(size, value), top, size, value, font, color);
-  const rule = (top: number, x1: number, x2: number, width = 0.6, color = "0.88 0.86 0.90") =>
+  const rule = (top: number, x1: number, x2: number, width = 0.6, color = "0.863 0.894 0.906") =>
     emit(`q ${width} w ${color} RG ${x1} ${yTop(top)} m ${x2} ${yTop(top)} l S Q`);
   const box = (top: number, height: number, x: number, width: number, color = SOFT) =>
     emit(`${color} rg ${x} ${yTop(top + height)} ${width} ${height} re f`);
@@ -123,13 +123,13 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
 
   function masthead() {
     box(0, 64, 0, PAGE_W, BRAND);
-    circle(30, 13, WHITE);
+    circle(30, 13, ACCENT);
     text(47.5, 34, 12, "R", "F2", BRAND);
     text(76, 30, 21, "RAHY PERÚ", "F2", WHITE);
-    text(76, 45, 8, "CALZADO · MAYOR Y MENOR", "F1", CREAM);
-    textRight(388, 23, 7, "N.º DE PEDIDO", "F2", CREAM);
+    text(76, 45, 8, "CALZADO · MAYOR Y MENOR", "F1", ACCENT);
+    textRight(388, 23, 7, "N.º DE PEDIDO", "F2", ACCENT);
     textRight(388, 39, 10, order.id, "F2", WHITE);
-    text(32, 59, 7, "Hecho para acompañar tus pasos", "F1", CREAM);
+    text(32, 59, 7, "Hecho para acompañar tus pasos", "F1", ACCENT);
     rule(66, 0, PAGE_W, 3, BRAND_DARK);
   }
 
@@ -224,9 +224,9 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   roundRect(y, 104, rightX, PAGE_W - MARGIN - rightX, 10, SOFT);
   text(rightX + 8, y + 10, 7, "TOTAL DEL PEDIDO", "F2", BRAND);
   textRight(PAGE_W - MARGIN - 10, y + 28, 13, `S/ ${order.total.toFixed(2)}`, "F2");
-  rule(y + 42, rightX + 8, PAGE_W - MARGIN, 0.8, "0.88 0.86 0.90");
+  rule(y + 42, rightX + 8, PAGE_W - MARGIN, 0.8, "0.863 0.894 0.906");
   roundRect(y + 48, 50, rightX + 8, PAGE_W - MARGIN - (rightX + 8) - 6, 9, BRAND);
-  text(rightX + 16, y + 59, 6.5, "SALDO PENDIENTE", "F2", CREAM);
+  text(rightX + 16, y + 59, 6.5, "SALDO PENDIENTE", "F2", ACCENT);
   textRight(PAGE_W - MARGIN - 16, y + 78, 14, `S/ ${order.balance.toFixed(2)}`, "F2", WHITE);
   y += 112;
 
