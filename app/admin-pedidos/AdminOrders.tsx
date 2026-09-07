@@ -1,5 +1,7 @@
 "use client";
 
+import AdminBrand from "../components/AdminBrand";
+
 import { type DragEvent, type FormEvent, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter } from "../../lib/admin-order-view";
 import PanelIcon from "./PanelIcon";
@@ -425,7 +427,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   </div>;
 
   return <>
-    {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
+    {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><AdminBrand /><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
     <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>PEDIDOS DE HOY</span></div><strong>{stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>S/ {stats.sales.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>S/ {stats.paid.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>S/ {stats.balance.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
     <section className="ordersAttention" aria-label="Pendientes de atender">
       <div className="ordersAttentionHeading"><div><h2>Pendientes de atender <span>{attentionCounts.any}</span></h2><p>{attentionCounts.any ? "Elige una tarea para ver los pedidos que necesitan atención." : "Todo al día. No tienes pedidos pendientes de atender."}</p></div><button type="button" aria-pressed={statusFilter === "Pendientes"} onClick={() => selectAttention("Pendientes")}>Ver pendientes</button></div>

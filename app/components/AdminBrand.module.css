@@ -1,0 +1,6 @@
+.brand { display: flex; align-items: center; gap: 11px; color: #15252d; font-size: 27px; font-weight: 900; letter-spacing: 1px; line-height: 1; flex-shrink: 0; }
+.mark { display: grid; place-items: center; flex-shrink: 0; width: 43px; height: 46px; border-radius: 11px 11px 11px 2px; background: #152a34; color: #8ad4e7; font-size: 29px; font-style: italic; padding-right: 3px; }
+.subtitle { display: block; margin-top: 6px; font-size: 8px; letter-spacing: 2.2px; font-weight: 700; }
+.inverse { color: #fff; }
+.inverse .mark { background: #ffffff0c; border: 1px solid #8ad4e733; }
+.inverse .subtitle { color: #b4cbd4; }

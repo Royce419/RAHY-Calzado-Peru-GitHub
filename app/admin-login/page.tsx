@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AdminBrand from "../components/AdminBrand";
 import LoginForm from "./LoginForm";
 import styles from "./login.module.css";
 
@@ -11,7 +12,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   return (
     <main className={styles.page}>
       <div className={styles.topbar}>
-        <Link href="/" className={styles.brand} aria-label="RAHY Perú, ir a la tienda"><span className={styles.mark}>R</span><span>RAHY<span className={styles.brandSub}>CALZADO PERÚ</span></span></Link>
+        <Link href="/" className={styles.brand} aria-label="RAHY Perú, ir a la tienda"><AdminBrand /></Link>
         <span className={styles.portal}>PORTAL ADMINISTRATIVO</span>
       </div>
       <div className={styles.card}>

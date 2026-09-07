@@ -1,3 +1,4 @@
+import AdminBrand from "../components/AdminBrand";
 import { Suspense } from "react";
 import OrdersLoading from "./OrdersLoading";
 import "./admin-panel.css";
@@ -22,7 +23,10 @@ export default async function AdminPedidosPage() {
   const cookieStore = await cookies();
   if (!isAdminCookie(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin-login");
   return <main className="adminPage ordersWorkspace">
-    <header className="adminHeader"><div className="ordersBrand"><span aria-hidden="true">R</span><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Panel de pedidos</h1><p>Tus ventas, pagos y entregas en un solo lugar.</p></div></div><a href="/api/admin/logout">Cerrar sesión ↗</a></header>
+    <header className="adminHeader">
+      <div className="ordersHeaderTop"><AdminBrand inverse /><div className="ordersSession"><span>PORTAL ADMINISTRATIVO</span><a href="/api/admin/logout">Cerrar sesión ↗</a></div></div>
+      <div className="ordersHeaderIntro"><div><small>RAHY PEDIDOS</small><h1>Tu negocio, todo en orden.</h1><p>Gestiona tus ventas, pagos y entregas en un solo lugar.</p></div><span className="ordersWorkspaceLabel">Panel de pedidos</span></div>
+    </header>
     <Suspense fallback={<OrdersLoading />}><OrdersContent /></Suspense>
   </main>;
 }
