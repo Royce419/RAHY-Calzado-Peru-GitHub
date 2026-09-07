@@ -286,16 +286,55 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-export function downloadOrderPdf(order: OrderPdfData): void {
-  const bytes = buildOrderPdf(order);
-  const blob = new Blob([bytes], { type: "application/pdf" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
+export function createOrderPdfFile(order: OrderPdfData): File {
   const suffix = order.id.startsWith("RAHY-") ? order.id.slice(5) : order.id;
+  return new File([buildOrderPdf(order)], `RAHY-${suffix.replace(/[^a-zA-Z0-9_-]/g, "-")}.pdf`, { type: "application/pdf" });
+}
+
+function downloadPdfFile(file: File): void {
+  const url = URL.createObjectURL(file);
+  const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `RAHY-${suffix}.pdf`;
+  anchor.download = file.name;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 3000);
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export function downloadOrderPdf(order: OrderPdfData): void {
+  downloadPdfFile(createOrderPdfFile(order));
+}
+
+export function orderPdfWhatsAppUrl(order: OrderPdfData): string {
+  const digits = order.phone.replace(/\D/g, "");
+  const phone = digits.length === 9 ? `51${digits}` : digits;
+  const firstName = order.fullName.trim().split(/\s+/)[0] || "cliente";
+  const message = `Hola ${firstName}, te compartimos el detalle de tu pedido ${order.id} en PDF. Gracias por comprar en RAHY PERÚ.`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
+// Call directly from the click handler: sharing and opening windows need user activation.
+export async function shareOrderPdf(order: OrderPdfData): Promise<"shared" | "cancelled" | "manual" | "popup-blocked"> {
+  const file = createOrderPdfFile(order);
+  if (navigator.share && navigator.canShare?.({ files: [file] })) {
+    try {
+      // Files only: some sharing targets do not accept a PDF and text together.
+      await navigator.share({ files: [file] });
+      return "shared";
+    } catch (cause) {
+      if (cause instanceof Error && cause.name === "AbortError") return "cancelled";
+      // Do not open a window after awaiting share: the click activation has expired.
+      throw cause;
+    }
+  }
+
+  // Click-to-chat cannot attach local files. Keep a usable desktop fallback.
+  const chat = window.open("about:blank", "_blank");
+  if (chat) {
+    chat.opener = null;
+    chat.location.replace(orderPdfWhatsAppUrl(order));
+  }
+  downloadPdfFile(file);
+  return chat ? "manual" : "popup-blocked";
 }

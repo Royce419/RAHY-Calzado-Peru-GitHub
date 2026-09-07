@@ -83,9 +83,20 @@ export async function ensureInventoryTable() {
 }
 
 export async function listOrders(): Promise<OrderRow[]> {
-  await ensureOrdersTable();
   const sql = getDb();
-  return (await sql`SELECT * FROM rahy_orders ORDER BY created_at DESC`) as OrderRow[];
+  const read = async () => (await sql`SELECT id, created_at, full_name, dni, phone, shalom_agency,
+    proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status,
+    balance_cents, pickup_code, balance_proof_url, balance_proof_key, balance_proof_type,
+    balance_status, tracking_number, status_history, payments, admin_notes, seller, request_key, customer_id
+    FROM rahy_orders ORDER BY created_at DESC, id DESC`) as OrderRow[];
+  try {
+    // Existing installations can read immediately, without a schema-check round trip.
+    return await read();
+  } catch (cause) {
+    if (!(cause && typeof cause === "object" && "code" in cause && (cause.code === "42P01" || cause.code === "42703"))) throw cause;
+    await ensureOrdersTable();
+    return read();
+  }
 }
 
 export async function findOrder(id: string): Promise<OrderRow | undefined> {

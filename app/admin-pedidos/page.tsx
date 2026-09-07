@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import OrdersLoading from "./OrdersLoading";
+import "./admin-panel.css";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { listOrders } from "../../db";
@@ -22,9 +25,7 @@ function statusHistory(value: unknown) {
 }
 function payments(value:unknown){return Array.isArray(value)?value.filter((item)=>item&&typeof item==="object") as AdminOrder["payments"]:[];}
 
-export default async function AdminPedidosPage() {
-  const cookieStore = await cookies();
-  if (!isAdminCookie(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin-login");
+async function OrdersContent() {
   const rows = await listOrders();
   const data: AdminOrder[] = rows.map((order) => { const products = orderProducts(order.items_json); return ({
     id: order.id,
@@ -48,8 +49,14 @@ export default async function AdminPedidosPage() {
     seller: order.seller || "",
     payments: payments(order.payments),
   })});
-  return <main className="adminPage">
-    <header className="adminHeader"><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Pedidos y pagos Yape</h1><p>Consulta los registros y descarga el Excel con filtros.</p></div><a href="/api/admin/logout">Cerrar sesión</a></header>
-    <AdminOrders orders={data} />
+  return <AdminOrders orders={data} />;
+}
+
+export default async function AdminPedidosPage() {
+  const cookieStore = await cookies();
+  if (!isAdminCookie(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin-login");
+  return <main className="adminPage ordersWorkspace">
+    <header className="adminHeader"><div className="ordersBrand"><span aria-hidden="true">R</span><div><small>RAHY PERÚ · ADMINISTRACIÓN</small><h1>Panel de pedidos</h1><p>Tus ventas, pagos y entregas en un solo lugar.</p></div></div><a href="/api/admin/logout">Cerrar sesión ↗</a></header>
+    <Suspense fallback={<OrdersLoading />}><OrdersContent /></Suspense>
   </main>;
 }

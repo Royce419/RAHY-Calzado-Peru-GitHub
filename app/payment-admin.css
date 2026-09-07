@@ -115,3 +115,10 @@
   .orderDetailModal{padding:8px}
   .orderDetailModal>section{max-height:calc(100dvh - 16px);border-radius:12px}
 }
+
+.pdfShareNotice{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0;padding:16px;border:1px solid #d8b4df;border-radius:12px;background:#fbf3fc;color:#52215b}
+.pdfShareNotice p{flex:1 1 100%;margin:0;line-height:1.6;overflow-wrap:anywhere}
+.pdfShareNotice>div{display:flex;flex-wrap:wrap;gap:10px}
+.pdfShareNotice button,.pdfShareNotice a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #6b1d78;border-radius:8px;background:#fff;color:#6b1d78;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
+.pdfShareNotice a{border-color:#128c7e;background:#e9fbf8;color:#0b6e62}
+.orderDetailModal .pdfShareNotice{margin:16px}
