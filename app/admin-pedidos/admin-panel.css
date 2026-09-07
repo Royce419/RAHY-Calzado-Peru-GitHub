@@ -29,10 +29,10 @@
 .ordersListHeading h2 span{display:inline-block;padding:4px 8px;border-radius:7px;background:#eae3ee;color:var(--panel-brand);font-size:12px;vertical-align:middle;margin-left:7px}
 .ordersListHeading p{font-size:12px;color:var(--panel-muted);margin:7px 0 0}
 .ordersSortLabel{font-size:12px;color:var(--panel-muted)}
-.ordersCardList{display:grid;gap:12px}
-.orderCard{background:white;border:1px solid var(--panel-line);border-radius:16px;overflow:hidden;box-shadow:0 3px 10px #28123503}
-.orderCard.isExpanded{border-color:#c7a6ce}
-.orderCardTop{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #f2eef5}
+.ordersCardList{display:grid;gap:22px}
+.orderCard{background:white;border:1px solid #cbb6d3;border-left:5px solid var(--panel-brand);border-radius:16px;overflow:hidden;box-shadow:0 4px 12px #2812350a}
+.orderCard.isExpanded,.orderCard:focus-within{border-color:var(--panel-brand);box-shadow:0 0 0 2px #6b217a18,0 4px 12px #2812350a}
+.orderCardTop{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#f3edf6;border-bottom:1px solid #ddcde4}
 .orderCardId{font-size:12px;font-weight:850;color:var(--panel-brand);overflow-wrap:anywhere}
 .orderCardTop time{color:var(--panel-muted);font-size:11px}
 .orderPill{font-size:10px;font-weight:800;border-radius:6px;padding:5px 8px;margin-left:auto;white-space:nowrap}
