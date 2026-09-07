@@ -264,8 +264,8 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
 
   const xrefPosition = offsetBytes;
   lines.push("xref");
-  lines.push(`0 ${totalObjects}`);
-  for (let i = 0; i < totalObjects; i++) lines.push(`${String(i === 0 ? 0 : (objStart[i] ?? 0)).padStart(10, "0")} 00000 ${i === 0 ? "f" : "n"} `);
+  lines.push(`0 ${totalObjects + 1}`);
+  for (let i = 0; i <= totalObjects; i++) lines.push(`${String(i === 0 ? 0 : (objStart[i] ?? 0)).padStart(10, "0")} 00000 ${i === 0 ? "f" : "n"} `);
   lines.push(`trailer <</Size ${totalObjects}/Root 1 0 R>>`);
   lines.push("startxref");
   lines.push(String(xrefPosition));
