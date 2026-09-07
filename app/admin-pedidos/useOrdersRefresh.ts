@@ -1,0 +1,51 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AdminOrder } from "./AdminOrders";
+
+export function useOrdersRefresh(onOrders: (orders: AdminOrder[]) => void, paused: boolean) {
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const active = useRef<AbortController | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (paused || active.current || document.visibilityState === "hidden") return;
+    const controller = new AbortController();
+    active.current = controller;
+    setRefreshing(true);
+    setRefreshError("");
+    let timedOut = false;
+    const timeout = window.setTimeout(() => { timedOut = true; controller.abort(); }, 20_000);
+    try {
+      const response = await fetch("/api/admin/orders/list", { cache: "no-store", signal: controller.signal });
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.orders)) throw new Error(data.error || "No se pudieron actualizar los pedidos.");
+      if (controller.signal.aborted) return;
+      onOrders(data.orders);
+      setLastUpdated(new Date());
+    } catch (cause) {
+      if (!controller.signal.aborted || timedOut) setRefreshError(timedOut ? "La conexión está tardando. Tus pedidos siguen visibles; vuelve a intentar." : cause instanceof Error ? cause.message : "No se pudo conectar. Vuelve a intentar.");
+    } finally {
+      window.clearTimeout(timeout);
+      if (active.current === controller) {
+        active.current = null;
+        setRefreshing(false);
+      }
+    }
+  }, [paused, onOrders]);
+
+  useEffect(() => {
+    if (paused) return;
+    const interval = window.setInterval(() => { void refresh(); }, 60_000);
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+      active.current?.abort();
+    };
+  }, [paused, refresh]);
+
+  return { refresh, refreshing, refreshError, lastUpdated };
+}

@@ -21,3 +21,16 @@ test('customer searches ignore accents, case and surrounding spaces', () => {
   assert.equal(normalizeOrderSearch('  María RAMÍREZ  '), 'maria ramirez');
   assert.ok(normalizeOrderSearch('RAHY-123 María Ramírez').includes(normalizeOrderSearch('maría')));
 });
+
+test('pending tasks distinguish payments, shipping and balances', async () => {
+  const { orderAttention, matchesOrderFilter } = await import('../lib/admin-order-view.ts');
+  const complete = { paymentStatus: 'Pago concluido', shippingStatus: 'En destino', balanceStatus: 'Confirmado', balanceProofReceived: true, balance: 0 };
+  assert.equal(orderAttention(complete).any, false);
+  const pending = { ...complete, paymentStatus: 'Debe', shippingStatus: 'Empacado', balanceStatus: 'En revisión', balance: 129 };
+  assert.deepEqual(orderAttention(pending), { review: true, shipping: true, balance: true, any: true });
+  for (const filter of ['Pendientes', 'Por validar', 'Por enviar', 'Saldo pendiente', 'Debe', 'Todos']) assert.equal(matchesOrderFilter(pending, filter), true);
+  assert.equal(matchesOrderFilter(complete, 'Pendientes'), false);
+  assert.equal(matchesOrderFilter(complete, 'Pago concluido'), true);
+  assert.equal(orderAttention({ ...complete, balanceStatus: 'Pendiente' }).review, true);
+  assert.equal(orderAttention({ ...complete, balanceStatus: 'Pendiente', balanceProofReceived: false }).review, false);
+});

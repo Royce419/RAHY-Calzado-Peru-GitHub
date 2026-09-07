@@ -10,3 +10,27 @@ export function paginateOrders<T>(orders: T[], requestedPage: number) {
   const start = (page - 1) * ORDER_PAGE_SIZE;
   return { page, pageCount, start, items: orders.slice(start, start + ORDER_PAGE_SIZE) };
 }
+
+type AttentionOrder = {
+  paymentStatus: string;
+  shippingStatus: string;
+  balanceStatus: string;
+  balanceProofReceived: boolean;
+  balance: number;
+};
+
+export function orderAttention(order: AttentionOrder) {
+  const review = order.balanceStatus === "En revisión" || (order.balanceProofReceived && order.balanceStatus !== "Confirmado");
+  const shipping = order.shippingStatus === "Empacado";
+  const balance = order.balance > 0;
+  return { review, shipping, balance, any: review || shipping || balance };
+}
+
+export function matchesOrderFilter(order: AttentionOrder, filter: string): boolean {
+  const attention = orderAttention(order);
+  if (filter === "Pendientes") return attention.any;
+  if (filter === "Por validar") return attention.review;
+  if (filter === "Por enviar") return attention.shipping;
+  if (filter === "Saldo pendiente") return attention.balance;
+  return filter === "Todos" || order.paymentStatus === filter || order.shippingStatus === filter;
+}
