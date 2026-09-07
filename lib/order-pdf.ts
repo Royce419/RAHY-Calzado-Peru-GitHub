@@ -22,12 +22,16 @@ export type OrderPdfData = {
 const PAGE_W = 420;
 const PAGE_H = 595;
 const MARGIN = 32;
+const BOTTOM = 535;
+const BRAND_DARK = "0.30 0.05 0.33";
 
 const BRAND = "0.42 0.11 0.47";
 const DARK = "0.16 0.16 0.16";
 const GRAY = "0.52 0.52 0.52";
 const SOFT = "0.95 0.92 0.96";
-const LINE = "0.90 0.90 0.90";
+const ZEBRA = "0.969 0.957 0.976";
+const WHITE = "1 1 1";
+const CREAM = "0.92 0.86 0.95";
 
 function latin1(text: string): string {
   let out = "";
@@ -69,116 +73,200 @@ function wrap(value: string, maxChars: number): string[] {
 }
 
 export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
-  const ops: string[] = [];
-  const emit = (value: string) => ops.push(value);
-  const y = (top: number) => PAGE_H - top;
+  const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short" }).format(new Date(order.createdAt));
+  const advance = order.total - order.balance;
+  const bodyFont = order.items.length > 16 ? 7.5 : 8.5;
+
+  const pages: string[][] = [];
+  let page: string[] = [];
+  const emit = (value: string) => page.push(value);
+  const yTop = (top: number) => PAGE_H - top;
 
   const text = (x: number, top: number, size: number, value: string, font = "F1", color = DARK) =>
-    emit(`BT /${font} ${size} Tf ${color} rg 1 0 0 1 ${x} ${y(top)} Tm (${pdfText(value)}) Tj ET`);
+    emit(`BT /${font} ${size} Tf ${color} rg 1 0 0 1 ${x} ${yTop(top)} Tm (${pdfText(value)}) Tj ET`);
   const textRight = (right: number, top: number, size: number, value: string, font = "F1", color = DARK) =>
     text(right - approxWidth(size, value), top, size, value, font, color);
-  const rule = (top: number, x1: number, x2: number, width = 0.6, color = LINE) =>
-    emit(`q ${width} w ${color} RG ${x1} ${y(top)} m ${x2} ${y(top)} l S Q`);
-  const box = (top: number, height: number, x = MARGIN, width = PAGE_W - MARGIN * 2, color = SOFT) =>
-    emit(`${color} rg ${x} ${y(top + height)} ${width} ${height} re f`);
-
-  const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short" }).format(new Date(order.createdAt));
-  const fontSize = order.items.length > 16 ? 7 : 8.5;
-  const rowH = order.items.length > 16 ? 12 : 18;
-
-  box(24, 66, 0, PAGE_W, BRAND);
-  text(MARGIN, 40, 15, "RAHY CALZADO PERU", "F2", "1 1 1");
-  text(MARGIN, 60, 8, "VENTAS POR MAYOR Y MENOR · PAGOS Y CONFIRMACIONES POR YAPE", "F1", "1 1 1");
-  textRight(PAGE_W - MARGIN, 51, 11, `Nº ${order.id}`, "F2", "1 1 1");
-
-  text(MARGIN, 112, 13, "DETALLE DE TU PEDIDO", "F2");
-  textRight(PAGE_W - MARGIN, 116, 8, itemDate, "F1", GRAY);
-
-  box(132, 76);
-  const clientRow = (label: string, value: string, top: number, x = MARGIN) => {
-    text(x, top, 7, label.toUpperCase(), "F2", BRAND);
-    text(x, top + 11, 10, value, "F2");
+  const rule = (top: number, x1: number, x2: number, width = 0.6, color = "0.88 0.86 0.90") =>
+    emit(`q ${width} w ${color} RG ${x1} ${yTop(top)} m ${x2} ${yTop(top)} l S Q`);
+  const box = (top: number, height: number, x: number, width: number, color = SOFT) =>
+    emit(`${color} rg ${x} ${yTop(top + height)} ${width} ${height} re f`);
+  const circle = (topCenter: number, radius: number, color: string) => {
+    const cx = 52;
+    const cy = yTop(topCenter);
+    const k = 0.5522847498 * radius;
+    emit(`${color} rg`);
+    emit(`${cx + radius} ${cy} m`);
+    emit(`${cx + radius} ${cy + k} ${cx + k} ${cy + radius} ${cx} ${cy + radius} c`);
+    emit(`${cx - k} ${cy + radius} ${cx - radius} ${cy + k} ${cx - radius} ${cy} c`);
+    emit(`${cx - radius} ${cy - k} ${cx - k} ${cy - radius} ${cx} ${cy - radius} c`);
+    emit(`${cx + k} ${cy - radius} ${cx + radius} ${cy - k} ${cx + radius} ${cy} c`);
+    emit("f");
   };
-  clientRow("CLIENTE", order.fullName, 142);
-  clientRow("DNI", order.dni, 168);
-  clientRow("TELEFONO", order.phone, 194);
-  clientRow("RECOJO EN AGENCIA", order.shalomAgency, 142, 220);
+  const roundRect = (top: number, height: number, x: number, width: number, radius: number, color: string) => {
+    const yB = yTop(top + height);
+    const yT = yTop(top);
+    emit(`${color} rg`);
+    emit(`${x + radius} ${yB} m`);
+    emit(`${x + width - radius} ${yB} l`);
+    emit(`c ${x + width - radius} ${yB} ${x + width} ${yB} ${x + width} ${yB + radius}`);
+    emit(`${x + width} ${yT - radius} l`);
+    emit(`c ${x + width} ${yT - radius} ${x + width - radius} ${yT} ${x + width - radius} ${yT}`);
+    emit(`${x + radius} ${yT} l`);
+    emit(`c ${x + radius} ${yT} ${x} ${yT} ${x} ${yT - radius}`);
+    emit(`${x} ${yB + radius} l`);
+    emit(`c ${x} ${yB + radius} ${x + radius} ${yB} ${x + radius} ${yB}`);
+    emit("f");
+  };
 
-  const headY = 224;
-  box(headY, 18, 0, PAGE_W, BRAND);
-  const headCell = (x: number, value: string) => emit(`BT /F2 8 Tf 1 1 1 rg 1 0 0 1 ${x} ${y(headY + 12.5)} Tm (${pdfText(value)}) Tj ET`);
-  headCell(MARGIN + 4, "CALZADO");
-  headCell(190, "COLOR");
-  headCell(272, "TALLA");
-  headCell(316, "CANT.");
-  headCell(338, "SUBTOTAL");
+  let y = 0;
 
-  let rowTop = headY + 24;
-  const modelCol = MARGIN + 4;
-  const colorCol = 190;
-  const sizeCol = 272;
-  const qtyCol = 316;
-  const totalCol = 338;
+  function masthead() {
+    box(0, 64, 0, PAGE_W, BRAND);
+    circle(32, 13, WHITE);
+    text(48.5, 29, 12, "R", "F2", BRAND);
+    text(84, 38, 14, "RAHY CALZADO PERU", "F2", WHITE);
+    text(84, 60, 7, "VENTAS POR MAYOR Y MENOR · ENTREGAS POR AGENCIA SHALOM", "F1", CREAM);
+    textRight(386, 36, 7, "Nº DE PEDIDO", "F2", CREAM);
+    textRight(386, 52, 12, order.id, "F2", WHITE);
+    rule(66, 0, PAGE_W, 3, BRAND_DARK);
+  }
+
+  function tableHeader(top: number) {
+    box(top, 20, 0, PAGE_W, BRAND);
+    const cell = (x: number, value: string, right = 0) => {
+      const px = right ? right - approxWidth(8, value) : x;
+      emit(`BT /F2 8 Tf 1 1 1 rg 1 0 0 1 ${px} ${yTop(top + 13)} Tm (${pdfText(value)}) Tj ET`);
+    };
+    cell(38, "CALZADO");
+    cell(186, "COLOR");
+    cell(260, "TALLA");
+    cell(296, "CANT.");
+    cell(0, "SUBTOTAL", 386);
+  }
+
+  function footer() {
+    rule(561, MARGIN, PAGE_W - MARGIN, 0.8);
+    text(MARGIN, 545, 7, "RAHY CALZADO PERU · Gracias por tu compra", "F1", GRAY);
+    textRight(PAGE_W - MARGIN, 545, 7, "Consulta el avance de tu pedido con tu DNI", "F1", GRAY);
+  }
+
+  function newPage(initial: boolean) {
+    pages.push([]);
+    page = pages[pages.length - 1];
+    masthead();
+    if (initial) {
+      text(MARGIN + 2, 88, 13, "DETALLE DE TU PEDIDO", "F2", BRAND);
+      textRight(PAGE_W - MARGIN, 92, 8, itemDate, "F1", GRAY);
+      roundRect(102, 90, MARGIN, PAGE_W - MARGIN * 2, 10, SOFT);
+      const client = (label: string, value: string, top: number, x: number) => {
+        text(x, top, 7, label.toUpperCase(), "F2", BRAND);
+        const valueTop = top + 15;
+        const lines = wrap(value, Math.floor((386 - x) / (0.52 * 10)));
+        lines.forEach((line, index) => text(x, valueTop + index * 11, 10, line, "F2"));
+      };
+      client("CLIENTE", order.fullName, 118, 44);
+      client("DNI", order.dni, 162, 44);
+      client("TELEFONO", order.phone, 118, 244);
+      client("RECOJO EN AGENCIA", order.shalomAgency, 162, 244);
+      text(MARGIN + 2, 212, 8, "PRODUCTOS DEL PEDIDO", "F2", BRAND);
+      tableHeader(220);
+      y = 248;
+    } else {
+      text(MARGIN + 2, 78, 8, "PRODUCTOS DEL PEDIDO · CONTINUACIÓN", "F2", BRAND);
+      tableHeader(88);
+      y = 114;
+    }
+  }
+
+  function ensureSpace(needed: number) {
+    if (y + needed + 8 <= BOTTOM) return;
+    footer();
+    newPage(false);
+  }
+
+  newPage(true);
 
   order.items.forEach((item, index) => {
     const model = `${item.code ? `${item.code} ` : ""}${item.model}`;
-    const modelLines = wrap(model, Math.floor(142 / (0.52 * fontSize)));
-    const colorLines = wrap(item.color, Math.floor(80 / (0.52 * fontSize)));
+    const modelLines = wrap(model, Math.floor(146 / (0.52 * bodyFont)));
+    const colorLines = wrap(item.color, Math.floor(72 / (0.52 * bodyFont)));
     const maxLines = Math.max(modelLines.length, colorLines.length);
+    const rowH = maxLines === 1 ? 22 : 16 + maxLines * 10;
+    ensureSpace(rowH + 2);
+    if (index % 2 === 1) box(y, rowH, MARGIN, PAGE_W - MARGIN * 2, ZEBRA);
+    const lineTop = y + 5;
     for (let i = 0; i < maxLines; i++) {
-      const currentTop = rowTop + i * (fontSize + 3);
-      if (modelLines[i]) text(modelCol, currentTop, fontSize, modelLines[i]);
-      if (colorLines[i]) text(colorCol, currentTop, fontSize, colorLines[i]);
+      const currentTop = lineTop + i * 10;
+      if (modelLines[i]) text(MARGIN + 4, currentTop, bodyFont, modelLines[i]);
+      if (colorLines[i]) text(186, currentTop, bodyFont, colorLines[i]);
     }
-    text(sizeCol, rowTop, fontSize, String(item.size));
-    text(qtyCol, rowTop, fontSize, String(item.quantity));
-    textRight(totalCol + 40, rowTop, fontSize, `S/ ${((item.price ?? 0) * item.quantity).toFixed(2)}`);
-    if (index < order.items.length - 1) rule(rowTop + fontSize + 7, modelCol, PAGE_W - MARGIN);
-    rowTop += maxLines * (fontSize + 3) + rowH * 0.28 + 4;
+    text(260, lineTop, bodyFont, String(item.size));
+    text(296, lineTop, bodyFont, String(item.quantity));
+    textRight(386, lineTop, bodyFont, `S/ ${((item.price ?? 0) * item.quantity).toFixed(2)}`);
+    y += rowH + 2;
   });
 
-  rowTop += 6;
-  box(rowTop, 54, 0, PAGE_W, SOFT);
-  text(MARGIN, rowTop + 12, 9, "TOTAL DEL PEDIDO", "F2", BRAND);
-  textRight(PAGE_W - MARGIN, rowTop + 12, 11, `S/ ${order.total.toFixed(2)}`, "F2");
-  text(MARGIN, rowTop + 32, 9, "SALDO PENDIENTE", "F2", BRAND);
-  textRight(PAGE_W - MARGIN, rowTop + 32, 11, `S/ ${order.balance.toFixed(2)}`, "F2");
-  const advance = order.total - order.balance;
-  if (advance > 0.01) text(MARGIN, rowTop + 47, 7, `Ya se descontó el adelanto de S/ ${advance.toFixed(2)} del total.`, "F1", GRAY);
-  rowTop += 60;
+  ensureSpace(120);
+  roundRect(y, 104, MARGIN, 186, 10, SOFT);
+  text(40, y + 10, 7, "MEDIO DE PAGO Y ENTREGA", "F2", BRAND);
+  const info = ["· Pago por Yape", "· Entrega: Agencia Shalom", "· WhatsApp: +51 912 512 980"];
+  if (advance > 0.01) info.push(`· Adelanto de S/ ${advance.toFixed(2)} ya descontado`);
+  info.forEach((line, index) => text(40, y + 28 + index * 13, 7.5, line, "F1", GRAY));
 
-  if (rowTop < PAGE_H - 40) {
-    text(MARGIN, PAGE_H - 26, 7, "Gracias por tu compra. Presenta tu DNI al momento de recoger.", "F1", GRAY);
-    textRight(PAGE_W - MARGIN, PAGE_H - 26, 7, "Consulta el avance con tu DNI en la página de seguimiento", "F1", GRAY);
-  }
+  const rightX = 232;
+  roundRect(y, 104, rightX, PAGE_W - MARGIN - rightX, 10, SOFT);
+  text(rightX + 8, y + 10, 7, "TOTAL DEL PEDIDO", "F2", BRAND);
+  textRight(PAGE_W - MARGIN, y + 28, 13, `S/ ${order.total.toFixed(2)}`, "F2");
+  rule(y + 42, rightX + 8, PAGE_W - MARGIN, 0.8, "0.88 0.86 0.90");
+  roundRect(y + 48, 50, rightX + 8, PAGE_W - MARGIN - (rightX + 8) - 6, 9, BRAND);
+  text(rightX + 16, y + 59, 6.5, "SALDO PENDIENTE", "F2", CREAM);
+  textRight(PAGE_W - MARGIN - 6, y + 78, 14, `S/ ${order.balance.toFixed(2)}`, "F2", WHITE);
+  y += 112;
 
-  const stream = ops.join("\n");
+  footer();
+
+  const streams = pages.map((ops) => ops.join("\n"));
+  const count = streams.length;
+  const idOf = (n: number) => `${n} 0 R`;
+  const kids = streams.map((_, index) => idOf(3 + index)).join(" ");
+  const fontF1 = 3 + count;
+  const fontF2 = 4 + count;
+  const totalObjects = 4 + count * 2;
+
   const lines: string[] = [];
-  const starts: number[] = [];
   let offsetBytes = 0;
-  const put = (line: string) => {
-    starts.push(offsetBytes);
-    const encoded = latin1(line);
+  const putLine = (raw: string) => {
+    const encoded = latin1(raw);
+    const start = offsetBytes;
     lines.push(encoded);
     offsetBytes += encoded.length + 1;
+    return start;
   };
+  const objStart: Record<number, number> = {};
+  const putObj = (objNum: number, content: string) => { objStart[objNum] = putLine(`${objNum} 0 obj ${content}`); };
 
-  put("%PDF-1.4");
-  put("1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj");
-  put("2 0 obj <</Type/Pages/Kids[3 0 R]/Count 1>> endobj");
-  put("3 0 obj <</Type/Page/Parent 2 0 R/MediaBox[0 0 420 595]/Resources<</Font<</F1 4 0 R/F2 5 0 R>>>>/Contents 6 0 R>> endobj");
-  put("4 0 obj <</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>> endobj");
-  put("5 0 obj <</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>> endobj");
-  put(`6 0 obj <</Length ${stream.length}>> stream`);
-  for (const line of stream.split("\n")) lines.push(latin1(line));
-  offsetBytes = lines.reduce((sum, line) => sum + line.length + 1, 0);
-  put("endstream endobj");
+  putLine("%PDF-1.4");
+  putObj(1, "<</Type/Catalog/Pages 2 0 R>> endobj");
+  putObj(2, `<</Type/Pages/Kids[${kids}]/Count ${count}>> endobj`);
+  streams.forEach((_, index) => {
+    const pageNum = 3 + index;
+    const contents = 5 + count + index;
+    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PAGE_W} ${PAGE_H}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>>>/Contents ${idOf(contents)}>> endobj`);
+  });
+  putObj(fontF1, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>> endobj");
+  putObj(fontF2, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>> endobj");
+  streams.forEach((stream, index) => {
+    const contents = 5 + count + index;
+    putObj(contents, `<</Length ${stream.length}>> stream`);
+    for (const streamLine of stream.split("\n")) putLine(streamLine);
+    putLine("endstream endobj");
+  });
 
   const xrefPosition = offsetBytes;
   lines.push("xref");
-  lines.push("0 7");
-  for (let i = 0; i < 7; i++) lines.push(`${String(i === 0 ? 0 : starts[i]).padStart(10, "0")} 00000 ${i === 0 ? "f" : "n"} `);
-  lines.push("trailer <</Size 7/Root 1 0 R>>");
+  lines.push(`0 ${totalObjects}`);
+  for (let i = 0; i < totalObjects; i++) lines.push(`${String(i === 0 ? 0 : (objStart[i] ?? 0)).padStart(10, "0")} 00000 ${i === 0 ? "f" : "n"} `);
+  lines.push(`trailer <</Size ${totalObjects}/Root 1 0 R>>`);
   lines.push("startxref");
   lines.push(String(xrefPosition));
   lines.push("%%EOF");
