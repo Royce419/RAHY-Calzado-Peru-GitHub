@@ -61,7 +61,7 @@ function approxWidth(size: number, value: string): number {
 }
 
 function wrap(value: string, maxChars: number): string[] {
-  const words = value.split(/\s+/);
+  const words = value.split(/\s+/).flatMap((word) => word.match(new RegExp(`.{1,${maxChars}}`, "g")) ?? []);
   const lines: string[] = [];
   let line = "";
   for (const word of words) {
@@ -73,11 +73,12 @@ function wrap(value: string, maxChars: number): string[] {
 }
 
 export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
-  const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short" }).format(new Date(order.createdAt));
+  const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short", timeZone: "America/Lima" }).format(new Date(order.createdAt));
   const advance = order.total - order.balance;
-  const bodyFont = order.items.length > 16 ? 7.5 : 8.5;
+  const bodyFont = 9;
 
   const pages: string[][] = [];
+  const heights: number[] = [];
   let page: string[] = [];
   const emit = (value: string) => page.push(value);
   const yTop = (top: number) => PAGE_H - top;
@@ -108,13 +109,13 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
     emit(`${color} rg`);
     emit(`${x + radius} ${yB} m`);
     emit(`${x + width - radius} ${yB} l`);
-    emit(`c ${x + width - radius} ${yB} ${x + width} ${yB} ${x + width} ${yB + radius}`);
+    emit(`${x + width - radius} ${yB} ${x + width} ${yB} ${x + width} ${yB + radius} c`);
     emit(`${x + width} ${yT - radius} l`);
-    emit(`c ${x + width} ${yT - radius} ${x + width - radius} ${yT} ${x + width - radius} ${yT}`);
+    emit(`${x + width} ${yT} ${x + width} ${yT} ${x + width - radius} ${yT} c`);
     emit(`${x + radius} ${yT} l`);
-    emit(`c ${x + radius} ${yT} ${x} ${yT} ${x} ${yT - radius}`);
+    emit(`${x + radius} ${yT} ${x} ${yT} ${x} ${yT - radius} c`);
     emit(`${x} ${yB + radius} l`);
-    emit(`c ${x} ${yB + radius} ${x + radius} ${yB} ${x + radius} ${yB}`);
+    emit(`${x} ${yB} ${x} ${yB} ${x + radius} ${yB} c`);
     emit("f");
   };
 
@@ -122,12 +123,13 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
 
   function masthead() {
     box(0, 64, 0, PAGE_W, BRAND);
-    circle(32, 13, WHITE);
-    text(48.5, 29, 12, "R", "F2", BRAND);
-    text(84, 38, 14, "RAHY CALZADO PERU", "F2", WHITE);
-    text(84, 60, 7, "VENTAS POR MAYOR Y MENOR · ENTREGAS POR AGENCIA SHALOM", "F1", CREAM);
-    textRight(386, 36, 7, "Nº DE PEDIDO", "F2", CREAM);
-    textRight(386, 52, 12, order.id, "F2", WHITE);
+    circle(30, 13, WHITE);
+    text(47.5, 34, 12, "R", "F2", BRAND);
+    text(76, 30, 21, "RAHY PERÚ", "F2", WHITE);
+    text(76, 45, 8, "CALZADO · MAYOR Y MENOR", "F1", CREAM);
+    textRight(388, 23, 7, "N.º DE PEDIDO", "F2", CREAM);
+    textRight(388, 39, 10, order.id, "F2", WHITE);
+    text(32, 59, 7, "Hecho para acompañar tus pasos", "F1", CREAM);
     rule(66, 0, PAGE_W, 3, BRAND_DARK);
   }
 
@@ -145,9 +147,11 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   }
 
   function footer() {
-    rule(561, MARGIN, PAGE_W - MARGIN, 0.8);
-    text(MARGIN, 545, 7, "RAHY CALZADO PERU · Gracias por tu compra", "F1", GRAY);
-    textRight(PAGE_W - MARGIN, 545, 7, "Consulta el avance de tu pedido con tu DNI", "F1", GRAY);
+    rule(y + 8, MARGIN, PAGE_W - MARGIN, 0.8);
+    text(MARGIN, y + 25, 9, "RAHY PERÚ · Gracias por tu compra", "F2", BRAND);
+    text(MARGIN, y + 39, 8, "Atención por WhatsApp: +51 912 512 980", "F1", GRAY);
+    textRight(PAGE_W - MARGIN, y + 39, 7, `Página ${pages.length}`, "F1", GRAY);
+    heights.push(y + 54);
   }
 
   function newPage(initial: boolean) {
@@ -156,21 +160,24 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
     masthead();
     if (initial) {
       text(MARGIN + 2, 88, 13, "DETALLE DE TU PEDIDO", "F2", BRAND);
-      textRight(PAGE_W - MARGIN, 92, 8, itemDate, "F1", GRAY);
-      roundRect(102, 90, MARGIN, PAGE_W - MARGIN * 2, 10, SOFT);
-      const client = (label: string, value: string, top: number, x: number) => {
-        text(x, top, 7, label.toUpperCase(), "F2", BRAND);
-        const valueTop = top + 15;
-        const lines = wrap(value, Math.floor((386 - x) / (0.52 * 10)));
-        lines.forEach((line, index) => text(x, valueTop + index * 11, 10, line, "F2"));
-      };
-      client("CLIENTE", order.fullName, 118, 44);
-      client("DNI", order.dni, 162, 44);
-      client("TELEFONO", order.phone, 118, 244);
-      client("RECOJO EN AGENCIA", order.shalomAgency, 162, 244);
-      text(MARGIN + 2, 212, 8, "PRODUCTOS DEL PEDIDO", "F2", BRAND);
-      tableHeader(220);
-      y = 248;
+      text(MARGIN + 2, 105, 8, itemDate, "F1", GRAY);
+      const fields = [
+        ["CLIENTE", order.fullName],
+        ["DNI / TELÉFONO", `${order.dni} / ${order.phone}`],
+        ["AGENCIA SHALOM", order.shalomAgency],
+      ];
+      const rows = fields.map(([label, value]) => ({ label, lines: wrap(value, 58) }));
+      const panelHeight = rows.reduce((height, row) => height + 28 + row.lines.length * 12, 12);
+      roundRect(117, panelHeight, MARGIN, PAGE_W - MARGIN * 2, 10, SOFT);
+      let fieldY = 134;
+      rows.forEach(({ label, lines }) => {
+        text(44, fieldY, 7, label, "F2", BRAND);
+        lines.forEach((line, index) => text(44, fieldY + 15 + index * 12, 10, line, "F2"));
+        fieldY += 28 + lines.length * 12;
+      });
+      text(MARGIN + 2, 117 + panelHeight + 20, 8, "PRODUCTOS DEL PEDIDO", "F2", BRAND);
+      tableHeader(117 + panelHeight + 28);
+      y = 117 + panelHeight + 53;
     } else {
       text(MARGIN + 2, 78, 8, "PRODUCTOS DEL PEDIDO · CONTINUACIÓN", "F2", BRAND);
       tableHeader(88);
@@ -188,8 +195,8 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
 
   order.items.forEach((item, index) => {
     const model = `${item.code ? `${item.code} ` : ""}${item.model}`;
-    const modelLines = wrap(model, Math.floor(146 / (0.52 * bodyFont)));
-    const colorLines = wrap(item.color, Math.floor(72 / (0.52 * bodyFont)));
+    const modelLines = wrap(model, Math.floor(138 / (0.52 * bodyFont)));
+    const colorLines = wrap(item.color, Math.floor(65 / (0.52 * bodyFont)));
     const maxLines = Math.max(modelLines.length, colorLines.length);
     const rowH = maxLines === 1 ? 22 : 16 + maxLines * 10;
     ensureSpace(rowH + 2);
@@ -216,16 +223,17 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   const rightX = 232;
   roundRect(y, 104, rightX, PAGE_W - MARGIN - rightX, 10, SOFT);
   text(rightX + 8, y + 10, 7, "TOTAL DEL PEDIDO", "F2", BRAND);
-  textRight(PAGE_W - MARGIN, y + 28, 13, `S/ ${order.total.toFixed(2)}`, "F2");
+  textRight(PAGE_W - MARGIN - 10, y + 28, 13, `S/ ${order.total.toFixed(2)}`, "F2");
   rule(y + 42, rightX + 8, PAGE_W - MARGIN, 0.8, "0.88 0.86 0.90");
   roundRect(y + 48, 50, rightX + 8, PAGE_W - MARGIN - (rightX + 8) - 6, 9, BRAND);
   text(rightX + 16, y + 59, 6.5, "SALDO PENDIENTE", "F2", CREAM);
-  textRight(PAGE_W - MARGIN - 6, y + 78, 14, `S/ ${order.balance.toFixed(2)}`, "F2", WHITE);
+  textRight(PAGE_W - MARGIN - 16, y + 78, 14, `S/ ${order.balance.toFixed(2)}`, "F2", WHITE);
   y += 112;
 
   footer();
 
-  const streams = pages.map((ops) => ops.join("\n"));
+  // Translate top-based drawing coordinates into a page fitted to its content.
+  const streams = pages.map((ops, index) => `q 1 0 0 1 0 ${heights[index] - PAGE_H} cm\n${ops.join("\n")}\nQ`);
   const count = streams.length;
   const idOf = (n: number) => `${n} 0 R`;
   const kids = streams.map((_, index) => idOf(3 + index)).join(" ");
@@ -246,18 +254,18 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   const putObj = (objNum: number, content: string) => { objStart[objNum] = putLine(`${objNum} 0 obj ${content}`); };
 
   putLine("%PDF-1.4");
-  putObj(1, "<</Type/Catalog/Pages 2 0 R>> endobj");
+  putObj(1, "<</Type/Catalog/Pages 2 0 R/OpenAction[3 0 R /FitH null]>> endobj");
   putObj(2, `<</Type/Pages/Kids[${kids}]/Count ${count}>> endobj`);
   streams.forEach((_, index) => {
     const pageNum = 3 + index;
     const contents = 5 + count + index;
-    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PAGE_W} ${PAGE_H}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>>>/Contents ${idOf(contents)}>> endobj`);
+    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PAGE_W} ${heights[index]}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>>>/Contents ${idOf(contents)}>> endobj`);
   });
   putObj(fontF1, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>> endobj");
   putObj(fontF2, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>> endobj");
   streams.forEach((stream, index) => {
     const contents = 5 + count + index;
-    putObj(contents, `<</Length ${stream.length}>> stream`);
+    putObj(contents, `<</Length ${stream.length + 1}>> stream`);
     for (const streamLine of stream.split("\n")) putLine(streamLine);
     putLine("endstream endobj");
   });
@@ -266,7 +274,7 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   lines.push("xref");
   lines.push(`0 ${totalObjects + 1}`);
   for (let i = 0; i <= totalObjects; i++) lines.push(`${String(i === 0 ? 0 : (objStart[i] ?? 0)).padStart(10, "0")} 00000 ${i === 0 ? "f" : "n"} `);
-  lines.push(`trailer <</Size ${totalObjects}/Root 1 0 R>>`);
+  lines.push(`trailer <</Size ${totalObjects + 1}/Root 1 0 R>>`);
   lines.push("startxref");
   lines.push(String(xrefPosition));
   lines.push("%%EOF");

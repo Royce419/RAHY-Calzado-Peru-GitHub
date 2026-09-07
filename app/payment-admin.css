@@ -59,3 +59,59 @@
 .detailPayments{margin:12px 24px;padding:20px;border:1px solid #e1dcdf;border-radius:15px;background:#fff}.detailPayments article{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #eee}.detailPayments article:first-of-type{border-top:0}.detailPayments b,.detailPayments small{display:block}.detailPayments small{margin-top:3px;color:#777}.detailPayments a{color:#6b1d78;font-size:10px;font-weight:950}
 .recolorButton{border:1px solid #c9a4d0;border-radius:999px;background:#fff;color:#6b1d78;padding:6px 10px;margin-top:6px;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap}.recolorButton:hover{background:#f5ecf7}.recolorButton:disabled{opacity:.5;cursor:wait}.recolorModal{position:fixed;inset:0;z-index:230;display:grid;place-items:center;padding:20px;background:#0009;backdrop-filter:blur(6px)}.recolorModal>div{position:relative;width:min(680px,96vw);max-height:92vh;overflow:auto;padding:26px;border-radius:18px;background:#fff;box-shadow:0 25px 80px #0006}.recolorModal>div>small{color:#6b1d78;font-weight:900;letter-spacing:1px}.recolorModal h2{margin:6px 0 16px;font-size:24px}.recolorPreview{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:12px;border:1px solid #eee;border-radius:12px;background:#faf9fa}.recolorPreview img{width:86px;height:78px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee}.recolorPreview small,.recolorPreview span{display:block}.recolorPreview small{color:#9b6300;font-size:8px;font-weight:950;letter-spacing:1px}.recolorPreview b{display:flex;align-items:center;gap:7px;margin:4px 0}.recolorPreview i{width:14px;height:14px;border-radius:50%;display:inline-block}.recolorPreview span{color:#777;font-size:11px;font-weight:700}.recolorError{color:#b60000;font-weight:800;margin:12px 0 0;font-size:12px}@media(max-width:600px){.recolorModal{padding:0}.recolorModal>div{width:100%;max-height:100dvh;min-height:100dvh;border-radius:0}}
 .sellerReport>div>h2{text-transform:capitalize}.sellerMonth{display:inline-flex;align-items:center;gap:10px;margin-bottom:12px;font-size:10px;font-weight:900;color:#6b1d78}.sellerMonth input{padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-weight:700}.sellerReport .adminTable{width:100%;background:#fff}.sellerReport .adminTable th{color:#6b1d78}.sellerReportTotal{margin-top:14px;padding:11px 14px;border-radius:9px;background:#6b1d78;color:#fff;font-size:13px;font-weight:800}.sellerReportTotal b{font-size:15px}.detailWaButton{border:1px solid #128C7E;border-radius:7px;background:#e9fbf8;color:#0b6e62;font-size:9px;font-weight:950;padding:7px 9px;cursor:pointer;white-space:nowrap}.detailWaButton:hover:not(:disabled){background:#128C7E;color:#fff}.detailWaButton:disabled{opacity:.5;cursor:not-allowed}.rowActions .detailWaButton{align-self:flex-start}.orderDetailModal header>button.detailWaButton{min-width:0;padding:9px 12px;font-size:11px}.detailPdfButton{border:1px solid #6b1d78;border-radius:7px;background:#fbf3fc;color:#6b1d78;font-size:9px;font-weight:950;padding:7px 9px;cursor:pointer;white-space:nowrap}.detailPdfButton:hover:not(:disabled){background:#6b1d78;color:#fff}.orderDetailModal header>button.detailPdfButton{min-width:0;padding:9px 12px;font-size:11px;margin-right:6px}.orderDetailModal header>button.detailPdfButton,.orderDetailModal header>button.detailWaButton{width:auto;height:auto;border-radius:8px}.orderDetailModal header>button.detailPdfButton{margin-right:6px}@media(max-width:720px){.sellerReport .adminTable{display:table!important;width:100%!important;min-width:0!important;padding:0!important;background:#fff!important;border-radius:12px;overflow:hidden}.sellerReport .adminTable thead{display:table-header-group!important}.sellerReport .adminTable tbody{display:table-row-group!important;gap:0!important}.sellerReport .adminTable tbody tr{display:table-row!important;grid-template-columns:none!important;overflow:visible!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}.sellerReport .adminTable td,.sellerReport .adminTable th{display:table-cell!important;flex-direction:column!important;gap:0!important;padding:12px!important;border-bottom:1px solid #e5e5e5!important;font-size:12.5px!important}.sellerReport .adminTable thead th{position:static!important;background:#6b1d78!important}.sellerReport .adminTable td:before,.sellerReport .adminTable th:before{display:none!important}.sellerReport .inventoryList{overflow-x:auto}.orderDetailModal>section>footer{grid-template-columns:1fr 1fr}.orderDetailModal>section>footer .detailPdfButton{min-width:0}.orderDetailModal>section>footer .detailWaButton{grid-column:1/-1}}@media(max-width:720px){.orderDetailModal>section>header{flex-wrap:wrap;gap:12px;justify-content:space-between}.orderDetailModal>section>header>div{flex:1 1 100%;min-width:0}.orderDetailModal>section>header>button{flex:1 1 auto}.orderDetailModal>section>header>button[aria-label="Cerrar detalle"]{flex:0 0 42px}}
+/* Order detail adapts to phones, tablets and desktop windows. */
+.orderDetailModal{padding:clamp(8px,2vw,24px);overflow:auto;overscroll-behavior:contain}
+.orderDetailModal>section{width:min(100%,1040px);min-width:0;min-height:0;max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain}
+.orderDetailModal>section>header{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:24px}
+.orderDetailModal>section>header>div{grid-column:1/-1;min-width:0;padding-right:48px}
+.orderDetailModal header h2{font-size:clamp(22px,3vw,30px);overflow-wrap:anywhere}
+.orderDetailModal header p{font-size:13px;line-height:1.6}
+.orderDetailModal header>button[aria-label="Cerrar detalle"]{position:absolute;right:16px;top:20px;width:44px;height:44px}
+.orderDetailModal header>button.detailPdfButton,.orderDetailModal header>button.detailWaButton{width:100%;min-width:0;margin:0;min-height:44px;padding:12px;white-space:normal;line-height:1.4;font-size:12px}
+.orderDetailModal button:focus-visible{outline:3px solid #ad65b9;outline-offset:3px}
+.orderDetailModal button:disabled{opacity:.55;cursor:wait}
+.orderDetailModal .detailStatusStrip{grid-template-columns:repeat(3,minmax(0,1fr))}
+.orderDetailModal .detailStatusStrip span{min-width:0;overflow-wrap:anywhere}
+.orderDetailModal .orderDetailGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.orderDetailGrid>article,.orderDetailGrid dd,.detailProducts>article>div{min-width:0;overflow-wrap:anywhere}
+.orderDetailGrid dl>div{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2fr);gap:12px}
+.orderDetailGrid dd{font-size:14px;line-height:1.5}
+.detailProducts>article{grid-template-columns:82px minmax(0,1fr) auto}
+.detailProducts b{line-height:1.5}
+.detailProducts p{font-size:13px;line-height:1.6}
+.detailProducts>article>strong{white-space:nowrap;font-size:15px}
+.orderDetailModal aside p,.detailHistory span{overflow-wrap:anywhere;min-width:0}
+.orderDetailModal>section>footer{position:static;display:flex;flex-wrap:wrap}
+.orderDetailModal footer button{min-height:44px;white-space:normal}
+@media(max-width:900px){
+  .orderDetailModal>section{max-height:calc(100dvh - 32px)}
+  .orderDetailModal .orderDetailGrid{grid-template-columns:1fr}
+  .orderDetailModal>section>header{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .orderDetailModal header>button.detailWaButton{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .orderDetailModal{padding:0}
+  .orderDetailModal>section{width:100%;max-height:100dvh;border-radius:0}
+  .orderDetailModal>section>header{padding:20px 16px;gap:10px}
+  .orderDetailModal header small{font-size:10px;line-height:1.6;letter-spacing:.8px}
+  .orderDetailModal .detailStatusStrip{grid-template-columns:1fr;padding:14px 16px;gap:8px}
+  .orderDetailModal .detailStatusStrip span{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}
+  .orderDetailModal .detailStatusStrip small{margin:0}
+  .orderDetailModal .detailStatusStrip b{text-align:right;font-size:13px}
+  .orderDetailModal .orderDetailGrid{padding:0 16px}
+  .orderDetailGrid>article,.detailProducts{padding:14px}
+  .detailProducts,.detailHistory,.orderDetailModal aside{margin:12px 16px}
+  .detailProducts>article{grid-template-columns:60px minmax(0,1fr);gap:10px}
+  .detailProducts img,.detailProducts>article>span{width:60px;height:60px}
+  .detailProducts>article>strong{grid-column:2}
+  .orderDetailModal>section>footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+  .orderDetailModal>section>header{grid-template-columns:minmax(0,1fr)}
+  .orderDetailGrid dl>div{grid-template-columns:1fr;gap:3px}
+  .orderDetailGrid dd{text-align:left}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .orderDetailModal{padding:8px}
+  .orderDetailModal>section{max-height:calc(100dvh - 16px);border-radius:12px}
+}
