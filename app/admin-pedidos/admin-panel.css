@@ -1,11 +1,11 @@
 .ordersWorkspace{--panel-brand:#183542;--panel-ink:#18272e;--panel-muted:#647b86;--panel-line:#dce4e7;background:radial-gradient(ellipse at 12% 0%,#e6eff1,transparent 55%),#f5f6f7;color:var(--panel-ink);padding:28px clamp(16px,4vw,64px) 64px}
-.ordersWorkspace .adminHeader{display:block;position:relative;overflow:hidden;max-width:1500px;margin:0 auto 24px;background:linear-gradient(115deg,#142b36,#285361);border:1px solid #355865;min-height:150px;padding:28px 32px;gap:20px;border-radius:20px;box-shadow:0 12px 28px #18344116}
+.ordersWorkspace .adminHeader{display:block;position:static;top:auto;z-index:auto;height:auto;overflow:hidden;max-width:1500px;margin:0 auto 32px;background:linear-gradient(115deg,#142b36,#285361);border:1px solid #355865;min-height:150px;padding:28px 32px;gap:20px;border-radius:20px;box-shadow:0 12px 28px #18344116}
 .ordersWorkspace .adminHeader small{font-size:11px;font-weight:750;letter-spacing:1.7px;color:#8cd3e5}
 .ordersWorkspace .adminHeader h1{font-size:clamp(28px,3vw,38px);letter-spacing:-1px;margin:7px 0 8px;color:#fff}
 .ordersWorkspace .adminHeader p{font-size:14px;color:#b4c5cd}
 .ordersWorkspace .ordersSession>a{padding:11px 16px;border:1px solid #688995;border-radius:10px;color:#e8f4f7;background:#ffffff0a;font-size:12px;white-space:nowrap;text-decoration:none;min-height:44px}
 .ordersWorkspace>section,.ordersWorkspace>.adminActions,.ordersWorkspace>.quickFilters{max-width:1500px;margin-left:auto;margin-right:auto}
-.ordersWorkspace .adminDashboard{gap:14px;margin-top:0;margin-bottom:22px}
+.ordersWorkspace .adminDashboard{gap:14px;margin-top:32px;margin-bottom:22px}
 .ordersWorkspace .adminDashboard article{padding:22px 18px;border:1px solid var(--panel-line);border-top:3px solid #6baec0;border-radius:13px;box-shadow:0 4px 12px #18272e05}
 .ordersWorkspace .adminDashboard article:after{display:none}
 .ordersWorkspace .adminDashboard article:nth-child(4){background:#fff9ed;border-color:#e9d6ad;border-top-color:#bc791b}
@@ -168,3 +168,10 @@
 .ordersWorkspace .sellerReport .adminTable th{background:var(--panel-brand);color:#fff}
 .ordersWorkspace .adminTable tbody tr:hover{background:var(--panel-soft);box-shadow:inset 4px 0 #478ca0}
 .ordersWorkspace .viewProofButton:hover{box-shadow:0 7px 16px #18354230}
+
+/* Keep the header in normal flow and separate it from the summary cards. */
+.adminPage.ordersWorkspace > .adminHeader{position:static;top:auto;z-index:auto;height:auto;margin-bottom:32px}
+@media(max-width:600px){
+  .adminPage.ordersWorkspace > .adminHeader{margin-bottom:24px}
+  .ordersWorkspace .adminDashboard{margin-top:24px}
+}
