@@ -1,7 +1,8 @@
+import { ORDER_NUMBERING_MIGRATION } from "./order-numbering";
 import { neon } from "@neondatabase/serverless";
 
 export type OrderRow = {
-  id: string; created_at: Date | string; full_name: string; dni: string; phone: string;
+  id: string; legacy_id?: string | null; created_at: Date | string; full_name: string; dni: string; phone: string;
   shalom_agency: string; proof_url: string; proof_key: string; proof_name: string;
   proof_type: string; items_json: string; total_cents: number; status: string; shipping_status: string;
   balance_cents: number; pickup_code: string;
@@ -28,7 +29,7 @@ export async function ensureOrdersTable() {
     // En producción el esquema normalmente ya está listo. Esta comprobación evita
     // repetir todas las migraciones en cada arranque de una función de Vercel.
     try {
-      await sql`SELECT tracking_number, status_history, admin_notes, payments, request_key, customer_id, seller FROM rahy_orders LIMIT 0`;
+      await sql`SELECT tracking_number, status_history, admin_notes, payments, request_key, customer_id, seller, legacy_id FROM rahy_orders LIMIT 0`;
       return;
     } catch {
       // Instalación nueva o esquema anterior: continúa con la preparación completa.
@@ -62,6 +63,7 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
     await sql`UPDATE rahy_orders SET shipping_status = 'Empacado' WHERE shipping_status IN ('Pendiente envío', 'Empacando')`;
+    await sql.query(ORDER_NUMBERING_MIGRATION);
   })();
   try { await ordersTableReady; }
   catch (cause) { ordersTableReady = null; throw cause; }
@@ -84,7 +86,7 @@ export async function ensureInventoryTable() {
 
 export async function listOrders(): Promise<OrderRow[]> {
   const sql = getDb();
-  const read = async () => (await sql`SELECT id, created_at, full_name, dni, phone, shalom_agency,
+  const read = async () => (await sql`SELECT id, legacy_id, created_at, full_name, dni, phone, shalom_agency,
     proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status,
     balance_cents, pickup_code, balance_proof_url, balance_proof_key, balance_proof_type,
     balance_status, tracking_number, status_history, payments, admin_notes, seller, request_key, customer_id
@@ -102,7 +104,7 @@ export async function listOrders(): Promise<OrderRow[]> {
 export async function findOrder(id: string): Promise<OrderRow | undefined> {
   await ensureOrdersTable();
   const sql = getDb();
-  const rows = (await sql`SELECT * FROM rahy_orders WHERE id = ${id} LIMIT 1`) as OrderRow[];
+  const rows = (await sql`SELECT * FROM rahy_orders WHERE id = ${id} OR legacy_id = ${id} LIMIT 1`) as OrderRow[];
   return rows[0];
 }
 

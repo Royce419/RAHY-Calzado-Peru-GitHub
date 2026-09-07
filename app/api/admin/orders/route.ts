@@ -1,5 +1,5 @@
 import { del, put } from "@vercel/blob";
-import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
+import { findOrder, ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
 import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
 
@@ -7,8 +7,9 @@ const PAYMENT_STATUSES = new Set(["Debe", "Pago concluido"]);
 const SHIPPING_STATUSES = new Set(["Empacado", "Enviado", "En destino"]);
 const BALANCE_STATUSES = new Set(["Pendiente", "En revisión", "Confirmado"]);
 
-function orderId(request: Request) {
-  return new URL(request.url).searchParams.get("id")?.trim().slice(0, 80) || "";
+async function orderId(request: Request) {
+  const id = new URL(request.url).searchParams.get("id")?.trim().slice(0, 80) || "";
+  return id ? (await findOrder(id))?.id || id : "";
 }
 
 function formText(form: FormData, name: string, maxLength: number) {
@@ -100,12 +101,12 @@ export async function POST(request: Request) {
     const queries=[sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id, seller)
       VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId}, ${seller})
-      ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(stock=>stock.tracked).map(stock=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${stock.quantity} THEN stock-${stock.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE id=${orderCode})`)];
+      ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(stock=>stock.tracked).map(stock=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${stock.quantity} THEN stock-${stock.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
     const results=await sql.transaction(queries);
     const inserted = results[0] as Array<{id:string}>;
     if (!inserted.length) { await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined); proofKey=""; return Response.json({error:"Este formulario ya fue registrado.",duplicateRequest:true},{status:409}); }
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
-    return Response.json({ order: { id: orderCode, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments: [] } }, { status: 201 });
+    return Response.json({ order: { id: inserted[0].id, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments: [] } }, { status: 201 });
   } catch (cause) {
     if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
     console.error("Unable to create admin order", cause);
@@ -115,7 +116,7 @@ export async function POST(request: Request) {
 
 async function patchOrder(request: Request) {
   if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
-  const id = orderId(request);
+  const id = await orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
   const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; partialPayment?: number; pickupCode?: string; trackingNumber?: string; seller?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown; seller?: unknown }; recolor?: { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown } } | null;
@@ -240,7 +241,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
-  const id = orderId(request);
+  const id = await orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
   await ensureOrdersTable();

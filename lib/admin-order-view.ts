@@ -34,3 +34,12 @@ export function matchesOrderFilter(order: AttentionOrder, filter: string): boole
   if (filter === "Saldo pendiente") return attention.balance;
   return filter === "Todos" || order.paymentStatus === filter || order.shippingStatus === filter;
 }
+
+export function matchesOrderNumber(order: { id: string; legacyId?: string }, search: string): boolean {
+  const term = normalizeOrderSearch(search);
+  return [order.id, order.legacyId || ""].some(id => normalizeOrderSearch(id).includes(term));
+}
+
+export function orderNumberFromMessage(message: string): string {
+  return message.match(/(?:Pedido |registrado en )((?:RAHY-)?[A-Z0-9]+)\b/)?.[1] || "";
+}

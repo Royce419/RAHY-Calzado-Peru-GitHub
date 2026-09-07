@@ -3,13 +3,15 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { ORDER_NUMBERING_MIGRATION } from '../db/order-numbering.ts';
 
 function loadDatabase(sql) {
   const code = ts.transpileModule(readFileSync(new URL('../db/index.ts', import.meta.url), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText;
+  sql.query = async () => [];
   const exports = {};
-  vm.runInNewContext(code, { exports, process: { env: { DATABASE_URL: 'test' } }, require: () => ({ neon: () => sql }) });
+  vm.runInNewContext(code, { exports, process: { env: { DATABASE_URL: 'test' } }, require: name => name === "./order-numbering" ? { ORDER_NUMBERING_MIGRATION } : ({ neon: () => sql }) });
   return exports;
 }
 

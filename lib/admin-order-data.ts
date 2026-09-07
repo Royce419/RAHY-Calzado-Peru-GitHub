@@ -19,6 +19,7 @@ function payments(value:unknown){return Array.isArray(value)?value.filter((item)
 export function adminOrderData(rows: OrderRow[]): AdminOrder[] {
   return rows.map((order) => { const products = orderProducts(order.items_json); return ({
     id: order.id,
+    legacyId: order.legacy_id || undefined,
     createdAt: new Date(order.created_at).toISOString(),
     fullName: order.full_name,
     dni: order.dni,

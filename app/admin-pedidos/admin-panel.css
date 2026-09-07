@@ -175,3 +175,5 @@
   .adminPage.ordersWorkspace > .adminHeader{margin-bottom:24px}
   .ordersWorkspace .adminDashboard{margin-top:24px}
 }
+.ordersWorkspace .adminActions .orderSearchMode{min-height:46px;max-width:100%;padding:12px 34px 12px 14px;border:1px solid var(--panel-line);border-radius:10px;background:#edf5f7;color:var(--panel-brand);font-size:12px;font-weight:700}
+@media(max-width:600px){.ordersWorkspace .adminActions .orderSearchMode{width:100%}}

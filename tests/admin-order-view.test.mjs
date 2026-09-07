@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { normalizeOrderSearch, paginateOrders } from '../lib/admin-order-view.ts';
+import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders } from '../lib/admin-order-view.ts';
 
 test('822 orders render in pages of 20 without losing records', () => {
   const orders = Array.from({ length: 822 }, (_, id) => ({ id }));
@@ -33,4 +33,20 @@ test('pending tasks distinguish payments, shipping and balances', async () => {
   assert.equal(matchesOrderFilter(complete, 'Pago concluido'), true);
   assert.equal(orderAttention({ ...complete, balanceStatus: 'Pendiente' }).review, true);
   assert.equal(orderAttention({ ...complete, balanceStatus: 'Pendiente', balanceProofReceived: false }).review, false);
+});
+
+
+test('number search matches numeric and legacy references, excluding unrelated customer data', () => {
+  const order = { id: '701290', legacyId: 'RAHY-E4F453FF', dni: '70129100' };
+  assert.equal(matchesOrderNumber(order, ' 701290 '), true);
+  assert.equal(matchesOrderNumber(order, 'rahy-e4f453ff'), true);
+  assert.equal(matchesOrderNumber(order, '701291'), false);
+});
+
+test('copy order number supports registration, editing and payment messages', () => {
+  assert.equal(orderNumberFromMessage('Pedido 701290 registrado correctamente.'), '701290');
+  assert.equal(orderNumberFromMessage('Pedido 701289 actualizado correctamente.'), '701289');
+  assert.equal(orderNumberFromMessage('Pago de S/ 50.00 registrado en 701290.'), '701290');
+  assert.equal(orderNumberFromMessage('Pedido RAHY-E4F453FF registrado correctamente.'), 'RAHY-E4F453FF');
+  assert.equal(orderNumberFromMessage('Inventario actualizado correctamente.'), '');
 });

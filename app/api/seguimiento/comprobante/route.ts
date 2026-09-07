@@ -16,14 +16,14 @@ export async function POST(request: Request) {
 
     await ensureOrdersTable();
     const sql = getDb();
-    const matches = await sql`SELECT * FROM rahy_orders WHERE id = ${id} AND dni = ${dni} AND shipping_status = 'En destino' LIMIT 1` as OrderRow[];
+    const matches = await sql`SELECT * FROM rahy_orders WHERE (id = ${id} OR legacy_id = ${id}) AND dni = ${dni} AND shipping_status = 'En destino' LIMIT 1` as OrderRow[];
     const order = matches[0];
     if (!order) return Response.json({ error: "No se encontró un pedido en destino con esos datos." }, { status: 404 });
 
     const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
     uploadedKey = `saldo/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${extension}`;
     const blob = await put(uploadedKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
-    await sql`UPDATE rahy_orders SET balance_proof_url = ${blob.url}, balance_proof_key = ${uploadedKey}, balance_proof_type = ${proof.type}, balance_status = 'En revisión' WHERE id = ${id}`;
+    await sql`UPDATE rahy_orders SET balance_proof_url = ${blob.url}, balance_proof_key = ${uploadedKey}, balance_proof_type = ${proof.type}, balance_status = 'En revisión' WHERE id = ${order.id}`;
     if (order.balance_proof_key) await del(order.balance_proof_key, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
     return Response.json({ ok: true });
   } catch (cause) {

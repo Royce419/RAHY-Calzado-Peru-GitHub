@@ -1,15 +1,15 @@
 import { put } from "@vercel/blob";
-import { ensureOrdersTable, getDb, type OrderRow } from "../../../../../db";
+import { findOrder, ensureOrdersTable, getDb, type OrderRow } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 
 export async function POST(request:Request){
   if(!isAdminRequest(request))return Response.json({error:"No autorizado"},{status:403});
   let key="";
   try{
-    const form=await request.formData();const orderId=String(form.get("orderId")||"").trim();const amount=Number(form.get("amount"));const proof=form.get("proof");
+    const form=await request.formData();let orderId=String(form.get("orderId")||"").trim();const amount=Number(form.get("amount"));const proof=form.get("proof");
     if(!orderId||!Number.isFinite(amount)||amount<=0)return Response.json({error:"Monto inválido."},{status:400});
     if(!(proof instanceof File)||!proof.size||!["image/jpeg","image/png","image/webp"].includes(proof.type)||proof.size>5*1024*1024)return Response.json({error:"Adjunta un comprobante JPG, PNG o WEBP de hasta 5 MB."},{status:400});
-    await ensureOrdersTable();const sql=getDb();const found=await sql`SELECT balance_cents FROM rahy_orders WHERE id=${orderId} LIMIT 1` as Array<{balance_cents:number}>;
+    await ensureOrdersTable();orderId=(await findOrder(orderId))?.id||orderId;const sql=getDb();const found=await sql`SELECT balance_cents FROM rahy_orders WHERE id=${orderId} LIMIT 1` as Array<{balance_cents:number}>;
     const cents=Math.round(amount*100);if(!found.length)return Response.json({error:"Pedido no encontrado."},{status:404});if(cents>found[0].balance_cents)return Response.json({error:"El abono supera el saldo pendiente."},{status:400});
     const ext=proof.type==="image/png"?"png":proof.type==="image/webp"?"webp":"jpg";const paymentId=crypto.randomUUID();key=`pagos/${orderId}/${paymentId}.${ext}`;const blob=await put(key,proof,{access:"public",addRandomSuffix:false,token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN});
     const event={id:paymentId,amount:cents/100,at:new Date().toISOString(),proofKey:key,proofUrl:blob.url,proofType:proof.type};const label=`Pago parcial recibido: S/ ${amount.toFixed(2)}`;
