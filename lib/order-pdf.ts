@@ -68,7 +68,7 @@ function wrap(value: string, maxChars: number): string[] {
   return lines.length ? lines : [""];
 }
 
-export function buildOrderPdf(order: OrderPdfData): Uint8Array {
+export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   const ops: string[] = [];
   const emit = (value: string) => ops.push(value);
   const y = (top: number) => PAGE_H - top;
@@ -184,7 +184,8 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array {
   lines.push("%%EOF");
 
   const pdfString = lines.join("\n");
-  const bytes = new Uint8Array(pdfString.length);
+  const buffer = new ArrayBuffer(pdfString.length);
+  const bytes = new Uint8Array(buffer);
   for (let i = 0; i < pdfString.length; i++) bytes[i] = pdfString.charCodeAt(i) & 0xff;
   return bytes;
 }
