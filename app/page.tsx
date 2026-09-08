@@ -81,14 +81,14 @@ const baseProducts: P[] = [
   },
   {
     id: 6,
-    n: "Chelse Boost II",
+    n: "Chelse Boost",
     b: "RAHY",
     g: "Hombre",
     c: "Soldadores",
     p: 0,
     r: 0,
     im: "/catalog/industrial/page-08.jpg",
-    d: "Botín de trabajo para soldadura disponible en varios tonos, con punta de acero.",
+    d: "Botín para soldadores con paneles elásticos, lengüeta de cuero, punta de acero y suela EVA + caucho. Disponible en siete colores.",
   },
   {
     id: 7,
@@ -2023,6 +2023,7 @@ const catOriginal: P[] = [
   },
 ];
 const maleVariantImages: Record<number, string[]> = {
+  6: ["negro", "amarillo", "azul-marino", "marron-claro", "beige", "habano", "marron"].map((color) => `/catalog/chelse-084/${color}.png`),
   "1": [
     "/undefined",
     "/undefined",
@@ -2051,7 +2052,6 @@ const maleVariantImages: Record<number, string[]> = {
     "/undefined",
     "/undefined",
   ],
-  "6": [],
   "7": ["/undefined", "/undefined", "/undefined", "/undefined", "/undefined"],
   "8": ["/undefined", "/undefined", "/undefined", "/undefined", "/undefined"],
   "9": ["/undefined", "/undefined", "/undefined", "/undefined"],
@@ -2560,7 +2560,7 @@ const damaExtraVariants: P[] = damaIndustrial.flatMap((p) =>
 );
 const displayCat = catOriginal;
 const ps: P[] = [
-  ...displayBase.filter((p) => p.id !== 6 && p.id !== 38),
+  ...displayBase.filter((p) => p.id !== 38),
   ...maleExtraVariants,
   ...damaSportExtraVariants,
   ...displayDama,
@@ -2621,6 +2621,7 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
+  baseProductId(p.id) === 6 ? "084" :
   p.g === "Dama" && p.n.includes("Intruder")
     ? (p.n === "Botín Intruder Dama" ? "250 D" : "255 D")
     : p.g === "Dama"
@@ -2628,7 +2629,7 @@ const productCode = (p: P) =>
       : hombreCodes[modelName(p)] || "";
 const normalizedTerm = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLocaleLowerCase("es-PE");
-const modelKey = (p: P) => p.g + "|" + p.c + "|" + modelName(p);
+const modelKey = (p: P) => p.g + "|" + p.c + "|" + modelName(p) + "|" + productCode(p);
 const variantsByModel = new Map<string, P[]>();
 ps.forEach((p) => {
   const key = modelKey(p),
@@ -2833,7 +2834,17 @@ const uniformColorModels = new Set([
   "TNT Sander",
   "Tempest",
 ]);
+const chelse084Colors = [
+  { name: "Negro", hex: "#242424" },
+  { name: "Amarillo", hex: "#e5ae21" },
+  { name: "Azul marino", hex: "#17243d" },
+  { name: "Marrón claro", hex: "#9a8063" },
+  { name: "Beige", hex: "#cbb994" },
+  { name: "Habano", hex: "#b7753c" },
+  { name: "Marrón", hex: "#704e3d" },
+];
 const variantColor = (p: P, i: number) =>
+  baseProductId(p.id) === 6 ? chelse084Colors[i % chelse084Colors.length] :
   sportPalette[modelName(p)]?.[i]
     ? { name: sportColorNames[modelName(p)]?.[i] || `Color ${i + 1}`, hex: sportPalette[modelName(p)][i] }
     : damaPalette[modelName(p)]?.[i]
@@ -2876,6 +2887,7 @@ const cardVariantIndex: Record<string, number> = {
   Tempest: 2,
 };
 const cardProduct = (p: P) => {
+  if (baseProductId(p.id) === 6) return variantsFor(p)[0] || p;
   if (p.g !== "Hombre" || !variedMaleCategories.has(p.c)) return p;
   const variants = variantsFor(p),
     index = cardVariantIndex[modelName(p)] ?? 0;

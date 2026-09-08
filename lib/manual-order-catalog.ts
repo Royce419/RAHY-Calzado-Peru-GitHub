@@ -17,6 +17,7 @@ const catalog: ManualCatalogProduct[] = [
   item(3,"010","Tacoma","Hombre",179,"/catalog/industrial/page-04.jpg",standard,"Industriales"),
   item(4,"040","Jaguar","Hombre",189,"/catalog/industrial/page-05.jpg",standard,"Industriales"),
   item(5,"050","Chelse Boost","Hombre",189,"/catalog/industrial/page-07.jpg",standard,"Soldadores"),
+  item(6,"084","Chelse Boost","Hombre",0,"/catalog/chelse-084/negro.png",standard,"Soldadores"),
   item(7,"156","Colorado","Hombre",179,"/catalog/industrial/page-09.jpg",standard,"Soldadores"),
   item(8,"030","Raichu 18K Electric","Hombre",179,"/catalog/industrial/page-11.jpg",standard,"Dieléctricos"),
   item(9,"040","Renur 18K Electric","Hombre",179,"/catalog/industrial/page-12.jpg",standard,"Dieléctricos"),
@@ -73,6 +74,7 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
+  6:["negro","amarillo","azul-marino","marron-claro","beige","habano","marron"].map((color)=>`/catalog/chelse-084/${color}.png`),
   1:["/catalog/hombre-white/gp-white.png?v=47","/catalog/hombre-white/gp-negro.png?v=47","/catalog/hombre-white/gp-marron.png?v=47","/catalog/hombre-white/gp-plomo.png?v=47","/catalog/hombre-white/gp-gris-claro.png?v=47","/catalog/hombre-white/gp-amarillo.png?v=47"],
   2:["/catalog/hombre-white/rayker-white.png","/catalog/hombre-variants/rayker/negro-completo.png","/catalog/hombre-variants/rayker/marron.png","/catalog/hombre-variants/rayker/plomo-completo.png","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp"],
   3:["/catalog/hombre-white/tacoma-white.png"],
@@ -95,6 +97,7 @@ const namedColors = (...names: string[]): ManualCatalogColor[] =>
 // Los archivos de Sport y Dama no siguen una paleta genérica. Este mapa conserva
 // el orden exacto de cada fotografía para que pedido e inventario usen el color real.
 const productColorOverrides: Record<number, ManualCatalogColor[]> = {
+  6: colors(["Negro", "#242424"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"], ["Marrón claro", "#9a8063"], ["Beige", "#cbb994"], ["Habano", "#b7753c"], ["Marrón", "#704e3d"]),
   20: namedColors("Blanco y amarillo", "Negro y amarillo multicolor", "Negro y gris", "Marrón y verde olivo", "Azul", "Negro y amarillo"),
   21: namedColors("Negro", "Negro y azul", "Gris claro y negro", "Gris claro y naranja", "Amarillo", "Camuflado verde"),
   22: namedColors("Negro y blanco", "Blanco, gris y naranja", "Blanco y negro", "Amarillo", "Azul", "Negro y gris"),
