@@ -1,8 +1,10 @@
 "use client";
 
+import { proofTransferSource, readProofImage } from "../../lib/proof-image";
+
 import AdminBrand from "../components/AdminBrand";
 
-import { type DragEvent, type FormEvent, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { type DragEvent, type FormEvent, useRef, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter } from "../../lib/admin-order-view";
 import PanelIcon from "./PanelIcon";
 import { useOrdersRefresh } from "./useOrdersRefresh";
@@ -79,6 +81,15 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [manualSize, setManualSize] = useState("");
   const [manualItems, setManualItems] = useState<ManualItem[]>([]);
   const [proof, setProof] = useState<File>();
+  const proofPreview = useRef<HTMLImageElement>(null);
+  const [proofError, setProofError] = useState("");
+  const [proofLoading, setProofLoading] = useState(false);
+  const proofAttempt = useRef(0);
+  useEffect(() => {
+    const url = proof ? URL.createObjectURL(proof) : "";
+    if (proofPreview.current) proofPreview.current.src = url;
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [proof]);
   const [dragging, setDragging] = useState(false);
   const [statusFilter, setStatusFilter] = useState("Todos");
   const [success, setSuccess] = useState("");
@@ -388,13 +399,30 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setError("");
   }
 
-  function acceptProof(file?: File) {
-    if (file) setProof(file);
+  async function acceptProof(source?: File | string) {
     setDragging(false);
+    const attempt = ++proofAttempt.current;
+    setProof(undefined);
+    if (!source) {
+      setProofLoading(false);
+      setProofError("No se recibió una imagen. Usa Copiar imagen y pégala aquí, o descarga la foto y selecciónala.");
+      return;
+    }
+    setProofLoading(true); setProofError("");
+    try {
+      const file = await readProofImage(source);
+      if (attempt === proofAttempt.current) setProof(file);
+    } catch (cause) {
+      if (attempt === proofAttempt.current) setProofError(cause instanceof Error ? cause.message : "No se pudo cargar la imagen.");
+    } finally {
+      if (attempt === proofAttempt.current) setProofLoading(false);
+    }
   }
 
   async function createOrder(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setWorking("create"); setError("");
+    event.preventDefault();
+    if (proofLoading || !proof) { setProofError("Adjunta una foto válida antes de registrar el pedido."); return; }
+    setWorking("create"); setError("");
     const formElement=event.currentTarget; const form = new FormData(formElement);
     const requestKey=formElement.dataset.requestKey||crypto.randomUUID(); formElement.dataset.requestKey=requestKey; form.set("requestKey",requestKey);
     if (!manualItems.length) { setWorking(""); setError("Agrega al menos un calzado al pedido."); return; }
@@ -446,7 +474,12 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     {!detailOrder && pdfNotice}
     {success && <div className="adminOrderSuccess" role="status"><b>✓ {success}</b><button type="button" disabled={!orderNumberFromMessage(success)} onClick={() => navigator.clipboard.writeText(orderNumberFromMessage(success))}>COPIAR N.º DE PEDIDO</button><button type="button" aria-label="Cerrar" onClick={() => setSuccess("")}>×</button></div>}
-    {showCreate && <form className="manualOrderForm" onSubmit={createOrder}>
+    {showCreate && <form className="manualOrderForm" onSubmit={createOrder} onPaste={(event) => {
+      const source = proofTransferSource(event.clipboardData);
+      if (source instanceof File || (source && event.target instanceof Element && event.target.closest(".adminDropPhoto"))) {
+        event.preventDefault(); void acceptProof(source);
+      }
+    }}>
       <div className="manualOrderTitle"><div><small>NUEVO PEDIDO YAPE</small><h2>Registrar varios calzados</h2><p>Agrega todos los modelos del cliente. El saldo resta automáticamente el adelanto de S/ 50.00.</p></div><div className="manualBalance"><span>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES · TOTAL S/ {manualTotal.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, manualTotal - 50).toFixed(2)}</strong></div></div>
       <div className="manualOrderGrid">
         <div className="catalogPicker"><label>CÓDIGO O MODELO<input value={codeSearch} onChange={(event) => { setCodeSearch(event.target.value); setProductId(""); setColor(""); }} placeholder="Busca en todo Dama y Hombre" /></label>{codeSearch && !selectedProduct && <div className="catalogMatches">{matches.length ? matches.map((product) => <button type="button" key={product.id} onClick={() => selectProduct(product.id)}><img src={product.image} alt=""/><span><b>{product.code}</b>{product.model}<small>{product.gender} · {product.category} · S/ {product.price.toFixed(2)}</small></span></button>) : <p>No se encontraron modelos con ese código.</p>}</div>}</div>
@@ -463,9 +496,10 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         <label>NOMBRE DEL VENDEDOR<input name="seller" maxLength={120} placeholder="Quién vendió este pedido (opcional)" /></label>
         <label>ESTADO DE PAGO<select name="paymentStatus" defaultValue="Debe">{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
         <label>ESTADO DEL ENVÍO<select name="shippingStatus" defaultValue="Empacado">{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
-        <label className={`adminDropPhoto ${dragging ? "dragging" : ""}`} onDragOver={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); acceptProof(event.dataTransfer.files[0]); }}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => acceptProof(event.target.files?.[0])}/><b>FOTO DEL PAGO YAPE</b><span>{proof ? `✓ ${proof.name}` : "Arrastra la foto aquí o toca para seleccionarla"}</span><small>JPG, PNG o WEBP · máximo 5 MB</small></label>
+        <label className={`adminDropPhoto ${dragging ? "dragging" : ""}`} onDragOver={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} tabIndex={0} onDrop={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); void acceptProof(proofTransferSource(event.dataTransfer)); }}><input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void acceptProof(file); event.target.value = ""; }}/><b>FOTO DEL PAGO YAPE</b><span>{proofLoading ? "Cargando imagen…" : proof ? `✓ ${proof.name}` : "Arrastra la foto, pega con Ctrl+V / Cmd+V o toca para seleccionarla"}</span><small>JPG, PNG o WEBP · máximo 5 MB</small>{proof && <img ref={proofPreview} alt="Vista previa del comprobante" style={{maxWidth:"100%",maxHeight:220,objectFit:"contain"}}/>}</label>
+        {proofError && <p role="alert">{proofError}</p>}
       </div>
-      <button className="saveManualOrder" disabled={working === "create" || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button>
+      <button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button>
     </form>}
     <div className="quickFilters">{["Todos", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} aria-pressed={statusFilter === status} onClick={() => { setStatusFilter(status); setPageNumber(1); }} key={status}>{status}<b>{status === "Todos" ? orderList.length : stats.counts[status] || 0}</b></button>)}</div>
     <section className="ordersResults" id="orders-list" aria-label="Lista de pedidos" aria-busy={search !== deferredSearch}>
@@ -473,10 +507,14 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       {refreshError && <p className="ordersRefreshError" role="alert">{refreshError}</p>}
       <div className="ordersCardList">
       {pagination.items.map((order) => <article className={`orderCard ${expandedOrder === order.id ? "isExpanded" : ""}`} key={order.id}>
-        <div className="orderCardTop"><span className="orderCardId">{order.id}</span><time dateTime={order.createdAt}>{orderDate.format(new Date(order.createdAt))}</time><span className={`orderPill ${order.paymentStatus === "Pago concluido" ? "isPaid" : "isDue"}`}>{order.paymentStatus}</span></div>
+        <div className="orderCardTop"><span className="orderCardId">{order.id}</span><time dateTime={order.createdAt}>{orderDate.format(new Date(order.createdAt))}</time></div>
+        <div className="orderStatusOverview" aria-label="Estado del pedido">
+          <div className={`orderStatusBadge ${order.paymentStatus === "Pago concluido" ? "isPaid" : "isDue"}`}><small>PAGO</small><strong>{order.paymentStatus}</strong></div>
+          <div className="orderStatusBadge" data-shipping={order.shippingStatus}><small>ENVÍO</small><strong>{order.shippingStatus}</strong></div>
+        </div>
         <div className="orderCardBody">
           <div className="orderCustomer"><h3>{order.fullName}</h3><p>DNI {order.dni} · {order.phone}</p><span>Shalom · {order.shalomAgency}</span></div>
-          <div className="orderProductPreview">{order.products[0]?.image ? <img src={order.products[0].image} alt="" width={52} height={52} loading="lazy" decoding="async"/> : <span className="orderProductPlaceholder" aria-hidden="true">R</span>}<div><b>{order.products[0]?.model || "Calzado RAHY"}</b><small>{order.products.reduce((sum, item) => sum + item.quantity, 0)} pares{order.products.length > 1 ? ` · ${order.products.length} productos` : ` · Talla ${order.products[0]?.size || "—"}`}</small><span className="orderShippingLabel" data-status={order.shippingStatus}>{order.shippingStatus}</span></div></div>
+          <div className="orderProductPreview">{order.products[0]?.image ? <img src={order.products[0].image} alt="" width={52} height={52} loading="lazy" decoding="async"/> : <span className="orderProductPlaceholder" aria-hidden="true">R</span>}<div><b>{order.products[0]?.model || "Calzado RAHY"}</b><small>{order.products.reduce((sum, item) => sum + item.quantity, 0)} pares{order.products.length > 1 ? ` · ${order.products.length} productos` : ` · Talla ${order.products[0]?.size || "—"}`}</small></div></div>
           <div className="orderAmounts"><span>Total <b>S/ {order.total.toFixed(2)}</b></span><span className={order.balance > 0 ? "hasBalance" : "noBalance"}>Saldo <b>S/ {order.balance.toFixed(2)}</b></span></div>
         </div>
         <div className="orderCardActions"><button type="button" onClick={() => setDetailOrder(order)}>Ver detalle</button><button type="button" disabled={working.startsWith("pdf-")} onClick={() => sendDetailPdf(order)}>{working === `pdf-${order.id}` ? "Compartiendo…" : "Enviar PDF"}</button><button className="orderManageButton" type="button" aria-expanded={expandedOrder === order.id} aria-controls={`manage-${order.id}`} onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}>{expandedOrder === order.id ? "Cerrar gestión −" : "Gestionar pedido +"}</button></div>

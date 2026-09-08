@@ -189,3 +189,13 @@
 .ordersWorkspace .orderDetailModal aside{background:var(--panel-soft)}
 .ordersWorkspace .orderDetailModal>section>footer{border-color:var(--panel-line);color:var(--panel-ink)}
 .ordersWorkspace .orderDetailModal button:focus-visible{outline:3px solid #478ca0;outline-offset:3px}
+
+/* Keep payment and shipment readable without opening order management. */
+.orderStatusOverview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 20px 0}
+.orderStatusBadge{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;padding:14px 18px;border:1px solid #b9d2dc;border-left-width:5px;border-radius:10px;background:#edf5f7;color:#284e5c}
+.orderStatusBadge small{font-size:11px;font-weight:800;letter-spacing:1.2px;line-height:1.3}
+.orderStatusBadge strong{font-size:clamp(20px,2vw,26px);font-weight:850;line-height:1.2;overflow-wrap:anywhere}
+.orderStatusBadge.isDue{background:#fff0d5;color:#86500a;border-color:#dba544}
+.orderStatusBadge.isPaid,.orderStatusBadge[data-shipping="En destino"]{background:#dcf3e7;color:#14613c;border-color:#71b18b}
+.orderStatusBadge[data-shipping="Enviado"]{background:#e8f0fc;color:#254f8b;border-color:#82a8dc}
+@media(max-width:600px){.orderStatusOverview{padding:12px 12px 0;gap:8px}.orderStatusBadge{padding:12px 10px}.orderStatusBadge strong{font-size:20px}.orderStatusBadge small{font-size:10px}}
