@@ -199,3 +199,12 @@
 .orderStatusBadge.isPaid,.orderStatusBadge[data-shipping="En destino"]{background:#dcf3e7;color:#14613c;border-color:#71b18b}
 .orderStatusBadge[data-shipping="Enviado"]{background:#e8f0fc;color:#254f8b;border-color:#82a8dc}
 @media(max-width:600px){.orderStatusOverview{padding:12px 12px 0;gap:8px}.orderStatusBadge{padding:12px 10px}.orderStatusBadge strong{font-size:20px}.orderStatusBadge small{font-size:10px}}
+
+.editProducts article{grid-template-columns:minmax(0,1fr) 90px 95px auto}
+.editProducts article>label:first-child{grid-column:1/-1}
+.editProducts .editColorPicker{grid-column:1/-1;min-width:0;margin:4px 0 8px}
+.editProducts .editColorPicker>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.editProducts .editColorPicker img{height:140px;background:#fff}
+.editProducts .editColorPicker span{white-space:normal;font-size:12px;line-height:1.4}
+.editProducts .editColorPicker button:focus-visible{outline:3px solid #316879;outline-offset:3px}
+@media(max-width:600px){.editProducts article{grid-template-columns:repeat(2,minmax(0,1fr))}.editProducts .editColorPicker>div{grid-template-columns:repeat(2,minmax(0,1fr))}.editProducts .editColorPicker img{height:120px}}
