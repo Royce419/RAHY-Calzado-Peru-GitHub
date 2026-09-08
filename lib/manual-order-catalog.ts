@@ -74,7 +74,7 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
-  30:["/catalog/hombre-sport-white/p12-v1.webp", "/catalog/hombre-sport-white/p12-v2.webp", ...["amarillo", "habano", "marron", "azul", "olivo"].map((color)=>`/catalog/invader-v/${color}.png`)],
+  30:["/catalog/hombre-sport-white/p12-v1.webp", "/catalog/hombre-sport-white/p12-v2.webp", ...["amarillo", "habano", "marron", "azul", "olivo", "beige"].map((color)=>`/catalog/invader-v/${color}.png`)],
   6:["negro","amarillo","azul-marino","marron-claro","beige","habano","marron"].map((color)=>`/catalog/chelse-084/${color}.png`),
   1:["/catalog/hombre-white/gp-white.png?v=47","/catalog/hombre-white/gp-negro.png?v=47","/catalog/hombre-white/gp-marron.png?v=47","/catalog/hombre-white/gp-plomo.png?v=47","/catalog/hombre-white/gp-gris-claro.png?v=47","/catalog/hombre-white/gp-amarillo.png?v=47"],
   2:["/catalog/hombre-white/rayker-white.png","/catalog/hombre-variants/rayker/negro-completo.png","/catalog/hombre-variants/rayker/marron.png","/catalog/hombre-variants/rayker/plomo-completo.png","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp"],
@@ -109,7 +109,7 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   27: namedColors("Negro", "Verde olivo"),
   28: namedColors("Azul marino", "Marrón", "Beige", "Marrón oscuro", "Negro", "Amarillo"),
   29: namedColors("Arena y amarillo", "Habano", "Marrón oscuro", "Beige", "Azul marino", "Plomo"),
-  30: namedColors("Marrón y azul marino", "Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo"),
+  30: namedColors("Marrón y azul marino", "Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Beige"),
   31: namedColors("Amarillo", "Negro", "Marrón", "Plomo", "Verde olivo"),
   32: namedColors("Amarillo", "Arena y marrón", "Negro y amarillo", "Plomo y azul", "Verde olivo", "Marrón y rojo"),
   33: namedColors("Verde olivo", "Habano", "Amarillo", "Negro", "Marrón oscuro"),
