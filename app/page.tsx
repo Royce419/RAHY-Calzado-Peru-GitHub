@@ -2318,7 +2318,7 @@ Object.assign(maleVariantImages, {
   27: sportPaths(9, [1, 2]),
   28: sportPaths(10, [1, 2, 3, 4, 5, 6]),
   29: sportPaths(11, [1, 2, 3, 4, 5, 6]),
-  30: sportPaths(12, [1, 2]),
+  30: [...sportPaths(12, [1, 2]), ...["amarillo", "habano", "marron", "azul", "olivo"].map((color) => `/catalog/invader-v/${color}.png`)],
   31: sportPaths(13, [1, 2, 3, 4, 5]),
   32: sportPaths(14, [1, 2, 3, 4, 5, 6]),
   33: sportPaths(15, [1, 2, 3, 4, 5]),
@@ -2706,7 +2706,7 @@ const sportPalette: Record<string, string[]> = {
     "#3b3e4a",
     "#5f5c5a",
   ],
-  "Invader V": ["#48403d", "#313030"],
+  "Invader V": ["#48403d", "#313030", "#dfb335", "#ae783c", "#734b42", "#294777", "#686044"],
   "Cross Hombre": ["#d9942a", "#333334", "#874c2e", "#67584e", "#796242"],
   "Crait Low": [
     "#c8921a",
@@ -2776,6 +2776,7 @@ const sportPalette: Record<string, string[]> = {
   "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
+  "Invader V": ["Marrón y azul marino", "Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo"],
   "BOTIN INTRUDER": [
     "Blanco y amarillo",
     "Amarillo y negro",
