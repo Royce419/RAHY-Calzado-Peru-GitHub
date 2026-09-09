@@ -17,7 +17,7 @@ const catalog: ManualCatalogProduct[] = [
   item(3,"010","Tacoma","Hombre",179,"/catalog/industrial/page-04.jpg",standard,"Industriales"),
   item(4,"040","Jaguar","Hombre",189,"/catalog/industrial/page-05.jpg",standard,"Industriales"),
   item(5,"050","Chelse Boost","Hombre",189,"/catalog/industrial/page-07.jpg",standard,"Soldadores"),
-  item(6,"084","Chelse Boost","Hombre",0,"/catalog/chelse-084/negro.png",standard,"Soldadores"),
+  item(6,"084","Chelse Boost","Hombre",179,"/catalog/chelse-084/negro.png",standard,"Soldadores"),
   item(7,"156","Colorado","Hombre",179,"/catalog/industrial/page-09.jpg",standard,"Soldadores"),
   item(8,"030","Raichu 18K Electric","Hombre",179,"/catalog/industrial/page-11.jpg",standard,"Dieléctricos"),
   item(9,"040","Renur 18K Electric","Hombre",179,"/catalog/industrial/page-12.jpg",standard,"Dieléctricos"),

@@ -85,7 +85,7 @@ const baseProducts: P[] = [
     b: "RAHY",
     g: "Hombre",
     c: "Soldadores",
-    p: 0,
+    p: 179,
     r: 0,
     im: "/catalog/industrial/page-08.jpg",
     d: "Botín para soldadores con paneles elásticos, lengüeta de cuero, punta de acero y suela EVA + caucho. Disponible en siete colores.",
@@ -3440,12 +3440,12 @@ export default function Home() {
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
       <header>
         <a
-          className="logo"
+          className="logo storefrontLogo"
           href="#inicio"
           aria-label="Ir al inicio"
           onClick={(event) => { event.preventDefault(); goHome(); }}
         >
-          RAHY<small>PERÚ</small>
+          <img src="/rahy-navbar-logo.png" alt="RAHY" width={180} height={60}/>
         </a>
         <nav>
           <a
@@ -3499,6 +3499,13 @@ export default function Home() {
           <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER COLECCIÓN <span aria-hidden="true">→</span></button>
           <span>Industrial · Sport · Trekking</span>
         </div>
+      </section>
+      <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
+        {[
+          {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/hombre-white/gp-white.png"},
+          {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/intruder-botin/download.png"},
+          {title:"Trekking", subtitle:"Descubre nuestra colección de dama", gender:"Dama", category:"Trekking dama", image:"/catalog/dama-white/p10-v1.webp"},
+        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><img src={collection.image} alt={`Calzado ${collection.title}`} width={180} height={140} loading="lazy"/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[

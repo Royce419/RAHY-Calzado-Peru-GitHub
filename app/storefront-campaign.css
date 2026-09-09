@@ -37,3 +37,18 @@
  #inicio .campaignAction button{width:100%;justify-content:space-between}
  #inicio .campaignAction>span{text-align:center;margin-top:14px}
 }
+
+#inicio header .storefrontLogo{display:block;flex-shrink:0;font-size:initial;letter-spacing:normal;line-height:1}
+#inicio header .storefrontLogo:before{display:none}
+#inicio header .storefrontLogo img{display:block;width:180px;height:60px;object-fit:contain}
+#inicio .collectionShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:28px 4vw;background:#f5f3ec}
+#inicio .collectionShortcuts button{display:flex;align-items:center;gap:16px;min-width:0;padding:18px;border:1px solid #e1ded5;border-radius:12px;background:#fff;color:#171713;text-align:left;cursor:pointer}
+#inicio .collectionShortcuts button:hover{border-color:#c7a310}
+#inicio .collectionShortcuts button:focus-visible{outline:3px solid #1485a7;outline-offset:3px}
+#inicio .collectionShortcuts img{width:42%;height:140px;object-fit:contain}
+#inicio .collectionShortcuts span{min-width:0}
+#inicio .collectionShortcuts b{display:block;font-size:23px}
+#inicio .collectionShortcuts small{display:block;font-size:12px;line-height:1.5;color:#656158;margin:8px 0 14px}
+#inicio .collectionShortcuts strong{font-size:10px;letter-spacing:.5px}
+@media(max-width:1000px){#inicio header .storefrontLogo img{width:135px;height:45px}#inicio .collectionShortcuts button{flex-direction:column;align-items:flex-start}#inicio .collectionShortcuts img{width:100%}}
+@media(max-width:600px){#inicio header .storefrontLogo img{width:120px;height:40px}#inicio .collectionShortcuts{grid-template-columns:1fr;gap:12px;padding:20px}#inicio .collectionShortcuts button{flex-direction:row;align-items:center}#inicio .collectionShortcuts img{width:40%;height:110px}}
