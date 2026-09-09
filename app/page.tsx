@@ -33,7 +33,7 @@ const baseProducts: P[] = [
   },
   {
     id: 2,
-    n: "Rayker 501",
+    n: "RAPTOR",
     b: "RAHY",
     g: "Hombre",
     c: "Industriales",
@@ -2443,6 +2443,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/expies/plomo.webp",
     "/catalog/hombre-variants/expies/gris-claro.webp",
     "/catalog/hombre-variants/expies/amarillo.webp",
+    "/catalog/hombre-variants/expies/habano.png",
   ],
   15: [
     "/catalog/hombre-variants/ken/arena.webp",
@@ -2569,7 +2570,10 @@ const ps: P[] = [
 ];
 const cleanModelName = (p: P) =>
   p.n.replace(/\s+(I|II|III|IV|V|VI)$/, "").trim();
-const modelName = (p: P) => (p.c === "Sport" ? p.n : cleanModelName(p));
+const isMaleIntruderCollection = (p: P) =>
+  p.g === "Hombre" && /^Zapatillas Intruder (I|II|III|IV|V)$/.test(p.n);
+const modelName = (p: P) =>
+  isMaleIntruderCollection(p) ? "Intruder" : p.c === "Sport" ? p.n : cleanModelName(p);
 const damaCodes: Record<string, string> = {
   "Flex Dama": "405",
   "Cross Dama I": "CROSS D",
@@ -2584,7 +2588,7 @@ const damaCodes: Record<string, string> = {
 };
 const hombreCodes: Record<string, string> = {
   "GP Anti Clavo": "090",
-  "Rayker 501": "070",
+  RAPTOR: "070",
   "Tacoma": "010",
   "Jaguar": "040",
   "Chelse Boost": "050",
@@ -2606,6 +2610,7 @@ const hombreCodes: Record<string, string> = {
   "Zapatillas Intruder III": "255",
   "Zapatillas Intruder IV": "255",
   "Zapatillas Intruder V": "255",
+  Intruder: "255",
   "Oufusen": "430",
   "Invader I": "500",
   "Invader II": "500",
@@ -2645,6 +2650,7 @@ const gpColors = [
   { name: "Plomo", hex: "#55595d" },
   { name: "Gris claro", hex: "#c8c8c5" },
   { name: "Amarillo", hex: "#f2b900" },
+  { name: "Habano", hex: "#b7753c" },
 ];
 const sportPalette: Record<string, string[]> = {
   "Zapatillas Intruder I": [
@@ -2818,7 +2824,7 @@ const damaPalette: Record<string, string[]> = {
 };
 const uniformColorModels = new Set([
   "GP Anti Clavo",
-  "Rayker 501",
+  "RAPTOR",
   "Jaguar",
   "Chelse Boost",
   "Colorado",
@@ -2844,15 +2850,18 @@ const chelse084Colors = [
   { name: "Habano", hex: "#b7753c" },
   { name: "Marrón", hex: "#704e3d" },
 ];
-const variantColor = (p: P, i: number) =>
-  baseProductId(p.id) === 6 ? chelse084Colors[i % chelse084Colors.length] :
-  sportPalette[modelName(p)]?.[i]
-    ? { name: sportColorNames[modelName(p)]?.[i] || `Color ${i + 1}`, hex: sportPalette[modelName(p)][i] }
-    : damaPalette[modelName(p)]?.[i]
-      ? { name: `Color ${i + 1}`, hex: damaPalette[modelName(p)][i] }
-      : uniformColorModels.has(modelName(p))
-        ? gpColors[i]
-        : { name: `Color ${i + 1}`, hex: co[i % co.length] };
+const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];
+  const sportColors = sportPalette[p.n];
+  if (sportColors) {
+    const ownVariants = ps.filter((item) => item.g === p.g && item.c === p.c && item.n === p.n);
+    const ownIndex = Math.max(0, ownVariants.findIndex((item) => item.id === p.id));
+    return { name: sportColorNames[p.n]?.[ownIndex] || `Color ${ownIndex + 1}`, hex: sportColors[ownIndex % sportColors.length] };
+  }
+  if (damaPalette[modelName(p)]?.[i]) return { name: `Color ${i + 1}`, hex: damaPalette[modelName(p)][i] };
+  if (uniformColorModels.has(modelName(p))) return gpColors[i];
+  return { name: `Color ${i + 1}`, hex: co[i % co.length] };
+};
 const belongsToGender = (p: P, g: string) =>
   g === "Hombre"
     ? p.g === "Hombre" && p.c !== "Originales CAT"
@@ -2869,7 +2878,7 @@ const variedMaleCategories = new Set([
 ]);
 const cardVariantIndex: Record<string, number> = {
   "GP Anti Clavo": 1,
-  "Rayker 501": 2,
+  RAPTOR: 2,
   Tacoma: 0,
   Jaguar: 3,
   "Chelse Boost": 1,
