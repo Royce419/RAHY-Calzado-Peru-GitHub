@@ -14,6 +14,7 @@ import { manualOrderCatalog, normalizeCatalogSearch } from "../../lib/manual-ord
 import { downloadOrderPdf, shareOrderPdf, orderPdfWhatsAppUrl } from "../../lib/order-pdf";
 
 export type PaymentStatus = "Debe" | "Pago concluido";
+const SITE_ORIGIN = "https://rahy-calzado-peru.vercel.app";
 export type ShippingStatus = "Empacado" | "Enviado" | "En destino" | "Retornado";
 export type BalanceStatus = "Pendiente" | "En revisión" | "Confirmado";
 export type StatusEvent = { status: string; at: string };
@@ -340,7 +341,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     const digits = order.phone.replace(/\D/g, "");
     const whatsappPhone = digits.length === 9 ? `51${digits}` : digits;
     const firstName = order.fullName.trim().split(/\s+/)[0] || "cliente";
-    const trackingUrl = `${window.location.origin}/seguimiento-pedido`;
+    const trackingUrl = `${SITE_ORIGIN}/seguimiento-pedido`;
     const message = [
       `Hola ${firstName}, te escribimos de RAHY Perú.`,
       `Tu pedido ${order.id} ya se encuentra en destino en la agencia Shalom: ${order.shalomAgency}.`,
@@ -355,7 +356,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
     const digits = order.phone.replace(/\D/g, "");
     const whatsappPhone = digits.length === 9 ? `51${digits}` : digits;
     const firstName = order.fullName.trim().split(/\s+/)[0] || "cliente";
-    const message = `Hola ${firstName}, te escribimos de RAHY Perú.%0A%0ATu pedido ${encodeURIComponent(order.id)} tiene un saldo pendiente de S/ ${order.balance.toFixed(2)}.%0APuedes revisar y completar el pago aquí: ${encodeURIComponent(`${window.location.origin}/seguimiento-pedido?dni=${order.dni}`)}%0A%0AGracias por tu compra.`;
+    const message = `Hola ${firstName}, te escribimos de RAHY Perú.%0A%0ATu pedido ${encodeURIComponent(order.id)} tiene un saldo pendiente de S/ ${order.balance.toFixed(2)}.%0APuedes revisar y completar el pago aquí: ${encodeURIComponent(`${SITE_ORIGIN}/seguimiento-pedido?dni=${order.dni}`)}%0A%0AGracias por tu compra.`;
     window.open(`https://wa.me/${whatsappPhone}?text=${message}`, "_blank", "noopener,noreferrer");
   }
 
@@ -373,7 +374,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       `Saldo pendiente: S/ ${order.balance.toFixed(2)}`,
       `Recojo en la agencia: ${order.shalomAgency}`,
       `Haz seguimiento de tu pedido con tu DNI:`,
-      `${window.location.origin}/seguimiento-pedido?dni=${order.dni}`,
+      `${SITE_ORIGIN}/seguimiento-pedido?dni=${order.dni}`,
       "Gracias por tu compra.",
     ].join("\n");
     window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(lines)}`, "_blank", "noopener,noreferrer");
