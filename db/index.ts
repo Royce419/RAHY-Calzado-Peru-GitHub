@@ -73,12 +73,15 @@ let inventoryTableReady: Promise<void> | null = null;
 export async function ensureInventoryTable() {
   if (!inventoryTableReady) inventoryTableReady = (async () => {
     const sql = getDb();
-    try { await sql`SELECT product_id FROM rahy_inventory LIMIT 0`; return; } catch { /* primera instalación */ }
     await sql`CREATE TABLE IF NOT EXISTS rahy_inventory (
-      product_id INTEGER NOT NULL, color TEXT NOT NULL, size INTEGER NOT NULL,
+      product_id INTEGER NOT NULL, color TEXT NOT NULL, size NUMERIC(4,1) NOT NULL,
       stock INTEGER NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY (product_id, color, size)
     )`;
+    const columns = await sql`SELECT data_type FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'rahy_inventory' AND column_name = 'size'` as Array<{ data_type: string }>;
+    if (columns[0]?.data_type === "integer")
+      await sql`ALTER TABLE rahy_inventory ALTER COLUMN size TYPE NUMERIC(4,1) USING size::NUMERIC(4,1)`;
   })();
   try { await inventoryTableReady; }
   catch (cause) { inventoryTableReady = null; throw cause; }

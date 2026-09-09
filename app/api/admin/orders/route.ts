@@ -2,6 +2,7 @@ import { del, put } from "@vercel/blob";
 import { findOrder, ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
 import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
+import { isValidShoeSize } from "../../../../lib/shoe-size";
 
 const PAYMENT_STATUSES = new Set(["Debe", "Pago concluido"]);
 const SHIPPING_STATUSES = new Set(["Empacado", "Enviado", "En destino", "Retornado"]);
@@ -21,7 +22,7 @@ type StockItem = { productId: number; color: string; size: number; quantity: num
 function stockItems(value: string): StockItem[] {
   try {
     const parsed = JSON.parse(value) as Array<Partial<StockItem>>;
-    return Array.isArray(parsed) ? parsed.map((item)=>({productId:Number(item.productId),color:String(item.color||""),size:Number(item.size),quantity:Number(item.quantity)||1})).filter((item)=>Number.isInteger(item.productId)&&item.color&&Number.isInteger(item.size)&&item.quantity>0) : [];
+    return Array.isArray(parsed) ? parsed.map((item)=>({productId:Number(item.productId),color:String(item.color||""),size:Number(item.size),quantity:Number(item.quantity)||1})).filter((item)=>Number.isInteger(item.productId)&&item.color&&isValidShoeSize(item.size)&&item.quantity>0) : [];
   } catch { return []; }
 }
 function stockTotals(items: StockItem[]) {
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
       const product = manualOrderCatalog.find((entry) => entry.id === Number(submitted.productId));
       const color = product?.colors.find((entry) => entry.name === String(submitted.color));
       const itemSize = Number(submitted.size); const itemQuantity = Number(submitted.quantity);
-      if (!product || !color || !Number.isInteger(itemSize) || itemSize < 30 || itemSize > 50 || !Number.isInteger(itemQuantity) || itemQuantity < 1 || itemQuantity > 100)
+      if (!product || !color || !isValidShoeSize(itemSize) || !Number.isInteger(itemQuantity) || itemQuantity < 1 || itemQuantity > 100)
         return Response.json({ error:"Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status:400 });
       items.push({ productId:product.id, code:product.code, model:product.model, size:itemSize, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity:itemQuantity, price:product.price });
     }
@@ -138,7 +139,7 @@ async function patchOrder(request: Request) {
       const product = manualOrderCatalog.find((entry) => entry.id === Number(submitted.productId));
       const color = product?.colors.find((entry) => entry.name === submitted.color);
       const size = Number(submitted.size); const quantity = Number(submitted.quantity);
-      if (!product || !color || !Number.isInteger(size) || size < 30 || size > 50 || !Number.isInteger(quantity) || quantity < 1 || quantity > 100)
+      if (!product || !color || !isValidShoeSize(size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 100)
         return Response.json({ error: "Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status: 400 });
       items.push({ productId:product.id, code:product.code, model:product.model, size, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity, price:product.price });
     }

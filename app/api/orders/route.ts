@@ -2,6 +2,7 @@ import { del, put } from "@vercel/blob";
 import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
 import { requireCustomerIdFromRequest } from "../../../lib/customer-auth";
+import { isValidShoeSize } from "../../../lib/shoe-size";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -39,7 +40,7 @@ function validatedItems(value: string) {
       throw new Error("Uno de los productos no está disponible para compra en línea.");
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10)
       throw new Error("La cantidad de un producto no es válida.");
-    if (!Number.isInteger(size) || size < 30 || size > 50)
+    if (!isValidShoeSize(size))
       throw new Error("La talla de un producto no es válida.");
     return {
       productId, model: text(item.model, 120), size, color: text(item.color, 60),
