@@ -24,7 +24,7 @@ export default async function AdminPedidosPage() {
   if (!isAdminCookie(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin-login");
   return <main className="adminPage ordersWorkspace">
     <header className="adminHeader">
-      <div className="ordersHeaderTop"><AdminBrand inverse /><div className="ordersSession"><span>PORTAL ADMINISTRATIVO</span><a href="/api/admin/logout">Cerrar sesión ↗</a></div></div>
+      <div className="ordersHeaderTop"><AdminBrand inverse label="PANEL DE PEDIDOS" /><div className="ordersSession"><span>PORTAL ADMINISTRATIVO</span><a href="/api/admin/logout">Cerrar sesión ↗</a></div></div>
       <div className="ordersHeaderIntro"><div><small>RAHY PEDIDOS</small><h1>Tu negocio, todo en orden.</h1><p>Gestiona tus ventas, pagos y entregas en un solo lugar.</p></div><span className="ordersWorkspaceLabel">Panel de pedidos</span></div>
     </header>
     <Suspense fallback={<OrdersLoading />}><OrdersContent /></Suspense>

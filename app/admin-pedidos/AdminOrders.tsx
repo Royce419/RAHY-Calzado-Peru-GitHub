@@ -80,7 +80,12 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [quantity, setQuantity] = useState(1);
   const [manualSize, setManualSize] = useState("");
   const [manualItems, setManualItems] = useState<ManualItem[]>([]);
+  const [customerName, setCustomerName] = useState("");
+  const [customerDni, setCustomerDni] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerAgency, setCustomerAgency] = useState("");
   const [proof, setProof] = useState<File>();
+  const productSearchRef = useRef<HTMLInputElement>(null);
   const proofPreview = useRef<HTMLImageElement>(null);
   const [proofError, setProofError] = useState("");
   const [proofLoading, setProofLoading] = useState(false);
@@ -103,6 +108,22 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
   const [inventoryColor, setInventoryColor] = useState("");
   const [inventorySize, setInventorySize] = useState("");
   const [inventoryStock, setInventoryStock] = useState("");
+  const knownCustomers = useMemo(() => {
+    const customers = new Map<string, Pick<AdminOrder, "fullName" | "dni" | "phone" | "shalomAgency">>();
+    for (const order of orderList) {
+      if (order.dni && !customers.has(order.dni)) customers.set(order.dni, order);
+    }
+    return [...customers.values()].sort((a, b) => a.fullName.localeCompare(b.fullName, "es"));
+  }, [orderList]);
+
+  function selectKnownCustomer(dni: string) {
+    const customer = knownCustomers.find((item) => item.dni === dni);
+    if (!customer) return;
+    setCustomerName(customer.fullName);
+    setCustomerDni(customer.dni);
+    setCustomerPhone(customer.phone);
+    setCustomerAgency(customer.shalomAgency);
+  }
   const [inventorySearch, setInventorySearch] = useState("");
   const [tabLocked, setTabLocked] = useState(true);
   const [tabPassword, setTabPassword] = useState("");
@@ -441,7 +462,8 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
       setInventory((current) => current.map((stock) => { const sold=manualItems.find((item)=>item.productId===stock.product_id&&item.color===stock.color&&item.size===stock.size); return sold?{...stock,stock:Math.max(0,stock.stock-sold.quantity)}:stock; }));
       setSuccess(`Pedido ${result.order.id} registrado correctamente.`);
       delete formElement.dataset.requestKey;
-      setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setManualItems([]); setProof(undefined); setShowCreate(false);
+      setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setManualItems([]); setProof(undefined);
+      setCustomerName(""); setCustomerDni(""); setCustomerPhone(""); setCustomerAgency(""); setShowCreate(false);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido"); }
     finally { setWorking(""); }
   }
@@ -480,26 +502,42 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         event.preventDefault(); void acceptProof(source);
       }
     }}>
-      <div className="manualOrderTitle"><div><small>NUEVO PEDIDO YAPE</small><h2>Registrar varios calzados</h2><p>Agrega todos los modelos del cliente. El saldo resta automáticamente el adelanto de S/ 50.00.</p></div><div className="manualBalance"><span>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES · TOTAL S/ {manualTotal.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, manualTotal - 50).toFixed(2)}</strong></div></div>
+      <div className="manualOrderTitle"><div><small>REGISTRO RÁPIDO · NUEVO PEDIDO</small><h2>Completa los 3 pasos</h2><p>La información se guarda al final. Los campos con * son obligatorios.</p><nav className="manualProgress" aria-label="Pasos del registro"><span><b>1</b> Cliente</span><span><b>2</b> Calzados</span><span><b>3</b> Pago</span></nav></div><div className="manualBalance"><span>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES · TOTAL S/ {manualTotal.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, manualTotal - 50).toFixed(2)}</strong></div></div>
       <div className="manualOrderGrid">
-        <div className="catalogPicker"><label>CÓDIGO O MODELO<input value={codeSearch} onChange={(event) => { setCodeSearch(event.target.value); setProductId(""); setColor(""); }} placeholder="Busca en todo Dama y Hombre" /></label>{codeSearch && !selectedProduct && <div className="catalogMatches">{matches.length ? matches.map((product) => <button type="button" key={product.id} onClick={() => selectProduct(product.id)}><img src={product.image} alt=""/><span><b>{product.code}</b>{product.model}<small>{product.gender} · {product.category} · S/ {product.price.toFixed(2)}</small></span></button>) : <p>No se encontraron modelos con ese código.</p>}</div>}</div>
-        <label className="productModelLabel">MODELO<select value={productId} onChange={(event) => selectProduct(Number(event.target.value))}><option value="">Seleccionar modelo</option>{matches.map((product) => <option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label>
-        <fieldset className="visualColorPicker" disabled={!selectedProduct}><legend>ELIGE EL COLOR SEGÚN LA FOTO</legend>{selectedProduct ? <div>{selectedProduct.colors.map((item) => <button type="button" className={color === item.name ? "selected" : ""} key={`${item.name}-${item.image}`} onClick={() => setColor(item.name)}><img src={item.image || selectedProduct.image} alt={`${selectedProduct.model} ${item.name}`}/><span>{item.name}</span>{color === item.name && <b>✓</b>}</button>)}</div> : <p>Primero selecciona un modelo para ver sus colores disponibles.</p>}</fieldset>
-        <label>TALLA<input type="number" min="30" max="50" value={manualSize} onChange={(event)=>setManualSize(event.target.value)} placeholder="Ejemplo: 37" /></label>
-        <label>CANTIDAD<input type="number" min="1" max="100" value={quantity} onChange={(event)=>setQuantity(Math.max(1, Math.min(100, Number(event.target.value)||1)))} /></label>
-        <button type="button" className="addManualItem" disabled={!selectedProduct} onClick={addManualItem}>+ AGREGAR CALZADO</button>
-        <div className="manualItems">{manualItems.length?<>{manualItems.map((item,index)=>{const product=manualOrderCatalog.find((entry)=>entry.id===item.productId);const image=product?.colors.find((entry)=>entry.name===item.color)?.image||product?.image;return <article key={`${item.productId}-${item.color}-${item.size}`}><img src={image} alt=""/><div><b>{product?.code} · {product?.model}</b><span>{item.color} · Talla {item.size} · Cantidad {item.quantity}</span><strong>S/ {((product?.price||0)*item.quantity).toFixed(2)}</strong></div><button type="button" aria-label="Quitar calzado" onClick={()=>setManualItems((current)=>current.filter((_,position)=>position!==index))}>×</button></article>})}</>:<p>Aún no agregaste calzados al pedido.</p>}</div>
-        <label>NOMBRE COMPLETO<input name="fullName" minLength={3} required /></label>
-        <label>DNI<input name="dni" inputMode="numeric" pattern="[0-9]{8}" maxLength={8} required /></label>
-        <label>TELÉFONO<input name="phone" inputMode="tel" required /></label>
-        <label>AGENCIA SHALOM<input name="shalomAgency" placeholder="Distrito y agencia" required /></label>
-        <label>NOMBRE DEL VENDEDOR<input name="seller" maxLength={120} placeholder="Quién vendió este pedido (opcional)" /></label>
-        <label>ESTADO DE PAGO<select name="paymentStatus" defaultValue="Debe">{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
-        <label>ESTADO DEL ENVÍO<select name="shippingStatus" defaultValue="Empacado">{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
-        <label className={`adminDropPhoto ${dragging ? "dragging" : ""}`} onDragOver={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} tabIndex={0} onDrop={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); void acceptProof(proofTransferSource(event.dataTransfer)); }}><input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void acceptProof(file); event.target.value = ""; }}/><b>FOTO DEL PAGO YAPE</b><span>{proofLoading ? "Cargando imagen…" : proof ? `✓ ${proof.name}` : "Arrastra la foto, pega con Ctrl+V / Cmd+V o toca para seleccionarla"}</span><small>JPG, PNG o WEBP · máximo 5 MB</small>{proof && <img ref={proofPreview} alt="Vista previa del comprobante" style={{maxWidth:"100%",maxHeight:220,objectFit:"contain"}}/>}</label>
-        {proofError && <p role="alert">{proofError}</p>}
+        <section className="manualStep manualCustomerStep">
+          <header><b>1</b><div><h3>Datos del cliente</h3><p>Busca un cliente anterior o completa sus datos.</p></div></header>
+          <div className="manualCustomerFields">
+            <label className="knownCustomer">CLIENTE ANTERIOR (OPCIONAL)<select value="" onChange={(event) => selectKnownCustomer(event.target.value)}><option value="">Seleccionar cliente guardado…</option>{knownCustomers.map((customer) => <option key={customer.dni} value={customer.dni}>{customer.fullName} · DNI {customer.dni}</option>)}</select><small>Completa automáticamente nombre, DNI, teléfono y agencia.</small></label>
+            <label>NOMBRE COMPLETO *<input name="fullName" value={customerName} onChange={(event)=>setCustomerName(event.target.value)} minLength={3} autoComplete="name" placeholder="Nombres y apellidos" autoFocus required /></label>
+            <label>DNI *<input name="dni" value={customerDni} onChange={(event)=>setCustomerDni(event.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" pattern="[0-9]{8}" maxLength={8} placeholder="8 números" required /></label>
+            <label>TELÉFONO *<input name="phone" value={customerPhone} onChange={(event)=>setCustomerPhone(event.target.value)} inputMode="tel" autoComplete="tel" placeholder="Ej.: 987 654 321" required /></label>
+            <label>AGENCIA SHALOM *<input name="shalomAgency" value={customerAgency} onChange={(event)=>setCustomerAgency(event.target.value)} placeholder="Distrito y nombre de agencia" required /></label>
+          </div>
+        </section>
+        <section className="manualStep manualProductsStep">
+          <header><b>2</b><div><h3>Calzados del pedido</h3><p>Busca por código o nombre, elige el color en la foto y agrégalo.</p></div></header>
+          <div className="manualProductControls">
+            <div className="catalogPicker"><label>CÓDIGO O MODELO<input ref={productSearchRef} value={codeSearch} onChange={(event) => { setCodeSearch(event.target.value); setProductId(""); setColor(""); }} placeholder="Ej.: 084 o CHELSE BOOST" /></label>{codeSearch && !selectedProduct && <div className="catalogMatches">{matches.length ? matches.map((product) => <button type="button" key={product.id} onClick={() => selectProduct(product.id)}><img src={product.image} alt=""/><span><b>{product.code}</b>{product.model}<small>{product.gender} · {product.category} · S/ {product.price.toFixed(2)}</small></span></button>) : <p>No se encontraron modelos con ese código.</p>}</div>}</div>
+            <label className="productModelLabel">MODELO<select value={productId} onChange={(event) => selectProduct(Number(event.target.value))}><option value="">Seleccionar modelo</option>{matches.map((product) => <option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label>
+            <label>TALLA *<input type="number" min="30" max="50" value={manualSize} onChange={(event)=>setManualSize(event.target.value)} placeholder="Ej.: 37" onKeyDown={(event)=>{if(event.key==="Enter"){event.preventDefault();addManualItem();}}} /></label>
+            <label>CANTIDAD<input type="number" min="1" max="100" value={quantity} onChange={(event)=>setQuantity(Math.max(1, Math.min(100, Number(event.target.value)||1)))} /></label>
+            <fieldset className="visualColorPicker" disabled={!selectedProduct}><legend>ELIGE EL COLOR SEGÚN LA FOTO *</legend>{selectedProduct ? <div>{selectedProduct.colors.map((item) => <button type="button" className={color === item.name ? "selected" : ""} key={`${item.name}-${item.image}`} onClick={() => setColor(item.name)}><img src={item.image || selectedProduct.image} alt={`${selectedProduct.model} ${item.name}`}/><span>{item.name}</span>{color === item.name && <b>✓</b>}</button>)}</div> : <p>Primero selecciona un modelo para ver sus colores disponibles.</p>}</fieldset>
+            <button type="button" className="addManualItem" disabled={!selectedProduct || !color || !manualSize} onClick={()=>{addManualItem();window.setTimeout(()=>productSearchRef.current?.focus(),0);}}>+ AGREGAR CALZADO AL PEDIDO</button>
+          </div>
+          <div className="manualItems">{manualItems.length?<>{manualItems.map((item,index)=>{const product=manualOrderCatalog.find((entry)=>entry.id===item.productId);const image=product?.colors.find((entry)=>entry.name===item.color)?.image||product?.image;return <article key={`${item.productId}-${item.color}-${item.size}`}><img src={image} alt=""/><div><b>{product?.code} · {product?.model}</b><span>{item.color} · Talla {item.size} · Cantidad {item.quantity}</span><strong>S/ {((product?.price||0)*item.quantity).toFixed(2)}</strong></div><button type="button" aria-label="Quitar calzado" onClick={()=>setManualItems((current)=>current.filter((_,position)=>position!==index))}>×</button></article>})}</>:<p>Los calzados agregados aparecerán aquí.</p>}</div>
+        </section>
+        <section className="manualStep manualPaymentStep">
+          <header><b>3</b><div><h3>Pago y responsable</h3><p>Confirma los estados y adjunta el comprobante.</p></div></header>
+          <div className="manualPaymentFields">
+            <label>NOMBRE DEL VENDEDOR<input name="seller" maxLength={120} placeholder="Quién atendió al cliente (opcional)" /></label>
+            <label>ESTADO DE PAGO<select name="paymentStatus" defaultValue="Debe">{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select><small>Usa “Debe” cuando todavía existe saldo.</small></label>
+            <label>ESTADO DEL ENVÍO<select name="shippingStatus" defaultValue="Empacado">{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select><small>Un pedido nuevo normalmente inicia empacado.</small></label>
+            <label className={`adminDropPhoto ${dragging ? "dragging" : ""}`} onDragOver={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} tabIndex={0} onDrop={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); void acceptProof(proofTransferSource(event.dataTransfer)); }}><input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void acceptProof(file); event.target.value = ""; }}/><b>COMPROBANTE YAPE *</b><span>{proofLoading ? "Cargando imagen…" : proof ? `✓ ${proof.name}` : "Pega la imagen con Ctrl+V / Cmd+V, arrástrala o toca para elegirla"}</span><small>JPG, PNG o WEBP · máximo 5 MB</small>{proof && <img ref={proofPreview} alt="Vista previa del comprobante" style={{maxWidth:"100%",maxHeight:220,objectFit:"contain"}}/>}</label>
+            {proofError && <p className="manualProofError" role="alert">{proofError}</p>}
+          </div>
+        </section>
       </div>
-      <button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button>
+      <footer className="manualOrderFooter"><div><small>REVISIÓN FINAL</small><span className={customerName && customerDni.length===8 ? "ready" : ""}>✓ Cliente</span><span className={manualItems.length ? "ready" : ""}>✓ Calzados</span><span className={proof ? "ready" : ""}>✓ Comprobante</span></div><button type="button" className="clearManualOrder" onClick={()=>{setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualItems([]);setProof(undefined);setProofError("");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button></footer>
     </form>}
     <div className="quickFilters">{["Todos", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino", "Retornado"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} aria-pressed={statusFilter === status} onClick={() => { setStatusFilter(status); setPageNumber(1); }} key={status}>{status}<b>{status === "Todos" ? orderList.length : stats.counts[status] || 0}</b></button>)}</div>
     <section className="ordersResults" id="orders-list" aria-label="Lista de pedidos" aria-busy={search !== deferredSearch}>
