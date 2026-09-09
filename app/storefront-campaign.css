@@ -29,3 +29,31 @@
  #inicio .campaignCopy button{width:100%;margin-top:10px}
  #inicio .campaignSignature{margin-top:24px}
 }
+
+/* A single dark backdrop joins the copy and the complete campaign artwork. */
+#inicio .campaignCover{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:20px 4vw;gap:0;background:#151513}
+#inicio .campaignCopy{position:relative;z-index:1;padding:76px 2vw 24px}
+#inicio .campaignBrand{position:absolute;top:0;left:2vw;display:flex;align-items:center;gap:5px;color:#fff;text-decoration:none}
+#inicio .campaignBrand>span{font-size:60px;line-height:1;color:#1485a7;font-weight:900}
+#inicio .campaignBrand strong{font-size:33px;line-height:1;letter-spacing:-1px;font-weight:950}
+#inicio .campaignBrand small{display:block;margin-top:6px;text-align:center;font-size:9px;letter-spacing:5px}
+#inicio .campaignCopy h1{font-size:clamp(38px,4.7vw,72px);margin:18px 0}
+#inicio .campaignCopy p{font-size:clamp(14px,1.2vw,17px);line-height:1.55}
+#inicio .campaignSignature{margin-top:24px}
+#inicio .campaignPoster{width:100%;height:min(720px,calc(100svh - 210px));min-height:380px;object-fit:contain;object-position:center;mask-image:linear-gradient(to right,transparent 0%,#000 9%,#000 97%,transparent 100%)}
+@media(max-width:700px){
+ #inicio .campaignCover{grid-template-columns:minmax(0,1fr);padding:20px 16px}
+ #inicio .campaignCopy{grid-row:1;padding:64px 8px 24px}
+ #inicio .campaignBrand{left:8px}
+ #inicio .campaignCopy h1{font-size:40px}
+ #inicio .campaignPoster{grid-row:2;min-height:0;height:auto;max-height:70svh;object-fit:contain;mask-image:none}
+}
+@media(min-width:701px) and (max-height:700px){
+ #inicio .campaignCover{padding-top:12px;padding-bottom:12px}
+ #inicio .campaignCopy{padding-top:60px;padding-bottom:8px}
+ #inicio .campaignCopy h1{font-size:42px;margin:12px 0}
+ #inicio .campaignCopy button{margin-top:6px;padding:14px 22px}
+ #inicio .campaignSignature{margin-top:16px}
+ #inicio .campaignPoster{min-height:320px}
+}
+@media(min-width:701px){#inicio .campaignPoster{width:auto;max-width:100%;justify-self:center}}

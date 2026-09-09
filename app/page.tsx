@@ -3490,6 +3490,7 @@ export default function Home() {
       </header>
       <section className="campaignCover" aria-label="Nueva colección RAHY Perú">
         <div className="campaignCopy">
+          <a className="campaignBrand" href="#inicio" aria-label="RAHY Perú, inicio"><span aria-hidden="true">⌃</span><strong>RAHY<small>PERÚ</small></strong></a>
           <small>CIUDAD · TRABAJO · AVENTURA</small>
           <h1>Calzado<br/><span>sin límites.</span></h1>
           <p>Para cada terreno, un mismo espíritu. Encuentra tu próximo par de calzado industrial, sport y trekking.</p>
