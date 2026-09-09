@@ -48,7 +48,7 @@
 #inicio .collectionShortcuts button:focus-visible{outline:3px solid #1485a7;outline-offset:3px}
 #inicio .collectionShortcuts img{width:42%;height:140px;object-fit:contain}
 #inicio .collectionShortcuts span{min-width:0}
-#inicio .collectionShortcuts b{display:block;font-size:23px}
+#inicio .collectionShortcuts b{display:block;font-size:23px;text-transform:uppercase}
 #inicio .collectionShortcuts small{display:block;font-size:12px;line-height:1.5;color:#656158;margin:8px 0 14px}
 #inicio .collectionShortcuts strong{font-size:10px;letter-spacing:.5px}
 @media(max-width:1000px){#inicio header .storefrontLogo img{width:135px;height:45px}#inicio .collectionShortcuts button{flex-direction:column;align-items:flex-start}#inicio .collectionShortcuts img{width:100%}}
