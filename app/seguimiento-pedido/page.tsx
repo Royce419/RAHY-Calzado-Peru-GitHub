@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type TrackedProduct = { model?: string; code?: string; image?: string; color?: string; size?: number | string; quantity?: number };
 type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacado" | "Enviado" | "En destino" | "Retornado"; pickupCode: string | null; trackingNumber: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado"; products: TrackedProduct[] };
@@ -15,16 +15,30 @@ export default function SeguimientoPedido() {
   const [uploading, setUploading] = useState("");
   const [proofs, setProofs] = useState<Record<string, File | undefined>>({});
 
-  async function search(event: FormEvent) {
-    event.preventDefault(); setError(""); setOrders([]); setLoading(true);
+  async function runSearch(dniValue: string) {
+    setError(""); setOrders([]); setLoading(true);
     try {
-      const response = await fetch("/api/seguimiento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dni }) });
+      const response = await fetch("/api/seguimiento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dni: dniValue }) });
       const result = await response.json() as { orders?: TrackedOrder[]; error?: string };
       if (!response.ok) throw new Error(result.error || "No se pudo consultar el pedido.");
       setOrders(result.orders || []);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo consultar el pedido."); }
     finally { setLoading(false); }
   }
+
+  async function search(event: FormEvent) {
+    event.preventDefault();
+    await runSearch(dni);
+  }
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("dni")?.replace(/\D/g, "").slice(0, 8);
+    if (!param) return;
+    setDni(param);
+    runSearch(param);
+    window.history.replaceState(null, "", "/seguimiento-pedido");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function sendProof(order: TrackedOrder) {
     const proof = proofs[order.id];

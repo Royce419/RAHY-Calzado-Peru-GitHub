@@ -3494,7 +3494,7 @@ export default function Home() {
           <h1>Calzado<span>sin límites.</span></h1>
           <p>Del trabajo a la aventura. Encuentra el calzado que sigue tu ritmo.</p>
         </div>
-        <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
+        <figure className="campaignVisual"><img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Portada RAHY Calzado Perú" width={577} height={1259} fetchPriority="high" decoding="async"/><figcaption className="campaignBrand" aria-label="RAHY Calzado Perú">RAHY</figcaption></figure>
         <div className="campaignAction">
           <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER COLECCIÓN <span aria-hidden="true">→</span></button>
           <span>Envíos a todo el Perú · Cambios de talla</span>
