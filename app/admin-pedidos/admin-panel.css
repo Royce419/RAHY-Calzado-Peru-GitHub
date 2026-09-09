@@ -208,3 +208,5 @@
 .editProducts .editColorPicker span{white-space:normal;font-size:12px;line-height:1.4}
 .editProducts .editColorPicker button:focus-visible{outline:3px solid #316879;outline-offset:3px}
 @media(max-width:600px){.editProducts article{grid-template-columns:repeat(2,minmax(0,1fr))}.editProducts .editColorPicker>div{grid-template-columns:repeat(2,minmax(0,1fr))}.editProducts .editColorPicker img{height:120px}}
+
+.ordersWorkspace .orderStatusBadge[data-shipping="Retornado"],.ordersWorkspace .orderStatus.shipping-returned,.ordersWorkspace .detailStatusStrip .returned{background:#fee2e2;color:#991b1b;border-color:#f87171}

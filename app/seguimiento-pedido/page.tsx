@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 type TrackedProduct = { model?: string; code?: string; image?: string; color?: string; size?: number | string; quantity?: number };
-type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacado" | "Enviado" | "En destino"; pickupCode: string | null; trackingNumber: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado"; products: TrackedProduct[] };
+type TrackedOrder = { id: string; createdAt: string; customerName: string; agency: string; total: number; balance: number; paymentStatus: "Debe" | "Pago concluido"; shippingStatus: "Empacado" | "Enviado" | "En destino" | "Retornado"; pickupCode: string | null; trackingNumber: string | null; balanceProofReceived: boolean; balanceStatus: "Pendiente" | "En revisión" | "Confirmado"; products: TrackedProduct[] };
 const steps = ["Empacado", "Enviado", "En destino"] as const;
 
 export default function SeguimientoPedido() {
@@ -50,16 +50,16 @@ export default function SeguimientoPedido() {
     </section>
     {error && <p className="trackingError" role="alert">{error}</p>}
     <section className="trackingResults" aria-live="polite">{orders.map((order) => {
-      const current = steps.indexOf(order.shippingStatus);
+      const current = steps.findIndex((step) => step === order.shippingStatus);
       return <article className="trackingCard" key={order.id}>
         <div className="trackingOrderHead"><div><small>PEDIDO {order.id}</small><h2>Hola, {order.customerName}</h2><p>{new Intl.DateTimeFormat("es-PE", { dateStyle: "long" }).format(new Date(order.createdAt))}</p></div><span className={`trackingPayment ${order.paymentStatus === "Pago concluido" ? "paid" : "due"}`}>{order.paymentStatus === "Pago concluido" ? "Adelanto validado" : "Adelanto por validar"}</span></div>
         {order.products.length > 0 && <div className="trackingProducts"><small>CALZADO DE TU PEDIDO</small><div>{order.products.map((product,index)=><article key={`${product.model}-${index}`}>{product.image ? <img src={product.image} alt={product.model || "Calzado"}/> : <span className="trackingNoPhoto">RAHY</span>}<div><b>{product.code ? `${product.code} · ` : ""}{product.model || "Calzado"}</b><p>{product.color || "Combinación seleccionada"}</p><small>Talla {product.size || "-"} · Cantidad {product.quantity || 1}</small></div></article>)}</div></div>}
-        <div className="trackingSteps">
+        {order.shippingStatus === "Retornado" ? <div className="trackingNotice" style={{background:"#fee2e2",color:"#991b1b",borderColor:"#f87171"}}><b>Retornado</b><p>El pedido fue marcado como retornado.</p></div> : <div className="trackingSteps">
           <span className="trackingCart" style={{ left: ["16.666%", "50%", "83.333%"][Math.max(0, current)] }} aria-hidden="true">
             <svg viewBox="0 0 64 40" role="img"><path d="M4 5h8l5 22h34l7-16H15"/><path d="M22 11h14v16H18M36 11h13l8 9-5 7H36z"/><circle cx="24" cy="34" r="4"/><circle cx="49" cy="34" r="4"/></svg>
           </span>
           {steps.map((step, index) => <div className={index <= current ? "active" : ""} key={step}><i>{index < current ? "✓" : index + 1}</i><b>{step}</b></div>)}
-        </div>
+        </div>}
         <div className="trackingInfo"><div><small>AGENCIA SHALOM</small><strong>{order.agency}</strong></div><div><small>TOTAL DEL PEDIDO</small><strong>S/ {order.total.toFixed(2)}</strong></div><div className={order.balance > 0 ? "balanceDue" : ""}><small>SALDO PENDIENTE</small><strong>S/ {order.balance.toFixed(2)}</strong></div></div>
         {order.trackingNumber && <div className="trackingNotice ready"><b>Número de guía Shalom</b><p>{order.trackingNumber}</p></div>}
         {order.shippingStatus === "En destino" && order.balanceStatus !== "Confirmado" && <div className="trackingNotice"><b>Tu pedido ya está en destino</b><p>Ya abonaste S/ 50.00. Paga el saldo pendiente con el QR y envía tu comprobante para recibir la clave de recojo.</p></div>}
