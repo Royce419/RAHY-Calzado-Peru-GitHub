@@ -12,6 +12,7 @@ export function paginateOrders<T>(orders: T[], requestedPage: number) {
 }
 
 type AttentionOrder = {
+  id?: string;
   paymentStatus: string;
   shippingStatus: string;
   balanceStatus: string;
@@ -26,7 +27,9 @@ export function orderAttention(order: AttentionOrder) {
   return { review, shipping, balance, any: review || shipping || balance };
 }
 
-export function matchesOrderFilter(order: AttentionOrder, filter: string): boolean {
+export function matchesOrderFilter(order: AttentionOrder, filter: string, expandedOrderId?: string | null): boolean {
+  // Keep the open order visible until management is explicitly closed.
+  if (expandedOrderId && order.id === expandedOrderId) return true;
   const attention = orderAttention(order);
   if (filter === "Pendientes") return attention.any;
   if (filter === "Por validar") return attention.review;

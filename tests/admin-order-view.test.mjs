@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders } from '../lib/admin-order-view.ts';
+import { matchesOrderFilter, matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders } from '../lib/admin-order-view.ts';
 
 test('822 orders render in pages of 20 without losing records', () => {
   const orders = Array.from({ length: 822 }, (_, id) => ({ id }));
@@ -49,4 +49,12 @@ test('copy order number supports registration, editing and payment messages', ()
   assert.equal(orderNumberFromMessage('Pago de S/ 50.00 registrado en 701290.'), '701290');
   assert.equal(orderNumberFromMessage('Pedido RAHY-E4F453FF registrado correctamente.'), 'RAHY-E4F453FF');
   assert.equal(orderNumberFromMessage('Inventario actualizado correctamente.'), '');
+});
+
+test('changing payment status keeps the managed order visible until it is closed', () => {
+  const order = {id:'TEST-1', paymentStatus:'Debe',shippingStatus:'Empacado',balanceStatus:'Pendiente',balanceProofReceived:false,balance:100};
+  assert.equal(matchesOrderFilter(order,'Pago concluido','TEST-1'),true);
+  assert.equal(matchesOrderFilter(order,'Pago concluido',null),false);
+  assert.equal(matchesOrderFilter(order,'Pago concluido','OTHER'),false);
+  assert.equal(matchesOrderFilter({...order,shippingStatus:'Retornado'},'Empacado','TEST-1'),true);
 });

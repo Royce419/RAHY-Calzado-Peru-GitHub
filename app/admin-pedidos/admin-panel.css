@@ -210,3 +210,22 @@
 @media(max-width:600px){.editProducts article{grid-template-columns:repeat(2,minmax(0,1fr))}.editProducts .editColorPicker>div{grid-template-columns:repeat(2,minmax(0,1fr))}.editProducts .editColorPicker img{height:120px}}
 
 .ordersWorkspace .orderStatusBadge[data-shipping="Retornado"],.ordersWorkspace .orderStatus.shipping-returned,.ordersWorkspace .detailStatusStrip .returned{background:#fee2e2;color:#991b1b;border-color:#f87171}
+
+/* Requested blue admin theme and explicit status colors. */
+.ordersWorkspace{--panel-brand:#0064cc;--panel-soft:#e6f2ff;--panel-line:#bfdcff;--panel-ink:#142b46;--panel-muted:#506783;background:radial-gradient(ellipse at 10% 0%,#007fff30,transparent 65%),#eef6ff}
+.ordersWorkspace .adminHeader{position:relative;isolation:isolate;background:linear-gradient(115deg,#0054b3,#007fff);border-color:#007fff}
+.ordersWorkspace .adminHeader:after{content:"";position:absolute;inset:0 3% 0 auto;width:38%;background:url('/rahy-navbar-logo.png') center/contain no-repeat;mix-blend-mode:screen;opacity:.12;pointer-events:none;z-index:-1}
+.ordersWorkspace .adminHeader small,.ordersWorkspace .adminHeader p{color:#e5f2ff}
+.ordersWorkspace .orderCardTop{background:#e6f2ff;border-color:#bfdcff}
+.ordersWorkspace .adminDashboard article{border-color:#bfdcff;background:linear-gradient(135deg,#fff,#eaf4ff)}
+.ordersWorkspace .orderStatusBadge.isDue,.ordersWorkspace .orderStatus.payment-due,.ordersWorkspace .orderStatusBadge[data-shipping="Retornado"],.ordersWorkspace .orderStatus.shipping-returned,.ordersWorkspace .detailStatusStrip .returned{background:#dc2626;color:#fff;border-color:#b91c1c}
+.ordersWorkspace .orderStatusBadge.isPaid,.ordersWorkspace .orderStatus.payment-paid,.ordersWorkspace .orderStatusBadge[data-shipping="En destino"],.ordersWorkspace .orderStatus.shipping-destino,.ordersWorkspace .detailStatusStrip .ok{background:#168143;color:#fff;border-color:#126b38}
+.ordersWorkspace .orderStatusBadge[data-shipping="Empacado"],.ordersWorkspace .orderStatus.shipping-pending{background:#facc15;color:#382d00;border-color:#d9ae08}
+.ordersWorkspace .orderStatusBadge[data-shipping="Enviado"],.ordersWorkspace .orderStatus.shipping-enviado{background:#007fff;color:#071d38;border-color:#006bd6}
+.ordersWorkspace .orderStatus{transform:none}
+.ordersWorkspace .orderStatus option{background:#fff;color:#142b46}
+.ordersWorkspace .quickFilters button.active{background:#0064cc;color:#fff;border-color:#0064cc}
+
+.ordersWorkspace .detailStatusStrip [data-payment="Debe"]{background:#dc2626;color:#fff}
+.ordersWorkspace .detailStatusStrip [data-shipping="Empacado"]{background:#facc15;color:#382d00}
+.ordersWorkspace .detailStatusStrip [data-shipping="Enviado"]{background:#007fff;color:#071d38}
