@@ -248,7 +248,7 @@ const baseProducts: P[] = [
   },
   {
     id: 20,
-    n: "Zapatillas Intruder I",
+    n: "Intruder",
     b: "RAHY SPORT",
     g: "Hombre",
     c: "Sport",
@@ -2308,11 +2308,7 @@ Object.assign(maleVariantImages, {
   13: shoePaths("industrial", 17, [3, 5, 6, 7, 8]),
   17: shoePaths("industrial", 22, [5, 6, 7, 8]),
   18: shoePaths("industrial", 23, [1, 3]),
-  20: sportPaths(2, [1, 2, 3, 4, 5, 6]),
-  21: sportPaths(3, [1, 2, 3, 4, 5, 6]),
-  22: sportPaths(4, [1, 2, 3, 4, 5, 6]),
-  23: sportPaths(5, [1, 2, 3, 4]),
-  24: sportPaths(6, [1, 2, 3, 4, 5, 6]),
+  20: ["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo"].map((name) => `/catalog/intruder-hombre-2026/${name}.png`),
   25: sportPaths(7, [1, 2, 3, 4, 5, 6]),
   26: sportPaths(8, [1, 2, 3, 4, 5, 6]),
   27: sportPaths(9, [1, 2]),
@@ -2411,6 +2407,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/robot/plomo.webp",
     "/catalog/hombre-variants/robot/gris-claro.webp",
     "/catalog/hombre-variants/robot/amarillo.webp",
+    "/catalog/hombre-variants/robot/azul-marino.png",
   ],
   11: [
     "/catalog/hombre-variants/ecot/arena.webp",
@@ -2520,7 +2517,7 @@ const displayBase = baseProducts.map((p) =>
         : p,
 );
 const maleExtraVariants: P[] = baseProducts
-  .filter((p) => p.g === "Hombre")
+  .filter((p) => p.g === "Hombre" && ![21, 22, 23, 24].includes(p.id))
   .flatMap((p) =>
     (maleVariantImages[p.id] || []).slice(1).map((im, i) => ({
       ...p,
@@ -2561,7 +2558,7 @@ const damaExtraVariants: P[] = damaIndustrial.flatMap((p) =>
 );
 const displayCat = catOriginal;
 const ps: P[] = [
-  ...displayBase.filter((p) => p.id !== 38),
+  ...displayBase.filter((p) => p.id !== 38 && ![21, 22, 23, 24].includes(p.id)),
   ...maleExtraVariants,
   ...damaSportExtraVariants,
   ...displayDama,
@@ -2850,8 +2847,32 @@ const chelse084Colors = [
   { name: "Habano", hex: "#b7753c" },
   { name: "Marrón", hex: "#704e3d" },
 ];
+const intruder2026Colors = [
+  { name: "Blanco", hex: "#f3f3f1" },
+  { name: "Blanco, gris y naranja", hex: "#f2744d" },
+  { name: "Blanco y negro I", hex: "#e7e4df" },
+  { name: "Negro", hex: "#242424" },
+  { name: "Negro y blanco", hex: "#333333" },
+  { name: "Gris y olivo", hex: "#6d6b5c" },
+  { name: "Arena y amarillo", hex: "#d49b29" },
+  { name: "Blanco y negro II", hex: "#e7e4df" },
+  { name: "Negro y amarillo", hex: "#e5ae21" },
+  { name: "Amarillo multicolor", hex: "#e5ae21" },
+  { name: "Marrón y olivo", hex: "#665642" },
+  { name: "Negro y rojo", hex: "#d62828" },
+  { name: "Blanco y amarillo", hex: "#e5ae21" },
+  { name: "Habano", hex: "#9a6a45" },
+  { name: "Azul", hex: "#315b86" },
+  { name: "Amarillo", hex: "#e5ae21" },
+];
+const robotColors = [
+  ...gpColors.slice(0, 6),
+  { name: "Azul marino", hex: "#17243d" },
+];
 const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];
+  if (baseProductId(p.id) === 10) return robotColors[i % robotColors.length];
+  if (baseProductId(p.id) === 20) return intruder2026Colors[i % intruder2026Colors.length];
   const sportColors = sportPalette[p.n];
   if (sportColors) {
     const ownVariants = ps.filter((item) => item.g === p.g && item.c === p.c && item.n === p.n);
