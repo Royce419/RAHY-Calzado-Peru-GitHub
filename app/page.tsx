@@ -3488,47 +3488,15 @@ export default function Home() {
           </button>
         </div>
       </header>
-      <section className="hero">
-        <div>
-          <small>COLECCIÓN 2026</small>
-          <h1>
-            Pisa fuerte
-            <br />
-            Trabaja seguro
-          </h1>
-          <p>
-            Calzado industrial y sport seleccionado para acompañarte todos los
-            días.
-          </p>
-          <button
-            onClick={() =>
-              document.querySelector("#catalogo")?.scrollIntoView()
-            }
-          >
-            VER COLECCIÓN →
-          </button>
+      <section className="campaignCover" aria-label="Nueva colección RAHY Perú">
+        <div className="campaignCopy">
+          <small>CIUDAD · TRABAJO · AVENTURA</small>
+          <h1>Calzado<br/><span>sin límites.</span></h1>
+          <p>Para cada terreno, un mismo espíritu. Encuentra tu próximo par de calzado industrial, sport y trekking.</p>
+          <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER COLECCIÓN →</button>
+          <span className="campaignSignature">MÁS QUE CALZADO, ES ACTITUD</span>
         </div>
-        <div className="heroCampaign">
-          <picture>
-            <source media="(max-width: 700px)" srcSet="/hero-raip-cat-mobile.jpg" />
-            <img
-              src="/hero-raip-cat-desktop.jpg"
-              alt="Colección urbana de calzado industrial y sport"
-              fetchPriority="high"
-              decoding="async"
-            />
-          </picture>
-          <div className="heroBrand">
-            <strong>
-              RAHY <small>PERÚ</small>
-            </strong>
-            <span className="catMark">
-              CAT
-              <i />
-            </span>
-          </div>
-          <p>INDUSTRIAL · SPORT · ORIGINAL</p>
-        </div>
+        <img className="campaignPoster" src="/rahy-sin-limites.png" alt="RAHY Perú: Calzado sin límites. Zapatilla Intruder, botín CAT y calzado trekking para ciudad, trabajo y aventura." width={1122} height={1402} fetchPriority="high" decoding="async"/>
       </section>
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[

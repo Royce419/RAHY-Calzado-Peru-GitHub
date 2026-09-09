@@ -1,0 +1,31 @@
+/* Campaign palette is scoped to the public storefront. */
+#inicio{--campaign-yellow:#f4c400;--campaign-blue:#1485a7}
+#inicio .campaignCover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;background:#151513;color:#fff;overflow:hidden}
+#inicio .campaignCopy{padding:60px 5vw}
+#inicio .campaignCopy>small{font-size:11px;font-weight:800;letter-spacing:2px;color:#f4c400}
+#inicio .campaignCopy h1{font-size:clamp(44px,6vw,88px);line-height:.98;letter-spacing:-3px;margin:24px 0}
+#inicio .campaignCopy h1 span{color:#f4c400}
+#inicio .campaignCopy p{max-width:430px;font-size:17px;line-height:1.7;color:#d0cdc4}
+#inicio .campaignCopy button{margin-top:18px;padding:18px 26px;border:0;background:#f4c400;color:#171713;font-weight:900;cursor:pointer;min-height:48px}
+#inicio .campaignCopy button:hover{background:#ffdc3d}
+#inicio .campaignCopy button:focus-visible{outline:3px solid white;outline-offset:5px}
+#inicio .campaignSignature{display:block;margin-top:40px;font-size:10px;letter-spacing:2px;color:#aaa79d}
+#inicio .campaignPoster{display:block;width:100%;height:auto;object-fit:contain}
+#inicio>.promo{background:#141413;color:#f4c400}
+#inicio .logo:before{color:#1485a7}
+#inicio .tools b,#inicio .businessQuote{background:#f4c400;color:#171713}
+#inicio .workFinderIntro small,#inicio .workFinderGrid i{color:#f4c400}
+#inicio .trustStrip>div>span{color:#1485a7}
+#inicio .chips .on{background:#f4c400;color:#171713}
+#inicio .chips button:after{background:#d7ad00}
+#inicio .helpCenter{background:#f5f3ec}
+#inicio .maleProductCard>.productCode{background:#fff5cb;color:#584608}
+@media(max-width:700px){
+ #inicio .campaignCover{grid-template-columns:minmax(0,1fr)}
+ #inicio .campaignPoster{grid-row:1}
+ #inicio .campaignCopy{padding:28px 24px 32px}
+ #inicio .campaignCopy h1{font-size:42px;letter-spacing:-2px;margin:16px 0}
+ #inicio .campaignCopy p{font-size:15px}
+ #inicio .campaignCopy button{width:100%;margin-top:10px}
+ #inicio .campaignSignature{margin-top:24px}
+}
