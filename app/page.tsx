@@ -3491,13 +3491,13 @@ export default function Home() {
       <section className="campaignCover" aria-label="Nueva colección RAHY Perú">
         <div className="campaignHeading">
           <small>CIUDAD · TRABAJO · AVENTURA</small>
-          <h1>Calzado<br/><span>sin límites.</span></h1>
-          <p>Encuentra tu próximo par. Calzado industrial, sport y trekking para acompañarte en cada terreno.</p>
+          <h1>Calzado<span>sin límites.</span></h1>
+          <p>Del trabajo a la aventura. Encuentra el calzado que sigue tu ritmo.</p>
         </div>
         <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
         <div className="campaignAction">
           <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER COLECCIÓN <span aria-hidden="true">→</span></button>
-          <span>Industrial · Sport · Trekking</span>
+          <span>Envíos a todo el Perú · Cambios de talla</span>
         </div>
       </section>
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
