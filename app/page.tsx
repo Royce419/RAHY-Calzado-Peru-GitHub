@@ -3029,7 +3029,7 @@ function BestSellers({
           <small>
             {product.c} · {product.g}
           </small>
-          <h3>{modelName(product)}</h3>
+          <h3>{modelName(product).toLocaleUpperCase("es-PE")}</h3>
           <p>{product.d}</p>
           <div className="bestSellerTones">
             <span>{tones.length} colores</span>
@@ -3566,7 +3566,7 @@ export default function Home() {
             {isSearching && locatedProduct && (
               <div className="searchLocation" role="status">
                 <small>UBICACIÓN DEL MODELO</small>
-                <strong>{modelName(locatedProduct)}</strong>
+                <strong>{modelName(locatedProduct).toLocaleUpperCase("es-PE")}</strong>
                 <span>
                   {locatedProduct.c === "Originales CAT"
                     ? "CAT Original"
@@ -3686,7 +3686,7 @@ export default function Home() {
                   <span>COLOR: {productTone(p).name.toUpperCase()}</span>
                   <small>{p.c}</small>
                 </div>
-                <h3>{modelName(p)}</h3>
+                <h3>{modelName(p).toLocaleUpperCase("es-PE")}</h3>
                 {productCode(p) && <span className="productCode">CÓDIGO {productCode(p)}</span>}
                 <button
                   className="maleCardBody"
@@ -3748,7 +3748,7 @@ export default function Home() {
                   <small>
                     {p.b} · {p.g}
                   </small>
-                  <h3>{modelName(p)}</h3>
+                  <h3>{modelName(p).toLocaleUpperCase("es-PE")}</h3>
                   <p>
                     <span>NUEVO</span>
                     <b>{p.p > 0 ? "S/ " + p.p : "PRECIO A CONSULTAR"}</b>
@@ -3932,7 +3932,7 @@ export default function Home() {
                 <i>•</i>
                 <span>{sel.c}</span>
               </div>
-              <h2 id="product-title">{modelName(sel)}</h2>
+              <h2 id="product-title">{modelName(sel).toLocaleUpperCase("es-PE")}</h2>
               <p className="detailSubtitle">Colección oficial RAHY 2025</p>
               <div className="detailPrices">
                 {sel.p > 0 ? (
@@ -4185,7 +4185,7 @@ export default function Home() {
                 <small>
                   {customerGender(x)} · {x.c}
                 </small>
-                <b>{x.n}</b>
+                <b>{x.n.toLocaleUpperCase("es-PE")}</b>
                 <div className="cartSpecs">
                   <span>
                     <i style={{ background: x.co }} /> {x.cn}
@@ -4391,7 +4391,7 @@ export default function Home() {
                       <article key={`${x.id}-${x.s}-${i}`}>
                         <Image src={x.im} alt={x.n} width={160} height={160} sizes="72px" />
                         <div>
-                          <b>{x.n}</b>
+                          <b>{x.n.toLocaleUpperCase("es-PE")}</b>
                           <span>
                             {customerGender(x)} · {x.c}
                           </span>

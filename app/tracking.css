@@ -10,3 +10,34 @@
 @media(prefers-reduced-motion:reduce){.trackingCart{animation:none;transition:none}}
 .trackingProducts{padding:20px 30px;border-bottom:1px solid #eee;background:#fcfbfc}.trackingProducts>small{display:block;margin-bottom:11px;color:#792386;font-size:10px;font-weight:950;letter-spacing:1px}.trackingProducts>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.trackingProducts article{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;padding:9px;border:1px solid #e5dfe6;border-radius:12px;background:#fff}.trackingProducts img,.trackingNoPhoto{display:grid;place-items:center;width:90px;height:78px;object-fit:contain;border-radius:8px;background:#fff;color:#792386;font-weight:950}.trackingProducts article b,.trackingProducts article small{display:block}.trackingProducts article p{margin:5px 0;color:#5e2966;font-size:12px;font-weight:800}.trackingProducts article small{color:#777}
 @media(max-width:720px){.trackingProducts{padding:17px 18px}.trackingProducts>div{grid-template-columns:1fr}.trackingProducts article{grid-template-columns:78px 1fr}.trackingProducts img,.trackingNoPhoto{width:78px;height:70px}}
+
+/* Public tracking matches the charcoal and yellow storefront campaign. */
+.trackingPage{background:#f5f3ec;color:#171713}
+.trackingPage .trackingHeader{background:#111210;border-bottom:1px solid #f4c40040}
+.trackingPage .trackingHeader>a:last-child{color:#f4c400}
+.trackingPage .trackingHero{background:radial-gradient(ellipse at 80% 35%,#60431f44,transparent 65%),#111210}
+.trackingPage .trackingHero>div>small{color:#f4c400}
+.trackingPage .trackingHero p{color:#d3d0c7}
+.trackingPage .trackingHero form{background:#24231f;border-color:#655a3a}
+.trackingPage .trackingHero input{background:#fff;color:#171713}
+.trackingPage .trackingHero input::placeholder{color:#6a665d}
+.trackingPage .trackingHero button{background:#f4c400;color:#171713}
+.trackingPage .trackingHero button:hover:not(:disabled){background:#ffda32}
+.trackingPage .trackingHero form>small{color:#c7c2b8}
+.trackingPage :is(button,a,input):focus-visible{outline:3px solid #1485a7;outline-offset:3px}
+.trackingPage .trackingCard{border-color:#e1ded5;box-shadow:0 12px 35px #211c100c}
+.trackingPage :is(.trackingOrderHead small,.trackingProducts>small,.yapeQr small,.balanceUpload>small){color:#725a00}
+.trackingPage .trackingSteps .active{color:#584608}
+.trackingPage .trackingSteps .active i{background:#f4c400;color:#171713}
+.trackingPage .trackingSteps>div.active:not(:last-child):after{background:#f4c400}
+.trackingPage .trackingCart{color:#725a00;filter:drop-shadow(0 5px 5px #725a0030)}
+.trackingPage .trackingCart circle{fill:#f4c400}
+.trackingPage .trackingCart:after{background:#f4c400;box-shadow:-7px -6px 0 #f4c40055}
+.trackingPage .pickupCode{background:linear-gradient(135deg,#29271e,#111210);border:1px solid #f4c40066}
+.trackingPage .pickupCode small,.trackingPage .pickupCode strong{color:#f4c400}
+.trackingPage .pickupCode p{color:#d3d0c7}
+.trackingPage .yapeQr{background:#fff9e6}
+.trackingPage :is(.yapeQr,.balanceUpload,.trackingProducts article){border-color:#e1ded5}
+.trackingPage .balanceUpload label span{border-color:#b99a30;background:#fffaf0;color:#584608}
+.trackingPage .trackingProducts{background:#faf9f5}
+.trackingPage .trackingProducts article p,.trackingPage .trackingNoPhoto{color:#584608}
