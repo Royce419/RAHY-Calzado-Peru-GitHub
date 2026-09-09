@@ -41,6 +41,14 @@ const orderDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeSty
 const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" });
 const preparedProofs = new Set<string>();
 
+function orderProductLabel(product?: OrderProduct) {
+  if (!product) return "Calzado RAHY";
+  const catalogProduct = manualOrderCatalog.find((entry) => entry.id === product.productId)
+    || manualOrderCatalog.find((entry) => entry.model.toLowerCase() === product.model.toLowerCase());
+  const code = product.code || catalogProduct?.code;
+  return `${code ? `${code} · ` : ""}${product.model || catalogProduct?.model || "Calzado RAHY"}`;
+}
+
 async function responseData<T extends { error?: string }>(response: Response): Promise<T> {
   const text = await response.text();
   if (!text) return { error: `El servidor no respondió (${response.status}). Inténtalo nuevamente.` } as T;
@@ -554,7 +562,7 @@ export default function AdminOrders({ orders }: { orders: AdminOrder[] }) {
         </div>
         <div className="orderCardBody">
           <div className="orderCustomer"><h3>{order.fullName}</h3><p>DNI {order.dni} · {order.phone}</p><span>Shalom · {order.shalomAgency}</span></div>
-          <div className="orderProductPreview">{order.products[0]?.image ? <img src={order.products[0].image} alt="" width={52} height={52} loading="lazy" decoding="async"/> : <span className="orderProductPlaceholder" aria-hidden="true">R</span>}<div><b>{order.products[0]?.model || "Calzado RAHY"}</b><small>{order.products.reduce((sum, item) => sum + item.quantity, 0)} pares{order.products.length > 1 ? ` · ${order.products.length} productos` : ` · Talla ${order.products[0]?.size || "—"}`}</small></div></div>
+          <div className="orderProductPreview">{order.products[0]?.image ? <img src={order.products[0].image} alt="" width={52} height={52} loading="lazy" decoding="async"/> : <span className="orderProductPlaceholder" aria-hidden="true">R</span>}<div><b>{orderProductLabel(order.products[0])}</b><small>{order.products.reduce((sum, item) => sum + item.quantity, 0)} pares{order.products.length > 1 ? ` · ${order.products.length} productos` : ` · Talla ${order.products[0]?.size || "—"}`}</small></div></div>
           <div className="orderAmounts"><span>Total <b>S/ {order.total.toFixed(2)}</b></span><span className={order.balance > 0 ? "hasBalance" : "noBalance"}>Saldo <b>S/ {order.balance.toFixed(2)}</b></span></div>
         </div>
         <div className="orderCardActions"><button type="button" onClick={() => setDetailOrder(order)}>Ver detalle</button><button type="button" disabled={working.startsWith("pdf-")} onClick={() => sendDetailPdf(order)}>{working === `pdf-${order.id}` ? "Compartiendo…" : "Enviar PDF"}</button><button className="orderManageButton" type="button" aria-expanded={expandedOrder === order.id} aria-controls={`manage-${order.id}`} onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}>{expandedOrder === order.id ? "Cerrar gestión −" : "Gestionar pedido +"}</button></div>
