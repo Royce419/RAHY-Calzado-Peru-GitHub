@@ -32,7 +32,9 @@ export default function SeguimientoPedido() {
   }
 
   useEffect(() => {
-    const param = new URLSearchParams(window.location.search).get("dni")?.replace(/\D/g, "").slice(0, 8);
+    const queryDni = new URLSearchParams(window.location.search).get("dni");
+    const pathDni = window.location.pathname.match(/^\/seguimiento\/(\d{8})(?:\/|$)/)?.[1];
+    const param = (queryDni || pathDni)?.replace(/\D/g, "").slice(0, 8);
     if (!param) return;
     setDni(param);
     runSearch(param);
