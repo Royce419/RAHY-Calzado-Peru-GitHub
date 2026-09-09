@@ -229,3 +229,56 @@
 .ordersWorkspace .detailStatusStrip [data-payment="Debe"]{background:#dc2626;color:#fff}
 .ordersWorkspace .detailStatusStrip [data-shipping="Empacado"]{background:#facc15;color:#382d00}
 .ordersWorkspace .detailStatusStrip [data-shipping="Enviado"]{background:#007fff;color:#071d38}
+
+/* Guided new-order registration for quick onboarding and fewer entry errors. */
+.ordersWorkspace .manualOrderForm{padding:0;overflow:visible}
+.ordersWorkspace .manualOrderTitle{align-items:center;padding:26px 28px;background:linear-gradient(135deg,#f7fbff,#e6f2ff);border-radius:18px 18px 0 0}
+.ordersWorkspace .manualOrderTitle h2{margin:4px 0 6px;color:var(--panel-ink);font-size:30px}
+.ordersWorkspace .manualOrderTitle p{color:var(--panel-muted)}
+.manualProgress{display:flex;gap:8px;margin-top:18px}
+.manualProgress span{display:flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #bfdcff;border-radius:999px;background:#fff;color:#35536f;font-size:11px;font-weight:800}
+.manualProgress b,.manualStep>header>b{display:grid;place-items:center;border-radius:50%;background:#007fff;color:#fff}
+.manualProgress b{width:22px;height:22px;font-size:11px}
+.ordersWorkspace .manualBalance{background:#fff;box-shadow:0 8px 22px #0064cc12}
+.ordersWorkspace .manualOrderGrid{display:grid;grid-template-columns:1fr;gap:18px;margin:0;padding:24px 28px;background:#f4f8fc}
+.manualStep{min-width:0;padding:22px;border:1px solid #c8def5;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1c5d8c0a}
+.manualStep>header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #e2edf7}
+.manualStep>header>b{flex:0 0 36px;width:36px;height:36px;font-size:16px}
+.manualStep>header h3{margin:0;color:var(--panel-ink);font-size:18px}
+.manualStep>header p{margin:3px 0 0;color:var(--panel-muted);font-size:12px}
+.manualCustomerFields,.manualProductControls,.manualPaymentFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:start}
+.manualStep label,.manualStep .catalogPicker>label{display:flex;flex-direction:column;gap:7px;color:#38536b;font-size:10px;font-weight:900;letter-spacing:.25px}
+.manualStep label>small{color:#71869a;font-size:10px;font-weight:600;line-height:1.45;letter-spacing:0}
+.manualStep input,.manualStep select{width:100%;min-height:48px;padding:12px 13px;border:1px solid #c9d9e8;border-radius:9px;background:#fff;color:var(--panel-ink);font-size:13px}
+.manualStep input:focus,.manualStep select:focus{border-color:#007fff;outline:3px solid #007fff22}
+.knownCustomer{grid-column:span 2;padding:13px;border:1px solid #a9d1f7;border-radius:11px;background:#eef7ff}
+.manualProductsStep{border-top:4px solid #007fff}
+.manualProductControls .catalogPicker{grid-column:span 2}
+.manualProductControls .visualColorPicker{grid-column:1/-1}
+.manualProductControls .addManualItem{grid-column:span 2;align-self:end;min-height:48px}
+.ordersWorkspace .manualItems{margin-top:16px}
+.manualPaymentFields .adminDropPhoto{grid-column:span 2;grid-row:span 2;min-height:158px}
+.manualProofError{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:8px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700}
+.manualOrderFooter{position:sticky;bottom:12px;z-index:12;display:flex;align-items:center;gap:12px;margin:0 18px 18px;padding:13px 15px;border:1px solid #acd0f2;border-radius:13px;background:#fffffff5;box-shadow:0 12px 35px #173b5c24;backdrop-filter:blur(10px)}
+.manualOrderFooter>div{display:flex;align-items:center;gap:8px;margin-right:auto}
+.manualOrderFooter>div>small{margin-right:5px;color:#536d84;font-weight:900;letter-spacing:.8px}
+.manualOrderFooter>div>span{padding:7px 10px;border-radius:999px;background:#edf1f4;color:#8997a3;font-size:11px;font-weight:800}
+.manualOrderFooter>div>span.ready{background:#dcf3e7;color:#14613c}
+.ordersWorkspace .manualOrderFooter .saveManualOrder{margin:0;min-height:45px}
+.clearManualOrder{min-height:45px;padding:0 16px;border:1px solid #bed1e3;border-radius:9px;background:#fff;color:#526a80;font-weight:900;cursor:pointer}
+.clearManualOrder:hover{background:#f1f7fc}
+@media(max-width:1000px){
+  .manualCustomerFields,.manualProductControls,.manualPaymentFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .ordersWorkspace .manualOrderTitle{padding:21px 17px}
+  .ordersWorkspace .manualOrderGrid{padding:16px 12px}
+  .manualProgress{flex-wrap:wrap}
+  .manualStep{padding:16px 13px}
+  .manualCustomerFields,.manualProductControls,.manualPaymentFields{grid-template-columns:1fr}
+  .knownCustomer,.manualProductControls .catalogPicker,.manualProductControls .addManualItem,.manualPaymentFields .adminDropPhoto{grid-column:auto}
+  .manualOrderFooter{position:static;flex-wrap:wrap;margin:0 12px 14px}
+  .manualOrderFooter>div{width:100%;flex-wrap:wrap}
+  .manualOrderFooter .clearManualOrder{flex:1}
+  .ordersWorkspace .manualOrderFooter .saveManualOrder{flex:2;width:auto}
+}
