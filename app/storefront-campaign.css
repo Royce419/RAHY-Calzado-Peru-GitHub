@@ -1,16 +1,18 @@
-/* Campaign palette is scoped to the public storefront. */
+/* Public storefront only; administration retains its own palette. */
 #inicio{--campaign-yellow:#f4c400;--campaign-blue:#1485a7}
-#inicio .campaignCover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;background:#151513;color:#fff;overflow:hidden}
-#inicio .campaignCopy{padding:60px 5vw}
-#inicio .campaignCopy>small{font-size:11px;font-weight:800;letter-spacing:2px;color:#f4c400}
-#inicio .campaignCopy h1{font-size:clamp(44px,6vw,88px);line-height:.98;letter-spacing:-3px;margin:24px 0}
-#inicio .campaignCopy h1 span{color:#f4c400}
-#inicio .campaignCopy p{max-width:430px;font-size:17px;line-height:1.7;color:#d0cdc4}
-#inicio .campaignCopy button{margin-top:18px;padding:18px 26px;border:0;background:#f4c400;color:#171713;font-weight:900;cursor:pointer;min-height:48px}
-#inicio .campaignCopy button:hover{background:#ffdc3d}
-#inicio .campaignCopy button:focus-visible{outline:3px solid white;outline-offset:5px}
-#inicio .campaignSignature{display:block;margin-top:40px;font-size:10px;letter-spacing:2px;color:#aaa79d}
-#inicio .campaignPoster{display:block;width:100%;height:auto;object-fit:contain}
+#inicio .campaignCover{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);grid-template-rows:1fr auto 1fr;column-gap:0;align-items:center;padding:36px 4vw;min-height:460px;background:#151513;color:#fff;overflow:hidden}
+#inicio .campaignHeading{grid-column:1;grid-row:2;position:relative;z-index:1;padding-right:12px}
+#inicio .campaignHeading>small{font-size:11px;font-weight:800;letter-spacing:2px;color:#f4c400}
+#inicio .campaignHeading h1{font-size:clamp(44px,5.5vw,84px);line-height:.98;letter-spacing:-3px;font-weight:850;margin:22px 0}
+#inicio .campaignHeading h1 span{color:#f4c400}
+#inicio .campaignHeading p{max-width:390px;font-size:16px;line-height:1.65;color:#cfccc4;margin:0}
+#inicio .campaignPoster{grid-column:2;grid-row:1/4;display:block;width:100%;height:auto;max-height:560px;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 9%,#000 96%,transparent);align-self:center}
+#inicio .campaignAction{grid-column:1;grid-row:3;align-self:start;z-index:1;margin-top:26px}
+#inicio .campaignAction button{display:inline-flex;align-items:center;gap:32px;padding:17px 24px;min-height:52px;border:0;border-radius:3px;background:#f4c400;color:#151513;font-size:13px;font-weight:900;letter-spacing:.5px;cursor:pointer;transition:background .15s ease}
+#inicio .campaignAction button:hover{background:#ffda32}
+#inicio .campaignAction button:focus-visible{outline:3px solid white;outline-offset:5px}
+#inicio .campaignAction button>span{font-size:22px;line-height:1}
+#inicio .campaignAction>span{display:block;margin-top:18px;color:#aaa79d;font-size:11px;letter-spacing:1px}
 #inicio>.promo{background:#141413;color:#f4c400}
 #inicio .logo:before{color:#1485a7}
 #inicio .tools b,#inicio .businessQuote{background:#f4c400;color:#171713}
@@ -20,40 +22,18 @@
 #inicio .chips button:after{background:#d7ad00}
 #inicio .helpCenter{background:#f5f3ec}
 #inicio .maleProductCard>.productCode{background:#fff5cb;color:#584608}
-@media(max-width:700px){
- #inicio .campaignCover{grid-template-columns:minmax(0,1fr)}
- #inicio .campaignPoster{grid-row:1}
- #inicio .campaignCopy{padding:28px 24px 32px}
- #inicio .campaignCopy h1{font-size:42px;letter-spacing:-2px;margin:16px 0}
- #inicio .campaignCopy p{font-size:15px}
- #inicio .campaignCopy button{width:100%;margin-top:10px}
- #inicio .campaignSignature{margin-top:24px}
-}
 
-/* A single dark backdrop joins the copy and the complete campaign artwork. */
-#inicio .campaignCover{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:20px 4vw;gap:0;background:#151513}
-#inicio .campaignCopy{position:relative;z-index:1;padding:76px 2vw 24px}
-#inicio .campaignBrand{position:absolute;top:0;left:2vw;display:flex;align-items:center;gap:5px;color:#fff;text-decoration:none}
-#inicio .campaignBrand>span{font-size:60px;line-height:1;color:#1485a7;font-weight:900}
-#inicio .campaignBrand strong{font-size:33px;line-height:1;letter-spacing:-1px;font-weight:950}
-#inicio .campaignBrand small{display:block;margin-top:6px;text-align:center;font-size:9px;letter-spacing:5px}
-#inicio .campaignCopy h1{font-size:clamp(38px,4.7vw,72px);margin:18px 0}
-#inicio .campaignCopy p{font-size:clamp(14px,1.2vw,17px);line-height:1.55}
-#inicio .campaignSignature{margin-top:24px}
-#inicio .campaignPoster{width:100%;height:min(720px,calc(100svh - 210px));min-height:380px;object-fit:contain;object-position:center;mask-image:linear-gradient(to right,transparent 0%,#000 9%,#000 97%,transparent 100%)}
+@media(min-width:1000px){#inicio .campaignCover{min-height: min(590px,calc(100svh - 180px))}}
 @media(max-width:700px){
- #inicio .campaignCover{grid-template-columns:minmax(0,1fr);padding:20px 16px}
- #inicio .campaignCopy{grid-row:1;padding:64px 8px 24px}
- #inicio .campaignBrand{left:8px}
- #inicio .campaignCopy h1{font-size:40px}
- #inicio .campaignPoster{grid-row:2;min-height:0;height:auto;max-height:70svh;object-fit:contain;mask-image:none}
+ #inicio .campaignCover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;min-height:0;padding:28px 20px 30px}
+ #inicio .campaignHeading{grid-column:1;grid-row:1;padding:0}
+ #inicio .campaignHeading>small{font-size:9px;letter-spacing:1.6px}
+ #inicio .campaignHeading h1{font-size:clamp(40px,11vw,60px);letter-spacing:-2px;margin:16px 0}
+ #inicio .campaignHeading h1 br{display:none}
+ #inicio .campaignHeading h1 span:before{content:" "}
+ #inicio .campaignHeading p{font-size:14px;line-height:1.5;max-width:440px}
+ #inicio .campaignPoster{grid-column:1;grid-row:2;width:100%;height:auto;max-height:none;margin-top:12px;mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 94%,transparent)}
+ #inicio .campaignAction{grid-column:1;grid-row:3;margin-top:8px}
+ #inicio .campaignAction button{width:100%;justify-content:space-between}
+ #inicio .campaignAction>span{text-align:center;margin-top:14px}
 }
-@media(min-width:701px) and (max-height:700px){
- #inicio .campaignCover{padding-top:12px;padding-bottom:12px}
- #inicio .campaignCopy{padding-top:60px;padding-bottom:8px}
- #inicio .campaignCopy h1{font-size:42px;margin:12px 0}
- #inicio .campaignCopy button{margin-top:6px;padding:14px 22px}
- #inicio .campaignSignature{margin-top:16px}
- #inicio .campaignPoster{min-height:320px}
-}
-@media(min-width:701px){#inicio .campaignPoster{width:auto;max-width:100%;justify-self:center}}

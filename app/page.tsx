@@ -3489,15 +3489,16 @@ export default function Home() {
         </div>
       </header>
       <section className="campaignCover" aria-label="Nueva colección RAHY Perú">
-        <div className="campaignCopy">
-          <a className="campaignBrand" href="#inicio" aria-label="RAHY Perú, inicio"><span aria-hidden="true">⌃</span><strong>RAHY<small>PERÚ</small></strong></a>
+        <div className="campaignHeading">
           <small>CIUDAD · TRABAJO · AVENTURA</small>
           <h1>Calzado<br/><span>sin límites.</span></h1>
-          <p>Para cada terreno, un mismo espíritu. Encuentra tu próximo par de calzado industrial, sport y trekking.</p>
-          <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER COLECCIÓN →</button>
-          <span className="campaignSignature">MÁS QUE CALZADO, ES ACTITUD</span>
+          <p>Encuentra tu próximo par. Calzado industrial, sport y trekking para acompañarte en cada terreno.</p>
         </div>
-        <img className="campaignPoster" src="/rahy-sin-limites.png" alt="RAHY Perú: Calzado sin límites. Zapatilla Intruder, botín CAT y calzado trekking para ciudad, trabajo y aventura." width={1122} height={1402} fetchPriority="high" decoding="async"/>
+        <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
+        <div className="campaignAction">
+          <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER COLECCIÓN <span aria-hidden="true">→</span></button>
+          <span>Industrial · Sport · Trekking</span>
+        </div>
       </section>
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[
