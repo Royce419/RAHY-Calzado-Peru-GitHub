@@ -24,3 +24,8 @@ Lee `VERCEL_PASO_A_PASO.md`. La compilación de producción fue validada con `np
 - `DATABASE_URL`: conexión Postgres/Neon.
 - `BLOB_READ_WRITE_TOKEN`: almacenamiento Vercel Blob.
 - `ADMIN_PASSWORD`: contraseña privada del administrador.
+- `CUSTOMER_SESSION_SECRET`: secreto largo para las sesiones de clientes.
+- `RESEND_API_KEY`: clave de Resend para enviar códigos de recuperación.
+- `EMAIL_FROM`: remitente autorizado por Resend, por ejemplo `RAHY Perú <no-reply@tudominio.com>`.
+
+La recuperación de contraseña envía un código de 6 números al mismo correo que el cliente registró. Para que llegue a cualquier correo en producción, verifica tu dominio en Resend y configura `RESEND_API_KEY` y `EMAIL_FROM` en Vercel.
