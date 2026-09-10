@@ -3494,11 +3494,25 @@ export default function Home() {
       </header>
       <section className="campaignCover" aria-label="Nueva colección RAHY Perú">
         <div className="campaignHeading">
+          <div className="campaignBadges" aria-label="Indicadores de la colección">
+            <span className="campaignBadge">NUEVO</span>
+            <span className="campaignBadge muted">2026</span>
+          </div>
           <small>CIUDAD · TRABAJO · AVENTURA</small>
           <h1>Calzado<span>sin límites.</span></h1>
           <p>Del trabajo a la aventura. Encuentra el calzado que sigue tu ritmo.</p>
         </div>
-        <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
+        <div className="campaignVisual" aria-hidden="true">
+          <div className="campaignStat statTop">
+            <strong>+1200</strong>
+            <span>ventas</span>
+          </div>
+          <div className="campaignStat statBottom">
+            <strong>4.9/5</strong>
+            <span>clientes</span>
+          </div>
+          <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
+        </div>
         <div className="campaignAction">
           <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER COLECCIÓN <span aria-hidden="true">→</span></button>
           <span>Envíos a todo el Perú · Cambios de talla</span>
