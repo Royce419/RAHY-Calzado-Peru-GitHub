@@ -3389,19 +3389,30 @@ export default function Home() {
           </button>
         )}
       </label>
-      <section className="campaignCover" aria-label="Nueva colección RAHY Perú">
-        <div className="campaignHeading">
-          <small>CIUDAD · TRABAJO · AVENTURA</small>
-          <h1>Calzado<span>sin límites.</span></h1>
-          <p>Calzado industrial, sport y trekking. Envíos a todo el Perú.</p>
+      <section className="editorialCover" aria-labelledby="cover-title">
+        <div className="editorialCopy">
+          <span className="editorialEyebrow">RAHY PERÚ · CALZADO CON CARÁCTER</span>
+          <h1 id="cover-title">Tu camino.<br /><span>Tu estilo.</span></h1>
+          <p>Del trabajo a tus próximos planes. Encuentra tu par entre nuestra colección industrial, sport y trekking.</p>
+          <div className="editorialActions">
+            <a className="editorialPrimary" href="#catalogo">Explorar colección <span aria-hidden="true">↗</span></a>
+            <a className="editorialSecondary" href="https://wa.me/51912512980?text=Hola%20RAHY%2C%20necesito%20ayuda%20para%20elegir%20mi%20calzado." target="_blank" rel="noreferrer">Te ayudamos a elegir</a>
+          </div>
+          <div className="editorialDelivery"><span aria-hidden="true">↗</span> Desde Perú, para todo el Perú.</div>
         </div>
-        <div className="campaignAction">
-          <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER MODELOS <span aria-hidden="true">→</span></button>
+        <div className="editorialShowcase">
+          <span className="editorialCollection">SPORT / COLECCIÓN RAHY</span>
+          <div className="editorialDisc">
+            <Image src="/catalog/intruder-hombre-2026/blanco-amarillo.png" alt="Zapatilla Intruder blanca con detalles amarillos y suela negra" width={1200} height={1200} sizes="(max-width: 700px) 85vw, (max-width: 1100px) 48vw, 580px" priority className="editorialShoe" />
+          </div>
+          <div className="editorialProduct">
+            <div><span>DISEÑO QUE DESTACA</span><strong>Intruder</strong><small>Blanco y amarillo</small></div>
+            <button type="button" aria-label="Ver Intruder blanco y amarillo" onClick={() => {
+              const product = ps.find((item) => item.im.split("?")[0] === "/catalog/intruder-hombre-2026/blanco-amarillo.png");
+              if (product) showProduct(product);
+            }}>Ver modelo <span aria-hidden="true">↗</span></button>
+          </div>
         </div>
-        <div className="campaignVisual" aria-hidden="true">
-          <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
-        </div>
-
       </section>
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
         {[
