@@ -68,3 +68,81 @@
 #inicio .collectionShortcuts strong{font-size:10px;letter-spacing:.5px}
 @media(max-width:1000px){#inicio header .storefrontLogo img{width:135px;height:45px}#inicio .collectionShortcuts button{flex-direction:column;align-items:flex-start}#inicio .collectionShortcuts img{width:100%}}
 @media(max-width:600px){#inicio header .storefrontLogo img{width:120px;height:40px}#inicio .collectionShortcuts{grid-template-columns:1fr;gap:12px;padding:20px}#inicio .collectionShortcuts button{flex-direction:row;align-items:center}#inicio .collectionShortcuts img{width:40%;height:110px}}
+
+/* Storefront presentation refresh: clearer hierarchy and a compact mobile header. */
+#inicio .mobileCatalogSearch{display:none}
+#inicio .campaignStat span{max-width:122px;line-height:1.25}
+#inicio .bestSellers{border-top:1px solid rgba(255,255,255,.08)}
+#inicio .collectionShortcuts button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+#inicio .collectionShortcuts button:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(23,23,19,.08)}
+#inicio .workFinderIntro h2{font-size:clamp(36px,4.2vw,60px);line-height:.98;text-transform:none}
+#inicio .workFinderIntro p{font-size:15px}
+
+@media(max-width:700px){
+ #inicio{padding-top:0!important}
+ #inicio>.promo{height:32px!important;min-height:32px;padding-top:env(safe-area-inset-top);font-size:0}
+ #inicio>.promo:after{height:32px!important;font-size:8px!important;letter-spacing:1.1px!important}
+ #inicio>.promo+header{
+  top:calc(32px + env(safe-area-inset-top))!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:45px 39px!important;
+  min-height:0!important;
+  height:94px!important;
+  gap:4px 8px!important;
+  padding:5px 12px 6px!important;
+ }
+ #inicio header .storefrontLogo{grid-column:1!important;grid-row:1!important;justify-self:start}
+ #inicio header .storefrontLogo img{width:104px!important;height:36px!important}
+ #inicio header .tools{grid-column:2!important;grid-row:1!important;width:auto!important;gap:5px!important}
+ #inicio header .tools>input{display:none!important}
+ #inicio header .tools>button:last-child{min-width:58px!important;min-height:38px!important;padding:6px 8px!important;font-size:9px!important}
+ #inicio header .accountButton{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important}
+ #inicio header nav{
+  grid-column:1/-1!important;
+  grid-row:2!important;
+  display:grid!important;
+  grid-template-columns:.72fr .82fr 1.32fr 1.5fr!important;
+  gap:3px!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+ }
+ #inicio header nav .homeNav{display:none!important}
+ #inicio header nav>button,#inicio header nav>.trackingNav{
+  width:100%!important;
+  min-width:0!important;
+  min-height:38px!important;
+  padding:7px 2px!important;
+  border-radius:7px!important;
+  font-size:clamp(7.5px,2.35vw,9.5px)!important;
+  letter-spacing:0!important;
+ }
+ #inicio header nav>.trackingNav{margin:0!important;gap:3px!important}
+ #inicio header nav>.trackingNav span,#inicio header nav>.trackingNav i{display:none!important}
+ #inicio .mobileCatalogSearch{
+  display:grid;
+  grid-template-columns:24px minmax(0,1fr) 34px;
+  align-items:center;
+  gap:6px;
+  min-height:52px;
+  margin:12px 14px;
+  padding:0 8px 0 13px;
+  border:1px solid #dddcd6;
+  border-radius:12px;
+  background:#f5f4ef;
+  color:#596064;
+ }
+ #inicio .mobileCatalogSearch>span{font-size:22px;line-height:1}
+ #inicio .mobileCatalogSearch input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#171713;font-size:16px!important}
+ #inicio .mobileCatalogSearch button{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:#deddd7;color:#171713;font-size:23px;cursor:pointer}
+ #inicio .mobileCatalogSearch:not(:has(button)){grid-template-columns:24px minmax(0,1fr)}
+ #inicio .campaignCover{padding-top:26px}
+ #inicio .campaignHeading h1{font-size:clamp(42px,12vw,62px)}
+ #inicio .bestSellers{padding-top:38px}
+ #inicio .workFinderIntro h2{font-size:clamp(34px,10vw,46px);letter-spacing:-1.8px;line-height:1}
+ #inicio .workFinderIntro p{font-size:14px;line-height:1.6}
+}
+
+@media(prefers-reduced-motion:reduce){#inicio .collectionShortcuts button{transition:none}}

@@ -3480,7 +3480,7 @@ export default function Home() {
           <CustomerAccount />
           <input
             aria-label="Buscar en todo el catálogo"
-            placeholder="Buscar en todo RAHY"
+            placeholder="Buscar modelo, código o color"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -3492,6 +3492,23 @@ export default function Home() {
           </button>
         </div>
       </header>
+      <label className="mobileCatalogSearch">
+        <span aria-hidden="true">⌕</span>
+        <input
+          aria-label="Buscar modelo, código o color"
+          placeholder="Buscar modelo, código o color"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setVisibleCount(24);
+          }}
+        />
+        {search && (
+          <button type="button" aria-label="Limpiar búsqueda" onClick={() => setSearch("")}>
+            ×
+          </button>
+        )}
+      </label>
       <section className="campaignCover" aria-label="Nueva colección RAHY Perú">
         <div className="campaignHeading">
           <div className="campaignBadges" aria-label="Indicadores de la colección">
@@ -3504,12 +3521,12 @@ export default function Home() {
         </div>
         <div className="campaignVisual" aria-hidden="true">
           <div className="campaignStat statTop">
-            <strong>+1200</strong>
-            <span>ventas</span>
+            <strong>PERÚ</strong>
+            <span>envíos nacionales</span>
           </div>
           <div className="campaignStat statBottom">
-            <strong>4.9/5</strong>
-            <span>clientes</span>
+            <strong>TALLAS</strong>
+            <span>cambios coordinados</span>
           </div>
           <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
         </div>
@@ -3518,6 +3535,7 @@ export default function Home() {
           <span>Envíos a todo el Perú · Cambios de talla</span>
         </div>
       </section>
+      <BestSellers products={bestSellers} onOpen={showProduct} />
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
         {[
           {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/hombre-white/gp-white.png"},
@@ -3537,28 +3555,6 @@ export default function Home() {
             <p><b>{title}</b><small>{description}</small></p>
           </div>
         ))}
-      </section>
-      <BestSellers products={bestSellers} onOpen={showProduct} />
-      <section className="workFinder revealOnScroll" id="elige-tu-calzado">
-        <div className="workFinderIntro">
-          <small>TE AYUDAMOS A ELEGIR</small>
-          <h2>¿PARA QUÉ TRABAJO NECESITAS TU CALZADO?</h2>
-          <p>Encuentra una colección según el uso. Antes de comprar, revisa la ficha del modelo y confirma cualquier requisito técnico específico con nuestro equipo.</p>
-        </div>
-        <div className="workFinderGrid">
-          {[
-            ["⚡", "Electricidad", "Protección para labores eléctricas", "Dieléctricos"],
-            ["◆", "Construcción", "Resistencia para jornadas de obra", "Construcción"],
-            ["✦", "Soldadura", "Cobertura para trabajos de soldadura", "Soldadores"],
-            ["▲", "Uso industrial", "Modelos versátiles para trabajo exigente", "Industriales"],
-          ].map(([icon, title, description, category]) => (
-            <button key={title} type="button" onClick={() => chooseCollection("Hombre", category)}>
-              <i>{icon}</i>
-              <span><b>{title}</b><small>{description}</small></span>
-              <strong>VER MODELOS →</strong>
-            </button>
-          ))}
-        </div>
       </section>
       <section className="catalog" id="catalogo">
         <div className="catalogIntro revealOnScroll">
@@ -3792,6 +3788,27 @@ export default function Home() {
             )}
           </section>
         )}
+      </section>
+      <section className="workFinder revealOnScroll" id="elige-tu-calzado">
+        <div className="workFinderIntro">
+          <small>TE AYUDAMOS A ELEGIR</small>
+          <h2>Encuentra el calzado para tu trabajo</h2>
+          <p>Elige una colección según el uso. Revisa la ficha del modelo y confirma con nuestro equipo cualquier requisito técnico específico antes de comprar.</p>
+        </div>
+        <div className="workFinderGrid">
+          {[
+            ["⚡", "Electricidad", "Protección para labores eléctricas", "Dieléctricos"],
+            ["◆", "Construcción", "Resistencia para jornadas de obra", "Construcción"],
+            ["✦", "Soldadura", "Cobertura para trabajos de soldadura", "Soldadores"],
+            ["▲", "Uso industrial", "Modelos versátiles para trabajo exigente", "Industriales"],
+          ].map(([icon, title, description, category]) => (
+            <button key={title} type="button" onClick={() => chooseCollection("Hombre", category)}>
+              <i>{icon}</i>
+              <span><b>{title}</b><small>{description}</small></span>
+              <strong>VER MODELOS →</strong>
+            </button>
+          ))}
+        </div>
       </section>
       <section className="promise revealOnScroll">
         {[
