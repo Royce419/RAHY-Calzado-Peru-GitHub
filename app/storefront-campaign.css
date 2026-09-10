@@ -263,34 +263,37 @@
 @media(prefers-reduced-motion:reduce){#inicio .featuredCard{transition:none}}
 
 
-/* Campaign photograph with balanced copy and a contained silhouette. */
-#inicio .campaignCover{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:1fr 1fr;column-gap:40px;min-height:0;max-width:1360px;margin:24px auto 0;padding:40px;border:1px solid #29434a;border-radius:24px 24px 40px 24px;background:linear-gradient(120deg,#183c46,#14272d 75%);box-shadow:0 14px 35px #173e4910}
+/* A continuous campaign scene: the photograph blends into the cover. */
+#inicio .campaignCover{position:relative;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:1fr 1fr;column-gap:0;min-height:560px;max-width:1440px;margin:0 auto;padding:64px 5%;border:0;border-radius:0 0 36px 36px;background:#12282f;box-shadow:none;overflow:hidden}
 #inicio .campaignCover:before,#inicio .campaignCover:after{display:none}
-#inicio .campaignHeading{padding:0;align-self:end}
-#inicio .campaignHeading>small{font-size:9px;letter-spacing:1.8px;line-height:1.6}
-#inicio .campaignHeading h1{font-size:clamp(46px,5.2vw,72px);line-height:1.02;letter-spacing:-.055em;margin:22px 0}
-#inicio .campaignHeading p{font-size:15px;max-width:345px;line-height:1.75;color:#d0dfe2}
-#inicio .campaignAction{align-self:start;margin-top:26px}
-#inicio .campaignAction button{min-width:210px;border-radius:8px;padding:16px 22px;min-height:54px}
-#inicio .campaignVisual{padding:0;grid-column:2;grid-row:1/3;align-self:center;min-width:0}
-#inicio .campaignPoster{display:block;width:100%;margin:0;height:auto;max-height:none;object-fit:contain;mask-image:none;filter:none;border-radius:14px;box-shadow:0 14px 30px #0003}
+#inicio .campaignHeading{position:relative;grid-column:1;grid-row:1;z-index:2;padding:0;align-self:end}
+#inicio .campaignHeading>small{font-size:9px;letter-spacing:1.8px;line-height:1.6;color:#e6cf88}
+#inicio .campaignHeading h1{font-size:clamp(46px,5.1vw,74px);line-height:1.02;letter-spacing:-.055em;margin:24px 0;color:#fff}
+#inicio .campaignHeading h1 span{color:#f3cc53}
+#inicio .campaignHeading p{font-size:15px;max-width:330px;line-height:1.75;color:#d0dfe2}
+#inicio .campaignAction{position:relative;grid-column:1;grid-row:2;z-index:2;align-self:start;margin-top:28px}
+#inicio .campaignAction button{min-width:210px;border-radius:8px;padding:16px 22px;min-height:54px;box-shadow:0 8px 24px #0002}
+#inicio .campaignVisual{position:absolute;grid-column:auto;grid-row:auto;inset:0 0 0 auto;width:63%;height:100%;display:flex;align-items:center;justify-content:flex-end;padding:0;margin:0;z-index:1;pointer-events:none;mask-image:linear-gradient(90deg,transparent 0%,#000 17%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 17%)}
+#inicio .campaignPoster{display:block;width:100%;height:100%;max-height:none;margin:0;object-fit:cover;object-position:center;mask-image:none;filter:none;border-radius:0;box-shadow:none}
 #inicio .campaignCover+.collectionShortcuts{background:#fff;padding-top:32px}
-@media(min-width:701px) and (max-width:1408px){#inicio .campaignCover{margin-inline:24px}}
-@media(min-width:701px) and (max-width:1000px){
- #inicio .campaignCover{padding:28px;column-gap:26px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
- #inicio .campaignHeading h1{font-size:clamp(38px,5.1vw,52px);margin:18px 0}
- #inicio .campaignHeading p{font-size:13px}
+@media(min-width:1101px){#inicio .campaignCover{min-height:0;height:min(47.25vw,680px)}}
+@media(min-width:701px) and (max-width:1100px){
+ #inicio .campaignCover{padding:48px 4%;min-height:480px;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+ #inicio .campaignHeading h1{font-size:clamp(38px,5.1vw,56px);margin:20px 0}
+ #inicio .campaignHeading p{font-size:13px;max-width:260px}
  #inicio .campaignHeading>small{font-size:8px;letter-spacing:1px}
+ #inicio .campaignVisual{width:60%}
+ #inicio .campaignPoster{object-fit:contain}
 }
 @media(max-width:700px){
- #inicio .campaignCover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;margin:12px 14px 0;padding:28px 22px 22px;border-radius:18px 18px 30px 18px;gap:0}
+ #inicio .campaignCover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;margin:0;padding:30px 24px 0;min-height:0;height:auto;border-radius:0 0 24px 24px;gap:0}
  #inicio .campaignHeading{grid-column:1;grid-row:1}
  #inicio .campaignHeading>small{font-size:8px;letter-spacing:1.5px}
- #inicio .campaignHeading h1{font-size:clamp(38px,10.8vw,62px);margin:18px 0;line-height:1;letter-spacing:-.045em}
+ #inicio .campaignHeading h1{font-size:clamp(40px,11vw,64px);margin:20px 0;line-height:1;letter-spacing:-.045em}
  #inicio .campaignHeading p{font-size:14px;max-width:390px;line-height:1.65}
  #inicio .campaignAction{grid-column:1;grid-row:2;margin-top:22px}
  #inicio .campaignAction button{width:100%;min-width:0;min-height:50px}
- #inicio .campaignVisual{grid-column:1;grid-row:3;padding:0;margin-top:26px;overflow:visible}
- #inicio .campaignPoster{width:100%;margin:0;max-height:none;border-radius:10px;mask-image:none}
+ #inicio .campaignVisual{position:relative;inset:auto;grid-column:1;grid-row:3;width:calc(100% + 48px);height:auto;padding:0;margin:12px -24px 0;overflow:visible;mask-image:linear-gradient(180deg,transparent,#000 16%);-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%)}
+ #inicio .campaignPoster{width:100%;height:auto;margin:0;max-height:none;border-radius:0;mask-image:none;object-fit:contain}
  #inicio .campaignCover+.collectionShortcuts{padding-top:24px}
 }
