@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   images: {
     localPatterns: [
       {
+        pathname: "/portada-seguridad.png",
+        search: "",
+      },
+      {
         pathname: "/catalog/**",
       },
     ],
