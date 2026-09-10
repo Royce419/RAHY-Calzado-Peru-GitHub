@@ -35,7 +35,23 @@ La opción **¿OLVIDASTE TU CONTRASEÑA?** envía un código de 6 números al co
 	- `RESEND_API_KEY`: tu clave privada de Resend.
 	- `EMAIL_FROM`: por ejemplo `RAHY Perú <no-reply@tudominio.com>`.
 	- `CUSTOMER_SESSION_SECRET`: una cadena larga y aleatoria para proteger las sesiones.
-3. No uses `onboarding@resend.dev` para clientes reales: ese remitente es solo para pruebas.
+3. No uses `onboarding@resend.dev` para clientes reales: ese remitente solo permite enviar al correo de tu propia cuenta de Resend.
+4. En [Domains de Resend](https://resend.com/domains), agrega un dominio que controles y copia los registros DNS que te indique Resend al proveedor de tu dominio. Espera a que el envío figure como verificado. No puedes verificar un correo de Gmail ni el dominio compartido `vercel.app`.
+5. `EMAIL_FROM` debe usar ese dominio verificado; el cliente puede recibir el código en Gmail, Outlook u otro proveedor. Guarda la clave directamente en Vercel, nunca en el código ni en el chat.
+6. Haz un nuevo despliegue después de guardar las variables.
+
+### Comprobar la recuperación
+
+1. Registra una cuenta de prueba con un correo al que tengas acceso y cierra sesión.
+2. En **¿OLVIDASTE TU CONTRASEÑA?**, introduce ese correo y solicita el código.
+3. Revisa la bandeja de entrada y spam. El código dura 10 minutos y admite hasta 5 intentos.
+4. Introduce el código y una contraseña nueva de al menos 8 caracteres.
+5. Comprueba que puedes iniciar sesión con la nueva contraseña y que la anterior ya no funciona.
+6. Comprueba que el código utilizado no permite otro cambio. Si vence, usa **SOLICITAR OTRO CÓDIGO O CAMBIAR CORREO**.
+
+Si no llega el correo, revisa el estado del envío en Resend y los registros de Vercel. Un mensaje de éxito para un correo no registrado es intencional: evita revelar qué personas tienen cuenta.
+
+Referencia: [verificación de dominios en Resend](https://resend.com/docs/dashboard/domains/introduction).
 
 ## 6. Desplegar
 
