@@ -2933,9 +2933,9 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
         {products.map((product) => (
           <article className="featuredCard" key={product.id}>
             <button type="button" onClick={() => onOpen(product)} aria-label={`Ver ${modelName(product)}`}>
-              <Image src={product.im} alt={modelName(product)} width={500} height={500} sizes="(max-width: 700px) 78vw, 23vw" />
+              <Image src={product.im} alt={modelName(product)} width={500} height={500} sizes="(max-width: 700px) 78vw, (max-width: 1000px) 44vw, 310px" />
               <span className="featuredCategory">{customerGender(product)} · {product.c}</span>
-              <h3>{modelName(product)}</h3>
+              <h3>{modelName(product).toLocaleLowerCase("es-PE").replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase("es-PE"))}</h3>
               <span className="featuredPrice">{product.p > 0 ? `S/ ${product.p.toFixed(2)}` : "Consultar"}</span>
               <span className="featuredLink">Ver modelo <span aria-hidden="true">→</span></span>
             </button>
