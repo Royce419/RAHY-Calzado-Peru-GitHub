@@ -1,21 +1,12 @@
-import QRCode from "qrcode";
-import { randomBytes } from "node:crypto";
-import { ensureCustomersTable,getDb } from "../../../../db";
-import { customerIdFromRequest,validCustomerPassword } from "../../../../lib/customer-auth";
-import { decryptTotp,encryptTotp,recoveryHash,totpSecret,verifyTotp } from "../../../../lib/customer-totp";
+// Retired endpoint: older clients cannot enable the removed second factor.
+function retired() {
+  return Response.json(
+    { error: "Esta función ya no está disponible. Ingresa con tu correo y contraseña." },
+    { status: 410, headers: { "Cache-Control": "no-store" } },
+  );
+}
 
-type SecurityCustomer={email:string;password_hash:string;password_salt:string;totp_enabled:boolean;totp_secret:string|null;recovery_codes:unknown};
-const customerId=(request:Request)=>customerIdFromRequest(request)||null;
-const clean=(value:unknown,max=100)=>typeof value==="string"?value.trim().slice(0,max):"";
-const newRecoveryCodes=()=>Array.from({length:8},()=>randomBytes(4).toString("hex").toUpperCase());
-
-async function securityCustomer(id:string){await ensureCustomersTable();const rows=await getDb()`SELECT email,password_hash,password_salt,totp_enabled,totp_secret,recovery_codes FROM rahy_customers WHERE id=${id} LIMIT 1` as SecurityCustomer[];return rows[0];}
-async function verifyOwner(id:string,password:string,code:string){const record=await securityCustomer(id);if(!record||!validCustomerPassword(password,record.password_salt,record.password_hash))return {error:"La contraseña de tu cuenta es incorrecta."};let valid=false;try{valid=Boolean(record.totp_secret&&verifyTotp(decryptTotp(record.totp_secret),code))}catch{}const codes=Array.isArray(record.recovery_codes)?record.recovery_codes.filter((item):item is string=>typeof item==="string"):[];const recovery=recoveryHash(code.replace(/\s|-/g,""));if(!valid&&codes.includes(recovery)){valid=true;await getDb()`UPDATE rahy_customers SET recovery_codes=${JSON.stringify(codes.filter(item=>item!==recovery))}::jsonb WHERE id=${id}`;}return valid?{record}:{error:"El código de Authenticator o recuperación no es válido."};}
-
-export async function GET(request:Request){const id=customerId(request);if(!id)return Response.json({error:"No autorizado"},{status:401});const record=await securityCustomer(id);if(!record)return Response.json({error:"Cuenta no encontrada"},{status:404});if(record.totp_enabled)return Response.json({enabled:true,recoveryCodesRemaining:Array.isArray(record.recovery_codes)?record.recovery_codes.length:0},{headers:{"Cache-Control":"no-store"}});const secret=totpSecret(),encrypted=encryptTotp(secret);await getDb()`UPDATE rahy_customers SET totp_pending_secret=${encrypted} WHERE id=${id}`;const uri=`otpauth://totp/${encodeURIComponent(`RAHY Perú:${record.email}`)}?secret=${secret}&issuer=${encodeURIComponent("RAHY Perú")}&algorithm=SHA1&digits=6&period=30`;return Response.json({enabled:false,secret,qr:await QRCode.toDataURL(uri,{width:260,margin:1,errorCorrectionLevel:"M"})},{headers:{"Cache-Control":"no-store"}});}
-
-export async function POST(request:Request){const id=customerId(request);if(!id)return Response.json({error:"No autorizado"},{status:401});const body=await request.json().catch(()=>null) as {code?:unknown}|null,code=clean(body?.code,20);await ensureCustomersTable();const sql=getDb();const rows=await sql`SELECT totp_pending_secret FROM rahy_customers WHERE id=${id} LIMIT 1` as Array<{totp_pending_secret:string|null}>;if(!rows[0]?.totp_pending_secret)return Response.json({error:"Vuelve a generar el código QR."},{status:400});let secret="";try{secret=decryptTotp(rows[0].totp_pending_secret)}catch{return Response.json({error:"Vuelve a generar el código QR."},{status:400})}if(!verifyTotp(secret,code))return Response.json({error:"El código de Authenticator no es válido."},{status:400});const recovery=newRecoveryCodes();await sql`UPDATE rahy_customers SET totp_secret=${encryptTotp(secret)},totp_pending_secret=NULL,totp_enabled=TRUE,recovery_codes=${JSON.stringify(recovery.map(recoveryHash))}::jsonb WHERE id=${id}`;return Response.json({enabled:true,recoveryCodes:recovery});}
-
-export async function PATCH(request:Request){const id=customerId(request);if(!id)return Response.json({error:"No autorizado"},{status:401});const body=await request.json().catch(()=>null) as Record<string,unknown>|null;const verified=await verifyOwner(id,clean(body?.password),clean(body?.code,20));if("error" in verified)return Response.json({error:verified.error},{status:401});const recovery=newRecoveryCodes();await getDb()`UPDATE rahy_customers SET recovery_codes=${JSON.stringify(recovery.map(recoveryHash))}::jsonb WHERE id=${id}`;return Response.json({recoveryCodes:recovery});}
-
-export async function DELETE(request:Request){const id=customerId(request);if(!id)return Response.json({error:"No autorizado"},{status:401});const body=await request.json().catch(()=>null) as Record<string,unknown>|null;const verified=await verifyOwner(id,clean(body?.password),clean(body?.code,20));if("error" in verified)return Response.json({error:verified.error},{status:401});await getDb()`UPDATE rahy_customers SET totp_enabled=FALSE,totp_secret=NULL,totp_pending_secret=NULL,recovery_codes='[]'::jsonb WHERE id=${id}`;return Response.json({ok:true,action:clean(body?.action,20)});}
+export const GET = retired;
+export const POST = retired;
+export const PATCH = retired;
+export const DELETE = retired;
