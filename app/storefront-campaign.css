@@ -70,7 +70,7 @@
 @media(max-width:600px){#inicio header .storefrontLogo img{width:120px;height:40px}#inicio .collectionShortcuts{grid-template-columns:1fr;gap:12px;padding:20px}#inicio .collectionShortcuts button{flex-direction:row;align-items:center}#inicio .collectionShortcuts img{width:40%;height:110px}}
 
 /* Storefront presentation refresh: clearer hierarchy and a compact mobile header. */
-#inicio .mobileCatalogSearch{display:none}
+#inicio .mobileCatalogSearch{display:grid}
 #inicio .campaignStat span{max-width:122px;line-height:1.25}
 #inicio .bestSellers{border-top:1px solid rgba(255,255,255,.08)}
 #inicio .collectionShortcuts button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
@@ -141,8 +141,11 @@
  #inicio .campaignCover{padding-top:26px}
  #inicio .campaignHeading h1{font-size:clamp(42px,12vw,62px)}
  #inicio .bestSellers{padding-top:38px}
+ #inicio .bestSellerIntro h2 br{display:block!important}
  #inicio .workFinderIntro h2{font-size:clamp(34px,10vw,46px);letter-spacing:-1.8px;line-height:1}
  #inicio .workFinderIntro p{font-size:14px;line-height:1.6}
 }
+
+@media(min-width:701px){#inicio .mobileCatalogSearch{display:none!important}}
 
 @media(prefers-reduced-motion:reduce){#inicio .collectionShortcuts button{transition:none}}
