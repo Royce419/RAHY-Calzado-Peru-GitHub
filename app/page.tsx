@@ -3230,10 +3230,14 @@ export default function Home() {
   const variants = sel ? variantsFor(sel) : [];
   const featuredProducts = useMemo(
     () =>
-      [2, 1, 46, 176]
-        .map((id) => ps.find((product) => product.id === id))
-        .filter((product): product is P => Boolean(product))
-        .map(cardProduct),
+      [
+        "/catalog/hombre-variants/rayker/amarillo.webp",
+        "/catalog/intruder-hombre-2026/blanco-amarillo.png",
+        "/catalog/dama-intruder-botin/pink.png",
+        "/catalog/invader-v/beige.png",
+      ]
+        .map((image) => ps.find((product) => product.im.split("?")[0] === image))
+        .filter((product): product is P => Boolean(product)),
     [],
   );
   const total = cart.reduce((a, x) => a + x.p * x.q, 0),

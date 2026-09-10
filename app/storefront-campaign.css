@@ -184,3 +184,40 @@
  #inicio .trustStrip small{font-size:11px}
  #inicio .trustStrip>div:nth-child(odd){border-right:1px solid #ddd}
 }
+
+/* Shared RAHY palette from the cover through product discovery. */
+#inicio{--store-ink:#123d4c;--store-teal:#087e98;--store-sky:#eaf6f8;--store-sand:#fff6dc}
+#inicio>.promo{background:var(--store-ink);color:#ffe075}
+#inicio>header{border-bottom-color:#c8e4e9}
+#inicio .campaignCover{background:radial-gradient(ellipse at 8% 15%,rgba(26,169,193,.45),transparent 55%),radial-gradient(ellipse at 90% 85%,rgba(244,196,0,.22),transparent 50%),linear-gradient(115deg,#104c62,#123d4c 55%,#172e35)}
+#inicio .campaignHeading p{color:#e0f0f3}
+#inicio .collectionShortcuts{background:linear-gradient(105deg,var(--store-sand),#f3f9f6 50%,var(--store-sky))}
+#inicio .collectionShortcuts button{border-color:#c8dfe0;border-top:4px solid var(--store-teal);box-shadow:0 8px 24px #123d4c08}
+#inicio .collectionShortcuts button:first-child{border-top-color:#e0ad16}
+#inicio .collectionShortcuts button:last-child{border-top-color:#d98573}
+#inicio .collectionShortcuts b,#inicio .collectionShortcuts strong{color:var(--store-ink)}
+#inicio .trustStrip{background:var(--store-sky);border-color:#c8e4e9}
+#inicio .trustStrip>div{border-color:#c8e4e9}
+#inicio .trustStrip b{color:var(--store-ink)}
+#inicio .trustStrip>div>span{color:#07667c}
+#inicio .featuredProducts{background:linear-gradient(145deg,#fffaf0 0%,#f6fbfc 65%,#eaf6f8 100%)}
+#inicio .featuredHeading h2{color:var(--store-ink)}
+#inicio .featuredHeading small{color:#07667c}
+#inicio .featuredCard{--card-accent:#bb8a09;border-color:#ded9c9;border-top:4px solid var(--card-accent);box-shadow:0 8px 22px #123d4c08}
+#inicio .featuredCard:nth-child(2){--card-accent:#087e98}
+#inicio .featuredCard:nth-child(3){--card-accent:#cb6a83}
+#inicio .featuredCard:nth-child(4){--card-accent:#b58b62}
+#inicio .featuredCard:hover{border-color:var(--card-accent)}
+#inicio .featuredPrice,#inicio .featuredCard h3{color:var(--store-ink)}
+#inicio .featuredLink{border:0;border-radius:8px;background:var(--store-sky);color:var(--store-ink);padding:12px}
+#inicio .featuredCard:nth-child(1) .featuredLink{background:var(--store-sand)}
+#inicio .featuredCard:nth-child(3) .featuredLink{background:#fff0f3}
+#inicio .featuredCard:nth-child(4) .featuredLink{background:#f5eee6}
+#inicio .catalog{background:#fff}
+#inicio .workFinder{background:linear-gradient(120deg,#123d4c,#0d5363)}
+#inicio .workFinderGrid{border-color:#43818e}
+#inicio .workFinderGrid button{background:#123d4c;border-color:#43818e}
+#inicio .workFinderGrid button:hover,#inicio .workFinderGrid button:focus-visible{background:#1c5969}
+#inicio .workFinderIntro p,#inicio .workFinderGrid span small{color:#d2e9ed}
+#inicio .helpCenter{background:linear-gradient(120deg,#fff9e9,#edf7f8)}
+#inicio footer{background:var(--store-ink)}
