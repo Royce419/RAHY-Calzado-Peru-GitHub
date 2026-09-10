@@ -2922,150 +2922,26 @@ const customerColor = (p: P) => {
     ? `Tono ${tone.hex.toUpperCase()}`
     : tone.name;
 };
-function BestSellers({
-  products,
-  onOpen,
-}: {
-  products: P[];
-  onOpen: (product: P) => void;
-}) {
-  const [index, setIndex] = useState(0),
-    [paused, setPaused] = useState(false),
-    [visible, setVisible] = useState(false);
-  const touchStart = useRef(0);
-  const sellerRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const section = sellerRef.current;
-    if (!section) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { rootMargin: "160px 0px" },
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    if (paused || !visible || products.length < 2) return;
-    const timer = window.setInterval(
-      () => setIndex((current) => (current + 1) % products.length),
-      7000,
-    );
-    return () => window.clearInterval(timer);
-  }, [paused, visible, products.length]);
-  const product = products[index];
-  if (!product) return null;
-  const tones = variantsFor(product).slice(0, 6);
+function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (product: P) => void }) {
   return (
-    <section
-      className="bestSellers"
-      ref={sellerRef}
-      aria-label="Calzados más vendidos"
-      onTouchStart={(event) => {
-        touchStart.current = event.touches[0]?.clientX || 0;
-      }}
-      onTouchEnd={(event) => {
-        const distance =
-          (event.changedTouches[0]?.clientX || 0) - touchStart.current;
-        if (Math.abs(distance) < 45) return;
-        setIndex((current) =>
-          distance < 0
-            ? (current + 1) % products.length
-            : (current - 1 + products.length) % products.length,
-        );
-      }}
-    >
-      <div className="bestSellerIntro">
-        <small>SELECCIÓN RAHY · 2026</small>
-        <h2>
-          LOS MÁS
-          <br />
-          VENDIDOS
-        </h2>
-        <p>
-          Los modelos favoritos de nuestros clientes, elegidos por comodidad,
-          resistencia y estilo.
-        </p>
-        <div className="bestSellerControls">
-          <button
-            type="button"
-            aria-label="Producto anterior"
-            onClick={() =>
-              setIndex(
-                (current) => (current - 1 + products.length) % products.length,
-              )
-            }
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            className="pauseSeller"
-            aria-label={paused ? "Reanudar carrusel" : "Pausar carrusel"}
-            onClick={() => setPaused((value) => !value)}
-          >
-            {paused ? "▶" : "Ⅱ"}
-          </button>
-          <button
-            type="button"
-            aria-label="Producto siguiente"
-            onClick={() =>
-              setIndex((current) => (current + 1) % products.length)
-            }
-          >
-            →
-          </button>
-        </div>
+    <section className="featuredProducts" aria-labelledby="featured-title">
+      <div className="featuredHeading">
+        <div><small>SELECCIÓN RAHY</small><h2 id="featured-title">Destacados RAHY</h2></div>
+        <p>Explora modelos para el trabajo y para todos los días.</p>
       </div>
-      <article className="bestSellerStage" key={product.id}>
-        <div className="bestSellerNumber">
-          {String(index + 1).padStart(2, "0")}
-          <span>/ {String(products.length).padStart(2, "0")}</span>
-        </div>
-        <div className="bestSellerImage">
-          <span>
-            RAHY
-            <br />
-            PERÚ
-          </span>
-          <Image src={product.im} alt={modelName(product)} width={900} height={900} sizes="(max-width: 600px) 90vw, 42vw" />
-        </div>
-        <div className="bestSellerData">
-          <small>
-            {product.c} · {product.g}
-          </small>
-          <h3>{modelName(product).toLocaleUpperCase("es-PE")}</h3>
-          <p>{product.d}</p>
-          <div className="bestSellerTones">
-            <span>{tones.length} colores</span>
-            {tones.map((variant, toneIndex) => (
-              <i
-                key={variant.id}
-                style={{ background: variantColor(variant, toneIndex).hex }}
-                title={customerColor(variant)}
-              />
-            ))}
-          </div>
-          <div className="bestSellerBuy">
-            <strong>
-              {product.p > 0 ? `S/ ${product.p.toFixed(2)}` : "Consultar"}
-            </strong>
-            <button type="button" onClick={() => onOpen(product)}>
-              VER CALZADO <b>→</b>
+      <div className="featuredGrid" tabIndex={0} role="region" aria-label="Modelos destacados; desliza para ver más">
+        {products.map((product) => (
+          <article className="featuredCard" key={product.id}>
+            <button type="button" onClick={() => onOpen(product)} aria-label={`Ver ${modelName(product)}`}>
+              <Image src={product.im} alt={modelName(product)} width={500} height={500} sizes="(max-width: 700px) 78vw, 23vw" />
+              <span className="featuredCategory">{customerGender(product)} · {product.c}</span>
+              <h3>{modelName(product)}</h3>
+              <span className="featuredPrice">{product.p > 0 ? `S/ ${product.p.toFixed(2)}` : "Consultar"}</span>
+              <span className="featuredLink">Ver modelo <span aria-hidden="true">→</span></span>
             </button>
-          </div>
-        </div>
-        <div className="bestSellerDots">
-          {products.map((item, dotIndex) => (
-            <button
-              type="button"
-              key={item.id}
-              className={dotIndex === index ? "active" : ""}
-              aria-label={`Ver ${modelName(item)}`}
-              onClick={() => setIndex(dotIndex)}
-            />
-          ))}
-        </div>
-      </article>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
@@ -3352,9 +3228,9 @@ export default function Home() {
     };
   }, [g, cat, isSearching, list.length]);
   const variants = sel ? variantsFor(sel) : [];
-  const bestSellers = useMemo(
+  const featuredProducts = useMemo(
     () =>
-      [2, 1, 46]
+      [2, 1, 46, 176]
         .map((id) => ps.find((product) => product.id === id))
         .filter((product): product is P => Boolean(product))
         .map(cardProduct),
@@ -3511,43 +3387,30 @@ export default function Home() {
       </label>
       <section className="campaignCover" aria-label="Nueva colección RAHY Perú">
         <div className="campaignHeading">
-          <div className="campaignBadges" aria-label="Indicadores de la colección">
-            <span className="campaignBadge">NUEVO</span>
-            <span className="campaignBadge muted">2026</span>
-          </div>
           <small>CIUDAD · TRABAJO · AVENTURA</small>
           <h1>Calzado<span>sin límites.</span></h1>
-          <p>Del trabajo a la aventura. Encuentra el calzado que sigue tu ritmo.</p>
-        </div>
-        <div className="campaignVisual" aria-hidden="true">
-          <div className="campaignStat statTop">
-            <strong>PERÚ</strong>
-            <span>envíos nacionales</span>
-          </div>
-          <div className="campaignStat statBottom">
-            <strong>TALLAS</strong>
-            <span>cambios coordinados</span>
-          </div>
-          <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
+          <p>Calzado industrial, sport y trekking. Envíos a todo el Perú.</p>
         </div>
         <div className="campaignAction">
-          <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER COLECCIÓN <span aria-hidden="true">→</span></button>
-          <span>Envíos a todo el Perú · Cambios de talla</span>
+          <button onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER MODELOS <span aria-hidden="true">→</span></button>
         </div>
+        <div className="campaignVisual" aria-hidden="true">
+          <img className="campaignPoster" src="/rahy-campaign-shoes.png" alt="Zapatilla Intruder negra y amarilla, botín CAT marrón y calzado trekking sobre rocas." width={1536} height={1024} fetchPriority="high" decoding="async"/>
+        </div>
+
       </section>
-      <BestSellers products={bestSellers} onOpen={showProduct} />
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
         {[
           {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/hombre-white/gp-white.png"},
           {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/intruder-botin/download.png"},
-          {title:"Trekking", subtitle:"Descubre nuestra colección de dama", gender:"Dama", category:"Trekking dama", image:"/catalog/dama-white/p10-v1.webp"},
+          {title:"Trekking dama", subtitle:"Para tus próximas aventuras", gender:"Dama", category:"Trekking dama", image:"/catalog/dama-white/p10-v1.webp"},
         ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><img src={collection.image} alt={`Calzado ${collection.title}`} width={180} height={140} loading="lazy"/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[
           ["01", "ENVÍOS NACIONALES", "Coordinamos entregas a todo el Perú."],
           ["02", "CAMBIOS DE TALLA", "Te ayudamos a encontrar el ajuste correcto."],
-          ["03", "PAGO COORDINADO", "Validación del comprobante antes del envío."],
+          ["03", "SEPARA CON S/ 50", "Paga el saldo cuando llegue a destino."],
           ["04", "ATENCIÓN DIRECTA", "Acompañamiento por WhatsApp durante tu compra."],
         ].map(([number, title, description]) => (
           <div key={number}>
@@ -3556,6 +3419,7 @@ export default function Home() {
           </div>
         ))}
       </section>
+      <FeaturedProducts products={featuredProducts} onOpen={showProduct} />
       <section className="catalog" id="catalogo">
         <div className="catalogIntro revealOnScroll">
           <div className="catalogTitle">
@@ -3810,19 +3674,6 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <section className="promise revealOnScroll">
-        {[
-          ["SEGURIDAD", "Modelos para trabajo exigente."],
-          ["COMODIDAD", "Diseñados para cada paso."],
-          ["CONFIANZA", "Atención directa por WhatsApp."],
-        ].map((x, i) => (
-          <div key={x[0]}>
-            0{i + 1}
-            <h3>{x[0]}</h3>
-            <p>{x[1]}</p>
-          </div>
-        ))}
-      </section>
       <section className="businessQuote revealOnScroll" id="cotizacion-empresas">
         <div>
           <small>VENTAS CORPORATIVAS</small>
@@ -3843,7 +3694,7 @@ export default function Home() {
           {[
             ["¿Cómo elijo mi talla?", "Abre cualquier modelo y consulta la guía de tallas. Mide el pie desde el talón hasta el dedo más largo. La disponibilidad depende de cada modelo."],
             ["¿Realizan envíos a todo el Perú?", "Sí. Coordinamos destino, costo y plazo de entrega contigo antes de despachar el pedido."],
-            ["¿Cómo se confirma mi compra?", "Registra el pedido, adjunta el comprobante solicitado y espera nuestra validación por WhatsApp antes del envío."],
+            ["¿Cómo se confirma mi compra?", "Separa tu pedido con S/ 50 mediante Yape y adjunta el comprobante. Validaremos el pago por WhatsApp antes del envío. El saldo se paga cuando el pedido llegue a destino. Si el total es menor a S/ 50, abona únicamente ese total."],
             ["¿Puedo solicitar un cambio de talla?", "Contáctanos apenas recibas el producto. Revisaremos el estado del calzado y coordinaremos el cambio según disponibilidad; los costos de traslado se informan antes de proceder."],
             ["¿Emiten comprobante de pago?", "Sí. Indica durante la coordinación si necesitas boleta o factura y proporciona los datos correspondientes."],
           ].map(([question, answer]) => (
@@ -3854,8 +3705,8 @@ export default function Home() {
           ))}
         </div>
         <div className="storePolicies" id="politicas">
-          <article id="como-comprar"><b>Cómo comprar</b><p>Elige modelo, color y talla; añádelo a tu bolsa, completa tus datos y registra el pago. Confirmaremos el pedido por WhatsApp.</p></article>
-          <article id="metodos-de-pago"><b>Métodos de pago</b><p>Actualmente coordinamos el pago mediante Yape y validamos el comprobante antes de confirmar el despacho.</p></article>
+          <article id="como-comprar"><b>Cómo comprar</b><p>Elige modelo, color y talla, añádelo a tu bolsa y completa tus datos y agencia Shalom. Separa con S/ 50 por Yape y adjunta el comprobante. Coordinaremos el costo y plazo de envío por WhatsApp; paga el saldo al llegar a destino.</p></article>
+          <article id="metodos-de-pago"><b>Métodos de pago</b><p>Separa con S/ 50 mediante Yape (o el total si es menor). Validamos tu comprobante antes del despacho. El saldo se paga cuando el pedido llegue a destino; coordinamos contigo el medio de pago.</p></article>
           <article id="cambios"><b>Cambios</b><p>Solicita el cambio sin señales de uso y conservando el producto en buen estado. Está sujeto a evaluación y disponibilidad.</p></article>
         </div>
       </section>
@@ -3892,22 +3743,22 @@ export default function Home() {
         </a>
         <div>
           <h4>PRODUCTOS</h4>
-          <p>Dama</p>
-          <p>Caballero</p>
-          <p>Industriales</p>
-          <p>CAT originales</p>
+          <button type="button" onClick={() => chooseCollection("Dama", "Todos")}>Dama</button>
+          <button type="button" onClick={() => chooseCollection("Hombre", "Todos")}>Caballero</button>
+          <button type="button" onClick={() => chooseCollection("Hombre", "Industriales")}>Industriales</button>
+          <button type="button" onClick={() => chooseCollection("CAT", "Originales CAT")}>CAT originales</button>
         </div>
         <div>
           <h4>AYUDA</h4>
           <a href="#como-comprar">Cómo comprar</a>
           <a href="#metodos-de-pago">Métodos de pago</a>
-          <a href="#cambios">Cambios y devoluciones</a>
+          <a href="#cambios">Cambios de talla</a>
           <a href="#ayuda">Preguntas frecuentes</a>
         </div>
         <div>
           <h4>SÍGUENOS</h4>
           <a href="https://www.tiktok.com/search?q=rahy%20peru">
-            TikTok: @rahy peru ↗
+            Buscar RAHY en TikTok ↗
           </a>
           <a href="https://wa.me/51912512980">WhatsApp: 912 512 980 ↗</a>
         </div>

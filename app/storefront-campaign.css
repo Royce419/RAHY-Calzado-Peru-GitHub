@@ -149,3 +149,38 @@
 @media(min-width:701px){#inicio .mobileCatalogSearch{display:none!important}}
 
 @media(prefers-reduced-motion:reduce){#inicio .collectionShortcuts button{transition:none}}
+
+/* Product discovery and compact purchase information. */
+#inicio .featuredProducts{padding:56px 4vw;background:#fff}
+#inicio .featuredHeading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}
+#inicio .featuredHeading small{font-size:11px;font-weight:800;letter-spacing:1.6px;color:#686257}
+#inicio .featuredHeading h2{font-size:clamp(30px,3.5vw,48px);letter-spacing:-1.5px;line-height:1.1;margin:10px 0 0}
+#inicio .featuredHeading p{max-width:330px;color:#656158;font-size:14px;line-height:1.6;margin:0}
+#inicio .featuredGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+#inicio .featuredCard{min-width:0;border:1px solid #e1ded5;border-radius:12px;overflow:hidden;background:#fff}
+#inicio .featuredCard>button{display:flex;flex-direction:column;align-items:stretch;width:100%;height:100%;padding:16px;border:0;background:none;text-align:left;color:#171713;cursor:pointer}
+#inicio .featuredCard img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff;margin-bottom:18px}
+#inicio .featuredCategory{font-size:11px;color:#656158;line-height:1.5}
+#inicio .featuredCard h3{font-size:19px;line-height:1.25;margin:8px 0 14px}
+#inicio .featuredPrice{font-weight:850;font-size:22px;margin-top:auto}
+#inicio .featuredLink{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid #e1ded5;font-size:12px;font-weight:800}
+#inicio .featuredCard:hover{border-color:#ad8c00}
+#inicio .featuredCard>button:focus-visible{outline:3px solid #1485a7;outline-offset:-4px}
+#inicio .featuredGrid:focus-visible{outline:3px solid #1485a7;outline-offset:4px}
+#inicio footer>div>button{display:block;border:0;background:none;color:inherit;padding:8px 0;font-size:13px;text-align:left;cursor:pointer}
+#inicio footer>div>button:hover{text-decoration:underline}
+#inicio footer>div>button:focus-visible{outline:2px solid #f4c400;outline-offset:3px}
+@media(max-width:700px){
+ #inicio .campaignAction{grid-row:2;margin-top:22px}
+ #inicio .campaignVisual{grid-row:3;margin-top:12px}
+ #inicio .featuredProducts{padding:36px 20px}
+ #inicio .featuredHeading{display:block}
+ #inicio .featuredHeading p{margin-top:12px}
+ #inicio .featuredGrid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;touch-action:pan-x pan-y pinch-zoom}
+ #inicio .featuredCard{flex:0 0 82%;scroll-snap-align:start}
+ #inicio .trustStrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #inicio .trustStrip>div{padding:16px 12px;gap:8px}
+ #inicio .trustStrip b{font-size:10px;line-height:1.5;letter-spacing:0}
+ #inicio .trustStrip small{font-size:11px}
+ #inicio .trustStrip>div:nth-child(odd){border-right:1px solid #ddd}
+}
