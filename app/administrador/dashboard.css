@@ -8,7 +8,7 @@
 .ownerMenu{display:grid;gap:8px}
 .ownerMenu a{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:8px;color:#e6f2ff;font-size:17px}
 .ownerMenu a span{font-size:12px;font-weight:600}
-.ownerMenu a:first-child{background:#ffffff12;color:#ffffff;box-shadow:inset 3px 0 #ffffff}
+.ownerMenu a.ownerMenuCurrent{background:#ffffff12;color:#ffffff;box-shadow:inset 3px 0 #ffffff}
 .ownerMenu a:hover{background:#ffffff18}
 .ownerSidebarBottom{display:flex;align-items:center;gap:10px;margin-top:auto;padding:24px 8px 18px;border-bottom:1px solid #ffffff18;font-size:12px}
 .ownerAvatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e6f2ff;color:#0064cc;font-weight:700}

@@ -5,10 +5,45 @@ import {ensureStaff} from "../../../lib/staff-auth";
 import {getDb} from "../../../db";
 import Team from "./Team";
 import "../dashboard.css";
-export const dynamic="force-dynamic";
-export default async function TeamPage(){
- if(!await ownerRequest(new Request("http://localhost",{headers:await headers()})))return <main className="ownerPanel"><h1>Acceso exclusivo del propietario</h1><Link href="/">Volver a RAHY</Link></main>;
- await ensureStaff();const sql=getDb();
- const rows=await sql`SELECT id,name,email,role,active FROM rahy_staff ORDER BY name`;
- return <main className="ownerPanel" style={{padding:"32px clamp(16px,5vw,64px)"}}><Link href="/administrador">← Volver al administrador</Link><h1 style={{marginTop:24}}>Equipo de RAHY</h1><Team members={rows as {id:string;name:string;email:string;role:string;active:boolean}[]}/></main>;
+import "./team.css";
+
+export const dynamic = "force-dynamic";
+export const metadata = {title: "Equipo", robots: {index: false, follow: false}};
+
+export default async function TeamPage() {
+  if (!await ownerRequest(new Request("http://localhost", {headers: await headers()}))) {
+    return <main className="ownerPanel"><h1>Acceso exclusivo del propietario</h1><Link href="/">Volver a RAHY</Link></main>;
+  }
+  await ensureStaff();
+  const sql = getDb();
+  const rows = await sql`SELECT id,name,email,role,active FROM rahy_staff ORDER BY active DESC, name` as {id: string; name: string; email: string; role: string; active: boolean}[];
+  return (
+    <main className="ownerPanel">
+      <aside className="ownerSidebar">
+        <Link className="ownerBrand" href="/">RAHY<span>PERÚ</span></Link>
+        <small>ESPACIO DEL PROPIETARIO</small>
+        <div className="ownerMenu">
+          <Link href="/administrador#resumen">▦ <span>Resumen general</span></Link>
+          <Link href="/administrador#ranking">↗ <span>Compradores destacados</span></Link>
+          <Link href="/administrador#clientes">◎ <span>Clientes registrados</span></Link>
+          <Link className="ownerMenuCurrent" href="/administrador/equipo">♙ <span>Equipo y permisos</span></Link>
+          <Link href="/admin-pedidos">▤ <span>Gestionar pedidos</span></Link>
+        </div>
+        <div className="ownerSidebarBottom"><span className="ownerAvatar">R</span><div><b>Propietario</b><small>Administración RAHY</small></div></div>
+        <Link className="ownerBack" href="/">← Volver a la tienda</Link>
+      </aside>
+      <div className="ownerWorkspace teamWorkspace">
+        <div className="ownerTopbar"><span>Administración <b>/ Equipo</b></span><span className="ownerPeriod">Accesos del personal</span></div>
+        <div className="ownerHeading">
+          <div>
+            <p>PERSONAL RAHY</p>
+            <h1>Equipo y permisos</h1>
+            <span>Crea, edita, desactiva o elimina el acceso de cada trabajador.</span>
+          </div>
+          <Link className="ownerAction" href="/administrador">Volver al resumen <span aria-hidden="true">←</span></Link>
+        </div>
+        <Team members={rows} />
+      </div>
+    </main>
+  );
 }

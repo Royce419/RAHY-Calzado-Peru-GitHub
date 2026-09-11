@@ -20,3 +20,7 @@ export async function newStaffSession(id:string){
  await sql`INSERT INTO rahy_staff_sessions(token_hash,staff_id,expires_at) VALUES(${tokenHash(token)},${id},NOW()+INTERVAL '8 hours')`;
  return token;
 }
+export async function revokeStaffSessions(id:string){
+ const sql=getDb();
+ await sql`DELETE FROM rahy_staff_sessions WHERE staff_id=${id}`;
+}

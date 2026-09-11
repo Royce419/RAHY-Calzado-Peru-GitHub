@@ -1,0 +1,44 @@
+.teamWorkspace .teamForm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;margin:0 0 16px}
+.teamWorkspace .teamForm label{display:grid;gap:7px;font-size:10px;font-weight:600;color:#506783}
+.teamWorkspace .teamForm input,.teamWorkspace .teamForm select,.teamDialog input,.teamDialog select{width:100%;min-width:0;height:42px;padding:10px 13px;border:1px solid #bfdcff;border-radius:7px;background:#fff;font-size:13px;color:#142b46}
+.teamWorkspace .teamPrimary,.teamDialog .teamPrimary{height:42px;padding:0 18px;border:0;border-radius:8px;background:#0064cc;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.teamHints{margin:0;padding:0;list-style:none;display:grid;gap:6px;color:#506783;font-size:12px}
+.teamHints b{color:#142b46;font-weight:600}
+.teamAlert,.teamNotice{margin:16px 0 0;padding:12px 16px;border-radius:8px;font-size:13px}
+.teamAlert{background:#fff1f1;border:1px solid #f3c4c4;color:#8a1f1f}
+.teamNotice{background:#eef8f1;border:1px solid #b7e0c4;color:#1f6b3a}
+.teamList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.teamCard{display:grid;grid-template-columns:48px minmax(0,1.4fr) minmax(0,.9fr) auto;gap:16px;align-items:center;padding:16px 18px;border:1px solid #dceaff;border-radius:10px;background:#f8fbff}
+.teamCardMuted{background:#f4f7fb;opacity:.92}
+.teamAvatar{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#e6f2ff;color:#0064cc;font-weight:700;font-size:18px}
+.teamIdentity{min-width:0}
+.teamIdentity b{display:block;font-size:15px;letter-spacing:-.2px}
+.teamIdentity small{display:block;margin-top:3px;color:#506783;font-size:12px;overflow-wrap:anywhere}
+.teamMeta{display:flex;flex-wrap:wrap;gap:8px}
+.teamPill,.teamStatus{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:600}
+.teamPill{background:#fff;border:1px solid #bfdcff;color:#142b46}
+.teamPillManager{border-color:#9ec4ef;background:#e6f2ff;color:#0064cc}
+.teamStatus{background:#e8f7ee;color:#1f6b3a}
+.teamStatusOff{background:#f3f5f8;color:#506783}
+.teamActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.teamActions button,.teamDialogActions button{height:36px;padding:0 12px;border:1px solid #bfdcff;border-radius:7px;background:#fff;color:#0064cc;font-size:12px;font-weight:600;cursor:pointer}
+.teamActions .teamDanger,.teamDialogActions .teamDanger{border-color:#f3c4c4;background:#fff7f7;color:#8a1f1f}
+.teamOverlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:#142b4680}
+.teamDialog{width:min(520px,100%);display:grid;gap:12px;padding:24px;border-radius:14px;background:#fff;border:1px solid #bfdcff}
+.teamDialog>p{margin:0;font-size:9px;font-weight:700;letter-spacing:1.8px;color:#506783}
+.teamDialog h2{margin:0;font-size:22px;letter-spacing:-.6px}
+.teamDialog label{display:grid;gap:6px;font-size:10px;font-weight:600;color:#506783}
+.teamDialog label span{font-weight:500;color:#7a93ab}
+.teamConfirmCopy{font-size:13px;color:#506783;line-height:1.6}
+.teamDialogActions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@media(max-width:1100px){
+  .teamWorkspace .teamForm{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .teamCard{grid-template-columns:48px minmax(0,1fr);gap:12px}
+  .teamMeta,.teamActions{grid-column:1/-1}
+  .teamActions{justify-content:flex-start}
+}
+@media(max-width:600px){
+  .teamWorkspace .teamForm{grid-template-columns:1fr}
+  .teamWorkspace .teamForm input,.teamWorkspace .teamForm select,.teamDialog input,.teamDialog select{font-size:16px;min-height:44px}
+  .teamActions button{min-height:44px}
+}
