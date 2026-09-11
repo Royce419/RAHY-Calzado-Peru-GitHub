@@ -19,6 +19,13 @@ export default function Team({members}: {members: Member[]}) {
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState<Member | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [search,setSearch]=useState("");
+  const [status,setStatus]=useState("all");
+  const [showPassword,setShowPassword]=useState(false);
+  const visibleMembers=members.filter(member=>
+    `${member.name} ${member.email}`.toLocaleLowerCase("es").includes(search.trim().toLocaleLowerCase("es")) &&
+    (status==="all"||(status==="active"?member.active:!member.active))
+  );
   const activeCount = members.filter((member) => member.active).length;
 
   async function send(body: object, success: string) {
@@ -93,21 +100,21 @@ export default function Team({members}: {members: Member[]}) {
         <div className="ownerSectionHeading">
           <div>
             <p>NUEVO ACCESO</p>
-            <h2>Crear cuenta individual</h2>
+            <h2>Añadir integrante</h2>
           </div>
         </div>
-        <p>El trabajador entra desde Acceso administrativo con su correo y esta contraseña. No la envíes por un canal público.</p>
+        <p>Completa sus datos y elige qué podrá gestionar en RAHY.</p>
         <form onSubmit={create} className="teamForm">
           <label>Nombre<input name="name" required minLength={3} maxLength={120} placeholder="Nombre y apellido" autoComplete="off" /></label>
           <label>Correo<input name="email" type="email" required placeholder="nombre@correo.com" autoComplete="off" /></label>
-          <label>Contraseña inicial<input name="password" type="password" required minLength={12} maxLength={100} autoComplete="new-password" placeholder="Mínimo 12 caracteres" /></label>
+          <label>Contraseña inicial<span className="teamPassword"><input name="password" type={showPassword?"text":"password"} required minLength={12} maxLength={100} autoComplete="new-password" placeholder="Mínimo 12 caracteres" /><button type="button" aria-pressed={showPassword} onClick={()=>setShowPassword(!showPassword)}>{showPassword?"Ocultar":"Mostrar"}</button></span></label>
           <label>Perfil
             <select name="role" defaultValue="operator">
-              <option value="operator">Trabajador — pedidos y pagos</option>
-              <option value="manager">Encargado — inventario, anular y exportar</option>
+              <option value="operator">Trabajador</option>
+              <option value="manager">Encargado</option>
             </select>
           </label>
-          <button className="teamPrimary" disabled={busy} type="submit">Crear cuenta</button>
+          <div className="teamFormFooter"><span>Usará este correo para ingresar al panel.</span><button className="teamPrimary" disabled={busy} type="submit">{busy?"Guardando…":"Crear acceso"}</button></div>
         </form>
         <ul className="teamHints">
           <li><b>Trabajador:</b> consulta, registra y actualiza pedidos y pagos.</li>
@@ -127,9 +134,14 @@ export default function Team({members}: {members: Member[]}) {
           <span className="ownerBadge">{members.length} {members.length === 1 ? "cuenta" : "cuentas"}</span>
         </div>
         <p>Edita el perfil, pausa el acceso o elimina la cuenta. Desactivar o cambiar la contraseña cierra la sesión abierta.</p>
-        {members.length > 0 && (
+        <div className="teamToolbar">
+          <label>Buscar integrante<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nombre o correo" /></label>
+          <label>Estado<select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todos los accesos</option><option value="active">Activos</option><option value="inactive">Desactivados</option></select></label>
+        </div>
+        <p className="teamResultCount" role="status">{visibleMembers.length} de {members.length} integrantes</p>
+        {visibleMembers.length > 0 && (
           <ul className="teamList">
-            {members.map((member) => (
+            {visibleMembers.map((member) => (
               <li key={member.id} className={member.active ? "teamCard" : "teamCard teamCardMuted"}>
                 <span className="teamAvatar" aria-hidden="true">{initial(member.name)}</span>
                 <div className="teamIdentity">
@@ -151,6 +163,7 @@ export default function Team({members}: {members: Member[]}) {
             ))}
           </ul>
         )}
+        {members.length>0&&!visibleMembers.length&&<div className="ownerEmpty"><h3>No encontramos coincidencias</h3><p>Prueba otro nombre o cambia el estado seleccionado.</p><button className="teamPrimary" onClick={()=>{setSearch("");setStatus("all");}}>Limpiar filtros</button></div>}
         {!members.length && (
           <div className="ownerEmpty">
             <span aria-hidden="true">♙</span>
@@ -169,8 +182,8 @@ export default function Team({members}: {members: Member[]}) {
             <label>Correo<input name="email" type="email" defaultValue={editing.email} required /></label>
             <label>Perfil
               <select name="role" defaultValue={editing.role === "manager" ? "manager" : "operator"}>
-                <option value="operator">Trabajador — pedidos y pagos</option>
-                <option value="manager">Encargado — inventario, anular y exportar</option>
+                <option value="operator">Trabajador</option>
+                <option value="manager">Encargado</option>
               </select>
             </label>
             <label>Nueva contraseña <span>(opcional)</span>
