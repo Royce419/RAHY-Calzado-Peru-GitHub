@@ -1,0 +1,32 @@
+.orderCard .orderManageGrid{display:flex;flex-direction:column;gap:18px;padding:22px;background:#f5f8fa}
+.staffManageIntro{padding:2px 4px}
+.staffManageIntro>b{font-size:18px;color:#163d49}
+.staffManageIntro p{font-size:12px;color:#647e8a;line-height:1.6;margin:6px 0 0}
+.staffManageGroup{border:1px solid #dce6eb;border-radius:12px;background:#fff;overflow:hidden}
+.staffGroupHeading{display:flex;gap:14px;align-items:flex-start;padding:19px 22px;border-bottom:1px solid #e8eef2;background:#fafcfd}
+.staffGroupHeading>span{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:9px;background:#e6eff3;color:#235a70;font-size:12px;font-weight:800}
+.staffGroupHeading h3{margin:0;font-size:16px;color:#173f4b}
+.staffGroupHeading p{margin:5px 0 0;font-size:12px;line-height:1.5;color:#70838f}
+.staffGroupFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:20px}
+.orderManageGrid .staffGroupFields .orderManageField{min-width:0;padding:16px;border:1px solid #e4ebef;border-radius:9px;background:#fff;box-shadow:none}
+.orderManageGrid .staffGroupFields .orderManageWide{grid-column:1/-1}
+.staffCustomerSummary{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 0 17px;border-bottom:1px solid #e5edf1}
+.staffCustomerSummary small{display:block;font-size:10px;letter-spacing:1px;color:#7d919a;margin-bottom:5px}
+.staffCustomerSummary b{font-size:17px;color:#204955}
+.staffCustomerSummary p{margin:4px 0;color:#657d89;font-size:12px}
+.orderManageGrid .adminProducts article{display:flex;align-items:flex-start;gap:16px}
+.orderManageGrid .adminProducts article>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.orderManageGrid .adminProducts article b{display:block;line-height:1.4}
+.orderManageGrid .adminProducts article small{display:block;line-height:1.5}
+.orderManageGrid .adminProducts img{width:84px;height:84px;object-fit:contain;flex-shrink:0;border-radius:8px;background:#f6f8fa}
+.orderManageGrid .staffGroupFields h4{margin:0 0 12px;font-size:12px;color:#476674}
+.orderManageGrid .staffGroupFields input,.orderManageGrid .staffGroupFields select{width:100%;min-width:0;min-height:46px;font-size:15px;border-radius:7px}
+.orderManageGrid .staffGroupFields .orderStatus{box-shadow:none;background:#f4f7fa;color:#244955;border:1px solid #cad9e2;border-left:4px solid #7897a8}
+.orderManageGrid .staffGroupFields .payment-due,.orderManageGrid .staffGroupFields .balance-pending{border-left-color:#d49237;background:#fffbf3;color:#76521f}
+.orderManageGrid .staffGroupFields .payment-paid,.orderManageGrid .staffGroupFields .balance-confirmed{border-left-color:#35956d;background:#f0faf4;color:#236a4c}
+.orderManageGrid .staffGroupFields .registerPaymentButton{margin-top:12px;min-height:46px;background:#1c6c52;color:#fff;border:0;border-radius:7px}
+.staffExtraActions{border:1px solid #dce6eb;border-radius:10px;background:#fff}
+.staffExtraActions>summary{cursor:pointer;padding:17px 20px;font-size:13px;font-weight:700;color:#496a79}
+.staffExtraActions[open]>summary{border-bottom:1px solid #e5edf1}
+.staffGroupFields button{white-space:normal}
+@media(max-width:650px){.orderCard .orderManageGrid{padding:12px}.staffGroupFields{grid-template-columns:1fr;padding:12px;gap:12px}.staffGroupHeading{padding:16px 14px}.staffCustomerSummary{align-items:flex-start;flex-direction:column}.staffCustomerSummary button{width:100%}}
