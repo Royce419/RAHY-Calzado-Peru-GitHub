@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import OrdersLoading from "./OrdersLoading";
 import "./admin-panel.css";
 import "./staff-order-guide.css";
+import "./panel-responsive.css";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { listOrders } from "../../db";

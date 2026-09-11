@@ -1,0 +1,43 @@
+/* Keep workspace forms and dialogs independent of storefront layout rules. */
+.ordersWorkspace :is(.manualStep>header,.manualOrderTitle,.orderDetailModal header){position:static;top:auto;height:auto;min-height:0;flex-wrap:wrap}
+.ordersWorkspace .manualStep>header{padding:0 0 16px;background:transparent;z-index:auto}
+.ordersWorkspace :is(.manualOrderFooter,.orderDetailModal footer){height:auto;grid-template-columns:none}
+.ordersWorkspace :is(.orderCustomer,.orderProductPreview,.ordersHeaderIntro>div,.manualOrderTitle>div,.manualStep label,.editOrderGrid label){min-width:0}
+.ordersWorkspace :is(.orderCustomer h3,.orderCustomer p,.orderCustomer>span,.orderProductPreview b,.manualItems b,.ordersRefresh small){overflow-wrap:anywhere}
+.ordersWorkspace :is(.manualStep input,.manualStep select,.editOrderGrid input,.editOrderGrid select){min-width:0;max-width:100%}
+.ordersWorkspace :is(.orderDetailModal,.editOrderModal,.paymentEntryModal,.proofModal,.recolorModal){padding:20px;overflow-y:auto;overscroll-behavior:contain}
+.ordersWorkspace :is(.orderDetailModal>section,.editOrderModal>form,.paymentEntryModal>form,.recolorModal>div,.proofModalCard){max-width:100%;max-height:calc(100dvh - 40px);overflow:auto;min-width:0}
+.ordersWorkspace .orderDetailModal header{gap:12px;padding:20px}
+.ordersWorkspace .orderDetailModal header>div{flex:1 1 240px;min-width:0}
+.ordersWorkspace .orderDetailModal :is(dd,p,h2){overflow-wrap:anywhere}
+.ordersWorkspace .manualOrderFooter{display:flex}
+.ordersWorkspace .ordersReturnLinks{max-width:1500px;margin-inline:auto}
+.ordersWorkspace .adminDashboard article{min-width:0}
+@media(max-width:1000px){
+ .ordersWorkspace .adminDashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ordersWorkspace .orderDetailGrid{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+ .ordersWorkspace{padding-inline:14px}
+ .ordersWorkspace :is(input,select,textarea){font-size:16px!important}
+ .ordersWorkspace :is(button,.ordersReturnLinks a){min-height:44px}
+ .ordersWorkspace .orderCardActions{display:flex;flex-wrap:wrap;gap:8px}
+ .ordersWorkspace .orderCardActions button{flex:1 1 110px;white-space:normal}
+ .ordersWorkspace .ordersPagination{flex-wrap:wrap;gap:12px}
+ .ordersWorkspace .ordersPagination>div{flex-wrap:wrap}
+ .ordersWorkspace .manualOrderFooter{bottom:auto;position:static;gap:10px}
+ .ordersWorkspace .manualOrderFooter .saveManualOrder{flex:1 1 100%;white-space:normal}
+ .ordersWorkspace :is(.orderDetailModal,.editOrderModal,.paymentEntryModal,.proofModal,.recolorModal){padding:10px}
+ .ordersWorkspace :is(.orderDetailModal>section,.editOrderModal>form,.paymentEntryModal>form,.recolorModal>div,.proofModalCard){max-height:calc(100dvh - 20px);width:100%}
+ .ordersWorkspace :is(.editOrderModal>form,.paymentEntryModal>form){padding:45px 18px 22px}
+ .ordersWorkspace .editOrderGrid{grid-template-columns:1fr}
+ .ordersWorkspace .editOrderGrid>label{grid-column:1/-1}
+ .ordersWorkspace .orderDetailModal header{padding:18px}
+ .ordersWorkspace .orderDetailModal header button{white-space:normal}
+ .ordersWorkspace .orderDetailModal footer{display:flex;flex-wrap:wrap;padding:18px;gap:10px}
+ .ordersWorkspace .detailProducts article{flex-wrap:wrap;gap:12px}
+ .ordersWorkspace .detailProducts article>div{min-width:0;flex:1 1 140px}
+ .ordersWorkspace .detailProducts img{max-width:80px;max-height:80px;object-fit:contain}
+ .ordersWorkspace .inventoryList{overflow-x:auto;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.ordersWorkspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

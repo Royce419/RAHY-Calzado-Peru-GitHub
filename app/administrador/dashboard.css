@@ -64,3 +64,12 @@
 @media(max-width:1100px){.ownerPanel .ownerSidebar{width:200px;padding-inline:14px}.ownerWorkspace{margin-left:200px;padding-inline:24px}.ownerStats article{padding:17px}.ownerHeading{align-items:flex-start}.ownerHeading .ownerAction{gap:8px}}
 @media(max-width:800px){.ownerPanel .ownerSidebar{position:static;width:100%;padding:16px 20px}.ownerPanel .ownerBrand{margin:0;font-size:26px}.ownerSidebar>small,.ownerSidebarBottom,.ownerBack{display:none}.ownerMenu{display:flex;overflow:auto;gap:6px;margin-top:14px}.ownerMenu a{white-space:nowrap;padding:8px 10px}.ownerMenu a span{font-size:11px}.ownerWorkspace{margin-left:0;padding:0 20px 30px}.ownerTopbar{min-height:58px}.ownerHeading{margin-block:24px}.ownerPanel .ownerStats{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.ownerHeading{flex-direction:column;gap:15px}.ownerWorkspace{padding-inline:14px}.ownerPanel .ownerSection{padding:18px}.ownerStats article{padding:14px}.ownerMetricLabel>span{font-size:11px}.ownerMetricLabel i{display:none}.ownerStats strong{font-size:22px}.ownerStats article>small{font-size:9px}.ownerFilters{flex-direction:column;align-items:stretch}.ownerFilters label:last-child{max-width:none}.ownerTopbar{font-size:10px}.ownerPeriod{font-size:10px}}
+
+.ownerWorkspace>*,.ownerSectionHeading>div{min-width:0}
+.ownerPanel h1,.ownerSectionHeading h2{overflow-wrap:anywhere}
+.ownerStats strong{overflow-wrap:anywhere}
+.ownerTable:focus-visible{outline-offset:-3px}
+.ownerPanel .ownerSidebar{overflow-y:auto}
+@media(max-width:800px){.ownerPanel .ownerSidebar{overflow:visible}.ownerMenu{min-width:0;max-width:100%}.ownerMenu a{min-height:44px;flex-shrink:0}}
+@media(max-width:600px){.ownerPanel .ownerFilters input,.ownerPanel .ownerFilters select{font-size:16px;min-height:44px}.ownerPanel nav button{min-height:44px}.ownerPanel nav{flex-wrap:wrap}.ownerSectionHeading{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.ownerPanel *{scroll-behavior:auto!important}}

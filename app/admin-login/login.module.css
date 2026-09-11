@@ -47,3 +47,15 @@
 @media (min-width: 761px) { .card { margin-block: 48px; } .page { justify-content: space-between; } }
 @media (max-width: 760px) { .page { padding: 22px 20px; } .portal { font-size: 8px; letter-spacing: 1px; text-align: right; } .card { grid-template-columns: 1fr; margin-top: 28px; border-radius: 17px; } .intro { padding: 27px; } .introCopy { margin: 23px 0 0; } .introCopy h1 { font-size: 38px; margin-bottom: 12px; } .introCopy > p:last-child { font-size: 12px; max-width: 400px; } .overline, .features, .introFooter { display: none; } .access { padding: 30px 27px 24px; } .lockIcon { width: 42px; height: 42px; margin-bottom: 20px; } .description { margin-bottom: 24px; } .restricted { margin-top: 10px; } .bottom { flex-wrap: wrap; gap: 10px; font-size: 9px; } }
 @media (prefers-reduced-motion: reduce) { .submit { transition: none; } }
+
+.card > *, .topbar > * { min-width: 0; }
+.passwordWrap input { font-size: 16px; }
+@media (max-width: 480px) {
+ .topbar { flex-wrap: wrap; gap: 14px; }
+ .portal { text-align: left; }
+ .page { padding: 20px 14px; }
+ .intro { padding: 24px 20px; }
+ .access { padding: 28px 20px; }
+ .introCopy h1 { font-size: 32px; }
+ .bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+}
