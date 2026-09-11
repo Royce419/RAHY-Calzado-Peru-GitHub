@@ -1,3 +1,4 @@
+import {ownerRequest} from "./owner-request";
 import {staffAllowed} from "./staff-permissions";
 import { staffFromRequest } from "./staff-auth";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -27,6 +28,7 @@ export async function isAdminRequest(request: Request) {
   const cookies = request.headers.get("cookie") || "";
   const value = cookies.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${ADMIN_COOKIE}=`))?.split("=")[1];
   if(isAdminCookie(value))return true;
+  if(await ownerRequest(request))return true;
   const staff=await staffFromRequest(request);
   if(!staff)return false;
   return staffAllowed(staff.role,request.method,new URL(request.url).pathname);

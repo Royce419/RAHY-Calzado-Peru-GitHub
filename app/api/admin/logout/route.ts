@@ -1,3 +1,4 @@
+import {CUSTOMER_COOKIE} from "../../../../lib/customer-auth";
 import {STAFF_COOKIE,tokenHash} from "../../../../lib/staff-auth";
 import {getDb} from "../../../../db";
 import { NextResponse } from "next/server";
@@ -10,6 +11,7 @@ export async function GET(request: Request) {
   response.cookies.set(ADMIN_COOKIE, "", { path: "/", maxAge: 0 });
   response.cookies.set("rahy_admin", "", { path: "/", maxAge: 0 });
   response.cookies.set(STAFF_COOKIE,"",{path:"/",maxAge:0});
+  response.cookies.set(CUSTOMER_COOKIE,"",{path:"/",maxAge:0});
   response.headers.set("Cache-Control", "no-store");
   return response;
 }

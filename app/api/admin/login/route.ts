@@ -1,6 +1,7 @@
+import { isOwnerCustomer } from "../../../../lib/owner-access";
 import { ensureStaff, newStaffSession, STAFF_COOKIE } from "../../../../lib/staff-auth";
-import { getDb } from "../../../../db";
-import { validCustomerPassword } from "../../../../lib/customer-auth";
+import { ensureCustomersTable, getDb } from "../../../../db";
+import { CUSTOMER_COOKIE, customerCookieOptions, customerSessionValue, validCustomerPassword } from "../../../../lib/customer-auth";
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE, adminCookieValue, validAdminPassword } from "../../../../lib/admin-auth";
 import { clearLoginFailures, loginRateStatus, recordLoginFailure } from "../../../../lib/login-rate-limit";
@@ -13,21 +14,27 @@ export async function POST(request: Request) {
   const email=String(form.get("email")||"").trim().toLowerCase();
   let staffToken="";
   let valid=false;
+  let ownerId="";
   if(email){
-    await ensureStaff();const sql=getDb();
+    await ensureCustomersTable();const sql=getDb();
+    const owners=await sql`SELECT id,email,password_hash,password_salt FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1`;
+    const owner=owners[0] as {id:string;email:string;password_hash:string;password_salt:string}|undefined;
+    if(owner&&isOwnerCustomer(owner)&&validCustomerPassword(password.trim().slice(0,100),owner.password_salt,owner.password_hash)){valid=true;ownerId=owner.id;}
+    if(!ownerId){
+    await ensureStaff();
     const rows=await sql`SELECT id,password_hash,password_salt FROM rahy_staff WHERE email=${email} AND active=TRUE LIMIT 1`;
     if(rows[0]&&validCustomerPassword(password,rows[0].password_salt,rows[0].password_hash)){valid=true;staffToken=await newStaffSession(rows[0].id);}
+    }
   }else valid=validAdminPassword(password);
   if (!valid) { await recordLoginFailure(rate.key); return NextResponse.redirect(new URL("/admin-login?error=1", request.url), 303); }
   await clearLoginFailures(rate.key);
   const response = NextResponse.redirect(new URL("/admin-pedidos?unlocked=1", request.url), 303);
-  response.cookies.set(staffToken?STAFF_COOKIE:ADMIN_COOKIE, staffToken||adminCookieValue(), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
-  });
-  response.cookies.set(staffToken?ADMIN_COOKIE:STAFF_COOKIE,"",{path:"/",maxAge:0});
+  for(const name of [ADMIN_COOKIE,STAFF_COOKIE,CUSTOMER_COOKIE])response.cookies.set(name,"",{path:"/",maxAge:0});
+  if(ownerId){
+    response.cookies.set(CUSTOMER_COOKIE,customerSessionValue(ownerId),{...customerCookieOptions,maxAge:8*60*60});
+  }else{
+    response.cookies.set(staffToken?STAFF_COOKIE:ADMIN_COOKIE,staffToken||adminCookieValue(),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/"});
+  }
   response.headers.set("Cache-Control", "no-store");
   return response;
 }

@@ -35,7 +35,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
             <div className={styles.lockIcon} aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></svg></div>
             <p className={styles.accessLabel}>ACCESO AL EQUIPO</p>
             <h2 id="login-title">Bienvenido de nuevo</h2>
-            <p className={styles.description}>Ingresa tu contraseña para acceder al panel de administración.</p>
+            <p className={styles.description}>Ingresa con tu correo y contraseña de RAHY o con tu cuenta de trabajador.</p>
             <LoginForm error={error} />
             <p className={styles.help}>¿Necesitas acceso?<br /><span>Comunícate con el administrador de RAHY.</span></p>
           </div>

@@ -1,3 +1,5 @@
+import { ownerRequest } from "../../../../lib/owner-request";
+import {customerIdFromRequest} from "../../../../lib/customer-auth";
 import { staffFromRequest } from "../../../../lib/staff-auth";
 import { getDb } from "../../../../db";
 import { validCustomerPassword } from "../../../../lib/customer-auth";
@@ -12,6 +14,7 @@ export async function POST(request: Request) {
   const staff=await staffFromRequest(request);
   let valid=validAdminPassword(password);
   if(staff){const sql=getDb();const rows=await sql`SELECT password_hash,password_salt FROM rahy_staff WHERE id=${staff.id}`;valid=Boolean(rows[0]&&validCustomerPassword(password,rows[0].password_salt,rows[0].password_hash));}
+  if(await ownerRequest(request)){const sql=getDb();const rows=await sql`SELECT password_hash,password_salt FROM rahy_customers WHERE id=${customerIdFromRequest(request)} LIMIT 1`;valid=Boolean(rows[0]&&validCustomerPassword(password.trim().slice(0,100),rows[0].password_salt,rows[0].password_hash));}
   if (!valid) { await recordLoginFailure(rate.key);
     return Response.json({ error: "Contraseña incorrecta." }, { status: 401, headers: { "Cache-Control": "no-store" } }); }
   await clearLoginFailures(rate.key);
