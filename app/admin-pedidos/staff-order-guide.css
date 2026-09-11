@@ -32,9 +32,9 @@
 @media(max-width:650px){.orderCard .orderManageGrid{padding:12px}.staffGroupFields{grid-template-columns:1fr;padding:12px;gap:12px}.staffGroupHeading{padding:16px 14px}.staffCustomerSummary{align-items:flex-start;flex-direction:column}.staffCustomerSummary button{width:100%}}
 
 .ordersWorkspace .ordersReturnLinks{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
-.ordersWorkspace .ordersReturnLinks a{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:13px 18px;min-height:46px;border:1px solid #cadbe3;border-radius:9px;background:#fff;color:#204b5c;font-size:13px;font-weight:700;text-decoration:none}
-.ordersWorkspace .ordersReturnLinks a:last-child{background:#173f49;border-color:#173f49;color:#fff}
+.ordersWorkspace .ordersReturnLinks a{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:13px 18px;min-height:46px;border:1px solid var(--panel-line);border-radius:9px;background:#fff;color:var(--panel-brand);font-size:13px;font-weight:700;text-decoration:none}
+.ordersWorkspace .ordersReturnLinks a:last-child{background:var(--panel-brand);border-color:var(--panel-brand);color:#fff}
 .ordersWorkspace .ordersReturnLinks small{font-size:10px;font-weight:400;opacity:.8}
-.ordersWorkspace .ordersReturnLinks a:hover{box-shadow:0 3px 10px #173f4920}
-.ordersWorkspace .ordersReturnLinks a:focus-visible{outline:3px solid #d8b52d;outline-offset:3px}
+.ordersWorkspace .ordersReturnLinks a:hover{box-shadow:0 3px 10px #0064cc20}
+.ordersWorkspace .ordersReturnLinks a:focus-visible{outline:3px solid #007fff;outline-offset:3px}
 @media(max-width:600px){.ordersWorkspace .ordersReturnLinks a{width:100%;justify-content:space-between}}
