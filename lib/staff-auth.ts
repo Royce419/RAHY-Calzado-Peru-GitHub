@@ -28,7 +28,11 @@ async function readStaff(request:Request):Promise<Staff|null>{
 }
 export async function newStaffSession(id:string){
  const token=randomBytes(32).toString("hex");const sql=getDb();
- await sql`INSERT INTO rahy_staff_sessions(token_hash,staff_id,expires_at) VALUES(${tokenHash(token)},${id},NOW()+INTERVAL '8 hours')`;
+ const insert=()=>sql`INSERT INTO rahy_staff_sessions(token_hash,staff_id,expires_at) VALUES(${tokenHash(token)},${id},NOW()+INTERVAL '8 hours')`;
+ await insert().catch(async(error: {code?:string})=>{
+  if(error.code!=="42P01")throw error;
+  await ensureStaff();return insert();
+ });
  return token;
 }
 export async function revokeStaffSessions(id:string){

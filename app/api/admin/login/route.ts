@@ -16,13 +16,20 @@ export async function POST(request: Request) {
   let valid=false;
   let ownerId="";
   if(email){
-    await ensureCustomersTable();const sql=getDb();
-    const owners=await sql`SELECT id,email,password_hash,password_salt FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1`;
+    const sql=getDb();
+    const readOwner=()=>sql`SELECT id,email,password_hash,password_salt FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1`;
+    const owners=await readOwner().catch(async(error: {code?:string})=>{
+      if(error.code!=="42P01"&&error.code!=="42703")throw error;
+      await ensureCustomersTable();return readOwner();
+    });
     const owner=owners[0] as {id:string;email:string;password_hash:string;password_salt:string}|undefined;
     if(owner&&isOwnerCustomer(owner)&&validCustomerPassword(password.trim().slice(0,100),owner.password_salt,owner.password_hash)){valid=true;ownerId=owner.id;}
     if(!ownerId){
-    await ensureStaff();
-    const rows=await sql`SELECT id,password_hash,password_salt FROM rahy_staff WHERE email=${email} AND active=TRUE LIMIT 1`;
+    const readStaff=()=>sql`SELECT id,password_hash,password_salt FROM rahy_staff WHERE email=${email} AND active=TRUE LIMIT 1`;
+    const rows=await readStaff().catch(async(error: {code?:string})=>{
+      if(error.code!=="42P01"&&error.code!=="42703")throw error;
+      await ensureStaff();return readStaff();
+    });
     if(rows[0]&&validCustomerPassword(password,rows[0].password_salt,rows[0].password_hash)){valid=true;staffToken=await newStaffSession(rows[0].id);}
     }
   }else valid=validAdminPassword(password);

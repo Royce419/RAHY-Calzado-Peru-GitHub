@@ -26,10 +26,13 @@ async function ensureTable() {
 }
 
 export async function loginRateStatus(request: Request) {
-  await ensureTable();
   const sql = getDb();
   const key = fingerprint(request);
-  const rows = await sql`SELECT blocked_until FROM rahy_login_attempts WHERE fingerprint=${key} LIMIT 1` as Array<{blocked_until:string|null}>;
+  const read=()=>sql`SELECT blocked_until FROM rahy_login_attempts WHERE fingerprint=${key} LIMIT 1`;
+  const rows = await read().catch(async(error: {code?:string})=>{
+    if(error.code!=="42P01")throw error;
+    await ensureTable();return read();
+  }) as Array<{blocked_until:string|null}>;
   const blockedUntil = rows[0]?.blocked_until ? new Date(rows[0].blocked_until) : null;
   return { key, blocked: Boolean(blockedUntil && blockedUntil.getTime() > Date.now()), retryAfter: blockedUntil ? Math.max(1, Math.ceil((blockedUntil.getTime()-Date.now())/1000)) : 0 };
 }

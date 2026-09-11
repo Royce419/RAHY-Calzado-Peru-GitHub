@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import ts from "typescript";
 const source=await readFile(new URL("../app/api/admin/login/route.ts",import.meta.url),"utf8");
-let cookies,owner=true,passwordValid=true,staffReads=0;
+let cookies,owner=true,passwordValid=true,staffReads=0,schemaChecks=0;
 globalThis.ownerLoginMocks={
  isOwnerCustomer:()=>owner,
- ensureCustomersTable:async()=>{},
+ ensureCustomersTable:async()=>{schemaChecks++;},
  getDb:()=>async(parts)=>{if(parts.join("").includes("rahy_staff")){staffReads++;return [];}return [{id:"owner",email:"owner@example.com",password_hash:"hash",password_salt:"salt"}];},
  ensureStaff:async()=>{},newStaffSession:async()=>"staff-token",STAFF_COOKIE:"staff",
  CUSTOMER_COOKIE:"customer",customerCookieOptions:{httpOnly:true},customerSessionValue:()=>"signed-owner",
@@ -24,6 +24,7 @@ test("owner login uses the bound customer account and does not require a staff r
  assert.equal(cookies.get("customer"),"signed-owner");
  assert.equal(cookies.get("admin"),"");
  assert.equal(staffReads,0);
+ assert.equal(schemaChecks,0);
 });
 test("ordinary customers and invalid passwords cannot receive an owner session",async()=>{
  for(const values of [[false,true],[true,false]]){
