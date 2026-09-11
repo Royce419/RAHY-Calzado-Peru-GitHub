@@ -77,3 +77,24 @@ Referencia: [verificación de dominios en Resend](https://resend.com/docs/dashbo
 Abre **Deployments** y pulsa **Redeploy** si Vercel no inicia el despliegue automáticamente. La tienda estará en la raíz y los pedidos en `/admin-pedidos`.
 
 No publiques ni compartas `ADMIN_PASSWORD`, `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `RESEND_API_KEY` ni `CUSTOMER_SESSION_SECRET`.
+
+## Panel del propietario
+
+El apartado **Mi cuenta → Administrador** abre `/administrador`. Solo permite la sesión firmada del cliente cuyo ID coincide con `OWNER_CUSTOMER_ID` y cuyo correo es `royceramirez0409@gmail.com`.
+
+Configuración única:
+
+1. Asegúrate de que tu cuenta RAHY existe y puedes iniciar sesión con ella.
+2. Desde la consola SQL de tu base de datos Neon, consulta:
+
+```sql
+SELECT id, email FROM rahy_customers
+WHERE LOWER(email) = 'royceramirez0409@gmail.com';
+```
+
+3. Guarda ese `id` en Vercel como `OWNER_CUSTOMER_ID`, entorno Production.
+4. Publica los cambios, despliega y vuelve a iniciar sesión en RAHY.
+
+Esta vinculación es necesaria porque el registro de clientes no verifica el correo. No se conceden permisos administrativos solo por escribir el correo del propietario al registrarse. No uses el ID de otra cuenta.
+
+El panel muestra el historial completo: registros, clientes con pedidos, recurrentes, pares pedidos, valor de pedidos, saldo pendiente y pedidos sin entregar. Excluye cancelados, anulados y devueltos. El ranking usa el vínculo customer_id; no atribuye pedidos antiguos por coincidencias de nombre o DNI. El valor de pedidos no equivale a ingresos cobrados. “Gestionar pedidos” conserva la autenticación del administrador de pedidos existente.

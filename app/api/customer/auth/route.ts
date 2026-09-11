@@ -1,3 +1,4 @@
+import { isOwnerCustomer } from "../../../../lib/owner-access";
 import { NextResponse } from "next/server";
 import { ensureCustomersTable, getDb } from "../../../../db";
 import { CUSTOMER_COOKIE, customerCookieOptions, customerSessionValue, hashCustomerPassword, validCustomerPassword } from "../../../../lib/customer-auth";
@@ -19,5 +20,5 @@ export async function POST(request:Request){
     const rows=await sql`SELECT * FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1` as Customer[];customer=rows[0];
     if(!customer||!validCustomerPassword(password,customer.password_salt,customer.password_hash))return Response.json({error:"Correo o contraseña incorrectos."},{status:401});
   }
-  const response=NextResponse.json({customer:{name:customer.full_name,email:customer.email}});response.cookies.set(CUSTOMER_COOKIE,customerSessionValue(customer.id),customerCookieOptions);response.headers.set("Cache-Control","no-store");return response;
+  const response=NextResponse.json({customer:{name:customer.full_name,email:customer.email,isOwner:isOwnerCustomer(customer)}});response.cookies.set(CUSTOMER_COOKIE,customerSessionValue(customer.id),customerCookieOptions);response.headers.set("Cache-Control","no-store");return response;
 }
