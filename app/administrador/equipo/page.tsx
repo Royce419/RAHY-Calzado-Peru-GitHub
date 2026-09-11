@@ -22,7 +22,7 @@ export default async function TeamPage() {
       <aside className="ownerSidebar">
         <Link className="ownerBrand" href="/">RAHY<span>PERÚ</span></Link>
         <small>ESPACIO DEL PROPIETARIO</small>
-        <div className="ownerMenu">
+        <div className="ownerMenu"><Link href="/administrador/actividad">▤ <span>Actividad y caja</span></Link>
           <Link prefetch={true} href="/administrador#resumen">▦ <span>Resumen general</span></Link>
           <Link prefetch={true} href="/administrador#ranking">↗ <span>Compradores destacados</span></Link>
           <Link prefetch={true} href="/administrador#clientes">◎ <span>Clientes registrados</span></Link>
