@@ -3329,7 +3329,7 @@ export default function Home() {
           aria-label="Ir al inicio"
           onClick={(event) => { event.preventDefault(); goHome(); }}
         >
-          <img src="/rahy-navbar-logo.png" alt="RAHY" width={180} height={60}/>
+          <Image src="/rahy-navbar-logo.webp" alt="RAHY" width={180} height={60} priority />
         </a>
         <nav>
           <a
@@ -3399,7 +3399,7 @@ export default function Home() {
           <button type="button" onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER MODELOS <span aria-hidden="true">→</span></button>
         </div>
         <div className="campaignVisual">
-          <Image className="campaignPoster" src="/portada-seguridad.png" alt="Calzado industrial sobre maquinaria amarilla. Seguridad que marca la diferencia." width={1448} height={1086} sizes="(max-width: 700px) 100vw, 60vw" priority />
+          <Image className="campaignPoster" src="/portada-seguridad.webp" alt="Calzado industrial sobre maquinaria amarilla. Seguridad que marca la diferencia." width={1448} height={1086} sizes="(max-width: 700px) 100vw, 60vw" priority />
         </div>
       </section>
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
