@@ -1,0 +1,192 @@
+/* Account panel: scoped to avoid changing checkout and navigation controls. */
+.accountOverlay:has(.accountRefresh) {
+  background: rgb(8 25 29 / 62%);
+  backdrop-filter: blur(5px);
+}
+.accountDrawer.accountRefresh {
+  width: min(510px, 100%);
+  padding: 42px 38px 30px;
+  background: #fdfdfb;
+  color: #163b43;
+  border-left: 1px solid #e4e8e5;
+  box-shadow: -18px 0 70px #001c3030;
+  font-family: inherit;
+}
+.accountRefresh .accountBrand {
+  padding: 0;
+  margin: 4px 0 38px;
+  gap: 14px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+.accountRefresh .accountBrand b {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 49px;
+  border-radius: 50%;
+  background: #f5c900;
+  color: #111;
+  font-size: 27px;
+  letter-spacing: -1px;
+}
+.accountRefresh .accountBrand span { height: 27px; background: #d7deda; }
+.accountRefresh .accountEyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: #687b7d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.accountDrawer.accountRefresh h2 {
+  max-width: 360px;
+  color: #163b43;
+  font-size: clamp(29px, 3vw, 36px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  text-transform: none;
+}
+.accountRefresh .accountIntro {
+  margin: 16px 0 26px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: #657276;
+  overflow-wrap: anywhere;
+}
+.accountRefresh .accountTabs {
+  gap: 5px;
+  padding: 5px;
+  margin-bottom: 26px;
+  border: 1px solid #e5e9e5;
+  border-radius: 12px;
+  background: #eef1ed;
+}
+.accountRefresh .accountTabs button {
+  min-height: 42px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #657276;
+  font-size: 11px;
+  font-weight: 800;
+}
+.accountRefresh .accountTabs button.active {
+  color: #163b43;
+  background: #fff;
+  box-shadow: 0 2px 6px #163b4312;
+}
+.accountRefresh form { gap: 18px; }
+.accountRefresh label {
+  gap: 9px;
+  color: #40575c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+.accountDrawer.accountRefresh form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 15px;
+  border: 1px solid #d7dfdc !important;
+  border-radius: 10px;
+  background: #fff !important;
+  color: #173b43;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+  transition: border-color .15s, box-shadow .15s;
+}
+.accountRefresh input::placeholder { color: #8a979a; font-size: 13px; }
+.accountDrawer.accountRefresh form input:focus {
+  outline: none;
+  border-color: #32747b !important;
+  box-shadow: 0 0 0 3px #32747b18;
+}
+.accountPassword { display: block; position: relative; }
+.accountDrawer.accountRefresh .accountPassword input { padding-right: 72px; }
+.accountPassword button {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  min-width: 60px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #335e65;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.accountDrawer.accountRefresh form .accountSubmit {
+  min-height: 54px;
+  border-radius: 10px;
+  background: #173f47 !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px #173f4718;
+  font-size: 12px;
+  letter-spacing: .6px;
+  transition: background .15s, transform .15s;
+}
+.accountDrawer.accountRefresh form .accountSubmit:hover:not(:disabled) {
+  background: #245660 !important;
+  transform: translateY(-1px);
+}
+.accountRefresh .forgotPassword {
+  min-height: 42px;
+  padding: 10px 0;
+  color: #335e65;
+  font-size: 11px;
+  text-underline-offset: 4px;
+}
+.accountRefresh .accountNotice, .accountRefresh .accountError {
+  border-radius: 8px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.accountRefresh .accountFootnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid #e5e9e5;
+  color: #738183;
+  font-size: 12px;
+  font-weight: 400;
+}
+.accountFootnote span { color: #36756a; }
+.accountRefresh button:focus-visible, .accountRefresh a:focus-visible {
+  outline: 3px solid #d6ab16;
+  outline-offset: 3px;
+}
+.accountRefresh .accountLogged > a { border-radius: 10px; background: #173f47; }
+.accountRefresh .accountLogged > button { border-radius: 8px; }
+.accountRefresh .accountLogged p { overflow-wrap: anywhere; }
+@media (max-width:1100px) {
+  .accountDrawer.accountRefresh { padding-top: 68px; }
+  .accountRefresh .accountBrand { margin-bottom: 28px; }
+}
+@media (max-width:600px) {
+  .accountDrawer.accountRefresh {
+    width: 100%;
+    padding: 66px 24px calc(28px + env(safe-area-inset-bottom));
+  }
+  .accountRefresh .accountIntro { margin-bottom: 22px; }
+  .accountRefresh .accountTwo { grid-template-columns: 1fr 1fr; }
+}
+@media (max-height:750px) {
+  .accountRefresh .accountBrand { margin-bottom: 22px; }
+  .accountRefresh .accountTabs { margin-bottom: 18px; }
+  .accountRefresh form { gap: 13px; }
+  .accountRefresh .accountFootnote { margin-top: 18px; padding-top: 16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .accountDrawer.accountRefresh { animation: none; }
+  .accountRefresh *, .accountRefresh *::before { transition: none !important; }
+}
