@@ -17,7 +17,7 @@ function statusHistory(value: unknown) {
 function payments(value:unknown){return Array.isArray(value)?value.filter((item)=>item&&typeof item==="object") as AdminOrder["payments"]:[];}
 
 export function adminOrderData(rows: OrderRow[]): AdminOrder[] {
-  return rows.map((order) => { const products = orderProducts(order.items_json); return ({
+  return rows.filter(order=>order.status!=="Anulado").map((order) => { const products = orderProducts(order.items_json); return ({
     id: order.id,
     legacyId: order.legacy_id || undefined,
     createdAt: new Date(order.created_at).toISOString(),

@@ -112,3 +112,17 @@ Las cuentas de trabajadores son distintas de las cuentas de clientes. Entran por
 La clave ADMIN_PASSWORD existente sigue funcionando mediante “Acceso con clave administrativa existente”. Resérvala para el propietario; quienes la conozcan conservan acceso completo. Si antes la compartiste, cámbiala en Vercel después de crear las cuentas individuales y vuelve a desplegar. Los controles de eliminar pedidos, gestionar inventario y descargar Excel se ocultan a los trabajadores; el servidor también rechaza esas operaciones.
 
 Las tablas rahy_staff y rahy_staff_sessions se crean al abrir la gestión del equipo o iniciar sesión como trabajador. No hace falta ejecutar SQL manual.
+
+## Historial por trabajador y anulación de pedidos
+
+- En **Panel de pedidos → Historial y anulaciones** puedes consultar los últimos 100 eventos o buscar por número exacto de pedido.
+- El historial guarda autor, fecha, campos anteriores y nuevos. Identifica trabajadores por su sesión, al propietario por su cuenta vinculada y el acceso antiguo como “Acceso con clave administrativa compartida”.
+- El registro comienza al activar esta versión. Los cambios desde otros procesos figuran como “Sistema / origen no identificado”; no se atribuyen acciones antiguas a trabajadores.
+- **Anular pedido** sustituye la eliminación permanente y requiere un motivo de 10 a 500 caracteres. Solo propietario, encargado o acceso administrativo antiguo pueden hacerlo.
+- Los pedidos anulados salen de la lista activa y siguen en el archivo, con comprobantes, importes y saldo conservados. No se ejecutan reembolsos.
+- La reposición de stock es opcional, solo para pedidos empacados, y requiere confirmar que los productos están disponibles. La actualización es atómica y no se repite al reenviar la anulación. No se crean variantes de inventario nuevas.
+- Un pedido anulado no admite modificaciones. Las anulaciones no se pueden revertir desde el panel.
+- Se crean automáticamente las columnas cancelled_at y cancellation_reason, la tabla rahy_order_audit y un trigger PostgreSQL. El trigger impide borrar pedidos y modificar pedidos anulados, también desde otros procesos. El historial queda unido a la misma transacción del cambio.
+- Tras desplegar, prueba primero con un pedido de prueba: modificar saldo, comprobar autor/antes/después, anular y revisar stock y archivo.
+
+Prueba de integración aislada (no usa la base de producción): instala @electric-sql/pglite en un directorio temporal y ejecuta tests/order-audit.integration.mjs con PGLITE_TEST_MODULE apuntando a su dist/index.js.

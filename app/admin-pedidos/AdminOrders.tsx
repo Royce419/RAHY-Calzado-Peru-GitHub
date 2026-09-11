@@ -1,4 +1,5 @@
 "use client";
+import CancelOrder from "./CancelOrder";
 
 import { proofTransferSource, readProofImage } from "../../lib/proof-image";
 
@@ -78,6 +79,7 @@ function prepareProof(id: string) {
 }
 
 export default function AdminOrders({ orders, canManage=true }: { orders: AdminOrder[]; canManage?:boolean }) {
+  const [cancelId,setCancelId]=useState<string|null>(null);
   const [orderList, setOrderList] = useState(orders);
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
@@ -146,7 +148,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   const [paymentOrder, setPaymentOrder] = useState<AdminOrder | null>(null);
   const [sellerReport, setSellerReport] = useState(false);
   const [sellerMonth, setSellerMonth] = useState(() => new Date().toISOString().slice(0, 7));
-  const refreshPaused = tabLocked || Boolean(working || editing || paymentOrder || showCreate || expandedOrder || detailOrder || photoViewer || recolorTarget || showInventory);
+  const refreshPaused = tabLocked || Boolean(cancelId || working || editing || paymentOrder || showCreate || expandedOrder || detailOrder || photoViewer || recolorTarget || showInventory);
   const { refresh, refreshing, refreshError, lastUpdated } = useOrdersRefresh(setOrderList, refreshPaused);
   const attentionCounts = useMemo(() => orderList.reduce((counts, order) => {
     const attention = orderAttention(order);
@@ -338,18 +340,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
     finally{setWorking("");}
   }
 
-  async function deleteOrder(order: AdminOrder) {
-    if (!window.confirm(`¿Eliminar completamente el pedido ${order.id} de ${order.fullName}? Esta acción no se puede deshacer.`)) return;
-    setWorking(order.id); setError("");
-    try {
-      const response = await fetch(`/api/admin/orders?id=${encodeURIComponent(order.id)}`, { method: "DELETE" });
-      const result = await responseData<{ error?: string }>(response);
-      if (!response.ok) throw new Error(result.error || "No se pudo eliminar el pedido");
-      setOrderList((current) => current.filter((item) => item.id !== order.id));
-      if (photoViewer?.order.id === order.id) setPhotoViewer(null);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo eliminar el pedido"); }
-    finally { setWorking(""); }
-  }
+  function deleteOrder(order:AdminOrder){setCancelId(order.id);}
 
   function notifyDestination(order: AdminOrder) {
     const digits = order.phone.replace(/\D/g, "");
@@ -494,6 +485,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   </div>;
 
   return <>
+    {cancelId&&<CancelOrder id={cancelId} onClose={()=>setCancelId(null)} onDone={()=>{setOrderList(current=>current.filter(order=>order.id!==cancelId));setCancelId(null);setExpandedOrder(null);}}/>}
     {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><AdminBrand /><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
     <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>PEDIDOS DE HOY</span></div><strong>{stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>S/ {stats.sales.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>S/ {stats.paid.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>S/ {stats.balance.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
     <section className="ordersAttention" aria-label="Pendientes de atender">
@@ -592,7 +584,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
 <div className="orderManageField"><h4>Código de recojo</h4><input className="adminCodeInput" defaultValue={order.pickupCode} placeholder="Ingresar código" aria-label={`Código de recojo de ${order.id}`} onBlur={(event) => updateTracking(order.id, { pickupCode: event.target.value })}/><small>Visible solo con pago concluido</small></div>
 <div className="orderManageField"><h4>Aviso de llegada</h4><button type="button" className="notifyCustomerButton" disabled={order.shippingStatus !== "En destino" || !order.phone.replace(/\D/g, "")} onClick={() => notifyDestination(order)}><span aria-hidden="true">WA</span>{order.shippingStatus === "En destino" ? "AVISAR DESTINO" : "ESPERANDO DESTINO"}</button><small>{order.shippingStatus === "En destino" ? "Abre WhatsApp con el mensaje listo" : "Se habilita al llegar a destino"}</small></div>
 </div></div>
-<details className="staffExtraActions"><summary>Documentos, historial y otras acciones</summary><div className="staffGroupFields"><div className="orderManageField"><h4>Historial</h4><details className="statusHistory"><summary>VER ({order.statusHistory.length})</summary>{order.statusHistory.length ? [...order.statusHistory].reverse().map((event,index)=><p key={`${event.at}-${index}`}><b>{event.status}</b><small>{new Intl.DateTimeFormat("es-PE",{dateStyle:"short",timeStyle:"short"}).format(new Date(event.at))}</small></p>) : <p>Sin cambios registrados</p>}</details></div><div className="orderManageField orderManageWide"><h4>Más acciones</h4><div className="rowActions"><button type="button" className="detailPdfButton" disabled={working.startsWith("pdf-")} onClick={() => sendDetailPdf(order)}>{working === `pdf-${order.id}` ? "COMPARTIENDO…" : "ENVIAR PDF"}</button><button type="button" className="detailPdfButton" onClick={() => downloadOrderPdf(orderToPdf(order))}>DESCARGAR PDF</button><button type="button" className="detailWaButton" disabled={!order.phone.replace(/\D/g, "")} onClick={() => sendOrderDetail(order)}>ENVIAR DETALLE</button><button type="button" className="detailOrderButton" onClick={()=>setDetailOrder(order)}>VER DETALLE</button><button type="button" className="editOrderButton" disabled={working === order.id} onClick={() => openEditor(order)}>EDITAR</button>{canManage&&<button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ELIMINAR"}</button>}</div></div></div></details>
+<details className="staffExtraActions"><summary>Documentos, historial y otras acciones</summary><div className="staffGroupFields"><div className="orderManageField"><h4>Historial</h4><details className="statusHistory"><summary>VER ({order.statusHistory.length})</summary>{order.statusHistory.length ? [...order.statusHistory].reverse().map((event,index)=><p key={`${event.at}-${index}`}><b>{event.status}</b><small>{new Intl.DateTimeFormat("es-PE",{dateStyle:"short",timeStyle:"short"}).format(new Date(event.at))}</small></p>) : <p>Sin cambios registrados</p>}</details></div><div className="orderManageField orderManageWide"><h4>Más acciones</h4><div className="rowActions"><button type="button" className="detailPdfButton" disabled={working.startsWith("pdf-")} onClick={() => sendDetailPdf(order)}>{working === `pdf-${order.id}` ? "COMPARTIENDO…" : "ENVIAR PDF"}</button><button type="button" className="detailPdfButton" onClick={() => downloadOrderPdf(orderToPdf(order))}>DESCARGAR PDF</button><button type="button" className="detailWaButton" disabled={!order.phone.replace(/\D/g, "")} onClick={() => sendOrderDetail(order)}>ENVIAR DETALLE</button><button type="button" className="detailOrderButton" onClick={()=>setDetailOrder(order)}>VER DETALLE</button><button type="button" className="editOrderButton" disabled={working === order.id} onClick={() => openEditor(order)}>EDITAR</button>{canManage&&<button type="button" className="deleteOrderButton" disabled={working === order.id} onClick={() => deleteOrder(order)}>{working === order.id ? "PROCESANDO…" : "ANULAR PEDIDO"}</button>}</div></div></div></details>
         </section>}
       </article>)}
       </div>

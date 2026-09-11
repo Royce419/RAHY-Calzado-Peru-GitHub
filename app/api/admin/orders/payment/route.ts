@@ -1,5 +1,6 @@
-import { put } from "@vercel/blob";
-import { findOrder, ensureOrdersTable, getDb, type OrderRow } from "../../../../../db";
+import {auditedOrderDb} from "../../../../../lib/order-audit";
+import { del, put } from "@vercel/blob";
+import { findOrder, ensureOrdersTable, type OrderRow } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 
 export async function POST(request:Request){
@@ -9,11 +10,12 @@ export async function POST(request:Request){
     const form=await request.formData();let orderId=String(form.get("orderId")||"").trim();const amount=Number(form.get("amount"));const proof=form.get("proof");
     if(!orderId||!Number.isFinite(amount)||amount<=0)return Response.json({error:"Monto inválido."},{status:400});
     if(!(proof instanceof File)||!proof.size||!["image/jpeg","image/png","image/webp"].includes(proof.type)||proof.size>5*1024*1024)return Response.json({error:"Adjunta un comprobante JPG, PNG o WEBP de hasta 5 MB."},{status:400});
-    await ensureOrdersTable();orderId=(await findOrder(orderId))?.id||orderId;const sql=getDb();const found=await sql`SELECT balance_cents FROM rahy_orders WHERE id=${orderId} LIMIT 1` as Array<{balance_cents:number}>;
+    await ensureOrdersTable();orderId=(await findOrder(orderId))?.id||orderId;const sql=await auditedOrderDb(request);const found=await sql`SELECT balance_cents FROM rahy_orders WHERE id=${orderId} LIMIT 1` as Array<{balance_cents:number}>;
     const cents=Math.round(amount*100);if(!found.length)return Response.json({error:"Pedido no encontrado."},{status:404});if(cents>found[0].balance_cents)return Response.json({error:"El abono supera el saldo pendiente."},{status:400});
     const ext=proof.type==="image/png"?"png":proof.type==="image/webp"?"webp":"jpg";const paymentId=crypto.randomUUID();key=`pagos/${orderId}/${paymentId}.${ext}`;const blob=await put(key,proof,{access:"public",addRandomSuffix:false,token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN});
     const event={id:paymentId,amount:cents/100,at:new Date().toISOString(),proofKey:key,proofUrl:blob.url,proofType:proof.type};const label=`Pago parcial recibido: S/ ${amount.toFixed(2)}`;
-    const rows=await sql`UPDATE rahy_orders SET balance_cents=balance_cents-${cents},status=CASE WHEN balance_cents-${cents}=0 THEN 'Pago concluido' ELSE 'Debe' END,balance_status='Confirmado',payments=COALESCE(payments,'[]'::jsonb)||${JSON.stringify(event)}::jsonb,status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${label}::text,'at',NOW()::text)) WHERE id=${orderId} RETURNING *` as OrderRow[];
+    const rows=await sql`UPDATE rahy_orders SET balance_cents=balance_cents-${cents},status=CASE WHEN balance_cents-${cents}=0 THEN 'Pago concluido' ELSE 'Debe' END,balance_status='Confirmado',payments=COALESCE(payments,'[]'::jsonb)||${JSON.stringify(event)}::jsonb,status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${label}::text,'at',NOW()::text)) WHERE id=${orderId} AND balance_cents>=${cents} AND cancelled_at IS NULL RETURNING *` as OrderRow[];
+    if(!rows.length){await del(key,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined);return Response.json({error:"El saldo cambió o el pedido fue anulado. Actualiza antes de registrar el abono."},{status:409});}
     const row=rows[0];return Response.json({balance:row.balance_cents/100,paymentStatus:row.status,statusHistory:row.status_history,payments:row.payments});
-  }catch(cause){console.error("Unable to register payment",cause);return Response.json({error:"No se pudo registrar el abono."},{status:500});}
+  }catch(cause){if(key)await del(key,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined);console.error("Unable to register payment",cause);return Response.json({error:"No se pudo registrar el abono."},{status:500});}
 }
