@@ -26,6 +26,25 @@ En **Settings → Environment Variables**, crea:
 - Valor: una contraseña privada y difícil de adivinar.
 - Entornos: Production, Preview y Development.
 
+## Enviar códigos desde Gmail (sin dominio propio)
+
+Para la cuenta remitente `royceramirez0409@gmail.com`:
+
+1. En esa cuenta de Google, activa la verificación en dos pasos.
+2. Abre https://myaccount.google.com/apppasswords y crea una contraseña de aplicación llamada “RAHY”. Algunas cuentas no permiten esta opción.
+3. En Vercel → Settings → Environment Variables, agrega para Production:
+   - `GMAIL_USER`: `royceramirez0409@gmail.com`.
+   - `GMAIL_APP_PASSWORD`: la contraseña de aplicación generada por Google, no la contraseña habitual del correo.
+4. Mantén el secreto de sesión actual (`CUSTOMER_SESSION_SECRET` o `ADMIN_PASSWORD`).
+5. Publica estos cambios y haz un nuevo despliegue para cargar las variables.
+6. Prueba la recuperación con otro cliente registrado y comprueba que puede entrar con su nueva contraseña.
+
+Con las variables Gmail presentes, el envío usa Gmail y no necesita `EMAIL_FROM` ni Resend. Si solo configuras una variable Gmail, el envío queda pendiente hasta completar ambas. Sin variables Gmail se mantiene el envío por Resend.
+
+No compartas la contraseña de aplicación ni la guardes en Git. Google puede bloquear conexiones o limitar el volumen de envío; si cambias la contraseña de la cuenta Google, crea otra contraseña de aplicación. Los reenvíos de códigos tienen una espera de un minuto por cuenta.
+
+Referencia: https://support.google.com/accounts/answer/185833?hl=es
+
 ## 5. Activar códigos de recuperación por correo
 
 La opción **¿OLVIDASTE TU CONTRASEÑA?** envía un código de 6 números al correo registrado por el cliente. Para habilitar el envío:
