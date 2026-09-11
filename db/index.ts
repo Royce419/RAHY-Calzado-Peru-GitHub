@@ -115,6 +115,19 @@ let customersTableReady: Promise<void> | null = null;
 export async function ensureCustomersTable() {
   if (!customersTableReady) customersTableReady = (async () => {
     const sql=getDb();
+    // Existing installations only need a lightweight schema check on cold start.
+    // Keep migrations available for new databases and older deployments.
+    try {
+      const ready=await sql`SELECT EXISTS (
+        SELECT 1 FROM pg_indexes WHERE schemaname=current_schema()
+        AND tablename='rahy_customers' AND indexname='rahy_customers_email_lower_idx'
+      ) AS indexed FROM (SELECT reset_code_hash,reset_expires_at,reset_attempts,
+        totp_secret,totp_pending_secret,totp_enabled,recovery_codes
+        FROM rahy_customers LIMIT 0) AS schema_check RIGHT JOIN (SELECT 1) AS probe ON TRUE`;
+      if(ready[0]?.indexed)return;
+    } catch(error) {
+      if(!['42P01','42703'].includes(String((error as {code?:string}).code)))throw error;
+    }
     await sql`CREATE TABLE IF NOT EXISTS rahy_customers (
       id UUID PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, dni TEXT NOT NULL UNIQUE,

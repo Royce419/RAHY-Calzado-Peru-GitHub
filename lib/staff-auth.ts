@@ -6,6 +6,13 @@ let staffSchemaReady:Promise<void>|null=null;
 export async function ensureStaff(){
  if(!staffSchemaReady)staffSchemaReady=(async()=>{
  const sql=getDb();
+ try {
+  await sql`SELECT s.id,s.name,s.email,s.password_hash,s.password_salt,s.role,s.active,
+   t.token_hash,t.staff_id,t.expires_at FROM rahy_staff s CROSS JOIN rahy_staff_sessions t LIMIT 0`;
+  return;
+ } catch(error) {
+  if(!['42P01','42703'].includes(String((error as {code?:string}).code)))throw error;
+ }
  await sql`CREATE TABLE IF NOT EXISTS rahy_staff(id UUID PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('operator','manager')),active BOOLEAN NOT NULL DEFAULT TRUE)`;
  await sql`CREATE TABLE IF NOT EXISTS rahy_staff_sessions(token_hash TEXT PRIMARY KEY,staff_id UUID NOT NULL REFERENCES rahy_staff(id),expires_at TIMESTAMPTZ NOT NULL)`;
  })();

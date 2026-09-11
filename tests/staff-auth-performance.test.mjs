@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {readFile} from "node:fs/promises";
 import ts from "typescript";
-let queries=0,ddl=0,active=true;
+let queries=0,ddl=0,probes=0,active=true;
 globalThis.staffPerfDb=()=>async(parts)=>{
+ if(parts.join("").includes("LIMIT 0")){probes++;return [];}
  if(parts.join("").startsWith("CREATE")){ddl++;return [];}
  queries++;return active?[{id:"one",name:"Ana",email:"ana@example.com",role:"operator"}]:[];
 };
@@ -14,8 +15,8 @@ test("reuses work within a request but rechecks revocation on the next request",
  const req=()=>new Request("http://localhost",{headers:{cookie:"rahy_staff_session=test-token"}});
  const first=req();
  await Promise.all([staffFromRequest(first),staffFromRequest(first)]);
- assert.equal(ddl,2);assert.equal(queries,1);
+ assert.equal(ddl,0);assert.equal(queries,1);assert.equal(probes,1);
  active=false;
  assert.equal(await staffFromRequest(req()),null);
- assert.equal(ddl,2);assert.equal(queries,2);
+ assert.equal(ddl,0);assert.equal(queries,2);
 });
