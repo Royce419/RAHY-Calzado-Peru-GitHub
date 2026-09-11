@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useMemo, useDeferredValue } from "react";
 import type { customerInsights } from "../../lib/customer-insights";
 const money=(cents:number)=>new Intl.NumberFormat("es-PE",{style:"currency",currency:"PEN"}).format(cents/100);
 const date=(value:string)=>value?new Intl.DateTimeFormat("es-PE",{timeZone:"America/Lima"}).format(new Date(value)):"—";
 export default function Dashboard({data}:{data:ReturnType<typeof customerInsights>}){
  const [search,setSearch]=useState(""),[filter,setFilter]=useState("all"),[page,setPage]=useState(1);
- const rows=data.rows.filter(row=>(row.full_name+" "+row.email+" "+row.phone).toLowerCase().includes(search.toLowerCase())&&(filter==="all"||filter==="buyers"&&row.orders>0||filter==="repeat"&&row.orders>1||filter==="none"&&row.orders===0));
- const ranked=[...data.rows].filter(row=>row.pairs>0).sort((a,b)=>b.pairs-a.pairs||b.amount-a.amount).slice(0,10);
+ const deferredSearch=useDeferredValue(search);
+ const rows=useMemo(()=>data.rows.filter(row=>(row.full_name+" "+row.email+" "+row.phone).toLowerCase().includes(deferredSearch.toLowerCase())&&(filter==="all"||filter==="buyers"&&row.orders>0||filter==="repeat"&&row.orders>1||filter==="none"&&row.orders===0)),[data.rows,deferredSearch,filter]);
+ const ranked=useMemo(()=>[...data.rows].filter(row=>row.pairs>0).sort((a,b)=>b.pairs-a.pairs||b.amount-a.amount).slice(0,10),[data.rows]);
  const pages=Math.max(1,Math.ceil(rows.length/20));
  return <main className="ownerPanel">
   <aside className="ownerSidebar"><Link className="ownerBrand" href="/">RAHY<span>PERÚ</span></Link><small>ESPACIO DEL PROPIETARIO</small><div className="ownerMenu"><a className="ownerMenuCurrent" href="#resumen">▦ <span>Resumen general</span></a><a href="#ranking">↗ <span>Compradores destacados</span></a><a href="#clientes">◎ <span>Clientes registrados</span></a><Link href="/administrador/equipo">♙ <span>Equipo y permisos</span></Link><Link href="/admin-pedidos">▤ <span>Gestionar pedidos</span></Link></div><div className="ownerSidebarBottom"><span className="ownerAvatar">R</span><div><b>Propietario</b><small>Administración RAHY</small></div></div><Link className="ownerBack" href="/">← Volver a la tienda</Link></aside>
