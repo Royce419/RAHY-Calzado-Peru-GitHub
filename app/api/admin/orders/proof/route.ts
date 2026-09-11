@@ -3,7 +3,7 @@ import { findOrder } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 
 export async function GET(request: Request) {
-  if (!isAdminRequest(request)) return new Response("No autorizado", { status: 403 });
+  if (!await isAdminRequest(request)) return new Response("No autorizado", { status: 403 });
   const id = new URL(request.url).searchParams.get("id")?.trim();
   const url = new URL(request.url);
   const proofKind = url.searchParams.get("type");

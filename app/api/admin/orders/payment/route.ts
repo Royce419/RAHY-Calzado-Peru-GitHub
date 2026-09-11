@@ -3,7 +3,7 @@ import { findOrder, ensureOrdersTable, getDb, type OrderRow } from "../../../../
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 
 export async function POST(request:Request){
-  if(!isAdminRequest(request))return Response.json({error:"No autorizado"},{status:403});
+  if(!await isAdminRequest(request))return Response.json({error:"No autorizado"},{status:403});
   let key="";
   try{
     const form=await request.formData();let orderId=String(form.get("orderId")||"").trim();const amount=Number(form.get("amount"));const proof=form.get("proof");

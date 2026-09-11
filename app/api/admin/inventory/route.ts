@@ -4,13 +4,13 @@ import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
 import { isValidShoeSize } from "../../../../lib/shoe-size";
 
 export async function GET(request: Request) {
-  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   try { await ensureInventoryTable(); const sql = getDb(); const rows = await sql`SELECT product_id, color, size::float8 AS size, stock, updated_at FROM rahy_inventory ORDER BY updated_at DESC LIMIT 500`; return Response.json({ inventory: rows }); }
   catch (cause) { console.error("Unable to load inventory", cause); return Response.json({ error: "No se pudo conectar con el inventario." }, { status: 500 }); }
 }
 
 export async function PUT(request: Request) {
-  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const body = await request.json().catch(() => null) as { productId?: unknown; color?: unknown; size?: unknown; stock?: unknown } | null;
   const product = manualOrderCatalog.find((item) => item.id === Number(body?.productId));
   const color = typeof body?.color === "string" && product?.colors.some((item) => item.name === body.color) ? body.color : "";
@@ -23,7 +23,7 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const url = new URL(request.url);
   const productId = Number(url.searchParams.get("productId"));
   const color = url.searchParams.get("color") || "";

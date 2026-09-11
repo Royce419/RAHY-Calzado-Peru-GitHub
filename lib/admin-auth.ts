@@ -1,3 +1,5 @@
+import {staffAllowed} from "./staff-permissions";
+import { staffFromRequest } from "./staff-auth";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 // La versión del nombre invalida las sesiones antiguas que permanecían 12 horas.
@@ -21,8 +23,11 @@ export function isAdminCookie(value?: string | null) {
 
 export function adminCookieValue() { return token(); }
 
-export function isAdminRequest(request: Request) {
+export async function isAdminRequest(request: Request) {
   const cookies = request.headers.get("cookie") || "";
   const value = cookies.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${ADMIN_COOKIE}=`))?.split("=")[1];
-  return isAdminCookie(value);
+  if(isAdminCookie(value))return true;
+  const staff=await staffFromRequest(request);
+  if(!staff)return false;
+  return staffAllowed(staff.role,request.method,new URL(request.url).pathname);
 }

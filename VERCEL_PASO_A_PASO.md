@@ -98,3 +98,17 @@ WHERE LOWER(email) = 'royceramirez0409@gmail.com';
 Esta vinculación es necesaria porque el registro de clientes no verifica el correo. No se conceden permisos administrativos solo por escribir el correo del propietario al registrarse. No uses el ID de otra cuenta.
 
 El panel muestra el historial completo: registros, clientes con pedidos, recurrentes, pares pedidos, valor de pedidos, saldo pendiente y pedidos sin entregar. Excluye cancelados, anulados y devueltos. El ranking usa el vínculo customer_id; no atribuye pedidos antiguos por coincidencias de nombre o DNI. El valor de pedidos no equivale a ingresos cobrados. “Gestionar pedidos” conserva la autenticación del administrador de pedidos existente.
+
+## Cuentas de trabajadores
+
+Entra con tu cuenta de propietario a **Administrador → Equipo y permisos**. Crea cada cuenta con nombre, correo, una contraseña de al menos 12 caracteres y su perfil:
+
+- **Trabajador**: consulta los pedidos y comprobantes, registra pedidos, actualiza sus datos, estados y pagos. No elimina pedidos, no modifica inventario ni descarga el Excel.
+- **Encargado**: también elimina pedidos, modifica inventario y exporta datos.
+- Solo la cuenta de propietario vinculada con OWNER_CUSTOMER_ID administra el equipo.
+
+Las cuentas de trabajadores son distintas de las cuentas de clientes. Entran por /admin-login usando su correo y contraseña. Las sesiones duran 8 horas y se invalidan al desactivar una cuenta o cerrar sesión. El nombre del trabajador se asigna automáticamente a los pedidos nuevos que registra. El historial completo de autores de cada modificación no está implementado en esta entrega.
+
+La clave ADMIN_PASSWORD existente sigue funcionando mediante “Acceso con clave administrativa existente”. Resérvala para el propietario; quienes la conozcan conservan acceso completo. Si antes la compartiste, cámbiala en Vercel después de crear las cuentas individuales y vuelve a desplegar. Los controles de eliminar pedidos, gestionar inventario y descargar Excel se ocultan a los trabajadores; el servidor también rechaza esas operaciones.
+
+Las tablas rahy_staff y rahy_staff_sessions se crean al abrir la gestión del equipo o iniciar sesión como trabajador. No hace falta ejecutar SQL manual.

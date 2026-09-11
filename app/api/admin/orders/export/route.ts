@@ -4,7 +4,7 @@ import { createOrdersWorkbook, type ExportOrder } from "../../../../../lib/order
 import { get } from "@vercel/blob";
 
 export async function GET(request: Request) {
-  if (!isAdminRequest(request)) return new Response("No autorizado", { status: 403 });
+  if (!await isAdminRequest(request)) return new Response("No autorizado", { status: 403 });
   const rows = await listOrders();
   const converted: ExportOrder[] = await Promise.all(rows.map(async (order) => {
     const base: ExportOrder = {

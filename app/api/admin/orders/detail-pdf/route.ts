@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 
 export async function POST(request: Request) {
-  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const id = new URL(request.url).searchParams.get("id")?.trim().slice(0, 80) || "pedido";
   try {
     const bytes = await request.arrayBuffer();

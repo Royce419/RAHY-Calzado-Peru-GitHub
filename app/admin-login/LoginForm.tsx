@@ -10,10 +10,13 @@ function SubmitButton() {
 }
 
 export default function LoginForm({ error }: { error?: string }) {
+  const [legacy,setLegacy]=useState(false);
   const [visible, setVisible] = useState(false);
   return (
     <form action="/api/admin/login" method="post" className={styles.form}>
-      {error && <p id="login-error" role="alert" className={styles.error}>{error === "locked" ? "Acceso bloqueado temporalmente por demasiados intentos. Espera 5 minutos." : "La contraseña es incorrecta. Inténtalo nuevamente."}</p>}
+      {error && <p id="login-error" role="alert" className={styles.error}>{error === "locked" ? "Acceso bloqueado temporalmente por demasiados intentos. Espera 5 minutos." : "Los datos de acceso son incorrectos. Inténtalo nuevamente."}</p>}
+      <label><input type="checkbox" checked={legacy} onChange={e=>setLegacy(e.target.checked)}/> Acceso con clave administrativa existente</label>
+      {!legacy&&<><label htmlFor="staff-email">Correo del trabajador</label><div className={styles.passwordWrap}><input id="staff-email" name="email" type="email" autoComplete="username" required placeholder="nombre@correo.com"/></div><br/></>}
       <label htmlFor="admin-password">Contraseña</label>
       <div className={styles.passwordWrap}>
         <input id="admin-password" type={visible ? "text" : "password"} name="password" required autoComplete="current-password" placeholder="Ingresa tu contraseña" aria-invalid={error && error !== "locked" ? true : undefined} aria-describedby={error ? "login-error" : undefined} />

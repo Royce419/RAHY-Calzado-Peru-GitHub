@@ -1,3 +1,4 @@
+import {staffFromRequest} from "../../../../lib/staff-auth";
 import { del, put } from "@vercel/blob";
 import { findOrder, ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
@@ -32,7 +33,7 @@ function stockTotals(items: StockItem[]) {
 }
 
 export async function POST(request: Request) {
-  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   let proofKey = "";
   try {
     const form = await request.formData();
@@ -49,7 +50,8 @@ export async function POST(request: Request) {
     const shippingStatus = formText(form, "shippingStatus", 30) || "Empacado";
     const allowDuplicate = formText(form, "allowDuplicate", 5) === "yes";
     const requestKey = formText(form, "requestKey", 80);
-    const seller = formText(form, "seller", 120);
+    const staff=await staffFromRequest(request);
+    const seller = staff?.name || formText(form, "seller", 120);
     const proof = form.get("yapeProof");
     let submittedItems: Array<{productId:number;color:string;size:number;quantity:number}> = [];
     try { submittedItems = itemsJson ? JSON.parse(itemsJson) : [{ productId, color:colorName, size, quantity }]; }
@@ -116,7 +118,7 @@ export async function POST(request: Request) {
 }
 
 async function patchOrder(request: Request) {
-  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const id = await orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
@@ -241,7 +243,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
+  if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const id = await orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
