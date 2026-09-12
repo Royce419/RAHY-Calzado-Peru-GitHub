@@ -5,11 +5,11 @@ const LIMIT = 5;
 const WINDOW_MINUTES = 5;
 let ready: Promise<void> | null = null;
 
-function fingerprint(request: Request) {
+function fingerprint(request: Request, scope: string) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const address = forwarded || request.headers.get("x-real-ip") || "unknown";
+  const address = request.headers.get("cf-connecting-ip") || forwarded || request.headers.get("x-real-ip") || "unknown";
   // v2 reinicia de forma segura los bloqueos anteriores sin tocar pedidos ni inventario.
-  return createHash("sha256").update(`rahy-admin-v2:${address}`).digest("hex");
+  return createHash("sha256").update(`rahy-${scope}-v2:${address}`).digest("hex");
 }
 
 async function ensureTable() {
@@ -25,9 +25,9 @@ async function ensureTable() {
   try { await ready; } catch (cause) { ready = null; throw cause; }
 }
 
-export async function loginRateStatus(request: Request) {
+export async function loginRateStatus(request: Request, scope = "admin") {
   const sql = getDb();
-  const key = fingerprint(request);
+  const key = fingerprint(request, scope);
   const read=()=>sql`SELECT blocked_until FROM rahy_login_attempts WHERE fingerprint=${key} LIMIT 1`;
   const rows = await read().catch(async(error: {code?:string})=>{
     if(error.code!=="42P01")throw error;

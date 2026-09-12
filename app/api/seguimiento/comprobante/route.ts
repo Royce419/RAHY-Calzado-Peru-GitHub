@@ -1,9 +1,12 @@
+import { customerIdFromRequest } from "../../../../lib/customer-auth";
 import { del, put } from "@vercel/blob";
 import { ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
 
 const types = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export async function POST(request: Request) {
+  const customerId = customerIdFromRequest(request);
+  if (!customerId) return Response.json({error:"Inicia sesión en tu cuenta para consultar o actualizar tus pedidos."},{status:401});
   let uploadedKey = "";
   try {
     const form = await request.formData();
@@ -16,7 +19,7 @@ export async function POST(request: Request) {
 
     await ensureOrdersTable();
     const sql = getDb();
-    const matches = await sql`SELECT * FROM rahy_orders WHERE (id = ${id} OR legacy_id = ${id}) AND dni = ${dni} AND shipping_status = 'En destino' LIMIT 1` as OrderRow[];
+    const matches = await sql`SELECT * FROM rahy_orders WHERE (id = ${id} OR legacy_id = ${id}) AND dni = ${dni} AND EXISTS (SELECT 1 FROM rahy_customers c WHERE c.id=${customerId} AND c.dni=rahy_orders.dni) AND shipping_status = 'En destino' LIMIT 1` as OrderRow[];
     const order = matches[0];
     if (!order) return Response.json({ error: "No se encontró un pedido en destino con esos datos." }, { status: 404 });
 

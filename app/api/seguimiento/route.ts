@@ -1,13 +1,16 @@
+import { customerIdFromRequest } from "../../../lib/customer-auth";
 import { ensureOrdersTable, getDb, type OrderRow } from "../../../db";
 
 export async function POST(request: Request) {
+  const customerId = customerIdFromRequest(request);
+  if (!customerId) return Response.json({error:"Inicia sesión en tu cuenta para consultar o actualizar tus pedidos."},{status:401});
   const body = await request.json().catch(() => null) as { dni?: unknown } | null;
   const dni = typeof body?.dni === "string" ? body.dni.trim() : "";
   if (!/^\d{8}$/.test(dni)) return Response.json({ error: "Ingresa un DNI válido de 8 números." }, { status: 400 });
 
   const sql = getDb();
   const findOrders = async () => await sql`SELECT id, created_at, full_name, shalom_agency, items_json, total_cents, status, shipping_status, balance_cents, pickup_code, tracking_number, balance_proof_key, balance_status
-    FROM rahy_orders WHERE dni = ${dni} ORDER BY created_at DESC LIMIT 10` as OrderRow[];
+    FROM rahy_orders WHERE dni = ${dni} AND EXISTS (SELECT 1 FROM rahy_customers c WHERE c.id=${customerId} AND c.dni=rahy_orders.dni) ORDER BY created_at DESC LIMIT 10` as OrderRow[];
   let rows: OrderRow[];
   try {
     // Ruta rápida: la tabla ya existe en producción y la consulta usa el índice por DNI.
@@ -38,5 +41,5 @@ export async function POST(request: Request) {
     balanceProofReceived: Boolean(order.balance_proof_key),
     balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente",
     products,
-  }); }) });
+  }); }) }, {headers:{"Cache-Control":"private, no-store"}});
 }

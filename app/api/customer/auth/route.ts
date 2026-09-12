@@ -1,3 +1,4 @@
+import { loginRateStatus, recordLoginFailure, clearLoginFailures } from "../../../../lib/login-rate-limit";
 import { isOwnerCustomer } from "../../../../lib/owner-access";
 import { NextResponse } from "next/server";
 import { ensureCustomersTable, getDb } from "../../../../db";
@@ -16,6 +17,9 @@ export async function POST(request:Request){
   if(password.length<8)return json({error:"La contraseña debe tener al menos 8 caracteres."},400);
   if(!process.env.DATABASE_URL?.trim()||!(process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_PASSWORD)?.trim())
     return json({error:"El acceso no está disponible: falta configurar el servicio. Comunícate con la tienda."},503);
+  const rate = await loginRateStatus(request, "customer");
+  if(rate.blocked) return NextResponse.json({error:"Demasiados intentos. Espera cinco minutos antes de volver a intentar."},{status:429,headers:{"Retry-After":String(rate.retryAfter),"Cache-Control":"no-store"}});
+  await recordLoginFailure(rate.key);
   databasePhase=true;
   await ensureCustomersTable();const sql=getDb();let customer:Customer|undefined;
   if(action==="register"){
@@ -28,6 +32,7 @@ export async function POST(request:Request){
     const rows=await sql`SELECT * FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1` as Customer[];customer=rows[0];
     if(!customer||!validCustomerPassword(password,customer.password_salt,customer.password_hash))return json({error:"Correo o contraseña incorrectos."},401);
   }
+  await clearLoginFailures(rate.key);
   databasePhase=false;
   if(!customer)throw new Error("Missing customer");
   const response=json({customer:{name:customer.full_name,email:customer.email,isOwner:isOwnerCustomer(customer)}});response.cookies.set(CUSTOMER_COOKIE,customerSessionValue(customer.id),customerCookieOptions);response.headers.set("Cache-Control","no-store");return response;
