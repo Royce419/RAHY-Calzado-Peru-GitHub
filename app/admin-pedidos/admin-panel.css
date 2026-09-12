@@ -58,6 +58,8 @@
 .orderManageField .adminInlineEdit{max-width:100%}.orderManageField .adminInlineEdit input{width:100%;min-width:0}
 .orderManageField button{min-height:40px;max-width:100%;white-space:normal}
 .orderManageWide{grid-column:1/-1}
+.orderProductsHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.orderProductsHeading h4{margin:0}
 .orderManageGrid .adminProducts{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .orderManageGrid .rowActions{display:flex;flex-wrap:wrap;gap:8px}
 .orderManageGrid .statusHistory{max-height:260px;overflow:auto}

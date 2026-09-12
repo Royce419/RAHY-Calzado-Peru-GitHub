@@ -2309,7 +2309,7 @@ Object.assign(maleVariantImages, {
   13: shoePaths("industrial", 17, [3, 5, 6, 7, 8]),
   17: shoePaths("industrial", 22, [5, 6, 7, 8]),
   18: shoePaths("industrial", 23, [1, 3]),
-  20: ["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo"].map((name) => `/catalog/intruder-hombre-2026/${name}.png`),
+  20: ["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name) => `/catalog/intruder-hombre-2026/${name}.png`),
   25: sportPaths(7, [1, 2, 3, 4, 5, 6]),
   26: sportPaths(8, [1, 2, 3, 4, 5, 6]),
   27: sportPaths(9, [1, 2]),
@@ -2839,6 +2839,7 @@ const intruder2026Colors = [
   { name: "Habano", hex: "#9a6a45" },
   { name: "Azul", hex: "#315b86" },
   { name: "Amarillo", hex: "#e5ae21" },
+  { name: "Negro entero", hex: "#242424" },
 ];
 const robotColors = [
   ...gpColors.slice(0, 6),
