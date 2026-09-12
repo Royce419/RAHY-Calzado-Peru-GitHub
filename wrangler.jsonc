@@ -14,6 +14,12 @@
   "images": {
     "binding": "IMAGES"
   },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "rahy-peru"
+    }
+  ],
   "observability": {
     "enabled": true
   }

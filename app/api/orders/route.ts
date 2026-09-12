@@ -1,7 +1,7 @@
 import { del, put } from "@vercel/blob";
 import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
-import { requireCustomerIdFromRequest } from "../../../lib/customer-auth";
+import { customerIdFromRequest } from "../../../lib/customer-auth";
 import { isValidShoeSize } from "../../../lib/shoe-size";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
@@ -53,6 +53,8 @@ function validatedItems(value: string) {
 
 export async function POST(request: Request) {
   let proofKey = "";
+  let stage = "form";
+  const reference = crypto.randomUUID().slice(0, 8);
   try {
     const form = await request.formData();
     let fullName = field(form, "fullName", 120);
@@ -63,10 +65,13 @@ export async function POST(request: Request) {
     const requestKey = field(form, "requestKey", 80);
     const proof = form.get("yapeProof");
 
-    const customerId = requireCustomerIdFromRequest(request);
+    const customerId = customerIdFromRequest(request);
+    if (!customerId) return error("Tu sesión venció. Inicia sesión nuevamente antes de guardar el pedido.", 401);
+    stage = "database";
     if (!process.env.BLOB_PUBLIC_READ_WRITE_TOKEN?.trim()) return error("No está disponible la subida del comprobante. Comunícate con la tienda.", 503);
     await Promise.all([ensureCustomersTable(), ensureOrdersTable(), ensureInventoryTable()]);
     const customerRows = await getDb()`SELECT full_name,dni,phone FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string;phone:string}>;
+    if (!customerRows[0]) return error("No encontramos tu cuenta. Inicia sesión nuevamente.", 401);
     if (customerRows[0]) ({ full_name:fullName, dni, phone } = customerRows[0]);
     if (fullName.length < 3) return error("Ingresa el nombre completo.");
     if (!/^\d{8}$/.test(dni)) return error("El DNI debe tener 8 números.");
@@ -90,12 +95,14 @@ export async function POST(request: Request) {
     const previous = await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>;
     if (previous.length) return Response.json({ orderCode:previous[0].id, duplicate:true }, { status:200 });
 
+    stage = "receipt";
    const blob = await put(proofKey, proof, { 
   access: "public",
   addRandomSuffix: false,
   abortSignal: AbortSignal.timeout(20000),
   token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
 });
+    stage = "database";
     const proofName = proof.name.slice(0, 180) || `yape-${orderCode}.${extension}`;
     const verifiedItemsJson = JSON.stringify(items);
     const totalCents = items.reduce((sum, item) => sum + item.price * item.quantity * 100, 0);
@@ -117,9 +124,15 @@ export async function POST(request: Request) {
     const inserted = results[0] as Array<{id:string}>;
     if (!inserted.length) { await del(proofKey, { token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>; return Response.json({orderCode:existing[0]?.id||orderCode,duplicate:true}); }
     return Response.json({ orderCode: inserted[0].id }, { status: 201 });
-  } catch {
+  } catch (cause) {
+    const rawCode = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
+    const code = /^[A-Z0-9_]{2,40}$/.test(rawCode) ? rawCode : "UNKNOWN";
+    console.error("order_save_failed", { reference, stage, code });
     if (proofKey) await del(proofKey, {token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN, abortSignal: AbortSignal.timeout(3000)}).catch(() => undefined);
-    console.error("Unable to save order");
-    return error("No se pudo guardar el pedido. Inténtalo nuevamente.", 500);
+    const message = stage === "receipt"
+      ? "No se pudo subir el comprobante."
+      : stage === "database" ? "No se pudo confirmar el pedido en la base de datos. Revisa Mis pedidos antes de reintentar."
+      : "No se pudo leer el formulario del pedido.";
+    return error(`${message} Referencia: ${stage}-${reference}.`, 500);
   }
 }
