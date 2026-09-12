@@ -282,3 +282,14 @@
   .manualOrderFooter .clearManualOrder{flex:1}
   .ordersWorkspace .manualOrderFooter .saveManualOrder{flex:2;width:auto}
 }
+
+/* Status colors in registration and existing-order controls. */
+.ordersWorkspace select[data-status="Debe"]{background-color:#b91c1c;color:#fff;border-color:#b91c1c;font-weight:800}
+.ordersWorkspace select[data-status="Pago concluido"]{background-color:#166534;color:#fff;border-color:#166534;font-weight:800}
+.ordersWorkspace select[data-status="Pendiente"]{background-color:#fef3c7;color:#78350f;border-color:#fef3c7;font-weight:800}
+.ordersWorkspace select[data-status="En revisión"]{background-color:#6d28d9;color:#fff;border-color:#6d28d9;font-weight:800}
+.ordersWorkspace select[data-status="Confirmado"]{background-color:#166534;color:#fff;border-color:#166534;font-weight:800}
+.ordersWorkspace select[data-status="Empacado"]{background-color:#fde047;color:#422006;border-color:#fde047;font-weight:800}
+.ordersWorkspace select[data-status="Enviado"]{background-color:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:800}
+.ordersWorkspace select[data-status="En destino"]{background-color:#0f766e;color:#fff;border-color:#0f766e;font-weight:800}
+.ordersWorkspace select[data-status="Retornado"]{background-color:#9f1239;color:#fff;border-color:#9f1239;font-weight:800}
