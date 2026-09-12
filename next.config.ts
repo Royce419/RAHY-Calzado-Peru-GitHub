@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@vercel/blob"],
   webpack(config) {
     config.module.rules.push({
-      issuer: /[\\/]@vercel[\\/]blob[\\/]/,
+      test: /[\\/]@vercel[\\/]blob[\\/].*\.js$/,
       resolve: {alias: {undici: require.resolve("./lib/blob-native-fetch.cjs")}},
     });
     return config;
