@@ -24,6 +24,10 @@ export type PdfProductImage = { hex: string; width: number; height: number };
 const imageCache = new Map<string, PdfProductImage | null>();
 const pendingImages = new Map<string, Promise<void>>();
 
+export function orderPdfMissingImages(order: OrderPdfData): boolean {
+  return order.items.some((item) => !item.image || !imageCache.get(item.image));
+}
+
 export function orderPdfImagesReady(order: OrderPdfData): boolean {
   return order.items.every((item) => !item.image || imageCache.has(item.image));
 }
@@ -354,7 +358,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 
 export function createOrderPdfFile(order: OrderPdfData): File {
   const suffix = order.id.startsWith("RAHY-") ? order.id.slice(5) : order.id;
-  return new File([buildOrderPdf(order)], `RAHY-${suffix.replace(/[^a-zA-Z0-9_-]/g, "-")}.pdf`, { type: "application/pdf" });
+  return new File([buildOrderPdf(order)], `RAHY-${suffix.replace(/[^a-zA-Z0-9_-]/g, "-")}${order.items.some((item) => item.image && imageCache.get(item.image)) ? "-con-fotos" : ""}.pdf`, { type: "application/pdf" });
 }
 
 function downloadPdfFile(file: File): void {
