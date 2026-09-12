@@ -3,7 +3,7 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypt
 export const CUSTOMER_COOKIE="rahy_customer_session";
 const MAX_AGE=60*60*24*7;
 
-function secret(){const value=process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_PASSWORD||"";if(!value)throw new Error("Falta CUSTOMER_SESSION_SECRET en Vercel.");return value;}
+function secret(){const value=process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_PASSWORD||"";if(!value)throw new Error("Falta configurar el secreto de sesión del servidor.");return value;}
 function signature(payload:string){return createHmac("sha256",secret()).update(payload).digest("base64url");}
 export function hashCustomerPassword(password:string,salt=randomBytes(16).toString("hex")){return {salt,hash:scryptSync(password,salt,64).toString("hex")};}
 export function validCustomerPassword(password:string,salt:string,expected:string){try{const actual=scryptSync(password,salt,64);const stored=Buffer.from(expected,"hex");return actual.length===stored.length&&timingSafeEqual(actual,stored);}catch{return false;}}

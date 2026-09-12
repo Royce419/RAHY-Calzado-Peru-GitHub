@@ -126,3 +126,20 @@ Las tablas rahy_staff y rahy_staff_sessions se crean al abrir la gestión del eq
 - Tras desplegar, prueba primero con un pedido de prueba: modificar saldo, comprobar autor/antes/después, anular y revisar stock y archivo.
 
 Prueba de integración aislada (no usa la base de producción): instala @electric-sql/pglite en un directorio temporal y ejecuta tests/order-audit.integration.mjs con PGLITE_TEST_MODULE apuntando a su dist/index.js.
+
+## Login después de migrar a Cloudflare/OpenNext
+
+Configura en el Worker las variables de ejecución (no únicamente las de build):
+- `DATABASE_URL`: conexión PostgreSQL de Neon, como secreto.
+- `CUSTOMER_SESSION_SECRET`: secreto de firma de cookies. Conserva el valor anterior para conservar sesiones. Se mantiene `ADMIN_PASSWORD` como alternativa por compatibilidad.
+- `OWNER_CUSTOMER_ID`: identificador del propietario; su ausencia no impide el login del cliente, pero no concede administración.
+
+No uses prefijos `NEXT_PUBLIC_` para estos valores ni los publiques en Git.
+OpenNext permite leer las variables de ejecución mediante `process.env`.
+La API usa el cliente HTTP `neon()` de `@neondatabase/serverless`; no necesita un pool TCP.
+Conserva `nodejs_compat` para `node:crypto`. Los hashes scrypt existentes se mantienen.
+
+El login responde 400 a datos inválidos, 401 a credenciales incorrectas, 409 a cuentas duplicadas,
+503 a configuración incompleta o fallo de datos y 500 a fallos inesperados de sesión.
+Los fallos de plataforma que impiden ejecutar el Worker no pueden ser capturados por la API;
+el formulario también maneja respuestas vacías o no JSON con un mensaje comprensible.

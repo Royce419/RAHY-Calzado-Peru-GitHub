@@ -17,7 +17,7 @@ export type OrderRow = {
 
 export function getDb() {
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("Falta DATABASE_URL en las variables de Vercel.");
+  if (!url) throw new Error("Falta configurar la conexión a la base de datos del servidor.");
   return neon(url);
 }
 

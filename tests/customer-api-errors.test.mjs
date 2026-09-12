@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+let fail=false;
+globalThis.customerMocks={isOwnerCustomer:()=>false,ensureCustomersTable:async()=>{if(fail)throw new Error('secret database URL');},getDb:()=>async()=>[],CUSTOMER_COOKIE:'session',customerCookieOptions:{},customerSessionValue:()=>'',hashCustomerPassword:()=>({}),validCustomerPassword:()=>false,NextResponse:{json:Response.json}};
+async function load(path,mock=false){const source=await readFile(new URL(path,import.meta.url),'utf8');let code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;if(mock)code=code.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.customerMocks;`);return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));}
+const {POST}=await load('../app/api/customer/auth/route.ts',true);
+const {readApiJson}=await load('../lib/read-api-json.ts');
+const request=(body)=>new Request('http://localhost/api/customer/auth',{method:'POST',body});
+test('invalid input, missing config, database failures and invalid credentials return JSON',async()=>{
+ const old={...process.env};
+ try{
+ assert.equal((await POST(request('bad'))).status,400);
+ delete process.env.DATABASE_URL;delete process.env.ADMIN_PASSWORD;delete process.env.CUSTOMER_SESSION_SECRET;
+ const body=JSON.stringify({action:'login',email:'a@example.com',password:'password'});
+ let r=await POST(request(body));assert.equal(r.status,503);assert.ok((await r.json()).error);
+ process.env.DATABASE_URL='test';process.env.CUSTOMER_SESSION_SECRET='test';fail=true;
+ r=await POST(request(body));assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/secret database URL/);
+ fail=false;r=await POST(request(body));assert.equal(r.status,401);assert.ok((await r.json()).error);
+ }finally{process.env=old;}
+});
+test('frontend handles empty, HTML and malformed responses',async()=>{
+ for(const body of ['', '<html>error</html>','{','null'])await assert.rejects(readApiJson(new Response(body)),/servicio/);
+ assert.deepEqual(await readApiJson(Response.json({error:'Mensaje seguro'})),{error:'Mensaje seguro'});
+});
