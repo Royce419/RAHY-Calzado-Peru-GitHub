@@ -1,3 +1,4 @@
+import { uploadErrorCode } from "../../../lib/upload-error";
 import { del, put } from "@vercel/blob";
 import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
@@ -126,13 +127,13 @@ export async function POST(request: Request) {
     return Response.json({ orderCode: inserted[0].id }, { status: 201 });
   } catch (cause) {
     const rawCode = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
-    const code = /^[A-Z0-9_]{2,40}$/.test(rawCode) ? rawCode : "UNKNOWN";
+    const code = stage === "receipt" ? uploadErrorCode(cause) : /^[A-Z0-9_]{2,40}$/.test(rawCode) ? rawCode : "UNKNOWN";
     console.error("order_save_failed", { reference, stage, code });
     if (proofKey) await del(proofKey, {token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN, abortSignal: AbortSignal.timeout(3000)}).catch(() => undefined);
     const message = stage === "receipt"
       ? "No se pudo subir el comprobante."
       : stage === "database" ? "No se pudo confirmar el pedido en la base de datos. Revisa Mis pedidos antes de reintentar."
       : "No se pudo leer el formulario del pedido.";
-    return error(`${message} Referencia: ${stage}-${reference}.`, 500);
+    return error(`${message} Referencia: ${stage}-${reference} (${code}).`, 500);
   }
 }
