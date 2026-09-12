@@ -1,6 +1,6 @@
 export const tundraCatalog = {
   id: 178,
-  code: "TUNDRA",
+  code: "020",
   model: "TUNDRA",
   price: 189,
   originalPrice: 199,
