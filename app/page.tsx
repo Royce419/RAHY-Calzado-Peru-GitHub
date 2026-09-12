@@ -1,4 +1,5 @@
 "use client";
+import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { baseProductId } from "../lib/catalog-prices";
@@ -4203,10 +4204,11 @@ export default function Home() {
               body.set("total", total.toFixed(2));
               try {
                 const response = await fetch("/api/orders", {
+                    signal: AbortSignal.timeout(45000),
                     method: "POST",
                     body,
                   }),
-                  result = (await response.json()) as {
+                  result = (await readApiJson(response)) as {
                     orderCode?: string;
                     error?: string;
                   };
@@ -4223,7 +4225,9 @@ export default function Home() {
                 setProofPreview("");
               } catch (error) {
                 setCheckoutError(
-                  error instanceof Error
+                  error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name)
+                    ? "La confirmación está tardando. Revisa Mis pedidos antes de reintentar; tus datos siguen en el formulario."
+                    : error instanceof Error
                     ? error.message
                     : "No se pudo guardar el pedido",
                 );

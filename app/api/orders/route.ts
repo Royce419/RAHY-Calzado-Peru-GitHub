@@ -64,7 +64,8 @@ export async function POST(request: Request) {
     const proof = form.get("yapeProof");
 
     const customerId = requireCustomerIdFromRequest(request);
-    await ensureCustomersTable();
+    if (!process.env.BLOB_PUBLIC_READ_WRITE_TOKEN?.trim()) return error("No está disponible la subida del comprobante. Comunícate con la tienda.", 503);
+    await Promise.all([ensureCustomersTable(), ensureOrdersTable(), ensureInventoryTable()]);
     const customerRows = await getDb()`SELECT full_name,dni,phone FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string;phone:string}>;
     if (customerRows[0]) ({ full_name:fullName, dni, phone } = customerRows[0]);
     if (fullName.length < 3) return error("Ingresa el nombre completo.");
@@ -85,7 +86,6 @@ export async function POST(request: Request) {
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
 
-    await ensureOrdersTable();
     const sql = getDb();
     const previous = await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>;
     if (previous.length) return Response.json({ orderCode:previous[0].id, duplicate:true }, { status:200 });
@@ -93,13 +93,13 @@ export async function POST(request: Request) {
    const blob = await put(proofKey, proof, { 
   access: "public",
   addRandomSuffix: false,
+  abortSignal: AbortSignal.timeout(20000),
   token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
 });
     const proofName = proof.name.slice(0, 180) || `yape-${orderCode}.${extension}`;
     const verifiedItemsJson = JSON.stringify(items);
     const totalCents = items.reduce((sum, item) => sum + item.price * item.quantity * 100, 0);
     const balanceCents = Math.max(0, totalCents - 5000);
-    await ensureInventoryTable();
     const stockMap = new Map<string,{ productId: number; color: string; size: number; quantity: number; model:string }>();
     for (const item of items) {
       const productId = baseProductId(item.productId);
@@ -117,9 +117,9 @@ export async function POST(request: Request) {
     const inserted = results[0] as Array<{id:string}>;
     if (!inserted.length) { await del(proofKey, { token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>; return Response.json({orderCode:existing[0]?.id||orderCode,duplicate:true}); }
     return Response.json({ orderCode: inserted[0].id }, { status: 201 });
-  } catch (cause) {
-    if (proofKey) await del(proofKey).catch(() => undefined);
-    console.error("Unable to save order", cause);
+  } catch {
+    if (proofKey) await del(proofKey, {token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN, abortSignal: AbortSignal.timeout(3000)}).catch(() => undefined);
+    console.error("Unable to save order");
     return error("No se pudo guardar el pedido. Inténtalo nuevamente.", 500);
   }
 }
