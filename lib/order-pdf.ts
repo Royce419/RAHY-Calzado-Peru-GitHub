@@ -1,5 +1,6 @@
 export type OrderPdfItem = {
   model: string;
+  image?: string;
   code?: string;
   color: string;
   size: number | string;
@@ -18,6 +19,51 @@ export type OrderPdfData = {
   balance: number;
   items: OrderPdfItem[];
 };
+
+export type PdfProductImage = { hex: string; width: number; height: number };
+const imageCache = new Map<string, PdfProductImage | null>();
+const pendingImages = new Map<string, Promise<void>>();
+
+export function orderPdfImagesReady(order: OrderPdfData): boolean {
+  return order.items.every((item) => !item.image || imageCache.has(item.image));
+}
+
+export async function prepareOrderPdfImages(order: Pick<OrderPdfData, "items">): Promise<void> {
+  await Promise.all(order.items.map((item) => {
+    const src = item.image;
+    if (!src || imageCache.has(src)) return;
+    const pending = pendingImages.get(src);
+    if (pending) return pending;
+    const task = new Promise<void>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      const finish = (value: PdfProductImage | null) => {
+        clearTimeout(timer); img.onload = null; img.onerror = null;
+        imageCache.set(src, value); pendingImages.delete(src); resolve();
+      };
+      const timer = setTimeout(() => finish(null), 10000);
+      img.onerror = () => finish(null);
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, 360 / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext("2d");
+          if (!ctx) { finish(null); return; }
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const binary = atob(canvas.toDataURL("image/jpeg", 0.82).split(",")[1]);
+          const hex = Array.from(binary, (char) => char.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+          finish({ hex, width: canvas.width, height: canvas.height });
+        } catch { finish(null); }
+      };
+      img.src = src;
+    });
+    pendingImages.set(src, task);
+    return task;
+  }));
+}
 
 const PAGE_W = 420;
 const PAGE_H = 595;
@@ -72,11 +118,12 @@ function wrap(value: string, maxChars: number): string[] {
   return lines.length ? lines : [""];
 }
 
-export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
+export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, PdfProductImage | null> = imageCache): Uint8Array<ArrayBuffer> {
   const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short", timeZone: "America/Lima" }).format(new Date(order.createdAt));
   const advance = order.total - order.balance;
   const bodyFont = 9;
 
+  const embedded = [...new Set(order.items.map((item) => item.image).filter((src): src is string => Boolean(src)))].filter((src) => images.get(src));
   const pages: string[][] = [];
   const heights: number[] = [];
   let page: string[] = [];
@@ -198,13 +245,23 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
     const modelLines = wrap(model, Math.floor(138 / (0.52 * bodyFont)));
     const colorLines = wrap(item.color, Math.floor(65 / (0.52 * bodyFont)));
     const maxLines = Math.max(modelLines.length, colorLines.length);
-    const rowH = maxLines === 1 ? 22 : 16 + maxLines * 10;
+    const photo = item.image ? images.get(item.image) : null;
+    const photoHeight = item.image ? 76 : 0;
+    const rowH = Math.max(22, 16 + maxLines * 10 + photoHeight);
     ensureSpace(rowH + 2);
     if (index % 2 === 1) box(y, rowH, MARGIN, PAGE_W - MARGIN * 2, ZEBRA);
-    const lineTop = y + 5;
+    if (photo && item.image) {
+      const scale = Math.min(130 / photo.width, 70 / photo.height);
+      const w = photo.width * scale, h = photo.height * scale;
+      const imageIndex = embedded.indexOf(item.image);
+      emit(`q ${w} 0 0 ${h} ${MARGIN + 4 + (130 - w) / 2} ${yTop(y + 70)} cm /Im${imageIndex} Do Q`);
+    } else if (item.image) {
+      text(MARGIN + 20, y + 36, 8, "Foto no disponible", "F1", GRAY);
+    }
+    const lineTop = y + 10;
     for (let i = 0; i < maxLines; i++) {
       const currentTop = lineTop + i * 10;
-      if (modelLines[i]) text(MARGIN + 4, currentTop, bodyFont, modelLines[i]);
+      if (modelLines[i]) text(MARGIN + 4, currentTop + photoHeight, bodyFont, modelLines[i]);
       if (colorLines[i]) text(186, currentTop, bodyFont, colorLines[i]);
     }
     text(260, lineTop, bodyFont, String(item.size));
@@ -239,7 +296,9 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   const kids = streams.map((_, index) => idOf(3 + index)).join(" ");
   const fontF1 = 3 + count;
   const fontF2 = 4 + count;
-  const totalObjects = 4 + count * 2;
+  const firstImageObject = 5 + count * 2;
+  const totalObjects = 4 + count * 2 + embedded.length;
+  const imageResources = embedded.map((_, index) => `/Im${index} ${firstImageObject + index} 0 R`).join(" ");
 
   const lines: string[] = [];
   let offsetBytes = 0;
@@ -259,7 +318,7 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
   streams.forEach((_, index) => {
     const pageNum = 3 + index;
     const contents = 5 + count + index;
-    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PAGE_W} ${heights[index]}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>>>/Contents ${idOf(contents)}>> endobj`);
+    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PAGE_W} ${heights[index]}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>/XObject<<${imageResources}>>>>/Contents ${idOf(contents)}>> endobj`);
   });
   putObj(fontF1, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>> endobj");
   putObj(fontF2, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>> endobj");
@@ -270,6 +329,13 @@ export function buildOrderPdf(order: OrderPdfData): Uint8Array<ArrayBuffer> {
     putLine("endstream endobj");
   });
 
+  embedded.forEach((src, index) => {
+    const photo = images.get(src)!;
+    const data = photo.hex + ">";
+    putObj(firstImageObject + index, `<</Type/XObject/Subtype/Image/Width ${photo.width}/Height ${photo.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter[/ASCIIHexDecode /DCTDecode]/Length ${data.length + 1}>> stream`);
+    putLine(data);
+    putLine("endstream endobj");
+  });
   const xrefPosition = offsetBytes;
   lines.push("xref");
   lines.push(`0 ${totalObjects + 1}`);
@@ -302,7 +368,8 @@ function downloadPdfFile(file: File): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function downloadOrderPdf(order: OrderPdfData): void {
+export async function downloadOrderPdf(order: OrderPdfData): Promise<void> {
+  await prepareOrderPdfImages(order);
   downloadPdfFile(createOrderPdfFile(order));
 }
 
