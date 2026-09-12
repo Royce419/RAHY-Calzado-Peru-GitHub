@@ -1,15 +1,24 @@
 import { customerIdFromRequest } from "../../../lib/customer-auth";
+import { isAdminRequest } from "../../../lib/admin-auth";
 import { ensureOrdersTable, getDb, type OrderRow } from "../../../db";
 
 export async function POST(request: Request) {
+  const admin = await isAdminRequest(request);
   const customerId = customerIdFromRequest(request);
-  if (!customerId) return Response.json({error:"Inicia sesión en tu cuenta para consultar o actualizar tus pedidos."},{status:401});
+  if (!admin && !customerId) return Response.json({error:"Inicia sesión en tu cuenta para consultar o actualizar tus pedidos."},{status:401,headers:{"Cache-Control":"private, no-store"}});
   const body = await request.json().catch(() => null) as { dni?: unknown } | null;
   const dni = typeof body?.dni === "string" ? body.dni.trim() : "";
   if (!/^\d{8}$/.test(dni)) return Response.json({ error: "Ingresa un DNI válido de 8 números." }, { status: 400 });
 
   const sql = getDb();
-  const findOrders = async () => await sql`SELECT id, created_at, full_name, shalom_agency, items_json, total_cents, status, shipping_status, balance_cents, pickup_code, tracking_number, balance_proof_key, balance_status
+  if (!admin) {
+    const customers = await sql`SELECT dni FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{ dni: string }>;
+    if (customers[0]?.dni !== dni) return Response.json({ error: "El DNI ingresado no corresponde a tu cuenta. Inicia sesión con la cuenta del comprador para consultar este pedido." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
+  }
+  const findOrders = async () => admin
+    ? await sql`SELECT id, created_at, full_name, shalom_agency, items_json, total_cents, status, shipping_status, balance_cents, pickup_code, tracking_number, balance_proof_key, balance_status
+    FROM rahy_orders WHERE dni = ${dni} ORDER BY created_at DESC LIMIT 10` as OrderRow[]
+    : await sql`SELECT id, created_at, full_name, shalom_agency, items_json, total_cents, status, shipping_status, balance_cents, pickup_code, tracking_number, balance_proof_key, balance_status
     FROM rahy_orders WHERE dni = ${dni} AND EXISTS (SELECT 1 FROM rahy_customers c WHERE c.id=${customerId} AND c.dni=rahy_orders.dni) ORDER BY created_at DESC LIMIT 10` as OrderRow[];
   let rows: OrderRow[];
   try {
@@ -22,7 +31,7 @@ export async function POST(request: Request) {
     await ensureOrdersTable();
     rows = await findOrders();
   }
-  if (!rows.length) return Response.json({ error: "No encontramos pedidos registrados con ese DNI." }, { status: 404 });
+  if (!rows.length) return Response.json({ error: "No encontramos pedidos registrados con ese DNI." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
 
   return Response.json({ orders: rows.map((order) => {
     let products: unknown[] = [];

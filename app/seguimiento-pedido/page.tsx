@@ -18,7 +18,7 @@ export default function SeguimientoPedido() {
   async function runSearch(dniValue: string) {
     setError(""); setOrders([]); setLoading(true);
     try {
-      const response = await fetch("/api/seguimiento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dni: dniValue }) });
+      const response = await fetch("/api/seguimiento", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dni: dniValue }) });
       const result = await response.json() as { orders?: TrackedOrder[]; error?: string };
       if (!response.ok) throw new Error(result.error || "No se pudo consultar el pedido.");
       setOrders(result.orders || []);
@@ -62,7 +62,7 @@ export default function SeguimientoPedido() {
     <header className="trackingHeader"><Link href="/" className="trackingBrand"><strong>RAHY</strong><span>CALZADO PERÚ</span></Link><Link href="/">Volver a la tienda</Link></header>
     <section className="trackingHero">
       <div><small>SEGUIMIENTO SHALOM</small><h1>¿Cómo va mi pedido?</h1><p>Ingresa tu DNI y revisa el avance, tu saldo y el código de recojo cuando esté habilitado.</p></div>
-      <form onSubmit={search}><label htmlFor="tracking-dni">DNI del comprador</label><div><input id="tracking-dni" value={dni} onChange={(event) => setDni(event.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" pattern="[0-9]{8}" maxLength={8} placeholder="Ingresa los 8 números" required/><button disabled={loading}>{loading ? "CONSULTANDO…" : "VER MI PEDIDO"}</button></div><small>Consulta disponible para el titular de la cuenta. <Link href="/mi-cuenta">Inicia sesión o crea tu cuenta</Link> para ver tus pedidos.</small></form>
+      <form onSubmit={search}><label htmlFor="tracking-dni">DNI del comprador</label><div><input id="tracking-dni" value={dni} onChange={(event) => setDni(event.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" pattern="[0-9]{8}" maxLength={8} placeholder="Ingresa los 8 números" required/><button disabled={loading}>{loading ? "CONSULTANDO…" : "VER MI PEDIDO"}</button></div><small>Consulta disponible para el comprador y el personal autorizado de RAHY. <Link href="/mi-cuenta">Inicia sesión o crea tu cuenta</Link> para ver tus pedidos.</small></form>
     </section>
     {error && <p className="trackingError" role="alert">{error}</p>}
     <section className="trackingResults" aria-live="polite">{orders.map((order) => {
