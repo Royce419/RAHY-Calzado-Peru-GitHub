@@ -92,3 +92,20 @@ test('warehouse totals group matching model/color/size across every filtered ord
   assert.equal(rows.reduce((sum,row)=>sum+row.quantity,0),32);
   assert.equal(orders[0].products[0].quantity,1);
 });
+
+test('warehouse filters distinguish prepared orders and never list dispatched orders for picking', async () => {
+  const { matchesOrderFilter } = await import('../lib/admin-order-view.ts');
+  const order = {id:'1',paymentStatus:'Debe',shippingStatus:'Empacado',balanceStatus:'Pendiente',balance:50,balanceProofReceived:false};
+  assert.equal(matchesOrderFilter(order,'Por separar'),true);
+  assert.equal(matchesOrderFilter({...order,preparation:{separated:true}},'Por separar'),false);
+  assert.equal(matchesOrderFilter({...order,preparation:{separated:true}},'Separado'),true);
+  assert.equal(matchesOrderFilter({...order,shippingStatus:'Enviado'},'Por separar'),false);
+});
+
+test('missing-data notices identify incomplete details and accept half sizes', async () => {
+  const { orderMissingData } = await import('../lib/admin-order-view.ts');
+  const order = {products:[{model:'TUNDRA',color:'Nuez',size:41.5}],shalomAgency:'Agencia Lima',initialProofReceived:true,trackingNumber:'12345'};
+  assert.deepEqual(orderMissingData(order),[]);
+  assert.deepEqual(orderMissingData({...order,products:[{model:'TUNDRA',color:'No especificado',size:'-'}],shalomAgency:'Pendiente',initialProofReceived:false,trackingNumber:''}),['Talla','Color','Agencia','Comprobante inicial','Guía Shalom']);
+  assert.ok(orderMissingData({...order,products:[]}).includes('Calzados'));
+});

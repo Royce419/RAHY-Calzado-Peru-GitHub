@@ -1,4 +1,5 @@
 import {auditedOrderDb} from "../../../../lib/order-audit";
+import { adminOrderData } from "../../../../lib/admin-order-data";
 import {staffFromRequest} from "../../../../lib/staff-auth";
 import { del, put } from "@vercel/blob";
 import { findOrder, ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, type OrderRow } from "../../../../db";
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
     const colorName = formText(form, "color", 60);
     const size = Number(formText(form, "size", 2));
     const quantity = Number(formText(form, "quantity", 3) || "1");
-    const paymentStatus = formText(form, "paymentStatus", 30) || "Debe";
+    const requestedPaymentStatus = formText(form, "paymentStatus", 30) || "Debe";
     const shippingStatus = formText(form, "shippingStatus", 30) || "Empacado";
     const allowDuplicate = formText(form, "allowDuplicate", 5) === "yes";
     const requestKey = formText(form, "requestKey", 80);
@@ -71,11 +72,18 @@ export async function POST(request: Request) {
     if (!/^\d{8}$/.test(dni)) return Response.json({ error: "El DNI debe tener 8 números." }, { status: 400 });
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return Response.json({ error: "Ingresa un teléfono válido." }, { status: 400 });
     if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia Shalom." }, { status: 400 });
-    if (!PAYMENT_STATUSES.has(paymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
+    if (!PAYMENT_STATUSES.has(requestedPaymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
     if (!(proof instanceof File) || !proof.size) return Response.json({ error: "Adjunta la foto del Yape." }, { status: 400 });
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return Response.json({error:"Actualiza la página e intenta registrar nuevamente."},{status:400});
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
 
+    const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0) * 100);
+    const submittedAdvance = formText(form, "initialPayment", 20);
+    const advanceCents = submittedAdvance ? Math.round(Number(submittedAdvance) * 100) : requestedPaymentStatus === "Pago concluido" ? totalCents : Math.min(5000,totalCents);
+    if (!Number.isFinite(advanceCents) || advanceCents <= 0 || advanceCents > totalCents)
+      return Response.json({error:"El monto recibido debe ser mayor que cero y no superar el total del pedido."},{status:400});
+    const balanceCents = totalCents - advanceCents;
+    const paymentStatus = balanceCents === 0 ? "Pago concluido" : "Debe";
     await ensureOrdersTable();
     const sql = await auditedOrderDb(request);
     const previous = await sql`SELECT * FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as OrderRow[];
@@ -96,21 +104,20 @@ export async function POST(request: Request) {
     const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
     const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
-    const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0) * 100);
-    const balanceCents = Math.max(0, totalCents - 5000);
+    const payments = [{id:crypto.randomUUID(),amount:advanceCents/100,at:new Date().toISOString(),kind:"Adelanto",proofKey,proofUrl:blob.url,proofType:proof.type}];
     const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }]);
     await ensureCustomersTable();
     const customers=await sql`SELECT id FROM rahy_customers WHERE dni=${dni} LIMIT 1` as Array<{id:string}>;
     const customerId=customers[0]?.id||null;
     const queries=[sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id, seller)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId}, ${seller})
+      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id, seller, payments)
+      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId}, ${seller}, ${JSON.stringify(payments)}::jsonb)
       ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(stock=>stock.tracked).map(stock=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${stock.quantity} THEN stock-${stock.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
     const results=await sql.transaction(queries);
     const inserted = results[0] as Array<{id:string}>;
     if (!inserted.length) { await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined); proofKey=""; return Response.json({error:"Este formulario ya fue registrado.",duplicateRequest:true},{status:409}); }
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
-    return Response.json({ order: { id: inserted[0].id, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments: [] } }, { status: 201 });
+    return Response.json({ order: { id: inserted[0].id, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments, initialProofReceived:true, preparation:{} } }, { status: 201 });
   } catch (cause) {
     if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
     console.error("Unable to create admin order", cause);
@@ -153,6 +160,7 @@ async function patchOrder(request: Request) {
     if (!previousRows.length) return Response.json({ error:"Pedido no encontrado" }, { status:404 });
     const previousStock = stockTotals(stockItems(previousRows[0].items_json));
     const nextStock = stockTotals(items);
+    const productsChanged = previousStock.size !== nextStock.size || [...nextStock].some(([key,item])=>previousStock.get(key)?.quantity !== item.quantity);
     const keys = new Set([...previousStock.keys(),...nextStock.keys()]);
     for (const key of keys) {
       const oldItem=previousStock.get(key); const newItem=nextStock.get(key); const sample=newItem||oldItem!;
@@ -164,13 +172,13 @@ async function patchOrder(request: Request) {
       const oldItem=previousStock.get(key); const newItem=nextStock.get(key); const sample=newItem||oldItem!; const delta=(oldItem?.quantity||0)-(newItem?.quantity||0);
       if (delta) inventoryChanges.push(sql`UPDATE rahy_inventory SET stock=CASE WHEN stock+${delta}>=0 THEN stock+${delta} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${sample.productId} AND color=${sample.color} AND size=${sample.size}`);
     }
-    const orderChange = sql`UPDATE rahy_orders SET full_name=${fullName}, dni=${dni}, phone=${phone}, shalom_agency=${shalomAgency}, items_json=${JSON.stringify(items)}, balance_cents=GREATEST(0,${totalCents}-(total_cents-balance_cents)), total_cents=${totalCents}, admin_notes=${adminNotes}, seller=${seller}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND items_json=${previousRows[0].items_json} RETURNING *`;
+    const orderChange = sql`UPDATE rahy_orders SET full_name=${fullName}, dni=${dni}, phone=${phone}, shalom_agency=${shalomAgency}, preparation=CASE WHEN ${productsChanged}::boolean THEN jsonb_build_object('separated',false,'version',COALESCE((preparation->>'version')::integer,0)+1,'at',NOW(),'by','Cambio de calzados') ELSE preparation END, items_json=${JSON.stringify(items)}, balance_cents=GREATEST(0,${totalCents}-(total_cents-balance_cents)), total_cents=${totalCents}, admin_notes=${adminNotes}, seller=${seller}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND items_json=${previousRows[0].items_json} RETURNING *`;
     // Lock and verify the source before changing inventory; a stale edit rolls back.
     const changes=await sql.transaction([sql`SELECT CASE WHEN items_json=${previousRows[0].items_json} AND cancelled_at IS NULL THEN 1 ELSE 1/(length(id)-length(id)) END FROM rahy_orders WHERE id=${id} FOR UPDATE`,...inventoryChanges,orderChange]);
     rows=changes[changes.length-1] as OrderRow[];
     if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
     const order = rows[0];
-    return Response.json({ order: { id: order.id, createdAt: new Date(order.created_at).toISOString(), fullName: order.full_name, dni: order.dni, phone: order.phone, shalomAgency: order.shalom_agency, items: items.map((item)=>`${item.quantity}× ${item.model}`).join(", "), products: items, total: order.total_cents / 100, paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe", shippingStatus: order.shipping_status === "Retornado" ? "Retornado" : order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado", balance: order.balance_cents / 100, pickupCode: order.pickup_code, balanceProofReceived: Boolean(order.balance_proof_key), balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente", trackingNumber: order.tracking_number || "", statusHistory: Array.isArray(order.status_history) ? order.status_history : [], adminNotes: order.admin_notes || "", seller: order.seller || "", payments: Array.isArray(order.payments) ? order.payments : [] } });
+    return Response.json({ order: adminOrderData([order])[0] });
   } else if (body?.paymentStatus && PAYMENT_STATUSES.has(body.paymentStatus)) {
     const historyLabel = `Pago: ${body.paymentStatus}`;
     try { rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus}, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }
@@ -190,8 +198,9 @@ async function patchOrder(request: Request) {
     catch { rows = await sql`UPDATE rahy_orders SET balance_cents = ${balanceCents}, status = CASE WHEN ${balanceCents} <= 0 THEN 'Pago concluido' ELSE 'Debe' END WHERE id = ${id} RETURNING *` as OrderRow[]; }
   } else if (typeof body?.partialPayment === "number" && Number.isFinite(body.partialPayment) && body.partialPayment > 0) {
     const paymentCents = Math.round(body.partialPayment * 100);
+    if (paymentCents < 1) return Response.json({error:"El abono mínimo es S/ 0.01."},{status:400});
     const historyLabel = `Pago parcial recibido: S/ ${body.partialPayment.toFixed(2)}`;
-    rows = await sql`UPDATE rahy_orders SET balance_cents=GREATEST(0,balance_cents-${paymentCents}),status=CASE WHEN balance_cents-${paymentCents}<=0 THEN 'Pago concluido' ELSE 'Debe' END,balance_status='Confirmado',status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND balance_cents>0 RETURNING *` as OrderRow[];
+    rows = await sql`UPDATE rahy_orders SET payments=COALESCE(payments,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('id',${crypto.randomUUID()}::text,'amount',${paymentCents/100}::numeric,'kind','Abono','at',NOW())),balance_cents=balance_cents-${paymentCents},status=CASE WHEN balance_cents-${paymentCents}<=0 THEN 'Pago concluido' ELSE 'Debe' END,balance_status='Confirmado',status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND balance_cents>=${paymentCents} AND cancelled_at IS NULL RETURNING *` as OrderRow[];
     if (!rows.length) return Response.json({error:"El pedido no tiene saldo pendiente o no existe."},{status:400});
     const order=rows[0];
     return Response.json({ok:true,balance:order.balance_cents/100,paymentStatus:order.status,statusHistory:Array.isArray(order.status_history)?order.status_history:[]});
@@ -225,12 +234,12 @@ async function patchOrder(request: Request) {
     const restoreColor=sql`UPDATE rahy_inventory SET stock=stock+${quantity},updated_at=NOW() WHERE product_id=${product.id} AND color=${fromColor} AND size=${recolorSize}`;
     const reserveColor=sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${quantity} THEN stock-${quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${product.id} AND color=${targetColor.name} AND size=${recolorSize}`;
     const historyLabel = `Color de ${product.model} (${fromColor}) cambiado a ${targetColor.name}`;
-    const colorChange=sql`UPDATE rahy_orders SET items_json=${JSON.stringify(recolorItems)}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} RETURNING *`;
+    const colorChange=sql`UPDATE rahy_orders SET preparation=jsonb_build_object('separated',false,'version',COALESCE((preparation->>'version')::integer,0)+1,'at',NOW(),'by','Cambio de color'), items_json=${JSON.stringify(recolorItems)}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} RETURNING *`;
     const colorChanges=await sql.transaction([sql`SELECT CASE WHEN items_json=${existingRows[0].items_json} AND cancelled_at IS NULL THEN 1 ELSE 1/(length(id)-length(id)) END FROM rahy_orders WHERE id=${id} FOR UPDATE`,restoreColor,reserveColor,colorChange]);
     rows=colorChanges[colorChanges.length-1] as OrderRow[];
     if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
     const recolorOrder = rows[0];
-    return Response.json({ order: { id: recolorOrder.id, createdAt: new Date(recolorOrder.created_at).toISOString(), fullName: recolorOrder.full_name, dni: recolorOrder.dni, phone: recolorOrder.phone, shalomAgency: recolorOrder.shalom_agency, items: recolorItems.map((item) => `${item.quantity}× ${item.model}`).join(", "), products: recolorItems, total: recolorOrder.total_cents / 100, paymentStatus: recolorOrder.status === "Pago concluido" ? "Pago concluido" : "Debe", shippingStatus: recolorOrder.shipping_status === "Retornado" ? "Retornado" : recolorOrder.shipping_status === "Enviado" ? "Enviado" : recolorOrder.shipping_status === "En destino" ? "En destino" : "Empacado", balance: recolorOrder.balance_cents / 100, pickupCode: recolorOrder.pickup_code, balanceProofReceived: Boolean(recolorOrder.balance_proof_key), balanceStatus: recolorOrder.balance_status === "Confirmado" ? "Confirmado" : recolorOrder.balance_status === "En revisión" ? "En revisión" : "Pendiente", trackingNumber: recolorOrder.tracking_number || "", statusHistory: Array.isArray(recolorOrder.status_history) ? recolorOrder.status_history : [], adminNotes: recolorOrder.admin_notes || "", seller: recolorOrder.seller || "", payments: Array.isArray(recolorOrder.payments) ? recolorOrder.payments : [] } });
+    return Response.json({ order: adminOrderData([recolorOrder])[0] });
   } else {
     return Response.json({ error: "Estado inválido" }, { status: 400 });
   }

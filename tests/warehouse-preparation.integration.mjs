@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+import {adminOrderData} from '../lib/admin-order-data.ts';
+import {isValidShoeSize} from '../lib/shoe-size.ts';
+import {dailyCash} from '../lib/daily-cash.ts';
+const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglite');
+const db=new PGlite();
+await db.exec(`CREATE TABLE rahy_orders (
+ id TEXT PRIMARY KEY,legacy_id TEXT,created_at TIMESTAMPTZ DEFAULT NOW(),full_name TEXT,dni TEXT,phone TEXT,
+ shalom_agency TEXT,proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,
+ balance_cents INTEGER,status TEXT,shipping_status TEXT,balance_status TEXT,tracking_number TEXT,seller TEXT,
+ admin_notes TEXT,pickup_code TEXT,status_history JSONB,payments JSONB DEFAULT '[]',balance_proof_key TEXT,
+ request_key TEXT,customer_id UUID,preparation JSONB NOT NULL DEFAULT '{}');
+ CREATE UNIQUE INDEX requests ON rahy_orders(request_key) WHERE request_key IS NOT NULL;
+ CREATE TABLE rahy_customers(id UUID,dni TEXT);
+ CREATE TABLE rahy_inventory(product_id INTEGER,color TEXT,size NUMERIC,stock INTEGER,updated_at TIMESTAMPTZ);`);
+function query(text,values=[]){return {text,values,then(resolve,reject){return db.query(text,values).then(result=>result.rows).then(resolve,reject);}};}
+function sql(parts,...values){return query(parts.reduce((text,part,i)=>text+(i?'$'+i:'')+part,''),values);}
+sql.query=text=>query(text);
+sql.transaction=async queries=>{
+ await db.exec('BEGIN');
+ try {const result=[];for(const q of queries)result.push((await db.query(q.text,q.values)).rows);await db.exec('COMMIT');return result;}
+ catch(cause){await db.exec('ROLLBACK');throw cause;}
+};
+let allowed=true;
+const catalog=[{id:178,code:'020',model:'TUNDRA',price:189,gender:'Hombre',category:'Botines',image:'/test.jpg',colors:[{name:'Nuez',hex:'#654321'},{name:'Marrón',hex:'#432100'}]}];
+globalThis.warehouseMocks={
+ getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
+ staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>false,
+ customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,
+ findOrder:async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0],
+ put:async key=>({url:`https://example.test/${key}`}),del:async()=>{},
+};
+async function moduleAt(path){
+ const source=await readFile(new URL(path,import.meta.url),'utf8');
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.warehouseMocks;`);
+ return import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+}
+const audit=await moduleAt('../lib/order-audit.ts');Object.assign(globalThis.warehouseMocks,audit);
+const preparation=await moduleAt('../app/api/admin/orders/preparation/route.ts');
+const admin=await moduleAt('../app/api/admin/orders/route.ts');
+const prepare=(id,separated,version)=>preparation.PATCH(new Request('http://localhost/api/admin/orders/preparation',{method:'PATCH',body:JSON.stringify({id,separated,version,by:'Nombre falsificado'})}));
+const patch=(id,body)=>admin.PATCH(new Request(`http://localhost/api/admin/orders?id=${id}`,{method:'PATCH',body:JSON.stringify(body)}));
+const product={productId:178,code:'020',model:'TUNDRA',color:'Nuez',size:41.5,quantity:1,price:189};
+const read=async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0];
+
+test('warehouse preparation and payment recording persist atomically in PostgreSQL',async t=>{
+ await audit.ensureOrderAudit();
+ await sql`INSERT INTO rahy_orders(id,full_name,items_json,status,shipping_status,balance_cents,total_cents) VALUES('1','Cliente',${JSON.stringify([product])},'Debe','Empacado',13900,18900)`;
+ await t.test('uses the signed-in author, records time and audits preparation',async()=>{
+  const response=await prepare('1',true,0);assert.equal(response.status,200);
+  const data=await response.json();assert.equal(data.order.preparation.by,'Ana');assert.equal(data.order.preparation.version,1);
+  assert.ok(Date.parse(data.order.preparation.at));assert.equal((await read('1')).preparation.separated,true);
+  const history=await sql`SELECT * FROM rahy_order_audit WHERE order_id='1' ORDER BY id DESC`;
+  assert.equal(history[0].actor.name,'Ana');assert.equal(history[0].after_data.preparacion.separated,true);
+ });
+ await t.test('stale workers cannot overwrite a newer preparation',async()=>{
+  assert.equal((await prepare('1',false,0)).status,409);
+  assert.equal((await read('1')).preparation.separated,true);
+ });
+ const edit={fullName:'Cliente Prueba',dni:'12345678',phone:'900000000',shalomAgency:'Agencia Lima',seller:'Ana',adminNotes:'Nota nueva',items:[{productId:178,color:'Nuez',size:41.5,quantity:1}]};
+ await t.test('notes and address edits retain the preparation even with reordered product fields',async()=>{
+  const response=await patch('1',{edit});assert.equal(response.status,200,await response.clone().text());
+  assert.equal((await response.json()).order.preparation.separated,true);
+ });
+ await t.test('changing the size resets preparation and rejects the prior version',async()=>{
+  assert.equal((await patch('1',{edit:{...edit,items:[{...edit.items[0],size:42}]}})).status,200);
+  const row=await read('1');assert.equal(row.preparation.separated,false);assert.equal(row.preparation.version,2);
+  assert.equal((await prepare('1',true,1)).status,409);
+  assert.equal((await prepare('1',true,2)).status,200);
+ });
+ await t.test('changing the color also requires separating again',async()=>{
+  assert.equal((await patch('1',{recolor:{productId:178,color:'Nuez',size:42,toColor:'Marrón'}})).status,200);
+  assert.equal((await read('1')).preparation.separated,false);
+ });
+ await t.test('shipped, cancelled and incomplete orders cannot be marked separated',async()=>{
+  await sql`UPDATE rahy_orders SET shipping_status='Enviado' WHERE id='1'`;
+  assert.equal((await prepare('1',true,4)).status,409);
+  await sql`INSERT INTO rahy_orders(id,items_json,status,shipping_status) VALUES('empty','[]','Debe','Empacado')`;
+  assert.equal((await prepare('empty',true,0)).status,400);
+  await sql`INSERT INTO rahy_orders(id,items_json,status,shipping_status,cancelled_at) VALUES('cancelled',${JSON.stringify([product])},'Anulado','Empacado',NOW())`;
+  assert.equal((await prepare('cancelled',true,0)).status,409);
+ });
+ await t.test('legacy partial payments record a dated movement and reject overpayments',async()=>{
+  assert.equal((await patch('1',{partialPayment:39.90})).status,200);
+  const row=await read('1');assert.equal(row.payments[0].amount,39.90);assert.equal(row.balance_cents,9910);
+  assert.equal((await patch('1',{partialPayment:200})).status,400);
+  assert.equal((await read('1')).payments.length,1);
+ });
+ await t.test('new registrations record the entered advance and derive the correct balance',async()=>{
+  const form=new FormData();
+  for(const [key,value] of Object.entries({fullName:'Cliente Nuevo',dni:'87654321',phone:'900000001',shalomAgency:'Agencia Lima',items:JSON.stringify(edit.items),requestKey:crypto.randomUUID(),initialPayment:'89.90',seller:'Ana',allowDuplicate:'yes'}))form.set(key,value);
+  form.set('yapeProof',new File(['test'],'proof.jpg',{type:'image/jpeg'}));
+  const response=await admin.POST(new Request('http://localhost/api/admin/orders',{method:'POST',body:form}));
+  assert.equal(response.status,201,await response.clone().text());
+  const {order}=await response.json();assert.equal(order.balance,99.10);assert.equal(order.initialProofReceived,true);
+  const row=await read(order.id);assert.equal(row.payments[0].kind,'Adelanto');assert.equal(row.payments[0].amount,89.90);
+  const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima'}).format(new Date());
+  assert.equal(dailyCash([row],day).total,8990);
+ });
+ await t.test('unauthorized users cannot change preparation',async()=>{
+  allowed=false;assert.equal((await prepare('1',true,4)).status,403);
+ });
+ await db.close();
+});

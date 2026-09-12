@@ -42,6 +42,7 @@ type AttentionOrder = {
   balanceStatus: string;
   balanceProofReceived: boolean;
   balance: number;
+  preparation?: { separated?: boolean };
 };
 
 export function orderAttention(order: AttentionOrder) {
@@ -59,7 +60,23 @@ export function matchesOrderFilter(order: AttentionOrder, filter: string, expand
   if (filter === "Por validar") return attention.review;
   if (filter === "Por enviar") return attention.shipping;
   if (filter === "Saldo pendiente") return attention.balance;
+  if (filter === "Por separar") return order.shippingStatus === "Empacado" && !order.preparation?.separated;
+  if (filter === "Separado") return order.shippingStatus === "Empacado" && Boolean(order.preparation?.separated);
   return filter === "Todos" || order.paymentStatus === filter || order.shippingStatus === filter;
+}
+
+export function orderMissingData(order: {
+  products: Array<{size: number|string; model: string; color: string}>;
+  shalomAgency: string; initialProofReceived?: boolean; trackingNumber: string;
+}) {
+  const missing: string[] = [];
+  if (!order.products.length) missing.push("Calzados");
+  if (order.products.some(product => !Number.isFinite(Number(product.size)) || Number(product.size) < 30 || Number(product.size) > 50 || Number(product.size) * 2 % 1 !== 0)) missing.push("Talla");
+  if (order.products.some(product => !product.color.trim() || product.color === "No especificado")) missing.push("Color");
+  if (!order.shalomAgency?.trim() || /^(pendiente|por confirmar|sin agencia)$/i.test(order.shalomAgency.trim())) missing.push("Agencia");
+  if (!order.initialProofReceived) missing.push("Comprobante inicial");
+  if (!order.trackingNumber?.trim()) missing.push("Guía Shalom");
+  return missing;
 }
 
 export function matchesOrderNumber(order: { id: string; legacyId?: string }, search: string): boolean {

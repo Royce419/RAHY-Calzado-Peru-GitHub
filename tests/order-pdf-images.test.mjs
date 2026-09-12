@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {buildOrderPdf, prepareOrderPdfImages, orderPdfImagesReady, createOrderPdfFile} from '../lib/order-pdf.ts';
+import {buildOrderPdf, buildWarehousePdf, prepareOrderPdfImages, orderPdfImagesReady, createOrderPdfFile} from '../lib/order-pdf.ts';
 const item={model:'TUNDRA',code:'020',color:'Nuez',size:42,quantity:1,price:189,image:'/catalog/tundra/nuez.png'};
 const order={id:'DEMO',createdAt:'2026-09-12T18:00:00Z',fullName:'Cliente Prueba',dni:'12345678',phone:'900000000',shalomAgency:'Agencia',total:189,balance:139,items:[item]};
+test('warehouse PDF includes every order and photo across A4 pages with valid cross references',()=>{
+ const orders=Array.from({length:25},(_,i)=>({id:`DEMO-${i+1}`,items:[item,{...item,size:41.5}],separated:i===0}));
+ const pdf=Buffer.from(buildWarehousePdf(orders,'12/09/2026','Por separar',new Map([[item.image,{width:360,height:240,hex:'ffd8ffd9'}]]))).toString('latin1');
+ assert.equal((pdf.match(/\/Subtype\/Image/g)||[]).length,1);
+ assert.equal((pdf.match(/\/Im0 Do/g)||[]).length,50);
+ assert.match(pdf,/25 pedidos · 50 pares/);
+ assert.match(pdf,/41.5/);
+ for(const order of orders)assert.ok(pdf.includes(`Pedido ${order.id})`));
+ assert.ok((pdf.match(/\/MediaBox\[0 0 595 842\]/g)||[]).length>1);
+ const xref=Number(pdf.match(/startxref\n(\d+)/)[1]);assert.equal(pdf.slice(xref,xref+4),'xref');
+ const entries=pdf.slice(xref).split('\n'), count=Number(entries[1].split(' ')[1]);
+ for(let i=1;i<count;i++)assert.ok(pdf.slice(Number(entries[2+i].slice(0,10))).startsWith(`${i} 0 obj `));
+});
 test('PDF embeds one reusable image and valid cross references across multiple pages',()=>{
  const image={width:360,height:240,hex:'ffd8ffd9'};
  const bytes=buildOrderPdf({...order,items:Array.from({length:12},()=>item)},new Map([[item.image,image]]));

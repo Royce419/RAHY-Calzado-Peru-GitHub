@@ -1,19 +1,20 @@
 "use client";
 import CancelOrder from "./CancelOrder";
+import DailyCash from "./DailyCash";
 
 import { proofTransferSource, readProofImage } from "../../lib/proof-image";
 
 import AdminBrand from "../components/AdminBrand";
 
 import { type DragEvent, type FormEvent, useRef, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter, orderSaleDate, matchesSaleDate, warehouseSummary } from "../../lib/admin-order-view";
+import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter, orderSaleDate, matchesSaleDate, warehouseSummary, orderMissingData } from "../../lib/admin-order-view";
 import PanelIcon from "./PanelIcon";
 import { useOrdersRefresh } from "./useOrdersRefresh";
 import { flushSync } from "react-dom";
 import type { OrderProduct } from "./page";
 import { manualOrderCatalog, normalizeCatalogSearch } from "../../lib/manual-order-catalog";
 import { orderPdfProduct } from "../../lib/order-pdf-product";
-import { downloadOrderPdf, shareOrderPdf, orderPdfWhatsAppUrl, prepareOrderPdfImages, orderPdfImagesReady, orderPdfMissingImages } from "../../lib/order-pdf";
+import { downloadWarehousePdf, downloadOrderPdf, shareOrderPdf, orderPdfWhatsAppUrl, prepareOrderPdfImages, orderPdfImagesReady, orderPdfMissingImages } from "../../lib/order-pdf";
 import { isValidShoeSize } from "../../lib/shoe-size";
 
 export type PaymentStatus = "Debe" | "Pago concluido";
@@ -28,6 +29,8 @@ export type AdminOrder = {
   paymentStatus: PaymentStatus; shippingStatus: ShippingStatus;
   balance: number; pickupCode: string;
   balanceProofReceived: boolean;
+  initialProofReceived?: boolean;
+  preparation?: { separated?: boolean; at?: string; by?: string; version?: number };
   balanceStatus: BalanceStatus;
   trackingNumber: string; statusHistory: StatusEvent[];
   adminNotes: string; seller: string; payments: PaymentEvent[];
@@ -84,6 +87,8 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   const [orderList, setOrderList] = useState(orders);
   const [search, setSearch] = useState("");
   const [saleDate, setSaleDate] = useState("");
+  const [cashRevision,setCashRevision] = useState(0);
+  const [initialPayment,setInitialPayment] = useState("50");
   const dateOrders = useMemo(() => orderList.filter((order) => matchesSaleDate(order.createdAt, saleDate)), [orderList, saleDate]);
   const deferredSearch = useDeferredValue(search);
   const [searchByNumber, setSearchByNumber] = useState(false);
@@ -183,7 +188,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   const visible = useMemo(() => {
     const term = normalizeOrderSearch(deferredSearch);
     return searchIndex.filter(({ order, text }) => matchesSaleDate(order.createdAt, saleDate) && (!term || (searchByNumber ? matchesOrderNumber(order, term) : text.includes(term))) &&
-      matchesOrderFilter(order, statusFilter, expandedOrder)).map(({ order }) => order);
+      (statusFilter === "Datos pendientes" ? orderMissingData(order).length > 0 : matchesOrderFilter(order, statusFilter, expandedOrder))).map(({ order }) => order);
   }, [searchIndex, deferredSearch, statusFilter, searchByNumber, expandedOrder, saleDate]);
   const warehouseRows = useMemo(() => warehouseSummary(visible), [visible]);
   const warehousePairs = warehouseRows.reduce((sum, row) => sum + row.quantity, 0);
@@ -209,6 +214,11 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       result.paid += Math.max(0, order.total - order.balance);
       result.balance += order.balance;
       for (const status of [order.paymentStatus, order.shippingStatus]) result.counts[status] = (result.counts[status] || 0) + 1;
+      if (order.shippingStatus === "Empacado") {
+        const preparation = order.preparation?.separated ? "Separado" : "Por separar";
+        result.counts[preparation] = (result.counts[preparation] || 0) + 1;
+      }
+      if (orderMissingData(order).length) result.counts["Datos pendientes"] = (result.counts["Datos pendientes"] || 0) + 1;
     }
     return result;
   }, [dateOrders]);
@@ -255,6 +265,27 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       if (previous) setOrderList((current) => current.map((order) => order.id === id ? previous : order));
       setError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado");
     }
+    finally { setWorking(""); }
+  }
+
+  async function markPreparation(order: AdminOrder) {
+    setWorking(`warehouse-${order.id}`); setError("");
+    try {
+      const response = await fetch("/api/admin/orders/preparation",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:order.id,separated:!order.preparation?.separated,version:order.preparation?.version||0})});
+      const result = await responseData<{error?:string;order?:AdminOrder}>(response);
+      if (!response.ok || !result.order) throw new Error(result.error || "No se pudo guardar la separación.");
+      setOrderList(current=>current.map(item=>item.id===order.id?result.order!:item));
+      setDetailOrder(current=>current?.id===order.id?result.order!:current);
+      setSuccess(`Pedido ${order.id}: ${result.order.preparation?.separated ? "separado en almacén" : "por separar"}.`);
+    } catch (cause) { setError(cause instanceof Error?cause.message:"No se pudo guardar la separación."); }
+    finally { setWorking(""); }
+  }
+
+  async function downloadWarehouse() {
+    setWorking("warehouse-pdf"); setError("");
+    try {
+      await downloadWarehousePdf(visible.map(order=>({id:order.id,separated:order.preparation?.separated,items:order.products.map(orderPdfProduct)})),saleDate,statusFilter);
+    } catch (cause) { setError(cause instanceof Error?cause.message:"No se pudo generar la hoja de almacén."); }
     finally { setWorking(""); }
   }
 
@@ -351,6 +382,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       const response=await reliableFetch("/api/admin/orders/payment",{method:"POST",body:form});
       const result=await responseData<{error?:string;balance?:number;paymentStatus?:PaymentStatus;statusHistory?:StatusEvent[];payments?:PaymentEvent[]}>(response);
       if(!response.ok||typeof result.balance!=="number") throw new Error(result.error||"No se pudo registrar el pago.");
+      setCashRevision(value=>value+1);
       setOrderList((current)=>current.map((item)=>item.id===paymentOrder.id?{...item,balance:result.balance!,paymentStatus:result.paymentStatus||item.paymentStatus,balanceStatus:"Confirmado",statusHistory:result.statusHistory||item.statusHistory,payments:result.payments||item.payments}:item));
       setSuccess(`Pago de S/ ${amount.toFixed(2)} registrado en ${paymentOrder.id}.`);setPaymentOrder(null);
     } catch(cause){setError(cause instanceof Error?cause.message:"No se pudo registrar el pago.");}
@@ -498,6 +530,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       selectSaleDate(saleDate ? orderSaleDate(result.order.createdAt) : "");
       setInventory((current) => current.map((stock) => { const sold=manualItems.find((item)=>item.productId===stock.product_id&&item.color===stock.color&&item.size===stock.size); return sold?{...stock,stock:Math.max(0,stock.stock-sold.quantity)}:stock; }));
       setSuccess(`Pedido ${result.order.id} registrado correctamente.`);
+      setCashRevision(value=>value+1); setInitialPayment("50");
       delete formElement.dataset.requestKey;
       setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setManualItems([]); setProof(undefined);
       setCustomerName(""); setCustomerDni(""); setCustomerPhone(""); setCustomerAgency(""); setShowCreate(false);
@@ -523,6 +556,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       <p className="saleDateCount" role="status"><b>{saleDateLabel}</b> · {dateOrders.length} pedidos registrados · {dateOrders.reduce((sum, order) => sum + order.products.reduce((pairs, product) => pairs + product.quantity, 0), 0)} pares</p>
     </section>
     <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>{saleDate ? "PEDIDOS DEL DÍA ELEGIDO" : "PEDIDOS DE HOY"}</span></div><strong>{saleDate ? dateOrders.length : stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>S/ {stats.sales.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>S/ {stats.paid.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>S/ {stats.balance.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
+    {canManage && <DailyCash selectedDate={saleDate} refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/>}
     <section className="ordersAttention" aria-label="Pendientes de atender">
       <div className="ordersAttentionHeading"><div><h2>Pendientes de atender <span>{attentionCounts.any}</span></h2><p>{attentionCounts.any ? "Elige una tarea para ver los pedidos que necesitan atención." : "Todo al día. No tienes pedidos pendientes de atender."}</p></div><button type="button" aria-pressed={statusFilter === "Pendientes"} onClick={() => selectAttention("Pendientes")}>Ver pendientes</button></div>
       <div className="ordersAttentionCards">
@@ -545,7 +579,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
         event.preventDefault(); void acceptProof(source);
       }
     }}>
-      <div className="manualOrderTitle"><div><small>REGISTRO RÁPIDO · NUEVO PEDIDO</small><h2>Completa los 3 pasos</h2><p>La información se guarda al final. Los campos con * son obligatorios.</p><nav className="manualProgress" aria-label="Pasos del registro"><span><b>1</b> Cliente</span><span><b>2</b> Calzados</span><span><b>3</b> Pago</span></nav></div><div className="manualBalance"><span>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES · TOTAL S/ {manualTotal.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, manualTotal - 50).toFixed(2)}</strong></div></div>
+      <div className="manualOrderTitle"><div><small>REGISTRO RÁPIDO · NUEVO PEDIDO</small><h2>Completa los 3 pasos</h2><p>La información se guarda al final. Los campos con * son obligatorios.</p><nav className="manualProgress" aria-label="Pasos del registro"><span><b>1</b> Cliente</span><span><b>2</b> Calzados</span><span><b>3</b> Pago</span></nav></div><div className="manualBalance"><span>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES · TOTAL S/ {manualTotal.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, manualTotal - (Number(initialPayment)||0)).toFixed(2)}</strong></div></div>
       <div className="manualOrderGrid">
         <section className="manualStep manualCustomerStep">
           <header><b>1</b><div><h3>Datos del cliente</h3><p>Busca un cliente anterior o completa sus datos.</p></div></header>
@@ -573,17 +607,17 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
           <header><b>3</b><div><h3>Pago y responsable</h3><p>Confirma los estados y adjunta el comprobante.</p></div></header>
           <div className="manualPaymentFields">
             <label>NOMBRE DEL VENDEDOR<input name="seller" maxLength={120} placeholder="Quién atendió al cliente (opcional)" /></label>
-            <label>ESTADO DE PAGO<select name="paymentStatus" data-status="Debe" onChange={(event) => { event.currentTarget.dataset.status = event.currentTarget.value; }} defaultValue="Debe">{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select><small>Usa “Debe” cuando todavía existe saldo.</small></label>
+            <label>MONTO RECIBIDO (S/) *<input name="initialPayment" type="number" min="0.01" max={manualTotal || undefined} step="0.01" value={initialPayment} onChange={event=>setInitialPayment(event.target.value)} required/><small>Registra el adelanto o el pago completo. El saldo y el estado de pago se calculan con este monto.</small></label>
             <label>ESTADO DEL ENVÍO<select name="shippingStatus" data-status="Empacado" onChange={(event) => { event.currentTarget.dataset.status = event.currentTarget.value; }} defaultValue="Empacado">{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select><small>Un pedido nuevo normalmente inicia empacado.</small></label>
             <label className={`adminDropPhoto ${dragging ? "dragging" : ""}`} onDragOver={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} tabIndex={0} onDrop={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); void acceptProof(proofTransferSource(event.dataTransfer)); }}><input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void acceptProof(file); event.target.value = ""; }}/><b>COMPROBANTE YAPE *</b><span>{proofLoading ? "Cargando imagen…" : proof ? `✓ ${proof.name}` : "Pega la imagen con Ctrl+V / Cmd+V, arrástrala o toca para elegirla"}</span><small>JPG, PNG o WEBP · máximo 5 MB</small>{proof && <img ref={proofPreview} alt="Vista previa del comprobante" style={{maxWidth:"100%",maxHeight:220,objectFit:"contain"}}/>}</label>
             {proofError && <p className="manualProofError" role="alert">{proofError}</p>}
           </div>
         </section>
       </div>
-      <footer className="manualOrderFooter"><div><small>REVISIÓN FINAL</small><span className={customerName && customerDni.length===8 ? "ready" : ""}>✓ Cliente</span><span className={manualItems.length ? "ready" : ""}>✓ Calzados</span><span className={proof ? "ready" : ""}>✓ Comprobante</span></div><button type="button" className="clearManualOrder" onClick={()=>{setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualItems([]);setProof(undefined);setProofError("");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button></footer>
+      <footer className="manualOrderFooter"><div><small>REVISIÓN FINAL</small><span className={customerName && customerDni.length===8 ? "ready" : ""}>✓ Cliente</span><span className={manualItems.length ? "ready" : ""}>✓ Calzados</span><span className={proof ? "ready" : ""}>✓ Comprobante</span></div><button type="button" className="clearManualOrder" onClick={()=>{setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualItems([]);setProof(undefined);setProofError("");setInitialPayment("50");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button></footer>
     </form>}
-    <div className="quickFilters">{["Todos", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino", "Retornado"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} aria-pressed={statusFilter === status} onClick={() => { setStatusFilter(status); setPageNumber(1); }} key={status}>{status}<b>{status === "Todos" ? dateOrders.length : stats.counts[status] || 0}</b></button>)}</div>
-    {saleDate && <section className="warehousePanel" aria-label="Lista para separar en almacén"><details key={saleDate} open><summary>Lista de almacén · {saleDateLabel} · {visible.length} pedidos · {warehousePairs} pares</summary><p>Agrupados por modelo, color y talla según los filtros actuales. Elige “Empacado” para ver los pedidos por preparar.</p>{warehouseRows.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Calzado</th><th>Color</th><th>Talla</th><th>Pares</th><th>Pedidos</th></tr></thead><tbody>{warehouseRows.map((row, index) => <tr key={index}><td><b>{row.code ? `${row.code} · ` : ""}{row.model}</b>{row.gender && <small>{row.gender}</small>}</td><td>{row.color}</td><td>{row.size}</td><td><strong>{row.quantity}</strong></td><td>{row.orderIds.join(", ")}</td></tr>)}</tbody></table></div> : <p>No hay calzados para los filtros seleccionados.</p>}{visible.some((order) => !order.products.length) && <p>Hay pedidos sin productos detallados. Revisa su detalle antes de separar los calzados.</p>}</details></section>}
+    <div className="quickFilters">{["Todos", "Por separar", "Separado", "Datos pendientes", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino", "Retornado"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} aria-pressed={statusFilter === status} onClick={() => { setStatusFilter(status); setPageNumber(1); }} key={status}>{status}<b>{status === "Todos" ? dateOrders.length : stats.counts[status] || 0}</b></button>)}</div>
+    {saleDate && <section className="warehousePanel" aria-label="Lista para separar en almacén"><details key={saleDate} open><summary>Lista de almacén · {saleDateLabel} · {visible.length} pedidos · {warehousePairs} pares</summary><p>Agrupados por modelo, color y talla según los filtros actuales. Elige “Por separar” para preparar únicamente los pedidos pendientes de almacén.</p><button type="button" className="warehouseDownload" disabled={!visible.length || Boolean(working)} onClick={()=>void downloadWarehouse()}>{working==="warehouse-pdf"?"PREPARANDO FOTOS…":"DESCARGAR HOJA DE ALMACÉN CON FOTOS"}</button>{warehouseRows.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Calzado</th><th>Color</th><th>Talla</th><th>Pares</th><th>Pedidos</th></tr></thead><tbody>{warehouseRows.map((row, index) => <tr key={index}><td><b>{row.code ? `${row.code} · ` : ""}{row.model}</b>{row.gender && <small>{row.gender}</small>}</td><td>{row.color}</td><td>{row.size}</td><td><strong>{row.quantity}</strong></td><td>{row.orderIds.join(", ")}</td></tr>)}</tbody></table></div> : <p>No hay calzados para los filtros seleccionados.</p>}{visible.some((order) => !order.products.length) && <p>Hay pedidos sin productos detallados. Revisa su detalle antes de separar los calzados.</p>}</details></section>}
     <section className="ordersResults" id="orders-list" aria-label="Lista de pedidos" aria-busy={search !== deferredSearch}>
       <div className="ordersListHeading"><div><h2>{["Pendientes", "Por validar", "Por enviar", "Saldo pendiente"].includes(statusFilter) ? statusFilter : "Tus pedidos"} <span>{visible.length}</span></h2><p>{visible.length ? `Mostrando ${pagination.start + 1}–${pagination.start + pagination.items.length} de ${visible.length} pedidos` : "No se encontraron pedidos"}</p></div><div className="ordersRefresh"><button type="button" onClick={() => void refresh()} disabled={refreshPaused || refreshing}>{refreshing ? "Actualizando…" : "Actualizar pedidos"}</button><small role="status">{refreshPaused ? "Actualización pausada mientras gestionas" : lastUpdated ? `Actualizado a las ${lastUpdated.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}` : "Actualización automática cada minuto"}</small></div></div>
       {refreshError && <p className="ordersRefreshError" role="alert">{refreshError}</p>}
@@ -599,6 +633,8 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
           <div className="orderProductPreview">{order.products[0]?.image ? <img src={order.products[0].image} alt="" width={52} height={52} loading="lazy" decoding="async"/> : <span className="orderProductPlaceholder" aria-hidden="true">R</span>}<div><b>{orderProductLabel(order.products[0])}</b><small>{order.products.reduce((sum, item) => sum + item.quantity, 0)} pares{order.products.length > 1 ? ` · ${order.products.length} productos` : ` · Talla ${order.products[0]?.size || "—"}`}</small></div></div>
           <div className="orderAmounts"><span>Total <b>S/ {order.total.toFixed(2)}</b></span><span className={order.balance > 0 ? "hasBalance" : "noBalance"}>Saldo <b>S/ {order.balance.toFixed(2)}</b></span></div>
         </div>
+        {orderMissingData(order).length > 0 && <div className="orderMissingData"><b>Por completar:</b> {orderMissingData(order).join(" · ")}</div>}
+        {order.shippingStatus === "Empacado" && <div className={`orderPreparation ${order.preparation?.separated?"isSeparated":""}`}><div><b>{order.preparation?.separated?"Separado en almacén":"Por separar en almacén"}</b>{order.preparation?.at && <small>{order.preparation.by} · {orderDate.format(new Date(order.preparation.at))}</small>}</div><button type="button" disabled={Boolean(working)} onClick={()=>void markPreparation(order)}>{working===`warehouse-${order.id}`?"GUARDANDO…":order.preparation?.separated?"Volver a por separar":"Marcar separado"}</button></div>}
         <div className="orderCardActions"><button type="button" onClick={() => setDetailOrder(order)}>Ver detalle</button><button type="button" disabled={working.startsWith("pdf-") || !orderPdfImagesReady(orderToPdf(order))} onClick={() => sendDetailPdf(order)}>{!orderPdfImagesReady(orderToPdf(order)) ? "Preparando fotos…" : working === `pdf-${order.id}` ? "Compartiendo…" : "Enviar PDF con fotos"}</button><button className="orderManageButton" type="button" aria-expanded={expandedOrder === order.id} aria-controls={`manage-${order.id}`} onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}>{expandedOrder === order.id ? "Cerrar gestión −" : "Gestionar pedido +"}</button></div>
         {expandedOrder === order.id && <section className="orderManageGrid" id={`manage-${order.id}`} aria-label={`Gestionar ${order.id}`}>
 <div className="staffManageIntro"><b>Gestionar pedido paso a paso</b><p>Los estados se guardan al seleccionarlos. Los campos de texto se guardan al salir del campo.</p></div>

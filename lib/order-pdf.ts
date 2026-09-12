@@ -295,6 +295,10 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 
   // Translate top-based drawing coordinates into a page fitted to its content.
   const streams = pages.map((ops, index) => `q 1 0 0 1 0 ${heights[index] - PAGE_H} cm\n${ops.join("\n")}\nQ`);
+  return serializePdf(streams, heights, PAGE_W, embedded, images);
+}
+
+function serializePdf(streams: string[], heights: number[], pageWidth: number, embedded: string[], images: ReadonlyMap<string, PdfProductImage | null>): Uint8Array<ArrayBuffer> {
   const count = streams.length;
   const idOf = (n: number) => `${n} 0 R`;
   const kids = streams.map((_, index) => idOf(3 + index)).join(" ");
@@ -322,7 +326,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
   streams.forEach((_, index) => {
     const pageNum = 3 + index;
     const contents = 5 + count + index;
-    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PAGE_W} ${heights[index]}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>/XObject<<${imageResources}>>>>/Contents ${idOf(contents)}>> endobj`);
+    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pageWidth} ${heights[index]}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>/XObject<<${imageResources}>>>>/Contents ${idOf(contents)}>> endobj`);
   });
   putObj(fontF1, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>> endobj");
   putObj(fontF2, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>> endobj");
@@ -359,6 +363,78 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 export function createOrderPdfFile(order: OrderPdfData): File {
   const suffix = order.id.startsWith("RAHY-") ? order.id.slice(5) : order.id;
   return new File([buildOrderPdf(order)], `RAHY-${suffix.replace(/[^a-zA-Z0-9_-]/g, "-")}${order.items.some((item) => item.image && imageCache.get(item.image)) ? "-con-fotos" : ""}.pdf`, { type: "application/pdf" });
+}
+
+export type WarehousePdfOrder = { id: string; items: OrderPdfItem[]; separated?: boolean };
+
+export function buildWarehousePdf(orders: WarehousePdfOrder[], label: string, filter: string, images: ReadonlyMap<string, PdfProductImage | null> = imageCache): Uint8Array<ArrayBuffer> {
+  const width = 595, height = 842, bottom = 786;
+  const embedded = [...new Set(orders.flatMap(order=>order.items.map(item=>item.image)).filter((src):src is string=>Boolean(src)))].filter(src=>images.get(src));
+  const pages: string[][] = [];
+  let ops: string[] = [], y = 0;
+  const text = (x:number,top:number,size:number,value:string,bold=false) => ops.push(`BT /${bold?"F2":"F1"} ${size} Tf ${DARK} rg 1 0 0 1 ${x} ${height-top} Tm (${pdfText(value)}) Tj ET`);
+  const line = (top:number) => ops.push(`q 0.8 w 0.82 0.87 0.9 RG 30 ${height-top} m 565 ${height-top} l S Q`);
+  function newPage() {
+    ops = []; pages.push(ops);
+    text(30,36,18,"RAHY PERÚ · HOJA DE ALMACÉN",true);
+    text(30,56,10,`Ventas: ${label} · ${filter}`);
+    const pairs = orders.reduce((sum,order)=>sum+order.items.reduce((n,item)=>n+item.quantity,0),0);
+    text(30,73,10,`${orders.length} pedidos · ${pairs} pares · Marca la casilla al completar cada pedido`);
+    line(84);
+    text(30,820,9,`Página ${pages.length} · Uso interno de almacén`);
+    y = 103;
+  }
+  function orderHeader(order: WarehousePdfOrder, continuation=false) {
+    ops.push(`q ${SOFT} rg 30 ${height-y-26} 535 26 re f Q`);
+    text(40,y+17,11,`Pedido ${order.id}${continuation?" · continuación":""}`,true);
+    ops.push(`q 0.8 w ${DARK} RG 445 ${height-y-20} 12 12 re S Q`);
+    if (order.separated) {
+      ops.push(`q 1 w ${DARK} RG 447 ${height-y-18} m 455 ${height-y-10} l 447 ${height-y-10} m 455 ${height-y-18} l S Q`);
+    }
+    text(463,y+17,9,"Separado");
+    y+=43;
+    text(40,y,9,"FOTO",true); text(135,y,9,"MODELO",true); text(310,y,9,"COLOR",true); text(435,y,9,"TALLA",true); text(502,y,9,"PARES",true);
+    y+=12;
+  }
+  newPage();
+  const itemHeight = (item: OrderPdfItem) => Math.max(86,Math.max(wrap(`${item.code?item.code+" · ":""}${item.model}`,29).length,wrap(item.color,20).length)*12+20);
+  for (const order of orders) {
+    // Keep ordinary orders together so a worker can check all their shoes at once.
+    const orderHeight = 55 + (order.items.length ? order.items.reduce((sum,item)=>sum+itemHeight(item)+6,0) : 40) + 12;
+    if (y > 103 && y+orderHeight > bottom) newPage();
+    orderHeader(order);
+    if (!order.items.length) { text(40,y+18,10,"Sin calzados detallados: revisar pedido antes de separar."); y+=40; }
+    for (const item of order.items) {
+      const model = wrap(`${item.code?item.code+" · ":""}${item.model}`,29);
+      const colors = wrap(item.color,20);
+      const rowHeight = itemHeight(item);
+      if (y+rowHeight > bottom) { text(40,y+10,9,"Este pedido continúa en la siguiente página.",true); newPage(); orderHeader(order,true); }
+      const photo = item.image ? images.get(item.image) : null;
+      if (photo && item.image) {
+        const scale = Math.min(85/photo.width,74/photo.height), w=photo.width*scale, h=photo.height*scale;
+        ops.push(`q ${w} 0 0 ${h} ${38+(85-w)/2} ${height-y-h-4} cm /Im${embedded.indexOf(item.image)} Do Q`);
+      } else text(40,y+35,8,"Sin foto");
+      model.forEach((value,i)=>text(135,y+18+i*12,10,value,true));
+      colors.forEach((value,i)=>text(310,y+18+i*12,10,value));
+      text(435,y+18,11,String(item.size),true);
+      text(510,y+18,12,String(item.quantity),true);
+      y+=rowHeight; line(y); y+=6;
+    }
+    y+=12;
+  }
+  return serializePdf(pages.map(page=>page.join("\n")),pages.map(()=>height),width,embedded,images);
+}
+
+export async function downloadWarehousePdf(orders: WarehousePdfOrder[], day: string, filter: string): Promise<void> {
+  const items = orders.flatMap(order=>order.items);
+  await prepareOrderPdfImages({items});
+  if (items.some(item=>!item.image || !imageCache.get(item.image))) {
+    // Allow another attempt after a temporary image-loading failure.
+    for (const item of items) if (item.image && !imageCache.get(item.image)) imageCache.delete(item.image);
+    throw new Error("Faltan fotos de algunos calzados. Revisa los modelos o vuelve a intentar la descarga.");
+  }
+  const label = day ? day.split("-").reverse().join("/") : "Todas las fechas";
+  downloadPdfFile(new File([buildWarehousePdf(orders,label,filter)],`RAHY-almacen-${day||"todos"}.pdf`,{type:"application/pdf"}));
 }
 
 function downloadPdfFile(file: File): void {

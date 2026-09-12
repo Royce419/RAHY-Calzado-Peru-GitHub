@@ -1,0 +1,45 @@
+"use client";
+import { useEffect, useState } from "react";
+import { orderSaleDate } from "../../lib/admin-order-view";
+import type { dailyCash } from "../../lib/daily-cash";
+
+type CashReport = ReturnType<typeof dailyCash> & {day:string; salesCents:number; salesCount:number};
+const money = (cents:number) => `S/ ${(cents/100).toFixed(2)}`;
+const time = new Intl.DateTimeFormat("es-PE",{timeZone:"America/Lima",hour:"2-digit",minute:"2-digit"});
+
+export default function DailyCash({selectedDate,refreshToken}:{selectedDate:string;refreshToken:number}) {
+  const [open,setOpen] = useState(false);
+  const [day,setDay] = useState(selectedDate || orderSaleDate(new Date()));
+  const [report,setReport] = useState<CashReport|null>(null);
+  const [error,setError] = useState("");
+  const [loading,setLoading] = useState(false);
+  const [retry,setRetry] = useState(0);
+  useEffect(()=>{setDay(selectedDate || orderSaleDate(new Date()));},[selectedDate]);
+  useEffect(()=>{
+    if (!open || !day) return;
+    const controller = new AbortController();
+    setLoading(true); setError(""); setReport(null);
+    void (async()=>{
+      try {
+        const response = await fetch(`/api/admin/orders/cash?date=${encodeURIComponent(day)}`,{cache:"no-store",signal:controller.signal});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "No se pudo cargar el cierre.");
+        if (!controller.signal.aborted) setReport(result);
+      } catch (cause) {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No se pudo cargar el cierre.");
+      } finally { if (!controller.signal.aborted) setLoading(false); }
+    })();
+    return ()=>controller.abort();
+  },[open,day,refreshToken,retry]);
+  return <section className="dailyCashPanel">
+    <div className="dailyCashHeading"><div><h2>Cierre de caja diario</h2><p>Consulta los cobros por fecha de pago, incluidos los abonos de pedidos anteriores.</p></div><button type="button" aria-expanded={open} onClick={()=>setOpen(value=>!value)}>{open?"Ocultar cierre":"Ver cierre de caja"}</button></div>
+    {open && <><div className="saleDateControls"><label>Fecha del pago<input type="date" value={day} onChange={event=>setDay(event.target.value)}/></label><button type="button" onClick={()=>setDay(orderSaleDate(new Date()))}>Hoy</button><button type="button" disabled={loading} onClick={()=>setRetry(value=>value+1)}>Actualizar caja</button></div>
+      {loading && <p role="status">Cargando movimientos…</p>}{error && <p role="alert">{error}</p>}
+      {report && <><div className="cashTotals"><article><span>Cobros registrados</span><strong>{money(report.total)}</strong><small>{report.entries.length} movimientos del día</small></article><article><span>Ventas registradas ese día</span><strong>{money(report.salesCents)}</strong><small>{report.salesCount} pedidos</small></article></div>
+        <p>Los adelantos nuevos se registran al crear el pedido. Los adelantos antiguos sin movimiento de pago no se incluyen. Los cobros de pedidos anulados se identifican en la tabla; no se descuentan reembolsos no registrados.</p>
+        {report.entries.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Hora</th><th>Pedido</th><th>Cliente</th><th>Concepto</th><th>Cobrado</th></tr></thead><tbody>{report.entries.map((entry,index)=><tr key={`${entry.order}-${entry.at}-${index}`}><td>{time.format(new Date(entry.at))}</td><td>{entry.order}{entry.cancelled&&<small>Pedido anulado</small>}</td><td>{entry.customer}</td><td>{entry.kind}</td><td><b>{money(entry.cents)}</b></td></tr>)}</tbody></table></div> : <p>No hay cobros registrados para esta fecha.</p>}
+        {report.invalid > 0 && <p role="status">Hay {report.invalid} movimientos históricos sin fecha o monto válido que requieren revisión.</p>}
+      </>}
+    </>}
+  </section>;
+}

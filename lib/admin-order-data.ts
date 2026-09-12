@@ -33,6 +33,8 @@ export function adminOrderData(rows: OrderRow[]): AdminOrder[] {
     balance: order.balance_cents / 100,
     pickupCode: order.pickup_code,
     balanceProofReceived: Boolean(order.balance_proof_key),
+    initialProofReceived: Boolean(order.proof_key || order.proof_url),
+    preparation: order.preparation || {},
     balanceStatus: order.balance_status === "Confirmado" ? "Confirmado" : order.balance_status === "En revisión" ? "En revisión" : "Pendiente",
     trackingNumber: order.tracking_number || "",
     statusHistory: statusHistory(order.status_history),

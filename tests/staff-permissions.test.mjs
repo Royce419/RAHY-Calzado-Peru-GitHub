@@ -12,3 +12,8 @@ test("unknown roles fail closed; managers can manage inventory and deletion",()=
  assert.equal(staffAllowed("manager","DELETE","/api/admin/orders"),true);
  assert.equal(staffAllowed("manager","POST","/api/admin/inventory"),true);
 });
+test("operators can separate orders while cash reporting is reserved for managers",()=>{
+ assert.equal(staffAllowed("operator","PATCH","/api/admin/orders/preparation"),true);
+ assert.equal(staffAllowed("operator","GET","/api/admin/orders/cash"),false);
+ assert.equal(staffAllowed("manager","GET","/api/admin/orders/cash"),true);
+});

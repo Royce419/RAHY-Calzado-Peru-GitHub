@@ -13,6 +13,7 @@ export type OrderRow = {
   seller: string;
   request_key: string;
   customer_id: string | null;
+  preparation?: { separated?: boolean; at?: string; by?: string; version?: number };
 };
 
 export function getDb() {
@@ -22,6 +23,7 @@ export function getDb() {
 }
 
 let ordersTableReady: Promise<void> | null = null;
+let preparationReady: Promise<void> | null = null;
 
 export async function ensureOrdersTable() {
   if (!ordersTableReady) ordersTableReady = (async () => {
@@ -67,6 +69,15 @@ export async function ensureOrdersTable() {
   })();
   try { await ordersTableReady; }
   catch (cause) { ordersTableReady = null; throw cause; }
+  if (!preparationReady) preparationReady = (async () => {
+    const sql = getDb();
+    try { await sql`SELECT preparation FROM rahy_orders LIMIT 0`; }
+    catch (cause) {
+      if ((cause as {code?:string}).code !== "42703") throw cause;
+      await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS preparation JSONB NOT NULL DEFAULT '{}'::jsonb`;
+    }
+  })();
+  try { await preparationReady; } catch (cause) { preparationReady = null; throw cause; }
 }
 
 let inventoryTableReady: Promise<void> | null = null;
@@ -92,7 +103,7 @@ export async function listOrders(): Promise<OrderRow[]> {
   const read = async () => (await sql`SELECT id, legacy_id, created_at, full_name, dni, phone, shalom_agency,
     proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status,
     balance_cents, pickup_code, balance_proof_url, balance_proof_key, balance_proof_type,
-    balance_status, tracking_number, status_history, payments, admin_notes, seller, request_key, customer_id
+    balance_status, tracking_number, status_history, payments, admin_notes, seller, request_key, customer_id, preparation
     FROM rahy_orders ORDER BY created_at DESC, id DESC`) as OrderRow[];
   try {
     // Existing installations can read immediately, without a schema-check round trip.
