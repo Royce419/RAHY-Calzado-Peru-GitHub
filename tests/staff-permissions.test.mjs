@@ -17,3 +17,8 @@ test("operators can separate orders while cash reporting is reserved for manager
  assert.equal(staffAllowed("operator","GET","/api/admin/orders/cash"),false);
  assert.equal(staffAllowed("manager","GET","/api/admin/orders/cash"),true);
 });
+
+test("replenishment estimates are limited to managers",()=>{
+ assert.equal(staffAllowed("operator","GET","/api/admin/inventory/replenishment"),false);
+ assert.equal(staffAllowed("manager","GET","/api/admin/inventory/replenishment"),true);
+});

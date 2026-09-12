@@ -1,3 +1,4 @@
+import { dispatchReady } from "../../../../lib/order-operations";
 import {auditedOrderDb} from "../../../../lib/order-audit";
 import { adminOrderData } from "../../../../lib/admin-order-data";
 import {staffFromRequest} from "../../../../lib/staff-auth";
@@ -73,6 +74,7 @@ export async function POST(request: Request) {
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return Response.json({ error: "Ingresa un teléfono válido." }, { status: 400 });
     if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia Shalom." }, { status: 400 });
     if (!PAYMENT_STATUSES.has(requestedPaymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
+    if (shippingStatus !== "Empacado") return Response.json({error:"Registra el pedido como Empacado y completa la revisión de calzados antes de enviarlo."},{status:400});
     if (!(proof instanceof File) || !proof.size) return Response.json({ error: "Adjunta la foto del Yape." }, { status: 400 });
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return Response.json({error:"Actualiza la página e intenta registrar nuevamente."},{status:400});
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
@@ -160,7 +162,8 @@ async function patchOrder(request: Request) {
     if (!previousRows.length) return Response.json({ error:"Pedido no encontrado" }, { status:404 });
     const previousStock = stockTotals(stockItems(previousRows[0].items_json));
     const nextStock = stockTotals(items);
-    const productsChanged = previousStock.size !== nextStock.size || [...nextStock].some(([key,item])=>previousStock.get(key)?.quantity !== item.quantity);
+    // Review counts follow product rows; a reordered or regrouped list needs a new review too.
+    const productsChanged = JSON.stringify(stockItems(previousRows[0].items_json)) !== JSON.stringify(items.map(({productId,color,size,quantity})=>({productId,color,size,quantity})));
     const keys = new Set([...previousStock.keys(),...nextStock.keys()]);
     for (const key of keys) {
       const oldItem=previousStock.get(key); const newItem=nextStock.get(key); const sample=newItem||oldItem!;
@@ -184,9 +187,25 @@ async function patchOrder(request: Request) {
     try { rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus}, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }
     catch { rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus} WHERE id = ${id} RETURNING *` as OrderRow[]; }
   } else if (body?.shippingStatus && SHIPPING_STATUSES.has(body.shippingStatus)) {
+    const previous = await findOrder(id);
+    if (!previous) return Response.json({error:"Pedido no encontrado."},{status:404});
+    if (previous.cancelled_at || previous.status === "Anulado") return Response.json({error:"El pedido está anulado."},{status:409});
+    if (previous.shipping_status === body.shippingStatus) return Response.json({ok:true,order:adminOrderData([previous])[0]});
+    if (["Enviado","En destino"].includes(body.shippingStatus) && !["Enviado","En destino"].includes(previous.shipping_status)) {
+      let products = [];
+      try { products = JSON.parse(previous.items_json); } catch { /* incomplete legacy order */ }
+      if (!Array.isArray(products) || !dispatchReady(products,previous.preparation))
+        return Response.json({error:"Marca el pedido como separado y revisa todos los pares antes de despacharlo."},{status:409});
+    }
     const historyLabel = `Envío: ${body.shippingStatus}`;
-    try { rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus}, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }
-    catch { rows = await sql`UPDATE rahy_orders SET shipping_status = ${body.shippingStatus} WHERE id = ${id} RETURNING *` as OrderRow[]; }
+    const reset = body.shippingStatus === "Retornado" || (body.shippingStatus === "Empacado" && previous.shipping_status !== "Empacado");
+    rows = await sql`UPDATE rahy_orders SET shipping_status=${body.shippingStatus},
+      preparation=CASE WHEN ${reset}::boolean THEN jsonb_build_object('separated',false,'version',COALESCE((preparation->>'version')::integer,0)+1,'at',NOW(),'by','Revisión por cambio de envío') ELSE preparation END,
+      status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()))
+      WHERE id=${id} AND shipping_status=${previous.shipping_status} AND items_json=${previous.items_json}
+      AND COALESCE((preparation->>'version')::integer,0)=${previous.preparation?.version||0} AND cancelled_at IS NULL RETURNING *` as OrderRow[];
+    if (!rows.length) return Response.json({error:"El pedido cambió durante la revisión. Actualiza la lista."},{status:409});
+    return Response.json({ok:true,order:adminOrderData(rows)[0]});
   } else if (body?.balanceStatus && BALANCE_STATUSES.has(body.balanceStatus)) {
     const historyLabel = `Saldo: ${body.balanceStatus}`;
     try { rows = await sql`UPDATE rahy_orders SET balance_status = ${body.balanceStatus}, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }

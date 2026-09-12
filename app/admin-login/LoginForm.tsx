@@ -9,11 +9,11 @@ function SubmitButton() {
   return <button className={styles.submit} type="submit" disabled={pending}>{pending ? "Ingresando…" : "Ingresar al panel"}<span aria-hidden="true">→</span></button>;
 }
 
-export default function LoginForm({ error }: { error?: string }) {
+export default function LoginForm({ error, orderId="" }: { error?: string; orderId?:string }) {
   const [legacy,setLegacy]=useState(false);
   const [visible, setVisible] = useState(false);
   return (
-    <form action="/api/admin/login" method="post" className={styles.form}>
+    <form action={`/api/admin/login${orderId?`?pedido=${encodeURIComponent(orderId)}`:""}`} method="post" className={styles.form}>
       {error && <p id="login-error" role="alert" className={styles.error}>{error === "locked" ? "Acceso bloqueado temporalmente por demasiados intentos. Espera 5 minutos." : "Los datos de acceso son incorrectos. Inténtalo nuevamente."}</p>}
       <label><input type="checkbox" checked={legacy} onChange={e=>setLegacy(e.target.checked)}/> Acceso con clave administrativa existente</label>
       {!legacy&&<><label htmlFor="staff-email">Correo del propietario o trabajador</label><div className={styles.passwordWrap}><input id="staff-email" name="email" type="email" autoComplete="username" required placeholder="nombre@correo.com"/></div><br/></>}

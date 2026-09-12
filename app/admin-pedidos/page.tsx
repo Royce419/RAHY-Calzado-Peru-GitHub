@@ -12,20 +12,22 @@ import { listOrders } from "../../db";
 import { isAdminRequest } from "../../lib/admin-auth";
 import { adminOrderData } from "../../lib/admin-order-data";
 import AdminOrders from "./AdminOrders";
+import { orderReference } from "../../lib/order-operations";
 
 export const dynamic = "force-dynamic";
 
 export type OrderProduct = { productId?: number; code?: string; model: string; size: number | string; quantity: number; price?: number; color: string; colorHex: string; gender: string; category: string; image: string };
 
-async function OrdersContent({canManage}:{canManage:boolean}) {
+async function OrdersContent({canManage,initialOrderId}:{canManage:boolean;initialOrderId:string}) {
   const rows = await listOrders();
   const data = adminOrderData(rows);
-  return <AdminOrders orders={data} canManage={canManage} />;
+  return <AdminOrders orders={data} canManage={canManage} initialOrderId={initialOrderId} />;
 }
 
-export default async function AdminPedidosPage() {
+export default async function AdminPedidosPage({searchParams}:{searchParams:Promise<{pedido?:string}>}) {
+  const initialOrderId=orderReference((await searchParams).pedido);
   const request=new Request("http://localhost/admin-pedidos",{headers:await headers()});
-  if (!await isAdminRequest(request)) redirect("/admin-login");
+  if (!await isAdminRequest(request)) redirect(`/admin-login${initialOrderId?`?pedido=${encodeURIComponent(initialOrderId)}`:""}`);
   const staff=await staffFromRequest(request);
   return <main className="adminPage ordersWorkspace">
     <header className="adminHeader">
@@ -33,6 +35,6 @@ export default async function AdminPedidosPage() {
       <div className="ordersHeaderIntro"><div><small>RAHY PEDIDOS</small><h1>Tu negocio, todo en orden.</h1><p>Gestiona tus ventas, pagos y entregas en un solo lugar.</p></div><span className="ordersWorkspaceLabel">Panel de pedidos</span></div>
     </header>
     <div className="ordersReturnLinks" role="navigation" aria-label="Navegación entre paneles"><Link href="/">← Volver a RAHY Perú</Link><Link prefetch={true} href="/admin-pedidos/historial">Historial y anulaciones</Link><Link prefetch={true} href="/administrador#clientes">Ver clientes registrados → <small>Acceso del propietario</small></Link></div>
-    <Suspense fallback={<OrdersLoading />}><OrdersContent canManage={!staff||staff.role==="manager"} /></Suspense>
+    <Suspense fallback={<OrdersLoading />}><OrdersContent canManage={!staff||staff.role==="manager"} initialOrderId={initialOrderId} /></Suspense>
   </main>;
 }

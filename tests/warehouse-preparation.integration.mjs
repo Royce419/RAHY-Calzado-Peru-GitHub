@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
 import {adminOrderData} from '../lib/admin-order-data.ts';
 import {isValidShoeSize} from '../lib/shoe-size.ts';
+import {validReviewQuantities,dispatchReady} from '../lib/order-operations.ts';
 import {dailyCash} from '../lib/daily-cash.ts';
 const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglite');
 const db=new PGlite();
@@ -27,7 +28,7 @@ sql.transaction=async queries=>{
 let allowed=true;
 const catalog=[{id:178,code:'020',model:'TUNDRA',price:189,gender:'Hombre',category:'Botines',image:'/test.jpg',colors:[{name:'Nuez',hex:'#654321'},{name:'Marrón',hex:'#432100'}]}];
 globalThis.warehouseMocks={
- getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
+ validReviewQuantities,dispatchReady,getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>false,
  customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,
  findOrder:async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0],
@@ -99,6 +100,42 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   const row=await read(order.id);assert.equal(row.payments[0].kind,'Adelanto');assert.equal(row.payments[0].amount,89.90);
   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima'}).format(new Date());
   assert.equal(dailyCash([row],day).total,8990);
+ });
+ await t.test('dispatch requires all pairs, protects against stale reviews and resets on return',async()=>{
+  const items=[{...product,quantity:2},{...product,color:'Marrón',quantity:1}];
+  await sql`INSERT INTO rahy_orders(id,full_name,items_json,status,shipping_status,balance_cents,total_cents) VALUES('dispatch','Cliente',${JSON.stringify(items)},'Debe','Empacado',5000,56700)`;
+  const review=(checked,version,separated=true)=>preparation.PATCH(new Request('http://localhost/api/admin/orders/preparation',{method:'PATCH',body:JSON.stringify({id:'dispatch',separated,checked,version})}));
+  for(const shippingStatus of ['Enviado','En destino'])assert.equal((await patch('dispatch',{shippingStatus})).status,409);
+  assert.equal((await prepare('dispatch',true,0)).status,200);
+  for(const checked of [[3,1],[2],[-1,1],[2.5,1]])assert.equal((await review(checked,1)).status,400);
+  assert.equal((await review([1,1],1)).status,200);
+  assert.equal((await patch('dispatch',{shippingStatus:'Enviado'})).status,409);
+  assert.equal((await review([2,1],1)).status,409);
+  assert.equal((await review([2,1],2)).status,200);
+  const row=await read('dispatch');assert.equal(row.preparation.checkedBy,'Ana');assert.deepEqual(row.preparation.checked,[2,1]);
+  assert.equal((await patch('dispatch',{shippingStatus:'Enviado'})).status,200);
+  const history=(await read('dispatch')).status_history;
+  assert.equal((await patch('dispatch',{shippingStatus:'Enviado'})).status,200);
+  assert.deepEqual((await read('dispatch')).status_history,history,'retry must not change the transit date');
+  assert.equal((await review([2,1],3)).status,409);
+  assert.equal((await patch('dispatch',{shippingStatus:'En destino'})).status,200);
+  assert.equal((await patch('dispatch',{shippingStatus:'Retornado'})).status,200);
+  assert.equal((await read('dispatch')).preparation.checked,undefined);
+  assert.equal((await patch('dispatch',{shippingStatus:'Enviado'})).status,409);
+  assert.equal((await patch('dispatch',{shippingStatus:'Empacado'})).status,200);
+  const returned=await read('dispatch');assert.equal(returned.preparation.separated,false);
+  assert.equal((await patch('cancelled',{shippingStatus:'Empacado'})).status,409);
+ });
+ await t.test('notes retain checked rows but reordered shoes require a fresh review',async()=>{
+  const items=[{...product,quantity:2},{...product,color:'Marrón',quantity:1}];
+  const ready={separated:true,version:1,checked:[2,1]};
+  await sql`INSERT INTO rahy_orders(id,full_name,items_json,status,shipping_status,balance_cents,total_cents,preparation) VALUES('reordered','Cliente',${JSON.stringify(items)},'Debe','Empacado',5000,56700,${JSON.stringify(ready)}::jsonb)`;
+  const edit={fullName:'Cliente Prueba',dni:'12345678',phone:'900000000',shalomAgency:'Agencia Lima',items,adminNotes:'Nueva nota'};
+  assert.equal((await patch('reordered',{edit})).status,200);
+  assert.deepEqual((await read('reordered')).preparation.checked,[2,1]);
+  assert.equal((await patch('reordered',{edit:{...edit,items:[...items].reverse()}})).status,200);
+  assert.equal((await read('reordered')).preparation.checked,undefined);
+  assert.equal((await patch('reordered',{shippingStatus:'Enviado'})).status,409);
  });
  await t.test('unauthorized users cannot change preparation',async()=>{
   allowed=false;assert.equal((await prepare('1',true,4)).status,403);

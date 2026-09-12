@@ -1,3 +1,4 @@
+import { orderReference } from "../../lib/order-operations";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AdminBrand from "../components/AdminBrand";
@@ -7,8 +8,8 @@ import styles from "./login.module.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Acceso administrativo", robots: { index: false, follow: false } };
 
-export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ error?: string; pedido?: string }> }) {
+  const { error, pedido } = await searchParams;
   return (
     <main className={styles.page}>
       <div className={styles.topbar}>
@@ -36,7 +37,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
             <p className={styles.accessLabel}>ACCESO AL EQUIPO</p>
             <h2 id="login-title">Bienvenido de nuevo</h2>
             <p className={styles.description}>Ingresa con tu correo y contraseña de RAHY o con tu cuenta de trabajador.</p>
-            <LoginForm error={error} />
+            <LoginForm error={error} orderId={orderReference(pedido)} />
             <p className={styles.help}>¿Necesitas acceso?<br /><span>Comunícate con el administrador de RAHY.</span></p>
           </div>
           <div className={styles.restricted}><span aria-hidden="true">◈</span> Uso exclusivo del personal autorizado</div>

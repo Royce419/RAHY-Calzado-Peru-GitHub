@@ -16,7 +16,7 @@ globalThis.ownerLoginMocks={
 };
 const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.ownerLoginMocks;`);
 const {POST}=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
-function request(){const form=new FormData();form.set("email","owner@example.com");form.set("password","password");return new Request("http://localhost/api/admin/login",{method:"POST",body:form});}
+function request(query=""){const form=new FormData();form.set("email","owner@example.com");form.set("password","password");return new Request("http://localhost/api/admin/login"+query,{method:"POST",body:form});}
 test("owner login uses the bound customer account and does not require a staff record",async()=>{
  owner=true;passwordValid=true;staffReads=0;
  const response=await POST(request());
@@ -33,4 +33,13 @@ test("ordinary customers and invalid passwords cannot receive an owner session",
  assert.match(response.url,/error=1/);
  assert.equal(cookies.has("customer"),false);
  }
+});
+
+test("login keeps a scanned order through success and password errors without accepting redirect URLs",async()=>{
+ owner=true;passwordValid=true;
+ assert.equal(new URL((await POST(request('?pedido=701311'))).url).searchParams.get('pedido'),'701311');
+ passwordValid=false;
+ const failed=new URL((await POST(request('?pedido=701311'))).url);assert.equal(failed.pathname,'/admin-login');assert.equal(failed.searchParams.get('pedido'),'701311');
+ passwordValid=true;
+ assert.equal(new URL((await POST(request('?pedido=https://evil.test'))).url).searchParams.has('pedido'),false);
 });

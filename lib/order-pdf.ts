@@ -98,7 +98,7 @@ function latin1(text: string): string {
   return out;
 }
 
-function pdfText(value: string): string {
+export function pdfText(value: string): string {
   return latin1(value)
     .replace(/\\/g, "\\\\")
     .replace(/\(/g, "\\(")
@@ -110,7 +110,7 @@ function approxWidth(size: number, value: string): number {
   return value.length * size * 0.52;
 }
 
-function wrap(value: string, maxChars: number): string[] {
+export function wrap(value: string, maxChars: number): string[] {
   const words = value.split(/\s+/).flatMap((word) => word.match(new RegExp(`.{1,${maxChars}}`, "g")) ?? []);
   const lines: string[] = [];
   let line = "";
@@ -298,7 +298,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
   return serializePdf(streams, heights, PAGE_W, embedded, images);
 }
 
-function serializePdf(streams: string[], heights: number[], pageWidth: number, embedded: string[], images: ReadonlyMap<string, PdfProductImage | null>): Uint8Array<ArrayBuffer> {
+export function serializePdf(streams: string[], heights: number[], pageWidth: number, embedded: string[], images: ReadonlyMap<string, PdfProductImage | null>): Uint8Array<ArrayBuffer> {
   const count = streams.length;
   const idOf = (n: number) => `${n} 0 R`;
   const kids = streams.map((_, index) => idOf(3 + index)).join(" ");
@@ -427,17 +427,17 @@ export function buildWarehousePdf(orders: WarehousePdfOrder[], label: string, fi
 
 export async function downloadWarehousePdf(orders: WarehousePdfOrder[], day: string, filter: string): Promise<void> {
   const items = orders.flatMap(order=>order.items);
+  // Retry failed photos without leaving other PDF buttons waiting on an empty cache.
+  for (const item of items) if (item.image && imageCache.has(item.image) && !imageCache.get(item.image)) imageCache.delete(item.image);
   await prepareOrderPdfImages({items});
   if (items.some(item=>!item.image || !imageCache.get(item.image))) {
-    // Allow another attempt after a temporary image-loading failure.
-    for (const item of items) if (item.image && !imageCache.get(item.image)) imageCache.delete(item.image);
     throw new Error("Faltan fotos de algunos calzados. Revisa los modelos o vuelve a intentar la descarga.");
   }
   const label = day ? day.split("-").reverse().join("/") : "Todas las fechas";
   downloadPdfFile(new File([buildWarehousePdf(orders,label,filter)],`RAHY-almacen-${day||"todos"}.pdf`,{type:"application/pdf"}));
 }
 
-function downloadPdfFile(file: File): void {
+export function downloadPdfFile(file: File): void {
   const url = URL.createObjectURL(file);
   const anchor = document.createElement("a");
   anchor.href = url;

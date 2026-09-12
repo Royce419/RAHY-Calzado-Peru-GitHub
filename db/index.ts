@@ -1,3 +1,4 @@
+import type { OrderPreparation } from "../lib/order-operations";
 import { ORDER_NUMBERING_MIGRATION } from "./order-numbering";
 import { neon } from "@neondatabase/serverless";
 
@@ -13,7 +14,8 @@ export type OrderRow = {
   seller: string;
   request_key: string;
   customer_id: string | null;
-  preparation?: { separated?: boolean; at?: string; by?: string; version?: number };
+  preparation?: OrderPreparation;
+  cancelled_at?: Date | string | null;
 };
 
 export function getDb() {

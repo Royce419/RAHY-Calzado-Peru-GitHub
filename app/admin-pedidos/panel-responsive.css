@@ -41,3 +41,10 @@
  .ordersWorkspace .inventoryList{overflow-x:auto;max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.ordersWorkspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Warehouse dispatch controls and purchasing suggestions. */
+.delayControls{display:flex;align-items:center;flex-wrap:wrap;gap:20px;padding:20px;background:#f5f9ff;border:1px solid #cfe0f4;border-radius:16px;margin:20px 0}
+.delayControls p{margin:5px 0 0;font-size:14px}.delayControls label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}.delayControls input{width:68px;padding:10px;border:1px solid #acc8df;border-radius:8px;background:white;color:#19384a}
+.orderDelay{margin:0 24px 14px;padding:10px 14px;border-radius:9px;background:#f1f6fa;color:#40596e;font-size:14px}.orderDelay.isOverdue{background:#fff3df;color:#884800;border:1px solid #ebc68e}
+.dispatchChecklist p{font-size:14px}.dispatchItem{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #dae6ec}.dispatchItem img{object-fit:contain;border-radius:8px;background:white}.dispatchItem>span:first-of-type{flex:1}.dispatchItem span small{display:block;margin-top:5px}.dispatchItem>span:last-child{width:130px;font-size:13px}.dispatchItem input{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #b4ccd9;border-radius:8px}.dispatchChecklist>button{background:#0068cf;color:white;padding:13px 18px;border:0;border-radius:10px;margin:12px 0}.dispatchChecklist>small{display:block}.dispatchChecklist button:disabled{opacity:.5}.saleDateControls select{padding:12px;border:1px solid #b8cde3;border-radius:10px;background:white;color:#19384a}.warehouseDownload{margin-right:10px;margin-bottom:10px}
+@media(max-width:600px){.dispatchItem{flex-wrap:wrap}.dispatchItem>span:last-child{width:100%}.dispatchItem input{max-width:120px}.delayControls label{width:100%}.orderCardActions{grid-template-columns:1fr 1fr}}

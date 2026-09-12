@@ -1,6 +1,10 @@
 "use client";
 import CancelOrder from "./CancelOrder";
 import DailyCash from "./DailyCash";
+import Replenishment from "./Replenishment";
+import DispatchChecklist from "./DispatchChecklist";
+import { downloadBoxLabels } from "../../lib/box-labels";
+import { dispatchReady, orderDelay, type OrderPreparation } from "../../lib/order-operations";
 
 import { proofTransferSource, readProofImage } from "../../lib/proof-image";
 
@@ -30,7 +34,7 @@ export type AdminOrder = {
   balance: number; pickupCode: string;
   balanceProofReceived: boolean;
   initialProofReceived?: boolean;
-  preparation?: { separated?: boolean; at?: string; by?: string; version?: number };
+  preparation?: OrderPreparation;
   balanceStatus: BalanceStatus;
   trackingNumber: string; statusHistory: StatusEvent[];
   adminNotes: string; seller: string; payments: PaymentEvent[];
@@ -52,6 +56,11 @@ function orderProductLabel(product?: OrderProduct) {
     || manualOrderCatalog.find((entry) => entry.model.toLowerCase() === product.model.toLowerCase());
   const code = product.code || catalogProduct?.code;
   return `${code ? `${code} · ` : ""}${product.model || catalogProduct?.model || "Calzado RAHY"}`;
+}
+
+function DelayBadge({order,now,warehouseDays,transitDays}:{order:AdminOrder;now:number;warehouseDays:number;transitDays:number}) {
+  const delay=orderDelay(order,now,warehouseDays,transitDays);
+  return delay?<div className={`orderDelay ${delay.overdue?"isOverdue":""}`}><b>{delay.stage}</b> · {delay.days===null?"Sin fecha de envío registrada":`${delay.days} ${delay.days===1?"día":"días"}`}{delay.overdue?" · Revisar demora":""}</div>:null;
 }
 
 function orderTrackingUrl(dni: string) {
@@ -82,22 +91,34 @@ function prepareProof(id: string) {
   image.src = `/api/admin/orders/proof?id=${encodeURIComponent(id)}`;
 }
 
-export default function AdminOrders({ orders, canManage=true }: { orders: AdminOrder[]; canManage?:boolean }) {
+export default function AdminOrders({ orders, canManage=true, initialOrderId="" }: { orders: AdminOrder[]; canManage?:boolean; initialOrderId?:string }) {
   const [cancelId,setCancelId]=useState<string|null>(null);
   const [orderList, setOrderList] = useState(orders);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialOrderId);
+  const [now,setNow]=useState(()=>Date.now());
+  const [warehouseDays,setWarehouseDays]=useState(2),[transitDays,setTransitDays]=useState(5);
+  useEffect(()=>{
+    try {const saved=JSON.parse(localStorage.getItem("rahy-delay-days")||"null");if(saved&&Number.isInteger(saved.warehouse)&&saved.warehouse>=1&&saved.warehouse<=90&&Number.isInteger(saved.transit)&&saved.transit>=1&&saved.transit<=90){setWarehouseDays(saved.warehouse);setTransitDays(saved.transit);}}catch{}
+    const timer=window.setInterval(()=>setNow(Date.now()),60000);return()=>window.clearInterval(timer);
+  },[]);
+  function changeDelay(stage:"warehouse"|"transit",value:number){
+    const days=Math.max(1,Math.min(90,Math.round(value)||1));
+    const settings={warehouse:stage==="warehouse"?days:warehouseDays,transit:stage==="transit"?days:transitDays};
+    setWarehouseDays(settings.warehouse);setTransitDays(settings.transit);setPageNumber(1);
+    try{localStorage.setItem("rahy-delay-days",JSON.stringify(settings));}catch{}
+  }
   const [saleDate, setSaleDate] = useState("");
   const [cashRevision,setCashRevision] = useState(0);
   const [initialPayment,setInitialPayment] = useState("50");
   const dateOrders = useMemo(() => orderList.filter((order) => matchesSaleDate(order.createdAt, saleDate)), [orderList, saleDate]);
   const deferredSearch = useDeferredValue(search);
-  const [searchByNumber, setSearchByNumber] = useState(false);
+  const [searchByNumber, setSearchByNumber] = useState(Boolean(initialOrderId));
   const [pageNumber, setPageNumber] = useState(1);
-  const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
+  const [expandedOrder, setExpandedOrder] = useState<string | null>(initialOrderId||null);
   const [photoViewer, setPhotoViewer] = useState<{ order: AdminOrder; type: "initial" | "balance" } | null>(null);
-  const [detailOrder, setDetailOrder] = useState<AdminOrder | null>(null);
+  const [detailOrder, setDetailOrder] = useState<AdminOrder | null>(()=>orders.find(order=>order.id===initialOrderId)||null);
   const [working, setWorking] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialOrderId&&!orders.some(order=>order.id===initialOrderId)?`El pedido ${initialOrderId} no está en la lista activa. Revisa Historial y anulaciones.`:"");
   const [showCreate, setShowCreate] = useState(false);
   const [codeSearch, setCodeSearch] = useState("");
   const [productId, setProductId] = useState("");
@@ -188,8 +209,8 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   const visible = useMemo(() => {
     const term = normalizeOrderSearch(deferredSearch);
     return searchIndex.filter(({ order, text }) => matchesSaleDate(order.createdAt, saleDate) && (!term || (searchByNumber ? matchesOrderNumber(order, term) : text.includes(term))) &&
-      (statusFilter === "Datos pendientes" ? orderMissingData(order).length > 0 : matchesOrderFilter(order, statusFilter, expandedOrder))).map(({ order }) => order);
-  }, [searchIndex, deferredSearch, statusFilter, searchByNumber, expandedOrder, saleDate]);
+      (statusFilter === "Demorados" ? orderDelay(order,now,warehouseDays,transitDays)?.overdue : statusFilter === "Datos pendientes" ? orderMissingData(order).length > 0 : matchesOrderFilter(order, statusFilter, expandedOrder))).map(({ order }) => order);
+  }, [searchIndex, deferredSearch, statusFilter, searchByNumber, expandedOrder, saleDate, now, warehouseDays, transitDays]);
   const warehouseRows = useMemo(() => warehouseSummary(visible), [visible]);
   const warehousePairs = warehouseRows.reduce((sum, row) => sum + row.quantity, 0);
   const saleDateLabel = saleDate ? saleDate.split("-").reverse().join("/") : "Todas las fechas";
@@ -218,10 +239,11 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
         const preparation = order.preparation?.separated ? "Separado" : "Por separar";
         result.counts[preparation] = (result.counts[preparation] || 0) + 1;
       }
+      if (orderDelay(order,now,warehouseDays,transitDays)?.overdue) result.counts["Demorados"] = (result.counts["Demorados"] || 0) + 1;
       if (orderMissingData(order).length) result.counts["Datos pendientes"] = (result.counts["Datos pendientes"] || 0) + 1;
     }
     return result;
-  }, [dateOrders]);
+  }, [dateOrders,now,warehouseDays,transitDays]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -259,8 +281,9 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
     });
     try {
       const response = await reliableFetch(`/api/admin/orders?id=${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
-      const result = await responseData<{ error?: string }>(response);
+      const result = await responseData<{ error?: string; order?:AdminOrder }>(response);
       if (!response.ok) throw new Error(result.error || "No se pudo cambiar el estado");
+      if(result.order){setOrderList(current=>current.map(order=>order.id===id?result.order!:order));setDetailOrder(current=>current?.id===id?result.order!:current);}
     } catch (cause) {
       if (previous) setOrderList((current) => current.map((order) => order.id === id ? previous : order));
       setError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado");
@@ -268,17 +291,23 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
     finally { setWorking(""); }
   }
 
-  async function markPreparation(order: AdminOrder) {
+  async function markPreparation(order: AdminOrder, checked?:number[]) {
     setWorking(`warehouse-${order.id}`); setError("");
     try {
-      const response = await fetch("/api/admin/orders/preparation",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:order.id,separated:!order.preparation?.separated,version:order.preparation?.version||0})});
+      const response = await fetch("/api/admin/orders/preparation",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:order.id,separated:checked===undefined?!order.preparation?.separated:Boolean(order.preparation?.separated),version:order.preparation?.version||0,...(checked===undefined?{}:{checked})})});
       const result = await responseData<{error?:string;order?:AdminOrder}>(response);
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo guardar la separación.");
       setOrderList(current=>current.map(item=>item.id===order.id?result.order!:item));
       setDetailOrder(current=>current?.id===order.id?result.order!:current);
-      setSuccess(`Pedido ${order.id}: ${result.order.preparation?.separated ? "separado en almacén" : "por separar"}.`);
+      setSuccess(`Pedido ${order.id}: ${checked!==undefined?"revisión de pares guardada":result.order.preparation?.separated ? "separado en almacén" : "por separar"}.`);
     } catch (cause) { setError(cause instanceof Error?cause.message:"No se pudo guardar la separación."); }
     finally { setWorking(""); }
+  }
+
+  function printLabels(selected:AdminOrder[]) {
+    setError("");
+    try{downloadBoxLabels(selected.map(order=>({id:order.id,shalomAgency:order.shalomAgency,items:order.products.map(orderPdfProduct)})),window.location.origin);}
+    catch(cause){setError(cause instanceof Error?cause.message:"No se pudieron generar las etiquetas.");}
   }
 
   async function downloadWarehouse() {
@@ -556,7 +585,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       <p className="saleDateCount" role="status"><b>{saleDateLabel}</b> · {dateOrders.length} pedidos registrados · {dateOrders.reduce((sum, order) => sum + order.products.reduce((pairs, product) => pairs + product.quantity, 0), 0)} pares</p>
     </section>
     <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>{saleDate ? "PEDIDOS DEL DÍA ELEGIDO" : "PEDIDOS DE HOY"}</span></div><strong>{saleDate ? dateOrders.length : stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>S/ {stats.sales.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>S/ {stats.paid.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>S/ {stats.balance.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
-    {canManage && <DailyCash selectedDate={saleDate} refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/>}
+    {canManage && <><DailyCash selectedDate={saleDate} refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/><Replenishment refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/></>}
     <section className="ordersAttention" aria-label="Pendientes de atender">
       <div className="ordersAttentionHeading"><div><h2>Pendientes de atender <span>{attentionCounts.any}</span></h2><p>{attentionCounts.any ? "Elige una tarea para ver los pedidos que necesitan atención." : "Todo al día. No tienes pedidos pendientes de atender."}</p></div><button type="button" aria-pressed={statusFilter === "Pendientes"} onClick={() => selectAttention("Pendientes")}>Ver pendientes</button></div>
       <div className="ordersAttentionCards">
@@ -608,7 +637,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
           <div className="manualPaymentFields">
             <label>NOMBRE DEL VENDEDOR<input name="seller" maxLength={120} placeholder="Quién atendió al cliente (opcional)" /></label>
             <label>MONTO RECIBIDO (S/) *<input name="initialPayment" type="number" min="0.01" max={manualTotal || undefined} step="0.01" value={initialPayment} onChange={event=>setInitialPayment(event.target.value)} required/><small>Registra el adelanto o el pago completo. El saldo y el estado de pago se calculan con este monto.</small></label>
-            <label>ESTADO DEL ENVÍO<select name="shippingStatus" data-status="Empacado" onChange={(event) => { event.currentTarget.dataset.status = event.currentTarget.value; }} defaultValue="Empacado">{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select><small>Un pedido nuevo normalmente inicia empacado.</small></label>
+            <label>ESTADO DEL ENVÍO<select name="shippingStatus" data-status="Empacado" defaultValue="Empacado"><option>Empacado</option></select><small>Después de registrar, separa y revisa los pares para habilitar el envío.</small></label>
             <label className={`adminDropPhoto ${dragging ? "dragging" : ""}`} onDragOver={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} tabIndex={0} onDrop={(event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); void acceptProof(proofTransferSource(event.dataTransfer)); }}><input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void acceptProof(file); event.target.value = ""; }}/><b>COMPROBANTE YAPE *</b><span>{proofLoading ? "Cargando imagen…" : proof ? `✓ ${proof.name}` : "Pega la imagen con Ctrl+V / Cmd+V, arrástrala o toca para elegirla"}</span><small>JPG, PNG o WEBP · máximo 5 MB</small>{proof && <img ref={proofPreview} alt="Vista previa del comprobante" style={{maxWidth:"100%",maxHeight:220,objectFit:"contain"}}/>}</label>
             {proofError && <p className="manualProofError" role="alert">{proofError}</p>}
           </div>
@@ -616,8 +645,9 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       </div>
       <footer className="manualOrderFooter"><div><small>REVISIÓN FINAL</small><span className={customerName && customerDni.length===8 ? "ready" : ""}>✓ Cliente</span><span className={manualItems.length ? "ready" : ""}>✓ Calzados</span><span className={proof ? "ready" : ""}>✓ Comprobante</span></div><button type="button" className="clearManualOrder" onClick={()=>{setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualItems([]);setProof(undefined);setProofError("");setInitialPayment("50");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button></footer>
     </form>}
-    <div className="quickFilters">{["Todos", "Por separar", "Separado", "Datos pendientes", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino", "Retornado"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} aria-pressed={statusFilter === status} onClick={() => { setStatusFilter(status); setPageNumber(1); }} key={status}>{status}<b>{status === "Todos" ? dateOrders.length : stats.counts[status] || 0}</b></button>)}</div>
-    {saleDate && <section className="warehousePanel" aria-label="Lista para separar en almacén"><details key={saleDate} open><summary>Lista de almacén · {saleDateLabel} · {visible.length} pedidos · {warehousePairs} pares</summary><p>Agrupados por modelo, color y talla según los filtros actuales. Elige “Por separar” para preparar únicamente los pedidos pendientes de almacén.</p><button type="button" className="warehouseDownload" disabled={!visible.length || Boolean(working)} onClick={()=>void downloadWarehouse()}>{working==="warehouse-pdf"?"PREPARANDO FOTOS…":"DESCARGAR HOJA DE ALMACÉN CON FOTOS"}</button>{warehouseRows.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Calzado</th><th>Color</th><th>Talla</th><th>Pares</th><th>Pedidos</th></tr></thead><tbody>{warehouseRows.map((row, index) => <tr key={index}><td><b>{row.code ? `${row.code} · ` : ""}{row.model}</b>{row.gender && <small>{row.gender}</small>}</td><td>{row.color}</td><td>{row.size}</td><td><strong>{row.quantity}</strong></td><td>{row.orderIds.join(", ")}</td></tr>)}</tbody></table></div> : <p>No hay calzados para los filtros seleccionados.</p>}{visible.some((order) => !order.products.length) && <p>Hay pedidos sin productos detallados. Revisa su detalle antes de separar los calzados.</p>}</details></section>}
+    <section className="delayControls" aria-label="Avisos de pedidos demorados"><div><b>Avisar pedidos demorados</b><p>Según los días transcurridos en cada etapa. Los plazos se guardan en este navegador.</p></div><label>Almacén: desde<input type="number" min={1} max={90} step={1} value={warehouseDays} onChange={event=>changeDelay("warehouse",event.target.valueAsNumber)}/> días</label><label>En tránsito: desde<input type="number" min={1} max={90} step={1} value={transitDays} onChange={event=>changeDelay("transit",event.target.valueAsNumber)}/> días</label></section>
+    <div className="quickFilters">{["Todos", "Por separar", "Separado", "Demorados", "Datos pendientes", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino", "Retornado"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} aria-pressed={statusFilter === status} onClick={() => { setStatusFilter(status); setPageNumber(1); }} key={status}>{status}<b>{status === "Todos" ? dateOrders.length : stats.counts[status] || 0}</b></button>)}</div>
+    {saleDate && <section className="warehousePanel" aria-label="Lista para separar en almacén"><details key={saleDate} open><summary>Lista de almacén · {saleDateLabel} · {visible.length} pedidos · {warehousePairs} pares</summary><p>Agrupados por modelo, color y talla según los filtros actuales. Elige “Por separar” para preparar únicamente los pedidos pendientes de almacén.</p><button type="button" className="warehouseDownload" disabled={!visible.length || Boolean(working)} onClick={()=>void downloadWarehouse()}>{working==="warehouse-pdf"?"PREPARANDO FOTOS…":"DESCARGAR HOJA DE ALMACÉN CON FOTOS"}</button><button type="button" className="warehouseDownload" disabled={!visible.length||Boolean(working)} onClick={()=>printLabels(visible)}>ETIQUETAS CON QR · {warehousePairs} PARES</button>{warehouseRows.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Calzado</th><th>Color</th><th>Talla</th><th>Pares</th><th>Pedidos</th></tr></thead><tbody>{warehouseRows.map((row, index) => <tr key={index}><td><b>{row.code ? `${row.code} · ` : ""}{row.model}</b>{row.gender && <small>{row.gender}</small>}</td><td>{row.color}</td><td>{row.size}</td><td><strong>{row.quantity}</strong></td><td>{row.orderIds.join(", ")}</td></tr>)}</tbody></table></div> : <p>No hay calzados para los filtros seleccionados.</p>}{visible.some((order) => !order.products.length) && <p>Hay pedidos sin productos detallados. Revisa su detalle antes de separar los calzados.</p>}</details></section>}
     <section className="ordersResults" id="orders-list" aria-label="Lista de pedidos" aria-busy={search !== deferredSearch}>
       <div className="ordersListHeading"><div><h2>{["Pendientes", "Por validar", "Por enviar", "Saldo pendiente"].includes(statusFilter) ? statusFilter : "Tus pedidos"} <span>{visible.length}</span></h2><p>{visible.length ? `Mostrando ${pagination.start + 1}–${pagination.start + pagination.items.length} de ${visible.length} pedidos` : "No se encontraron pedidos"}</p></div><div className="ordersRefresh"><button type="button" onClick={() => void refresh()} disabled={refreshPaused || refreshing}>{refreshing ? "Actualizando…" : "Actualizar pedidos"}</button><small role="status">{refreshPaused ? "Actualización pausada mientras gestionas" : lastUpdated ? `Actualizado a las ${lastUpdated.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}` : "Actualización automática cada minuto"}</small></div></div>
       {refreshError && <p className="ordersRefreshError" role="alert">{refreshError}</p>}
@@ -633,9 +663,10 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
           <div className="orderProductPreview">{order.products[0]?.image ? <img src={order.products[0].image} alt="" width={52} height={52} loading="lazy" decoding="async"/> : <span className="orderProductPlaceholder" aria-hidden="true">R</span>}<div><b>{orderProductLabel(order.products[0])}</b><small>{order.products.reduce((sum, item) => sum + item.quantity, 0)} pares{order.products.length > 1 ? ` · ${order.products.length} productos` : ` · Talla ${order.products[0]?.size || "—"}`}</small></div></div>
           <div className="orderAmounts"><span>Total <b>S/ {order.total.toFixed(2)}</b></span><span className={order.balance > 0 ? "hasBalance" : "noBalance"}>Saldo <b>S/ {order.balance.toFixed(2)}</b></span></div>
         </div>
+        <DelayBadge order={order} now={now} warehouseDays={warehouseDays} transitDays={transitDays}/>
         {orderMissingData(order).length > 0 && <div className="orderMissingData"><b>Por completar:</b> {orderMissingData(order).join(" · ")}</div>}
         {order.shippingStatus === "Empacado" && <div className={`orderPreparation ${order.preparation?.separated?"isSeparated":""}`}><div><b>{order.preparation?.separated?"Separado en almacén":"Por separar en almacén"}</b>{order.preparation?.at && <small>{order.preparation.by} · {orderDate.format(new Date(order.preparation.at))}</small>}</div><button type="button" disabled={Boolean(working)} onClick={()=>void markPreparation(order)}>{working===`warehouse-${order.id}`?"GUARDANDO…":order.preparation?.separated?"Volver a por separar":"Marcar separado"}</button></div>}
-        <div className="orderCardActions"><button type="button" onClick={() => setDetailOrder(order)}>Ver detalle</button><button type="button" disabled={working.startsWith("pdf-") || !orderPdfImagesReady(orderToPdf(order))} onClick={() => sendDetailPdf(order)}>{!orderPdfImagesReady(orderToPdf(order)) ? "Preparando fotos…" : working === `pdf-${order.id}` ? "Compartiendo…" : "Enviar PDF con fotos"}</button><button className="orderManageButton" type="button" aria-expanded={expandedOrder === order.id} aria-controls={`manage-${order.id}`} onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}>{expandedOrder === order.id ? "Cerrar gestión −" : "Gestionar pedido +"}</button></div>
+        <div className="orderCardActions"><button type="button" onClick={() => setDetailOrder(order)}>Ver detalle</button><button type="button" disabled={Boolean(working)} onClick={()=>printLabels([order])}>Etiquetas con QR</button><button type="button" disabled={working.startsWith("pdf-") || !orderPdfImagesReady(orderToPdf(order))} onClick={() => sendDetailPdf(order)}>{!orderPdfImagesReady(orderToPdf(order)) ? "Preparando fotos…" : working === `pdf-${order.id}` ? "Compartiendo…" : "Enviar PDF con fotos"}</button><button className="orderManageButton" type="button" aria-expanded={expandedOrder === order.id} aria-controls={`manage-${order.id}`} onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}>{expandedOrder === order.id ? "Cerrar gestión −" : "Gestionar pedido +"}</button></div>
         {expandedOrder === order.id && <section className="orderManageGrid" id={`manage-${order.id}`} aria-label={`Gestionar ${order.id}`}>
 <div className="staffManageIntro"><b>Gestionar pedido paso a paso</b><p>Los estados se guardan al seleccionarlos. Los campos de texto se guardan al salir del campo.</p></div>
 <div className="staffManageGroup"><div className="staffGroupHeading"><span>01</span><div><h3>Cliente y productos</h3><p>Comprueba los datos y anota quién atiende este pedido.</p></div></div><div className="staffGroupFields">
@@ -651,7 +682,8 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
 <div className="orderManageField"><h4>Recordatorio de pago</h4><button type="button" className="balanceReminderButton" disabled={order.balance <= 0 || order.paymentStatus === "Pago concluido"} onClick={() => remindBalance(order)}>RECORDAR PAGO</button></div>
 </div></div>
 <div className="staffManageGroup"><div className="staffGroupHeading"><span>03</span><div><h3>Envío y entrega</h3><p>Completa la guía de Shalom y actualiza el estado conforme avance el envío.</p></div></div><div className="staffGroupFields">
-<div className="orderManageField"><h4>Estado del envío</h4><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Retornado" ? "returned" : order.shippingStatus === "Empacado" ? "pending" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} data-status={order.shippingStatus} value={order.shippingStatus} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status}>{status}</option>)}</select></div>
+{order.shippingStatus==="Empacado"&&<DispatchChecklist key={`${order.id}-${order.preparation?.version||0}`} order={order} busy={Boolean(working)} onSave={counts=>markPreparation(order,counts)}/>}
+<div className="orderManageField"><h4>Estado del envío</h4><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Retornado" ? "returned" : order.shippingStatus === "Empacado" ? "pending" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} data-status={order.shippingStatus} value={order.shippingStatus} disabled={Boolean(working)} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status} disabled={["Enviado","En destino"].includes(status)&&!["Enviado","En destino"].includes(order.shippingStatus)&&!dispatchReady(order.products,order.preparation)}>{status}</option>)}</select>{order.shippingStatus==="Retornado"&&<small>Vuelve a Empacado para separar y revisar nuevamente antes de reenviar.</small>}</div>
 <div className="orderManageField"><h4>Guía Shalom</h4><input className="adminCodeInput" defaultValue={order.trackingNumber} placeholder="Número de guía" aria-label={`Número de guía de ${order.id}`} onBlur={(event) => updateTracking(order.id, { trackingNumber: event.target.value })}/><small>Guía del envío</small></div>
 <div className="orderManageField"><h4>Código de recojo</h4><input className="adminCodeInput" defaultValue={order.pickupCode} placeholder="Ingresar código" aria-label={`Código de recojo de ${order.id}`} onBlur={(event) => updateTracking(order.id, { pickupCode: event.target.value })}/><small>Visible solo con pago concluido</small></div>
 <div className="orderManageField"><h4>Aviso de llegada</h4><button type="button" className="notifyCustomerButton" disabled={order.shippingStatus !== "En destino" || !order.phone.replace(/\D/g, "")} onClick={() => notifyDestination(order)}><span aria-hidden="true">WA</span>{order.shippingStatus === "En destino" ? "AVISAR DESTINO" : "ESPERANDO DESTINO"}</button><small>{order.shippingStatus === "En destino" ? "Abre WhatsApp con el mensaje listo" : "Se habilita al llegar a destino"}</small></div>

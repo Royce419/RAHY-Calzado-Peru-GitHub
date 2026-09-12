@@ -7,8 +7,10 @@ import { ADMIN_COOKIE, adminCookieValue, validAdminPassword } from "../../../../
 import { clearLoginFailures, loginRateStatus, recordLoginFailure } from "../../../../lib/login-rate-limit";
 
 export async function POST(request: Request) {
+  const candidate=new URL(request.url).searchParams.get("pedido")||"";
+  const orderQuery=/^[A-Za-z0-9-]{1,80}$/.test(candidate)?`&pedido=${encodeURIComponent(candidate)}`:"";
   const rate = await loginRateStatus(request);
-  if (rate.blocked) return NextResponse.redirect(new URL(`/admin-login?error=locked&retry=${rate.retryAfter}`, request.url), 303);
+  if (rate.blocked) return NextResponse.redirect(new URL(`/admin-login?error=locked&retry=${rate.retryAfter}${orderQuery}`, request.url), 303);
   const form = await request.formData();
   const password = String(form.get("password") || "");
   const email=String(form.get("email")||"").trim().toLowerCase();
@@ -33,9 +35,9 @@ export async function POST(request: Request) {
     if(rows[0]&&validCustomerPassword(password,rows[0].password_salt,rows[0].password_hash)){valid=true;staffToken=await newStaffSession(rows[0].id);}
     }
   }else valid=validAdminPassword(password);
-  if (!valid) { await recordLoginFailure(rate.key); return NextResponse.redirect(new URL("/admin-login?error=1", request.url), 303); }
+  if (!valid) { await recordLoginFailure(rate.key); return NextResponse.redirect(new URL(`/admin-login?error=1${orderQuery}`, request.url), 303); }
   await clearLoginFailures(rate.key);
-  const response = NextResponse.redirect(new URL("/admin-pedidos?unlocked=1", request.url), 303);
+  const response = NextResponse.redirect(new URL(`/admin-pedidos?unlocked=1${orderQuery}`, request.url), 303);
   for(const name of [ADMIN_COOKIE,STAFF_COOKIE,CUSTOMER_COOKIE])response.cookies.set(name,"",{path:"/",maxAge:0});
   if(ownerId){
     response.cookies.set(CUSTOMER_COOKIE,customerSessionValue(ownerId),{...customerCookieOptions,maxAge:8*60*60});
