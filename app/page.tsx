@@ -473,7 +473,7 @@ const baseProducts: P[] = [
     op: 189,
     r: 0,
     im: "/catalog/intruder-botin/download.png",
-    d: "Botín Intruder sport para hombre, disponible en seis combinaciones de color.",
+    d: "Botín Intruder sport para hombre, disponible en once variantes de color y diseño.",
   },
   {
     id: 37,
@@ -2343,6 +2343,11 @@ Object.assign(maleVariantImages, {
     "/catalog/intruder-botin/download-3.png",
     "/catalog/intruder-botin/download-4.png",
     "/catalog/intruder-botin/download-5.png",
+    "/catalog/intruder-botin/blanco-negro.png",
+    "/catalog/intruder-botin/negro-amarillo.png",
+    "/catalog/intruder-botin/negro-entero.png",
+    "/catalog/intruder-botin/blanco-gris-naranja.png",
+    "/catalog/intruder-botin/negro-rojo.png",
   ],
 });
 Object.assign(maleVariantImages, {
@@ -2746,7 +2751,7 @@ const sportPalette: Record<string, string[]> = {
     "#875737",
   ],
   "Tim TBR": ["#be8534", "#3f3c37", "#6f5134", "#7c4829", "#303030", "#d0b79c"],
-  "BOTIN INTRUDER": ["#f4f0df", "#f0c719", "#242424", "#776446", "#17489f", "#292929"],
+  "BOTIN INTRUDER": ["#f4f0df", "#f0c719", "#242424", "#776446", "#17489f", "#292929", "#f3f3f1", "#e5ae21", "#242424", "#f2744d", "#d62828"],
   "Intruder Dama": [
     "#f4b7b0",
     "#f2744d",
@@ -2777,6 +2782,11 @@ const sportColorNames: Record<string, string[]> = {
     "Marrón",
     "Azul",
     "Negro y amarillo",
+    "Blanco y negro",
+    "Negro y amarillo II",
+    "Negro entero",
+    "Blanco, gris y naranja",
+    "Negro y rojo",
   ],
 };
 const damaPalette: Record<string, string[]> = {

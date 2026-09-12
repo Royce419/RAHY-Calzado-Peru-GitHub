@@ -82,7 +82,7 @@ const specialImages: Record<number, string[]> = {
   1:["/catalog/hombre-white/gp-white.png?v=47","/catalog/hombre-white/gp-negro.png?v=47","/catalog/hombre-white/gp-marron.png?v=47","/catalog/hombre-white/gp-plomo.png?v=47","/catalog/hombre-white/gp-gris-claro.png?v=47","/catalog/hombre-white/gp-amarillo.png?v=47"],
   2:["/catalog/hombre-white/rayker-white.png","/catalog/hombre-variants/rayker/negro-completo.png","/catalog/hombre-variants/rayker/marron.png","/catalog/hombre-variants/rayker/plomo-completo.png","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp"],
   3:["/catalog/hombre-white/tacoma-white.png"],
-  176:Array.from({length:6},(_,index)=>`/catalog/intruder-botin/download${index ? `-${index}` : ""}.png`),
+  176:[...Array.from({length:6},(_,index)=>`/catalog/intruder-botin/download${index ? `-${index}` : ""}.png`), ...["blanco-negro","negro-amarillo","negro-entero","blanco-gris-naranja","negro-rojo"].map((name)=>`/catalog/intruder-botin/${name}.png`)],
   177:["pink.png","brown.png","white-orange.png","yellow.png","black.png","black-yellow.png","white-black.png","olive.png","white-yellow.png"].map((name)=>`/catalog/dama-intruder-botin/${name}`),
 };
 
@@ -133,7 +133,7 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   50: namedColors("Negro", "Marrón", "Beige", "Amarillo", "Habano"),
   51: namedColors("Negro", "Marrón", "Beige"),
   52: namedColors("Negro", "Amarillo", "Verde olivo", "Habano", "Plomo"),
-  176: namedColors("Blanco y amarillo", "Amarillo y negro multicolor", "Negro y gris", "Verde olivo y marrón", "Azul marino y azul", "Negro y amarillo"),
+  176: namedColors("Blanco y amarillo", "Amarillo y negro multicolor", "Negro y gris", "Verde olivo y marrón", "Azul marino y azul", "Negro y amarillo", "Blanco y negro", "Negro y amarillo II", "Negro entero", "Blanco, gris y naranja", "Negro y rojo"),
   177: namedColors("Rosado", "Marrón", "Blanco y naranja", "Amarillo", "Negro", "Negro y amarillo", "Blanco y negro", "Verde olivo", "Blanco y amarillo"),
 };
 
