@@ -14,9 +14,13 @@ export default async function TeamPage() {
   if (!await ownerRequest(new Request("http://localhost", {headers: await headers()}))) {
     return <main className="ownerPanel"><h1>Acceso exclusivo del propietario</h1><Link href="/">Volver a RAHY</Link></main>;
   }
-  await ensureStaff();
   const sql = getDb();
-  const rows = await sql`SELECT id,name,email,role,active FROM rahy_staff ORDER BY active DESC, name` as {id: string; name: string; email: string; role: string; active: boolean}[];
+  const read = () => sql`SELECT id,name,email,role,active FROM rahy_staff ORDER BY active DESC, name`;
+  const rows = await read().catch(async(error: {code?:string}) => {
+    if(!["42P01","42703"].includes(error.code || "")) throw error;
+    await ensureStaff();
+    return read();
+  }) as {id: string; name: string; email: string; role: string; active: boolean}[];
   return (
     <main className="ownerPanel">
       <aside className="ownerSidebar">

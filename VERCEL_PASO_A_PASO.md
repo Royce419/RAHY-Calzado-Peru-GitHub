@@ -143,3 +143,18 @@ El login responde 400 a datos inválidos, 401 a credenciales incorrectas, 409 a 
 503 a configuración incompleta o fallo de datos y 500 a fallos inesperados de sesión.
 Los fallos de plataforma que impiden ejecutar el Worker no pueden ser capturados por la API;
 el formulario también maneja respuestas vacías o no JSON con un mensaje comprensible.
+
+## Compilación actual para Cloudflare Workers
+
+El alojamiento actual usa Cloudflare Workers con OpenNext; Neon sigue siendo la base de datos.
+Las versiones del adaptador y Wrangler están fijadas en package-lock.json.
+
+- Instalar: `npm ci`.
+- Generar el Worker: `npm run build:cloudflare`.
+- Probar localmente el Worker generado: `npm run preview:cloudflare`.
+- Publicar el Worker generado: `npm run deploy:cloudflare`.
+
+El comando de publicación conserva las variables configuradas en el panel mediante
+`--keep-vars`. Los secretos se configuran en el Worker, nunca en el repositorio.
+Los archivos de comprobantes existentes siguen usando su almacenamiento actual;
+este cambio de compilación no migra ni elimina documentos.

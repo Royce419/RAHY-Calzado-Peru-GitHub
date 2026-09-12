@@ -24,3 +24,20 @@ test('frontend handles empty, HTML and malformed responses',async()=>{
  for(const body of ['', '<html>error</html>','{','null'])await assert.rejects(readApiJson(new Response(body)),/servicio/);
  assert.deepEqual(await readApiJson(Response.json({error:'Mensaje seguro'})),{error:'Mensaje seguro'});
 });
+test('account and orders return safe JSON when the database fails',async()=>{
+ globalThis.customerMocks.customerIdFromRequest=()=> 'customer';
+ globalThis.customerMocks.ensureOrdersTable=async()=>{};
+ const me=await load('../app/api/customer/me/route.ts',true);
+ const orders=await load('../app/api/customer/orders/route.ts',true);
+ fail=true;
+ try {
+  for(const api of [me,orders]){
+   const r=await api.GET(new Request('https://example.com'));
+   assert.equal(r.status,503);
+   assert.match(r.headers.get('cache-control'),/no-store/);
+   const body=await r.text();
+   assert.ok(JSON.parse(body).error);
+   assert.doesNotMatch(body,/secret database URL/);
+  }
+ } finally {fail=false;}
+});

@@ -22,8 +22,12 @@ export function tokenHash(token:string){return createHash("sha256").update(token
 async function readStaff(request:Request):Promise<Staff|null>{
  const token=(request.headers.get("cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith(STAFF_COOKIE+"="))?.slice(STAFF_COOKIE.length+1);
  if(!token)return null;
- await ensureStaff();const sql=getDb();
- const rows=await sql`SELECT s.id,s.name,s.email,s.role FROM rahy_staff s JOIN rahy_staff_sessions t ON t.staff_id=s.id WHERE t.token_hash=${tokenHash(token)} AND t.expires_at>NOW() AND s.active=TRUE LIMIT 1`;
+ const sql=getDb();
+ const read=()=>sql`SELECT s.id,s.name,s.email,s.role FROM rahy_staff s JOIN rahy_staff_sessions t ON t.staff_id=s.id WHERE t.token_hash=${tokenHash(token)} AND t.expires_at>NOW() AND s.active=TRUE LIMIT 1`;
+ const rows=await read().catch(async(error:{code?:string})=>{
+ if(!["42P01","42703"].includes(error.code||""))throw error;
+ await ensureStaff();return read();
+ });
  return rows[0] as Staff||null;
 }
 export async function newStaffSession(id:string){
