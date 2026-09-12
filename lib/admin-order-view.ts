@@ -1,5 +1,29 @@
 export const ORDER_PAGE_SIZE = 20;
 
+const peruDate = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" });
+export function orderSaleDate(value: string | Date): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : peruDate.format(date);
+}
+
+export function matchesSaleDate(value: string | Date, date: string): boolean {
+  return !date || orderSaleDate(value) === date;
+}
+
+type WarehouseProduct = { productId?: number; code?: string; model: string; color: string; gender?: string; size: number | string; quantity: number; image?: string };
+export function warehouseSummary(orders: Array<{ id: string; products: WarehouseProduct[] }>) {
+  const rows = new Map<string, WarehouseProduct & { orderIds: string[] }>();
+  for (const order of orders) for (const product of order.products) {
+    const key = JSON.stringify([product.productId || "", product.code || "", product.model, product.gender || "", product.color, String(product.size)]);
+    const existing = rows.get(key);
+    if (existing) {
+      existing.quantity += product.quantity;
+      if (!existing.orderIds.includes(order.id)) existing.orderIds.push(order.id);
+    } else rows.set(key, { ...product, orderIds: [order.id] });
+  }
+  return [...rows.values()].sort((a, b) => a.model.localeCompare(b.model, "es") || a.color.localeCompare(b.color, "es") || String(a.size).localeCompare(String(b.size), "es", { numeric: true }));
+}
+
 export function normalizeOrderSearch(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }

@@ -58,3 +58,37 @@ test('changing payment status keeps the managed order visible until it is closed
   assert.equal(matchesOrderFilter(order,'Pago concluido','OTHER'),false);
   assert.equal(matchesOrderFilter({...order,shippingStatus:'Retornado'},'Empacado','TEST-1'),true);
 });
+
+test('sale dates follow Peru midnight even when the UTC day has changed', async () => {
+  const { orderSaleDate, matchesSaleDate } = await import('../lib/admin-order-view.ts');
+  assert.equal(orderSaleDate('2026-09-13T04:59:59Z'), '2026-09-12');
+  assert.equal(orderSaleDate('2026-09-13T05:00:00Z'), '2026-09-13');
+  assert.equal(matchesSaleDate('2026-09-12T04:59:59Z', '2026-09-12'), false);
+  assert.equal(matchesSaleDate('2026-09-12T05:00:00Z', '2026-09-12'), true);
+  assert.equal(matchesSaleDate('2026-09-13T04:59:59Z', '2026-09-12'), true);
+  assert.equal(matchesSaleDate('2026-09-13T05:00:00Z', '2026-09-12'), false);
+  assert.equal(matchesSaleDate('2026-09-01T12:00:00Z', ''), true);
+});
+
+test('date filtering returns all twelve orders, excluding adjacent days', async () => {
+  const { matchesSaleDate } = await import('../lib/admin-order-view.ts');
+  const sameDay = Array.from({length:12}, (_,id) => ({id,createdAt:'2026-09-12T20:00:00Z'}));
+  const orders = [{id:20,createdAt:'2026-09-12T02:00:00Z'},...sameDay,{id:21,createdAt:'2026-09-13T12:00:00Z'}];
+  assert.deepEqual(orders.filter(order => matchesSaleDate(order.createdAt,'2026-09-12')), sameDay);
+});
+
+test('warehouse totals group matching model/color/size across every filtered order', async () => {
+  const { warehouseSummary } = await import('../lib/admin-order-view.ts');
+  const product = {productId:178,code:'020',model:'TUNDRA',gender:'Hombre',color:'Nuez',size:42,quantity:1};
+  const orders = Array.from({length:25},(_,i)=>({id:String(i),products:[{...product}]}));
+  orders[0].products.push({...product,quantity:2});
+  orders[1].products.push({...product,color:'Amarillo',quantity:3});
+  orders[2].products.push({...product,size:41.5,quantity:2});
+  const rows = warehouseSummary(orders);
+  assert.equal(rows.length,3);
+  const nuez = rows.find(row=>row.color==='Nuez'&&row.size===42);
+  assert.equal(nuez.quantity,27);
+  assert.equal(nuez.orderIds.length,25);
+  assert.equal(rows.reduce((sum,row)=>sum+row.quantity,0),32);
+  assert.equal(orders[0].products[0].quantity,1);
+});

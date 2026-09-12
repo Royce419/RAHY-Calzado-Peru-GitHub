@@ -6,7 +6,7 @@ import { proofTransferSource, readProofImage } from "../../lib/proof-image";
 import AdminBrand from "../components/AdminBrand";
 
 import { type DragEvent, type FormEvent, useRef, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter } from "../../lib/admin-order-view";
+import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter, orderSaleDate, matchesSaleDate, warehouseSummary } from "../../lib/admin-order-view";
 import PanelIcon from "./PanelIcon";
 import { useOrdersRefresh } from "./useOrdersRefresh";
 import { flushSync } from "react-dom";
@@ -39,7 +39,7 @@ type EditDraft = { id: string; fullName: string; dni: string; phone: string; sha
 const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
 const shippingStatuses: ShippingStatus[] = ["Empacado", "Enviado", "En destino", "Retornado"];
 const balanceStatuses: BalanceStatus[] = ["Pendiente", "En revisión", "Confirmado"];
-const orderDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "short", timeZone: "America/Lima" });
+const orderDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" });
 const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" });
 const preparedProofs = new Set<string>();
 
@@ -83,6 +83,8 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   const [cancelId,setCancelId]=useState<string|null>(null);
   const [orderList, setOrderList] = useState(orders);
   const [search, setSearch] = useState("");
+  const [saleDate, setSaleDate] = useState("");
+  const dateOrders = useMemo(() => orderList.filter((order) => matchesSaleDate(order.createdAt, saleDate)), [orderList, saleDate]);
   const deferredSearch = useDeferredValue(search);
   const [searchByNumber, setSearchByNumber] = useState(false);
   const [pageNumber, setPageNumber] = useState(1);
@@ -151,11 +153,11 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   const [sellerMonth, setSellerMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const refreshPaused = tabLocked || Boolean(cancelId || working || editing || paymentOrder || showCreate || expandedOrder || detailOrder || photoViewer || recolorTarget || showInventory);
   const { refresh, refreshing, refreshError, lastUpdated } = useOrdersRefresh(setOrderList, refreshPaused);
-  const attentionCounts = useMemo(() => orderList.reduce((counts, order) => {
+  const attentionCounts = useMemo(() => dateOrders.reduce((counts, order) => {
     const attention = orderAttention(order);
     for (const key of ["any", "review", "shipping", "balance"] as const) if (attention[key]) counts[key]++;
     return counts;
-  }, { any: 0, review: 0, shipping: 0, balance: 0 }), [orderList]);
+  }, { any: 0, review: 0, shipping: 0, balance: 0 }), [dateOrders]);
   function selectAttention(filter: string) {
     setStatusFilter(filter); setSearch(""); setPageNumber(1); setExpandedOrder(null);
   }
@@ -180,9 +182,15 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   })), [orderList]);
   const visible = useMemo(() => {
     const term = normalizeOrderSearch(deferredSearch);
-    return searchIndex.filter(({ order, text }) => (!term || (searchByNumber ? matchesOrderNumber(order, term) : text.includes(term))) &&
+    return searchIndex.filter(({ order, text }) => matchesSaleDate(order.createdAt, saleDate) && (!term || (searchByNumber ? matchesOrderNumber(order, term) : text.includes(term))) &&
       matchesOrderFilter(order, statusFilter, expandedOrder)).map(({ order }) => order);
-  }, [searchIndex, deferredSearch, statusFilter, searchByNumber, expandedOrder]);
+  }, [searchIndex, deferredSearch, statusFilter, searchByNumber, expandedOrder, saleDate]);
+  const warehouseRows = useMemo(() => warehouseSummary(visible), [visible]);
+  const warehousePairs = warehouseRows.reduce((sum, row) => sum + row.quantity, 0);
+  const saleDateLabel = saleDate ? saleDate.split("-").reverse().join("/") : "Todas las fechas";
+  function selectSaleDate(value: string) {
+    setSaleDate(value); setPageNumber(1); setExpandedOrder(null); setStatusFilter("Todos"); setSearch("");
+  }
   const pagination = paginateOrders(visible, pageNumber);
   const [, setPdfImageRevision] = useState(0);
   const pdfImageSources = JSON.stringify([...new Set([...pagination.items, ...(detailOrder ? [detailOrder] : [])].flatMap((order) => order.products.map((product) => orderPdfProduct(product).image).filter(Boolean)))]);
@@ -195,7 +203,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   const stats = useMemo(() => {
     const result = { today: 0, sales: 0, paid: 0, balance: 0, counts: {} as Record<string, number> };
     const today = localDay.format(new Date());
-    for (const order of orderList) {
+    for (const order of dateOrders) {
       if (localDay.format(new Date(order.createdAt)) === today) result.today++;
       result.sales += order.total;
       result.paid += Math.max(0, order.total - order.balance);
@@ -203,7 +211,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       for (const status of [order.paymentStatus, order.shippingStatus]) result.counts[status] = (result.counts[status] || 0) + 1;
     }
     return result;
-  }, [orderList]);
+  }, [dateOrders]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -487,6 +495,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       }
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
       setOrderList((current) => [result.order!, ...current]);
+      selectSaleDate(saleDate ? orderSaleDate(result.order.createdAt) : "");
       setInventory((current) => current.map((stock) => { const sold=manualItems.find((item)=>item.productId===stock.product_id&&item.color===stock.color&&item.size===stock.size); return sold?{...stock,stock:Math.max(0,stock.stock-sold.quantity)}:stock; }));
       setSuccess(`Pedido ${result.order.id} registrado correctamente.`);
       delete formElement.dataset.requestKey;
@@ -508,7 +517,12 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
   return <>
     {cancelId&&<CancelOrder id={cancelId} onClose={()=>setCancelId(null)} onDone={()=>{setOrderList(current=>current.filter(order=>order.id!==cancelId));setCancelId(null);setExpandedOrder(null);}}/>}
     {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><AdminBrand /><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
-    <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>PEDIDOS DE HOY</span></div><strong>{stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>S/ {stats.sales.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>S/ {stats.paid.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>S/ {stats.balance.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
+    <section className="saleDatePanel" aria-label="Filtrar ventas por fecha">
+      <div><h2>Ventas por fecha</h2><p>La fecha de venta corresponde al día de registro, en horario de Perú.</p></div>
+      <div className="saleDateControls"><label htmlFor="sale-date">Fecha de venta<input id="sale-date" type="date" value={saleDate} onChange={(event) => selectSaleDate(event.target.value)}/></label><button type="button" onClick={() => selectSaleDate(orderSaleDate(new Date()))}>Hoy</button><button type="button" onClick={() => selectSaleDate("")}>Todas las fechas</button></div>
+      <p className="saleDateCount" role="status"><b>{saleDateLabel}</b> · {dateOrders.length} pedidos registrados · {dateOrders.reduce((sum, order) => sum + order.products.reduce((pairs, product) => pairs + product.quantity, 0), 0)} pares</p>
+    </section>
+    <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>{saleDate ? "PEDIDOS DEL DÍA ELEGIDO" : "PEDIDOS DE HOY"}</span></div><strong>{saleDate ? dateOrders.length : stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>S/ {stats.sales.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>S/ {stats.paid.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>S/ {stats.balance.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
     <section className="ordersAttention" aria-label="Pendientes de atender">
       <div className="ordersAttentionHeading"><div><h2>Pendientes de atender <span>{attentionCounts.any}</span></h2><p>{attentionCounts.any ? "Elige una tarea para ver los pedidos que necesitan atención." : "Todo al día. No tienes pedidos pendientes de atender."}</p></div><button type="button" aria-pressed={statusFilter === "Pendientes"} onClick={() => selectAttention("Pendientes")}>Ver pendientes</button></div>
       <div className="ordersAttentionCards">
@@ -521,7 +535,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
     <button type="button" className="inventoryToggle" onClick={() => setSellerReport((value) => !value)}>{sellerReport ? "OCULTAR VENDEDORES" : "VENTAS POR VENDEDOR"}</button>
     {showInventory && <section className="inventoryPanel"><div><small>CONTROL DE EXISTENCIAS</small><h2>Stock por modelo, color y talla</h2></div><form onSubmit={saveInventory}><label className="inventoryModel">MODELO<select value={inventoryProductId} onChange={(event)=>{const product=manualOrderCatalog.find((item)=>String(item.id)===event.target.value);setInventoryProductId(event.target.value);setInventoryColor(product?.colors[0]?.name||"");}} required><option value="">Seleccionar</option>{manualOrderCatalog.map((product)=><option key={product.id} value={product.id}>{product.code} · {product.model}</option>)}</select></label>{inventoryProduct && <fieldset className="inventoryColors"><legend>ELIGE EL COLOR POR SU FOTO</legend>{inventoryProduct.colors.map((item)=><button type="button" className={inventoryColor===item.name?"selected":""} onClick={()=>setInventoryColor(item.name)} key={`${item.name}-${item.image}`}><img src={item.image||inventoryProduct.image} alt={`${inventoryProduct.model} color ${item.name}`}/><span><i style={{background:item.hex}}/>{item.name}</span>{inventoryColor===item.name&&<b>✓</b>}</button>)}</fieldset>}<label>TALLA<input value={inventorySize} onChange={(event)=>setInventorySize(event.target.value)} type="number" min="30" max="50" step="0.5" required/></label><label>UNIDADES<input value={inventoryStock} onChange={(event)=>setInventoryStock(event.target.value)} type="number" min="0" max="10000" required/></label><button disabled={working==="inventory"}>{working==="inventory"?"GUARDANDO…":"GUARDAR STOCK"}</button></form><input className="inventorySearch" value={inventorySearch} onChange={(event)=>setInventorySearch(event.target.value)} placeholder="Buscar por código, modelo, color o talla"/><div className="inventoryList">{visibleInventory.length?visibleInventory.map((row,index)=>{const product=manualOrderCatalog.find((item)=>item.id===row.product_id);return <article key={`${row.product_id}-${row.color}-${row.size}-${index}`} className={row.stock<=2?"low":""}><b>{product?.code} · {product?.model||"Modelo"}</b><span>{row.color} · Talla {row.size}</span><strong>{row.stock} unidades</strong><div className="inventoryItemActions"><button type="button" onClick={()=>editInventory(row)}>EDITAR</button><button type="button" onClick={()=>deleteInventory(row)}>ELIMINAR</button></div></article>}):<p>{inventory.length?"No hay existencias que coincidan.":"Aún no has registrado existencias."}</p>}</div></section>}
     {sellerReport && (() => { const reportMap = new Map<string, { vendor: string; orders: number; pairs: number; sales: number }>(); for (const order of orderList) { if (!order.createdAt.startsWith(sellerMonth)) continue; const vendorKey = order.seller.trim() || "SIN VENDEDOR"; const row = reportMap.get(vendorKey) || { vendor: vendorKey, orders: 0, pairs: 0, sales: 0 }; row.orders += 1; row.pairs += order.products.reduce((sum, product) => sum + (Number(product.quantity) || 0), 0); row.sales += order.total; reportMap.set(vendorKey, row); } const report = [...reportMap.values()].sort((a, b) => b.pairs - a.pairs); const monthLabel = new Intl.DateTimeFormat("es-PE", { month: "long", year: "numeric" }).format(new Date(`${sellerMonth}-01T12:00:00`)); const totalPairs = report.reduce((sum, row) => sum + row.pairs, 0); const totalSales = report.reduce((sum, row) => sum + row.sales, 0); return <section className="inventoryPanel sellerReport"><div><small>REPORTE MENSUAL</small><h2>Pares vendidos por vendedor · {monthLabel}</h2></div><label className="sellerMonth">MES<input type="month" value={sellerMonth} max={new Date().toISOString().slice(0, 7)} onChange={(event) => setSellerMonth(event.target.value || new Date().toISOString().slice(0, 7))} /></label>{report.length ? <div className="inventoryList"><table className="adminTable"><thead><tr><th>Vendedor</th><th>Pedidos</th><th>Pares vendidos</th><th>S/ ventas</th></tr></thead><tbody>{report.map((row) => <tr key={row.vendor}><td><b>{row.vendor}</b></td><td>{row.orders}</td><td>{row.pairs}</td><td>S/ {row.sales.toFixed(2)}</td></tr>)}</tbody></table></div> : <p>No hay pedidos registrados en {monthLabel}.</p>}<p className="sellerReportTotal"><b>{totalPairs} pares</b> · S/ {totalSales.toFixed(2)} en total</p></section>; })()}
-    <div className="adminActions"><select className="orderSearchMode" aria-label="Buscar en" value={searchByNumber ? "number" : "all"} onChange={(event) => { setSearchByNumber(event.target.value === "number"); setStatusFilter("Todos"); setPageNumber(1); }}><option value="all">Todos los datos</option><option value="number">N.º de pedido</option></select><input value={search} onChange={(event) => { setSearch(event.target.value); setPageNumber(1); }} placeholder={searchByNumber ? "Ej.: 701290" : "Buscar por N.º de pedido, cliente, DNI o agencia…"} aria-label="Buscar por número de pedido, cliente, DNI o agencia" /><button type="button" className="newOrderButton" onClick={() => { setError(""); setSuccess(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button>{canManage&&<a className="excelButton" href="/api/admin/orders/export">DESCARGAR EXCEL</a>}</div>
+    <div className="adminActions"><select className="orderSearchMode" aria-label="Buscar en" value={searchByNumber ? "number" : "all"} onChange={(event) => { setSearchByNumber(event.target.value === "number"); setStatusFilter("Todos"); setPageNumber(1); }}><option value="all">Todos los datos</option><option value="number">N.º de pedido</option></select><input value={search} onChange={(event) => { setSearch(event.target.value); setPageNumber(1); }} placeholder={searchByNumber ? "Ej.: 701290" : "Buscar por N.º de pedido, cliente, DNI o agencia…"} aria-label="Buscar por número de pedido, cliente, DNI o agencia" /><button type="button" className="newOrderButton" onClick={() => { setError(""); setSuccess(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button>{canManage&&<a className="excelButton" href={`/api/admin/orders/export${saleDate ? `?date=${saleDate}` : ""}`}>{saleDate ? "EXCEL DEL DÍA ELEGIDO" : "DESCARGAR EXCEL"}</a>}</div>
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     {!detailOrder && pdfNotice}
     {success && <div className="adminOrderSuccess" role="status"><b>✓ {success}</b><button type="button" disabled={!orderNumberFromMessage(success)} onClick={() => navigator.clipboard.writeText(orderNumberFromMessage(success))}>COPIAR N.º DE PEDIDO</button><button type="button" aria-label="Cerrar" onClick={() => setSuccess("")}>×</button></div>}
@@ -568,13 +582,14 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
       </div>
       <footer className="manualOrderFooter"><div><small>REVISIÓN FINAL</small><span className={customerName && customerDni.length===8 ? "ready" : ""}>✓ Cliente</span><span className={manualItems.length ? "ready" : ""}>✓ Calzados</span><span className={proof ? "ready" : ""}>✓ Comprobante</span></div><button type="button" className="clearManualOrder" onClick={()=>{setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualItems([]);setProof(undefined);setProofError("");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button></footer>
     </form>}
-    <div className="quickFilters">{["Todos", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino", "Retornado"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} aria-pressed={statusFilter === status} onClick={() => { setStatusFilter(status); setPageNumber(1); }} key={status}>{status}<b>{status === "Todos" ? orderList.length : stats.counts[status] || 0}</b></button>)}</div>
+    <div className="quickFilters">{["Todos", "Debe", "Pago concluido", "Empacado", "Enviado", "En destino", "Retornado"].map((status) => <button type="button" className={statusFilter === status ? "active" : ""} aria-pressed={statusFilter === status} onClick={() => { setStatusFilter(status); setPageNumber(1); }} key={status}>{status}<b>{status === "Todos" ? dateOrders.length : stats.counts[status] || 0}</b></button>)}</div>
+    {saleDate && <section className="warehousePanel" aria-label="Lista para separar en almacén"><details key={saleDate} open><summary>Lista de almacén · {saleDateLabel} · {visible.length} pedidos · {warehousePairs} pares</summary><p>Agrupados por modelo, color y talla según los filtros actuales. Elige “Empacado” para ver los pedidos por preparar.</p>{warehouseRows.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Calzado</th><th>Color</th><th>Talla</th><th>Pares</th><th>Pedidos</th></tr></thead><tbody>{warehouseRows.map((row, index) => <tr key={index}><td><b>{row.code ? `${row.code} · ` : ""}{row.model}</b>{row.gender && <small>{row.gender}</small>}</td><td>{row.color}</td><td>{row.size}</td><td><strong>{row.quantity}</strong></td><td>{row.orderIds.join(", ")}</td></tr>)}</tbody></table></div> : <p>No hay calzados para los filtros seleccionados.</p>}{visible.some((order) => !order.products.length) && <p>Hay pedidos sin productos detallados. Revisa su detalle antes de separar los calzados.</p>}</details></section>}
     <section className="ordersResults" id="orders-list" aria-label="Lista de pedidos" aria-busy={search !== deferredSearch}>
       <div className="ordersListHeading"><div><h2>{["Pendientes", "Por validar", "Por enviar", "Saldo pendiente"].includes(statusFilter) ? statusFilter : "Tus pedidos"} <span>{visible.length}</span></h2><p>{visible.length ? `Mostrando ${pagination.start + 1}–${pagination.start + pagination.items.length} de ${visible.length} pedidos` : "No se encontraron pedidos"}</p></div><div className="ordersRefresh"><button type="button" onClick={() => void refresh()} disabled={refreshPaused || refreshing}>{refreshing ? "Actualizando…" : "Actualizar pedidos"}</button><small role="status">{refreshPaused ? "Actualización pausada mientras gestionas" : lastUpdated ? `Actualizado a las ${lastUpdated.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}` : "Actualización automática cada minuto"}</small></div></div>
       {refreshError && <p className="ordersRefreshError" role="alert">{refreshError}</p>}
       <div className="ordersCardList">
       {pagination.items.map((order) => <article className={`orderCard ${expandedOrder === order.id ? "isExpanded" : ""}`} key={order.id}>
-        <div className="orderCardTop"><span className="orderCardId">{order.id}</span><time dateTime={order.createdAt}>{orderDate.format(new Date(order.createdAt))}</time></div>
+        <div className="orderCardTop"><span className="orderCardId">{order.id}</span><time dateTime={order.createdAt}>Venta: {orderDate.format(new Date(order.createdAt))}</time></div>
         <div className="orderStatusOverview" aria-label="Estado del pedido">
           <div className={`orderStatusBadge ${order.paymentStatus === "Pago concluido" ? "isPaid" : "isDue"}`}><small>PAGO</small><strong>{order.paymentStatus}</strong></div>
           <div className="orderStatusBadge" data-shipping={order.shippingStatus}><small>ENVÍO</small><strong>{order.shippingStatus}</strong></div>
@@ -609,7 +624,7 @@ export default function AdminOrders({ orders, canManage=true }: { orders: AdminO
         </section>}
       </article>)}
       </div>
-      {!visible.length && <div className="ordersEmpty"><span aria-hidden="true">⌕</span><h3>{orderList.length ? "No encontramos coincidencias" : "Tu primer pedido empieza aquí"}</h3><p>{orderList.length ? "Prueba con otro nombre, DNI o número de pedido." : "Registra un pedido para empezar a gestionar tus ventas."}</p>{orderList.length > 0 && <button type="button" onClick={() => { setSearch(""); setStatusFilter("Todos"); setPageNumber(1); }}>Limpiar filtros</button>}</div>}
+      {!visible.length && <div className="ordersEmpty"><span aria-hidden="true">⌕</span><h3>{orderList.length ? "No encontramos coincidencias" : "Tu primer pedido empieza aquí"}</h3><p>{orderList.length ? "Prueba con otra fecha, nombre, DNI o número de pedido." : "Registra un pedido para empezar a gestionar tus ventas."}</p>{orderList.length > 0 && <button type="button" onClick={() => selectSaleDate("")}>Limpiar filtros</button>}</div>}
       {visible.length > 0 && <nav className="ordersPagination" aria-label="Páginas de pedidos"><span>Página {pagination.page} de {pagination.pageCount}</span><div><button type="button" disabled={pagination.page === 1} onClick={() => { setPageNumber(pagination.page - 1); setExpandedOrder(null); document.getElementById("orders-list")?.scrollIntoView({ block: "start" }); }}>← Anterior</button><button type="button" disabled={pagination.page === pagination.pageCount} onClick={() => { setPageNumber(pagination.page + 1); setExpandedOrder(null); document.getElementById("orders-list")?.scrollIntoView({ block: "start" }); }}>Siguiente →</button></div></nav>}
     </section>
     {paymentOrder&&<div className="paymentEntryModal" role="dialog" aria-modal="true"><form onSubmit={savePartialPayment}><button type="button" className="paymentEntryClose" onClick={()=>setPaymentOrder(null)}>×</button><small>NUEVO ABONO</small><h2>{paymentOrder.id}</h2><p>Saldo pendiente: <b>S/ {paymentOrder.balance.toFixed(2)}</b></p>{paymentOrder.payments?.length>0&&<section className="paymentEntryHistory"><b>ABONOS ANTERIORES</b>{paymentOrder.payments.map((payment)=><div key={payment.id}><span>S/ {payment.amount.toFixed(2)} · {new Date(payment.at).toLocaleString("es-PE")}</span><a href={`/api/admin/orders/proof?id=${encodeURIComponent(paymentOrder.id)}&type=payment&paymentId=${encodeURIComponent(payment.id)}`} target="_blank" rel="noreferrer">VER COMPROBANTE</a></div>)}</section>}<label>MONTO RECIBIDO<input name="amount" type="number" min="0.01" max={paymentOrder.balance} step="0.01" required autoFocus/></label><label>COMPROBANTE<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required/></label><button disabled={working==="payment"}>{working==="payment"?"GUARDANDO…":"REGISTRAR ABONO"}</button></form></div>}
