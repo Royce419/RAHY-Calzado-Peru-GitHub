@@ -1,4 +1,7 @@
+import { tundraCatalog } from "./tundra-catalog";
+
 const prices = new Map<number, number>([
+  [tundraCatalog.id, tundraCatalog.price],
   [1,209],[2,199],[3,179],[4,189],[5,189],[6,179],[7,179],[8,179],[9,179],[10,159],
   [11,169],[12,169],[13,179],[14,159],[15,169],[16,159],[17,149],[18,359],[19,359],[20,159],
   [21,159],[22,159],[23,159],[24,159],[25,159],[27,159],[28,159],[29,159],[30,159],[31,169],
@@ -20,6 +23,7 @@ const prices = new Map<number, number>([
 ]);
 
 export function baseProductId(id: number) {
+  if (id >= 5560 && id < 5580) return tundraCatalog.id;
   if (id >= 6540 && id < 6560) return 177;
   if (id >= 5520 && id < 5540) return 176;
   if (id >= 4000) return Math.floor((id - 4000) / 20);

@@ -1,4 +1,5 @@
 "use client";
+import { tundraCatalog } from "../lib/tundra-catalog";
 import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -20,6 +21,18 @@ type C = P & { q: number; s: number; co: string; cn: string };
 type PublicStock = { product_id: number; color: string; size: number; stock: number };
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 const baseProducts: P[] = [
+  {
+    id: tundraCatalog.id,
+    n: tundraCatalog.model,
+    b: "GOLDPIERS",
+    g: "Hombre",
+    c: "Construcción",
+    p: tundraCatalog.price,
+    op: tundraCatalog.originalPrice,
+    r: 0,
+    im: tundraCatalog.colors[0].image,
+    d: "Botín TUNDRA para hombre con caña acolchada, cordones y diseño robusto. Disponible en seis colores.",
+  },
   {
     id: 1,
     n: "GP Anti Clavo",
@@ -2024,6 +2037,7 @@ const catOriginal: P[] = [
   },
 ];
 const maleVariantImages: Record<number, string[]> = {
+  [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
   6: ["negro", "amarillo", "azul-marino", "marron-claro", "beige", "habano", "marron"].map((color) => `/catalog/chelse-084/${color}.png`),
   "1": [
     "/undefined",
@@ -2624,6 +2638,7 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
+  baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
   baseProductId(p.id) === 6 ? "084" :
   p.g === "Dama" && p.n.includes("Intruder")
     ? (p.n === "Botín Intruder Dama" ? "250 D" : "255 D")
@@ -2846,6 +2861,7 @@ const robotColors = [
   { name: "Azul marino", hex: "#17243d" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === tundraCatalog.id) return tundraCatalog.colors[i % tundraCatalog.colors.length];
   if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];
   if (baseProductId(p.id) === 10) return robotColors[i % robotColors.length];
   if (baseProductId(p.id) === 20) return intruder2026Colors[i % intruder2026Colors.length];
