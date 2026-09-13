@@ -3,13 +3,13 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
-import { dailyCash,limaDay } from '../lib/daily-cash.ts';
+import { dailyCash,dailySalesSummary,limaDay } from '../lib/daily-cash.ts';
 
 function endpoint(authorized,listOrders) {
  const source=readFileSync(new URL('../app/api/admin/orders/cash/route.ts',import.meta.url),'utf8');
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  const exports={};
- vm.runInNewContext(code,{exports,Response,URL,require:name=>name.endsWith('/db')?{listOrders}:name.endsWith('/admin-auth')?{isAdminRequest:()=>authorized}:{dailyCash,limaDay}});
+ vm.runInNewContext(code,{exports,Response,URL,require:name=>name.endsWith('/db')?{listOrders}:name.endsWith('/admin-auth')?{isAdminRequest:()=>authorized}:{dailyCash,dailySalesSummary,limaDay}});
  return exports.GET;
 }
 test('cash API separates sales and collections and includes payments for old and cancelled orders',async()=>{

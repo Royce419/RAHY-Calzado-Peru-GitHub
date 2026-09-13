@@ -1,0 +1,57 @@
+.ordersWorkspace .manualProgress button{display:flex;align-items:center;gap:6px;min-height:44px;padding:7px 11px;background:#fff;color:#244866;border:1px solid #bfdcff;border-radius:22px;font-size:12px;font-weight:700}
+.ordersWorkspace .manualStep{scroll-margin-top:20px}
+.ordersWorkspace .manualProductControls .catalogPicker{order:0}
+.ordersWorkspace .manualProductControls .productModelLabel{order:1}
+.ordersWorkspace .manualProductControls .visualColorPicker{order:2}
+.ordersWorkspace .manualSizeChoices{order:3;grid-column:1/-1;min-width:0}
+.ordersWorkspace .manualSizeChoices>span{font-size:13px;font-weight:700;color:#234866}
+.ordersWorkspace .manualSizeChoices>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ordersWorkspace .manualSizeChoices button{display:grid;gap:3px;place-items:center;min-width:48px;min-height:48px;padding:8px;border:1px solid #b9cfe5;border-radius:9px;background:#fff;color:#173650;font-weight:700}
+.ordersWorkspace .manualSizeChoices button[aria-pressed=true]{background:#0064cc;color:#fff;border-color:#0064cc}
+.ordersWorkspace .manualSizeChoices button:disabled{opacity:.4;cursor:not-allowed}
+.ordersWorkspace .manualSizeChoices button small{font-size:10px;font-weight:400}
+.ordersWorkspace .manualSizeChoices p{padding:10px 0;margin:0;font-size:13px;color:#35536f}
+.ordersWorkspace .manualSizeInput{order:4}
+.ordersWorkspace .manualQuantityInput{order:5}
+.ordersWorkspace .manualProductControls .addManualItem{order:6}
+.ordersWorkspace .manualOrderFooter{flex-wrap:wrap}
+.ordersWorkspace .manualOrderFooter .manualFooterSummary{display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:#173650}
+.ordersWorkspace .manualFooterSummary strong{font-size:16px}
+.ordersWorkspace .manualFooterSummary small{font-size:12px}
+.ordersWorkspace .manualRegistrationError{flex:1 0 100%;margin:0;padding:10px;color:#a62323;background:#fff2f2;font-size:13px;order:-1;overflow-wrap:anywhere;max-height:110px;overflow:auto}
+.ordersWorkspace .orderCardActions .orderNextAction{background:#0064cc;color:#fff;border-color:#0064cc;font-weight:800;min-height:46px}
+.ordersWorkspace .orderCardActions .orderManageButton{background:#edf5ff;color:#0064cc;border-color:#bdd6ee;box-shadow:none;margin-left:0}
+.ordersWorkspace .orderCardMore{position:relative;margin-left:auto;min-width:0}
+.ordersWorkspace .orderCardMore summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:10px;color:#315c80;font-size:13px;font-weight:700}
+.ordersWorkspace .orderCardMore>div{position:static;display:flex;flex-wrap:wrap;gap:6px;min-width:0;background:#fff;padding:10px;border:1px solid #bdd6ee;border-radius:10px;box-shadow:0 8px 24px #17365025}
+.ordersWorkspace .orderCardMore[open]{flex:1 1 100%}
+.ordersWorkspace .orderCardMore button{flex:1 1 180px;text-align:left;min-height:44px}
+.ordersWorkspace .warehouseProduct{display:flex;align-items:center;gap:10px}
+.ordersWorkspace .warehouseProduct img{width:90px;height:80px;object-fit:contain;background:#fff;border-radius:8px;flex-shrink:0}
+.ordersWorkspace .warehouseReadyList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin-top:18px}
+.ordersWorkspace .warehouseReadyList label{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #c5d9ed;border-radius:10px;background:#fff;cursor:pointer;font-size:13px}
+.ordersWorkspace .warehouseReadyList input{width:24px;height:24px;min-height:24px;accent-color:#0064cc;flex-shrink:0}
+.ordersWorkspace .warehouseReadyList span{display:grid;gap:5px;overflow-wrap:anywhere}
+.ordersWorkspace .dailySellerSummary{margin:15px 0}
+.ordersWorkspace .dailySellerSummary summary{cursor:pointer;min-height:44px;padding:12px;background:#edf5ff;color:#0064cc;border-radius:8px;font-weight:700}
+.ordersWorkspace .cashTotals{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){
+ .ordersWorkspace .cashTotals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ordersWorkspace .manualOrderForm{padding-bottom:150px}
+ .ordersWorkspace .manualOrderFooter{position:fixed;left:10px;right:10px;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;border-radius:12px 12px 0 0;z-index:25}
+ .ordersWorkspace .manualOrderFooter .manualFooterSummary{width:auto;min-width:0;flex:1 1 0}
+ .ordersWorkspace .manualOrderFooter .saveManualOrder{flex:1 1 100%;min-height:46px;padding:10px;font-size:14px}
+ .ordersWorkspace .manualOrderFooter .clearManualOrder{width:auto;flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:12px}
+ .ordersWorkspace .manualProductControls .manualSizeInput,.ordersWorkspace .manualProductControls .manualQuantityInput{grid-column:span 1}
+ .ordersWorkspace .manualProductControls .productModelLabel{display:none}
+ .ordersWorkspace .manualProgress{gap:5px;flex-wrap:wrap}
+ .ordersWorkspace .manualProgress button{padding:6px 9px}
+ .ordersWorkspace .orderCardActions{display:flex;flex-wrap:wrap;gap:8px}
+ .ordersWorkspace .orderCardActions .orderNextAction{flex:1 1 55%}
+ .ordersWorkspace .orderCardActions .orderManageButton{flex:1 1 30%}
+ .ordersWorkspace .orderCardMore{margin-left:0;flex:1 1 100%}
+ .ordersWorkspace .orderCardMore>div{position:static;min-width:0;box-shadow:none}
+ .ordersWorkspace .manualOrderForm input{font-size:16px}
+}
+
+@media(max-width:430px){.ordersWorkspace .cashTotals{grid-template-columns:1fr}}

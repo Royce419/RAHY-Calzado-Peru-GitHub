@@ -9,6 +9,19 @@ export function dispatchReady(products: {quantity:number}[], preparation?: Order
   return Boolean(preparation?.separated && validReviewQuantities(products,preparation.checked) && preparation.checked.every((count,index)=>count===Number(products[index]?.quantity)));
 }
 
+export function nextOrderAction(order:{balance:number; balanceStatus:string; balanceProofReceived:boolean; shippingStatus:string; products:{quantity:number}[]; preparation?:OrderPreparation}) {
+  if (order.balanceStatus === "En revisión" || (order.balanceProofReceived && order.balanceStatus !== "Confirmado")) return {kind:"review",label:"Revisar pago",tab:1};
+  if (order.shippingStatus === "Empacado") {
+    if (!order.preparation?.separated) return {kind:"separate",label:"Marcar separado",tab:2};
+    if (!dispatchReady(order.products,order.preparation)) return {kind:"check",label:"Revisar pares",tab:2};
+    return {kind:"ship",label:"Registrar envío",tab:2};
+  }
+  if (order.shippingStatus === "En destino") return order.balance > 0 ? {kind:"payment",label:"Registrar pago",tab:1} : {kind:"deliver",label:"Confirmar entrega",tab:2};
+  if (order.shippingStatus === "Enviado") return {kind:"track",label:"Actualizar envío",tab:2};
+  if (order.shippingStatus === "Retornado") return {kind:"return",label:"Revisar retorno",tab:2};
+  return order.balance > 0 ? {kind:"payment",label:"Registrar pago",tab:1} : {kind:"detail",label:"Ver pedido",tab:0};
+}
+
 const dayFormat = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Lima",year:"numeric",month:"2-digit",day:"2-digit"});
 export function orderDelay(order:{createdAt:string;shippingStatus:string;preparation?:OrderPreparation;statusHistory:{status:string;at:string}[]},now:number,warehouseDays=2,transitDays=5) {
   if (!["Empacado","Enviado"].includes(order.shippingStatus)) return null;

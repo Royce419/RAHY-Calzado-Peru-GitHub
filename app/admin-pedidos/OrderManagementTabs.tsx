@@ -1,8 +1,9 @@
 "use client";
-import { Children, useId, useRef, useState, type ReactNode } from "react";
+import { Children, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-export default function OrderManagementTabs({children}: {children: ReactNode}) {
-  const [active, setActive] = useState(0);
+export default function OrderManagementTabs({children,initialTab=0}: {children: ReactNode;initialTab?:number}) {
+  const [active, setActive] = useState(initialTab);
+  useEffect(()=>setActive(initialTab),[initialTab]);
   const id = useId();
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const labels = ["Pedido", "Pagos", "Envío"];

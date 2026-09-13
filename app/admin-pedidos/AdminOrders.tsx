@@ -1,6 +1,7 @@
 "use client";
 import { useCatalog } from "../../lib/use-catalog";
 import { manualCatalogModels } from "../../lib/manual-catalog-models";
+import { availableForRegistration } from "../../lib/order-registration";
 import OrderManagementTabs from "./OrderManagementTabs";
 import { paymentFilters, shippingFilters, matchesOrderSelection } from "../../lib/admin-order-view";
 import CancelOrder from "./CancelOrder";
@@ -8,7 +9,7 @@ import DailyCash from "./DailyCash";
 import Replenishment from "./Replenishment";
 import DispatchChecklist from "./DispatchChecklist";
 import { downloadBoxLabels } from "../../lib/box-labels";
-import { dispatchReady, orderDelay, type OrderPreparation } from "../../lib/order-operations";
+import { dispatchReady, nextOrderAction, orderDelay, type OrderPreparation } from "../../lib/order-operations";
 
 import { proofTransferSource, readProofImage } from "../../lib/proof-image";
 
@@ -126,6 +127,11 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const [working, setWorking] = useState("");
   const [error, setError] = useState(initialOrderId&&!orders.some(order=>order.id===initialOrderId)?`El pedido ${initialOrderId} no está en la lista activa. Revisa Historial y anulaciones.`:"");
   const [showCreate, setShowCreate] = useState(false);
+  const createBusy = useRef(false);
+  const createRequestKey = useRef("");
+  const [registrationError,setRegistrationError] = useState("");
+  const [stockView,setStockView] = useState<{id:string;rows:InventoryRow[];loading:boolean;error:string}>({id:"",rows:[],loading:false,error:""});
+  const [manageTab,setManageTab] = useState(0);
   const [codeSearch, setCodeSearch] = useState("");
   const [productId, setProductId] = useState("");
   const [color, setColor] = useState("");
@@ -210,6 +216,41 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   }, [codeSearch, catalogModels]);
   const selectedProduct = manualOrderCatalog.find((product) => String(product.id) === productId);
   const selectedModel = catalogModels.find(model => model.productIds.includes(Number(productId)));
+  useEffect(()=>{
+    if (!showCreate || !productId) return;
+    const controller=new AbortController();
+    setStockView({id:productId,rows:[],loading:true,error:""});
+    void fetch(`/api/admin/inventory?productId=${productId}`,{cache:"no-store",signal:controller.signal}).then(async response=>{
+      const result=await responseData<{inventory?:InventoryRow[];error?:string}>(response);
+      if(!response.ok)throw new Error(result.error || "No se pudo consultar el stock.");
+      if(!controller.signal.aborted)setStockView({id:productId,rows:result.inventory || [],loading:false,error:""});
+    }).catch(cause=>{if(!controller.signal.aborted)setStockView({id:productId,rows:[],loading:false,error:cause instanceof Error?cause.message:"No se pudo consultar el stock."});});
+    return()=>controller.abort();
+  },[showCreate,productId]);
+  const stockLoaded=stockView.id===productId&&!stockView.loading&&!stockView.error;
+  const variantStock=stockLoaded?stockView.rows.filter(row=>row.color===color):[];
+  const chosenStock=variantStock.find(row=>Number(row.size)===Number(manualSize));
+  const availableStock=chosenStock?availableForRegistration(chosenStock.stock,{productId:Number(productId),color,size:Number(manualSize)},manualItems):null;
+  const suggestedSizes=[...new Set([36,37,38,39,40,41,42,43,44,...variantStock.map(row=>Number(row.size))])].sort((a,b)=>a-b);
+  function goToRegistrationStep(step:string) {
+    const section=document.getElementById(`registration-${step}`);
+    section?.scrollIntoView({block:"start",behavior:"smooth"});
+  }
+  function openManagement(order:AdminOrder,tab=0) {
+    setManageTab(tab);setExpandedOrder(order.id);
+    window.setTimeout(()=>document.getElementById(`manage-${order.id}`)?.scrollIntoView({block:"start",behavior:"smooth"}),0);
+  }
+  function runNextAction(order:AdminOrder) {
+    const action=nextOrderAction(order);
+    if(action.kind==="separate"){void markPreparation(order);return;}
+    if(action.kind==="payment"){void registerPartialPayment(order);return;}
+    if(action.kind==="deliver"){
+      if(window.confirm(`¿Confirmas que el cliente ya recibió el pedido ${order.id}?`))void updateStatus(order.id,{shippingStatus:"Entregado"});
+      return;
+    }
+    if(action.kind==="detail"){setDetailOrder(order);return;}
+    openManagement(order,action.tab);
+  }
   const manualTotal = manualItems.reduce((sum, item) => sum + (manualOrderCatalog.find((product) => product.id === item.productId)?.price || 0) * item.quantity, 0);
   const inventoryProduct = manualOrderCatalog.find((product) => String(product.id) === inventoryProductId);
   const visibleInventory = useMemo(() => {
@@ -537,6 +578,9 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     if (!selectedProduct || !color || !isValidShoeSize(Number(manualSize))) {
       setError("Selecciona el modelo, color y una talla válida (puede terminar en .5) antes de agregarlo."); return;
     }
+    if (availableStock !== null && quantity > availableStock) {setError(`Solo puedes agregar ${availableStock} pares más de este color y talla.`);return;}
+    const existing=manualItems.find(item=>item.productId===selectedProduct.id&&item.color===color&&item.size===Number(manualSize));
+    if ((existing?.quantity || 0)+quantity>100 || (!existing&&manualItems.length>=30)) {setError("El pedido admite hasta 30 variantes y 100 pares por variante.");return;}
     const next = { productId:selectedProduct.id, color, size:Number(manualSize), quantity };
     setManualItems((current) => {
       const found = current.find((item) => item.productId===next.productId && item.color===next.color && item.size===next.size);
@@ -567,33 +611,35 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
 
   async function createOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(createBusy.current)return;
     if (proofLoading || !proof) { setProofError("Adjunta una foto válida antes de registrar el pedido."); return; }
-    setWorking("create"); setError("");
-    const formElement=event.currentTarget; const form = new FormData(formElement);
-    const requestKey=formElement.dataset.requestKey||crypto.randomUUID(); formElement.dataset.requestKey=requestKey; form.set("requestKey",requestKey);
-    if (!manualItems.length) { setWorking(""); setError("Agrega al menos un calzado al pedido."); return; }
+    if (!manualItems.length) {setRegistrationError("Agrega al menos un calzado al pedido."); return;}
+    createBusy.current=true;setWorking("create"); setError("");setRegistrationError("");
+    const form = new FormData(event.currentTarget);
+    createRequestKey.current ||= crypto.randomUUID(); form.set("requestKey",createRequestKey.current);
     form.set("items", JSON.stringify(manualItems));
     if (proof) form.set("yapeProof", proof);
     try {
       let response = await fetch("/api/admin/orders", { method: "POST", body: form });
-      let result = await responseData<{ order?: AdminOrder; error?: string; duplicate?: boolean }>(response);
-      if (response.status === 409 && result.duplicate && window.confirm(`${result.error}\n\n¿Deseas registrar el pedido de todas formas?`)) {
+      let result = await responseData<{ order?: AdminOrder; error?: string; duplicate?: boolean; replayed?:boolean }>(response);
+      if (response.status === 409 && result.duplicate) {
+        if(!window.confirm(`${result.error}\n\n¿Es una nueva venta y deseas registrarla de todas formas?`)) {setRegistrationError("No se creó otro pedido. Tus datos siguen aquí para revisarlos.");return;}
         form.set("allowDuplicate", "yes");
         response = await fetch("/api/admin/orders", { method: "POST", body: form });
-        result = await responseData<{ order?: AdminOrder; error?: string; duplicate?: boolean }>(response);
+        result = await responseData<{ order?: AdminOrder; error?: string; duplicate?: boolean; replayed?:boolean }>(response);
       }
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo registrar el pedido");
-      setOrderList((current) => [result.order!, ...current]);
+      setOrderList((current) => [result.order!, ...current.filter(order=>order.id!==result.order!.id)]);
       resetStatusFilters(); setSearch("");
       selectSaleDate(saleDate ? orderSaleDate(result.order.createdAt) : "");
-      setInventory((current) => current.map((stock) => { const sold=manualItems.find((item)=>item.productId===stock.product_id&&item.color===stock.color&&item.size===stock.size); return sold?{...stock,stock:Math.max(0,stock.stock-sold.quantity)}:stock; }));
-      setSuccess(`Pedido ${result.order.id} registrado correctamente.`);
+      if(!result.replayed)setInventory((current) => current.map((stock) => { const sold=manualItems.find((item)=>item.productId===stock.product_id&&item.color===stock.color&&item.size===stock.size); return sold?{...stock,stock:Math.max(0,stock.stock-sold.quantity)}:stock; }));
+      setSuccess(`Pedido ${result.order.id} ${result.replayed?"recuperado: ya estaba registrado":"registrado correctamente"}.`);
       setCashRevision(value=>value+1); setInitialPayment("50");
-      delete formElement.dataset.requestKey;
+      createRequestKey.current="";
       setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setManualItems([]); setProof(undefined);
       setCustomerName(""); setCustomerDni(""); setCustomerPhone(""); setCustomerAgency(""); setShowCreate(false);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido"); }
-    finally { setWorking(""); }
+    } catch (cause) { setRegistrationError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido. Puedes reintentar sin duplicarlo."); }
+    finally { createBusy.current=false;setWorking(""); }
   }
 
   const pdfNotice = pdfShareNotice && <div className="pdfShareNotice" role="status">
@@ -646,7 +692,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
         </details>
       </div>
     </section>
-    <div className="adminActions orderListActions"><button type="button" className="newOrderButton" onClick={() => { setError(""); setSuccess(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button>{canManage&&<a className="excelButton" href={`/api/admin/orders/export${saleDate ? `?date=${saleDate}` : ""}`}>{saleDate ? "EXCEL DEL DÍA ELEGIDO" : "DESCARGAR EXCEL"}</a>}</div>
+    <div className="adminActions orderListActions"><button type="button" className="newOrderButton" disabled={working==="create"} onClick={() => { setError(""); setSuccess(""); setShowCreate((value) => !value); }}>{showCreate ? "CERRAR REGISTRO" : "+ REGISTRAR PEDIDO"}</button>{canManage&&<a className="excelButton" href={`/api/admin/orders/export${saleDate ? `?date=${saleDate}` : ""}`}>{saleDate ? "EXCEL DEL DÍA ELEGIDO" : "DESCARGAR EXCEL"}</a>}</div>
     {error && <p className="adminOrderError" role="alert">{error}</p>}
     {!detailOrder && pdfNotice}
     {success && <div className="adminOrderSuccess" role="status"><b>✓ {success}</b><button type="button" disabled={!orderNumberFromMessage(success)} onClick={() => navigator.clipboard.writeText(orderNumberFromMessage(success))}>COPIAR N.º DE PEDIDO</button><button type="button" aria-label="Cerrar" onClick={() => setSuccess("")}>×</button></div>}
@@ -656,9 +702,9 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
         event.preventDefault(); void acceptProof(source);
       }
     }}>
-      <div className="manualOrderTitle"><div><small>REGISTRO RÁPIDO · NUEVO PEDIDO</small><h2>Completa los 3 pasos</h2><p>La información se guarda al final. Los campos con * son obligatorios.</p><nav className="manualProgress" aria-label="Pasos del registro"><span><b>1</b> Cliente</span><span><b>2</b> Calzados</span><span><b>3</b> Pago</span></nav></div><div className="manualBalance"><span>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES · TOTAL S/ {manualTotal.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, manualTotal - (Number(initialPayment)||0)).toFixed(2)}</strong></div></div>
-      <div className="manualOrderGrid">
-        <section className="manualStep manualCustomerStep">
+      <div className="manualOrderTitle"><div><small>REGISTRO RÁPIDO · NUEVO PEDIDO</small><h2>Completa los 3 pasos</h2><p>La información se guarda al final. Los campos con * son obligatorios.</p><nav className="manualProgress" aria-label="Pasos del registro"><button type="button" disabled={working==="create"} onClick={()=>goToRegistrationStep("customer")}><b>1</b> Cliente</button><button type="button" disabled={working==="create"} onClick={()=>goToRegistrationStep("products")}><b>2</b> Calzados</button><button type="button" disabled={working==="create"} onClick={()=>goToRegistrationStep("payment")}><b>3</b> Pago</button></nav></div><div className="manualBalance"><span>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES · TOTAL S/ {manualTotal.toFixed(2)}</span><strong>SALDO S/ {Math.max(0, manualTotal - (Number(initialPayment)||0)).toFixed(2)}</strong></div></div>
+      <div className="manualOrderGrid" inert={working==="create"}>
+        <section id="registration-customer" className="manualStep manualCustomerStep">
           <header><b>1</b><div><h3>Datos del cliente</h3><p>Busca un cliente anterior o completa sus datos.</p></div></header>
           <div className="manualCustomerFields">
             <label className="knownCustomer">CLIENTE ANTERIOR (OPCIONAL)<select value="" onChange={(event) => selectKnownCustomer(event.target.value)}><option value="">Seleccionar cliente guardado…</option>{knownCustomers.map((customer) => <option key={customer.dni} value={customer.dni}>{customer.fullName} · DNI {customer.dni}</option>)}</select><small>Completa automáticamente nombre, DNI, teléfono y agencia.</small></label>
@@ -668,19 +714,20 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
             <label>AGENCIA SHALOM *<input name="shalomAgency" value={customerAgency} onChange={(event)=>setCustomerAgency(event.target.value)} placeholder="Distrito y nombre de agencia" required /></label>
           </div>
         </section>
-        <section className="manualStep manualProductsStep">
+        <section id="registration-products" className="manualStep manualProductsStep">
           <header><b>2</b><div><h3>Calzados del pedido</h3><p>Busca por código o nombre, elige el color en la foto y agrégalo.</p></div></header>
           <div className="manualProductControls">
             <div className="catalogPicker"><label>CÓDIGO O MODELO<input ref={productSearchRef} value={codeSearch} onChange={(event) => { setCodeSearch(event.target.value); setProductId(""); setColor(""); }} placeholder="Ej.: 084 o CHELSE BOOST" /></label>{codeSearch && !selectedProduct && <div className="catalogMatches">{matches.length ? matches.map((product) => <button type="button" key={product.id} onClick={() => selectProduct(product.id)}><img src={product.image} alt=""/><span><b>{product.code}</b>{product.model}<small>{product.gender} · {product.category} · S/ {product.price.toFixed(2)}</small></span></button>) : <p>No se encontraron modelos con ese código.</p>}</div>}</div>
             <label className="productModelLabel">MODELO<select value={selectedModel?.id || ""} onChange={(event) => selectProduct(Number(event.target.value))}><option value="">Seleccionar modelo</option>{matches.map((product) => <option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label>
-            <label>TALLA *<input type="number" min="30" max="50" step="0.5" value={manualSize} onChange={(event)=>setManualSize(event.target.value)} placeholder="Ej.: 41.5" onKeyDown={(event)=>{if(event.key==="Enter"){event.preventDefault();addManualItem();}}} /><small>Se aceptan tallas enteras y medias tallas, por ejemplo 41.5.</small></label>
-            <label>CANTIDAD<input type="number" min="1" max="100" value={quantity} onChange={(event)=>setQuantity(Math.max(1, Math.min(100, Number(event.target.value)||1)))} /></label>
+            <label className="manualSizeInput">TALLA *<input type="number" inputMode="decimal" min="30" max="50" step="0.5" value={manualSize} onChange={(event)=>setManualSize(event.target.value)} placeholder="Ej.: 41.5" onKeyDown={(event)=>{if(event.key==="Enter"){event.preventDefault();addManualItem();}}} /><small>Se aceptan tallas enteras y medias tallas, por ejemplo 41.5.</small></label>
+            <label className="manualQuantityInput">CANTIDAD<input type="number" inputMode="numeric" min="1" max="100" value={quantity} onChange={(event)=>setQuantity(Math.max(1, Math.min(100, Number(event.target.value)||1)))} /></label>
             <fieldset className="visualColorPicker" disabled={!selectedModel}><legend>ELIGE EL COLOR SEGÚN LA FOTO{selectedModel ? ` · ${selectedModel.colors.length} variantes` : ""} *</legend>{selectedModel ? <div>{selectedModel.colors.map((item) => {const selected = Number(productId) === item.productId && color === item.name; return <button type="button" className={selected ? "selected" : ""} aria-pressed={selected} key={`${item.productId}-${item.name}-${item.image}`} onClick={() => {setProductId(String(item.productId)); setColor(item.name);}}><img src={item.image || selectedModel.image} alt={`${selectedModel.model} ${item.label}`}/><span>{item.label}</span>{selected&&<b aria-hidden="true">✓</b>}</button>;})}</div> : <p>Primero selecciona un modelo para ver sus colores disponibles.</p>}</fieldset>
-            <button type="button" className="addManualItem" disabled={!selectedProduct || !color || !manualSize} onClick={()=>{addManualItem();window.setTimeout(()=>productSearchRef.current?.focus(),0);}}>+ AGREGAR CALZADO AL PEDIDO</button>
+            {selectedProduct&&<div className="manualSizeChoices"><span>Toca una talla o escribe una media talla</span><div role="group" aria-label="Tallas rápidas">{suggestedSizes.map(size=>{const row=variantStock.find(row=>Number(row.size)===size);const left=row?availableForRegistration(row.stock,{productId:Number(productId),color,size},manualItems):null;return <button type="button" key={size} aria-pressed={Number(manualSize)===size} disabled={left===0} onClick={()=>setManualSize(String(size))}>{size}{left!==null&&<small>{left} disp.</small>}</button>;})}</div><p role="status">{stockView.id!==productId||stockView.loading?"Consultando disponibilidad…":stockView.error?"No se pudo consultar el stock. Se verificará al guardar.":!manualSize?"Elige la talla para consultar su disponibilidad.":availableStock===null?"Esta talla no tiene stock registrado. Confirma disponibilidad con almacén.":`${availableStock} ${availableStock===1?"par disponible":"pares disponibles"} para agregar. Ya descontamos los que incluiste en este pedido.`}</p></div>}
+            <button type="button" className="addManualItem" disabled={!selectedProduct || !color || !isValidShoeSize(Number(manualSize)) || (availableStock!==null&&quantity>availableStock)} onClick={()=>{addManualItem();window.setTimeout(()=>productSearchRef.current?.focus(),0);}}>+ AGREGAR CALZADO AL PEDIDO</button>
           </div>
           <div className="manualItems">{manualItems.length?<>{manualItems.map((item,index)=>{const product=manualOrderCatalog.find((entry)=>entry.id===item.productId);const image=product?.colors.find((entry)=>entry.name===item.color)?.image||product?.image;return <article key={`${item.productId}-${item.color}-${item.size}`}><img src={image} alt=""/><div><b>{product?.code} · {product?.model}</b><span>{item.color} · Talla {item.size} · Cantidad {item.quantity}</span><strong>S/ {((product?.price||0)*item.quantity).toFixed(2)}</strong></div><button type="button" aria-label="Quitar calzado" onClick={()=>setManualItems((current)=>current.filter((_,position)=>position!==index))}>×</button></article>})}</>:<p>Los calzados agregados aparecerán aquí.</p>}</div>
         </section>
-        <section className="manualStep manualPaymentStep">
+        <section id="registration-payment" className="manualStep manualPaymentStep">
           <header><b>3</b><div><h3>Pago y responsable</h3><p>Confirma los estados y adjunta el comprobante.</p></div></header>
           <div className="manualPaymentFields">
             <label>NOMBRE DEL VENDEDOR<input name="seller" maxLength={120} placeholder="Quién atendió al cliente (opcional)" /></label>
@@ -691,9 +738,9 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
           </div>
         </section>
       </div>
-      <footer className="manualOrderFooter"><div><small>REVISIÓN FINAL</small><span className={customerName && customerDni.length===8 ? "ready" : ""}>✓ Cliente</span><span className={manualItems.length ? "ready" : ""}>✓ Calzados</span><span className={proof ? "ready" : ""}>✓ Comprobante</span></div><button type="button" className="clearManualOrder" onClick={()=>{setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualItems([]);setProof(undefined);setProofError("");setInitialPayment("50");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "REGISTRANDO…" : `REGISTRAR PEDIDO (${manualItems.reduce((sum,item)=>sum+item.quantity,0)} UNIDADES)`}</button></footer>
+      <footer className="manualOrderFooter"><div className="manualFooterSummary"><strong>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} {manualItems.reduce((sum,item)=>sum+item.quantity,0)===1?"par":"pares"} · S/ {manualTotal.toFixed(2)}</strong><small>Saldo: S/ {Math.max(0,manualTotal-(Number(initialPayment)||0)).toFixed(2)}</small></div>{registrationError&&<p className="manualRegistrationError" role="alert">{registrationError}</p>}<button type="button" className="clearManualOrder" disabled={working==="create"} onClick={()=>{createRequestKey.current="";setRegistrationError("");setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualItems([]);setProof(undefined);setProofError("");setInitialPayment("50");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof}>{working === "create" ? "GUARDANDO…" : "GUARDAR PEDIDO"}</button></footer>
     </form>}
-    {saleDate && <section className="warehousePanel" aria-label="Lista para separar en almacén"><details key={saleDate}><summary>Lista de almacén · {saleDateLabel} · {visible.length} pedidos · {warehousePairs} pares</summary><p>Agrupados por modelo, color y talla según los filtros actuales. En “Más filtros”, elige “Por separar” para preparar únicamente los pedidos pendientes de almacén.</p><button type="button" className="warehouseDownload" disabled={!visible.length || Boolean(working)} onClick={()=>void downloadWarehouse()}>{working==="warehouse-pdf"?"PREPARANDO FOTOS…":"DESCARGAR HOJA DE ALMACÉN CON FOTOS"}</button><button type="button" className="warehouseDownload" disabled={!visible.length||Boolean(working)} onClick={()=>printLabels(visible)}>ETIQUETAS CON QR · {warehousePairs} PARES</button>{warehouseRows.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Calzado</th><th>Color</th><th>Talla</th><th>Pares</th><th>Pedidos</th></tr></thead><tbody>{warehouseRows.map((row, index) => <tr key={index}><td><b>{row.code ? `${row.code} · ` : ""}{row.model}</b>{row.gender && <small>{row.gender}</small>}</td><td>{row.color}</td><td>{row.size}</td><td><strong>{row.quantity}</strong></td><td>{row.orderIds.join(", ")}</td></tr>)}</tbody></table></div> : <p>No hay calzados para los filtros seleccionados.</p>}{visible.some((order) => !order.products.length) && <p>Hay pedidos sin productos detallados. Revisa su detalle antes de separar los calzados.</p>}</details></section>}
+    {saleDate && <section className="warehousePanel" aria-label="Lista para separar en almacén"><details key={saleDate}><summary>Lista de almacén · {saleDateLabel} · {visible.length} pedidos · {warehousePairs} pares</summary><p>Agrupados por modelo, color y talla según los filtros actuales. En “Más filtros”, elige “Por separar” para preparar únicamente los pedidos pendientes de almacén.</p><button type="button" className="warehouseDownload" disabled={!visible.length || Boolean(working)} onClick={()=>void downloadWarehouse()}>{working==="warehouse-pdf"?"PREPARANDO FOTOS…":"DESCARGAR HOJA DE ALMACÉN CON FOTOS"}</button><button type="button" className="warehouseDownload" disabled={!visible.length||Boolean(working)} onClick={()=>printLabels(visible)}>ETIQUETAS CON QR · {warehousePairs} PARES</button>{warehouseRows.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Calzado</th><th>Color</th><th>Talla</th><th>Pares</th><th>Pedidos</th></tr></thead><tbody>{warehouseRows.map((row, index) => <tr key={index}><td><div className="warehouseProduct">{row.image&&<img src={row.image} alt={row.model} loading="lazy"/>}<b>{row.code ? `${row.code} · ` : ""}{row.model}</b></div>{row.gender && <small>{row.gender}</small>}</td><td>{row.color}</td><td>{row.size}</td><td><strong>{row.quantity}</strong></td><td>{row.orderIds.join(", ")}</td></tr>)}</tbody></table></div> : <p>No hay calzados para los filtros seleccionados.</p>}<div className="warehouseReadyList">{visible.filter(order=>order.shippingStatus==="Empacado").map(order=><label key={order.id}><input type="checkbox" checked={Boolean(order.preparation?.separated)} disabled={Boolean(working)} onChange={()=>void markPreparation(order)}/><span><b>{order.id} · {order.fullName}</b><small>{order.products.reduce((sum,item)=>sum+item.quantity,0)} pares · {order.preparation?.separated?"Separado":"Por separar"}</small></span></label>)}</div>{visible.some((order) => !order.products.length) && <p>Hay pedidos sin productos detallados. Revisa su detalle antes de separar los calzados.</p>}</details></section>}
     <section className="ordersResults" id="orders-list" aria-label="Lista de pedidos" aria-busy={search !== deferredSearch}>
       <div className="ordersListHeading"><div><h2>{["Pendientes", "Por validar", "Por enviar", "Saldo pendiente"].includes(statusFilter) ? statusFilter : "Tus pedidos"} <span>{visible.length}</span></h2><p>{visible.length ? `Mostrando ${pagination.start + 1}–${pagination.start + pagination.items.length} de ${visible.length} pedidos` : "No se encontraron pedidos"}</p></div><div className="ordersRefresh"><button type="button" onClick={() => void refresh()} disabled={refreshPaused || refreshing}>{refreshing ? "Actualizando…" : "Actualizar pedidos"}</button><small role="status">{refreshPaused ? "Actualización pausada mientras gestionas" : lastUpdated ? `Actualizado a las ${lastUpdated.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}` : "Actualización automática cada minuto"}</small></div></div>
       {refreshError && <p className="ordersRefreshError" role="alert">{refreshError}</p>}
@@ -711,10 +758,10 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
         </div>
         <DelayBadge order={order} now={now} warehouseDays={warehouseDays} transitDays={transitDays}/>
         {orderMissingData(order).length > 0 && <div className="orderMissingData"><b>Por completar:</b> {orderMissingData(order).join(" · ")}</div>}
-        {order.shippingStatus === "Empacado" && <div className={`orderPreparation ${order.preparation?.separated?"isSeparated":""}`}><div><b>{order.preparation?.separated?"Separado en almacén":"Por separar en almacén"}</b>{order.preparation?.at && <small>{order.preparation.by} · {orderDate.format(new Date(order.preparation.at))}</small>}</div><button type="button" disabled={Boolean(working)} onClick={()=>void markPreparation(order)}>{working===`warehouse-${order.id}`?"GUARDANDO…":order.preparation?.separated?"Volver a por separar":"Marcar separado"}</button></div>}
-        <div className="orderCardActions"><button type="button" onClick={() => setDetailOrder(order)}>Ver detalle</button><button type="button" disabled={Boolean(working)} onClick={()=>printLabels([order])}>Etiquetas con QR</button><button type="button" disabled={working.startsWith("pdf-") || !orderPdfImagesReady(orderToPdf(order))} onClick={() => sendDetailPdf(order)}>{!orderPdfImagesReady(orderToPdf(order)) ? "Preparando fotos…" : working === `pdf-${order.id}` ? "Compartiendo…" : "Enviar PDF con fotos"}</button><button className="orderManageButton" type="button" aria-expanded={expandedOrder === order.id} aria-controls={`manage-${order.id}`} onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}>{expandedOrder === order.id ? "Cerrar gestión −" : "Gestionar pedido +"}</button></div>
+        {order.shippingStatus === "Empacado" && <div className={`orderPreparation ${order.preparation?.separated?"isSeparated":""}`}><div><b>{order.preparation?.separated?"Separado en almacén":"Por separar en almacén"}</b>{order.preparation?.at && <small>{order.preparation.by} · {orderDate.format(new Date(order.preparation.at))}</small>}</div></div>}
+        <div className="orderCardActions"><button type="button" className="orderNextAction" disabled={Boolean(working)} onClick={()=>runNextAction(order)}>{working===`warehouse-${order.id}`?"Guardando…":nextOrderAction(order).label}</button><button className="orderManageButton" type="button" aria-expanded={expandedOrder === order.id} aria-controls={`manage-${order.id}`} onClick={() => {setManageTab(0);setExpandedOrder(expandedOrder === order.id ? null : order.id);}}>{expandedOrder === order.id ? "Cerrar gestión" : "Gestionar"}</button><details className="orderCardMore"><summary>Más opciones</summary><div>{order.shippingStatus==="Empacado"&&order.preparation?.separated&&<button type="button" disabled={Boolean(working)} onClick={()=>void markPreparation(order)}>Volver a por separar</button>}<button type="button" onClick={() => setDetailOrder(order)}>Ver detalle</button><button type="button" disabled={Boolean(working)} onClick={()=>printLabels([order])}>Etiquetas con QR</button><button type="button" disabled={working.startsWith("pdf-") || !orderPdfImagesReady(orderToPdf(order))} onClick={() => sendDetailPdf(order)}>{!orderPdfImagesReady(orderToPdf(order)) ? "Preparando fotos…" : "Enviar PDF con fotos"}</button></div></details></div>
         {expandedOrder === order.id && <section className="orderManageGrid" id={`manage-${order.id}`} aria-label={`Gestionar ${order.id}`}>
-<OrderManagementTabs>
+<OrderManagementTabs initialTab={manageTab}>
 <div className="staffManageGroup staffOrderPanel"><div className="staffGroupFields">
 <div className="staffCustomerSummary"><div><b>{order.fullName}</b><p>DNI {order.dni} · {order.phone}</p><p>Shalom · {order.shalomAgency}</p></div><button type="button" className="editOrderButton" disabled={Boolean(working)} onClick={() => openEditor(order)}>Editar pedido</button></div>
 <div className="orderManageField staffSellerField"><label htmlFor={`seller-${order.id}`}>Vendedor</label><input id={`seller-${order.id}`} className="adminCodeInput" defaultValue={order.seller} placeholder="Nombre del vendedor" aria-label={`Vendedor del pedido ${order.id}`} onBlur={(event) => { const seller = event.target.value.trim().slice(0, 120); if (seller === order.seller) { event.target.value = order.seller; return; } updateTracking(order.id, { seller }); }} onKeyDown={(event) => { if (event.key === "Enter") (event.target as HTMLInputElement).blur(); }}/></div>

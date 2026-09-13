@@ -5,7 +5,16 @@ import { isValidShoeSize } from "../../../../lib/shoe-size";
 
 export async function GET(request: Request) {
   if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
-  try { await ensureInventoryTable(); const sql = getDb(); const rows = await sql`SELECT product_id, color, size::float8 AS size, stock, updated_at FROM rahy_inventory ORDER BY updated_at DESC LIMIT 500`; return Response.json({ inventory: rows }); }
+  const rawId = new URL(request.url).searchParams.get("productId");
+  const productId = rawId === null ? null : Number(rawId);
+  if (productId !== null && (!Number.isInteger(productId) || productId <= 0)) return Response.json({error:"Modelo inválido."},{status:400});
+  try {
+    await ensureInventoryTable(); const sql = getDb();
+    const rows = productId === null
+      ? await sql`SELECT product_id, color, size::float8 AS size, stock, updated_at FROM rahy_inventory ORDER BY updated_at DESC LIMIT 500`
+      : await sql`SELECT product_id, color, size::float8 AS size, stock, updated_at FROM rahy_inventory WHERE product_id=${productId} ORDER BY color,size`;
+    return Response.json({ inventory: rows },{headers:{"Cache-Control":"private, no-store"}});
+  }
   catch (cause) { console.error("Unable to load inventory", cause); return Response.json({ error: "No se pudo conectar con el inventario." }, { status: 500 }); }
 }
 

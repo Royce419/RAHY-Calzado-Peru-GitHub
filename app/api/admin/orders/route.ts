@@ -1,3 +1,4 @@
+import { registrationItemsKey } from "../../../../lib/order-registration";
 import { ownerRequest } from "../../../../lib/owner-request";
 import { findQuote } from "../../../../db/quotes";
 import { quoteId,quoteState,type Quote } from "../../../../lib/quotes";
@@ -104,16 +105,21 @@ export async function POST(request: Request) {
     await ensureOrdersTable();
     const sql = await auditedOrderDb(request);
     const previous = await sql`SELECT * FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as OrderRow[];
-    if (previous.length) return Response.json({ error:`Este formulario ya registró el pedido ${previous[0].id}.`, duplicateRequest:true }, {status:409});
+    if (previous.length) {
+      const order = adminOrderData(previous)[0];
+      return order ? Response.json({order,replayed:true}) : Response.json({error:`El pedido ${previous[0].id} ya fue registrado y anulado. Abre un registro nuevo.`,duplicateRequest:true},{status:409});
+    }
     if (!allowDuplicate) {
-      const duplicates = await sql`SELECT id, full_name FROM rahy_orders WHERE (dni=${dni} OR phone=${phone}) AND created_at > NOW() - INTERVAL '30 days' LIMIT 3`;
-      if (duplicates.length) return Response.json({ error: `Ya existe un pedido reciente para este DNI o teléfono: ${duplicates.map((item)=>item.id).join(", ")}`, duplicate: true }, { status: 409 });
+      const recent = await sql`SELECT id, items_json FROM rahy_orders WHERE cancelled_at IS NULL AND status <> 'Anulado' AND (dni=${dni} OR regexp_replace(phone,'[^0-9]','','g')=${phone.replace(/\D/g, "")}) AND created_at > NOW() - INTERVAL '24 hours' ORDER BY created_at DESC`;
+      const signature = registrationItemsKey(items);
+      const duplicates = recent.filter(item=>registrationItemsKey(item.items_json)===signature);
+      if (duplicates.length) return Response.json({ error: `Ya registraste estos mismos calzados, colores, tallas y cantidades para este cliente en las últimas 24 horas. Pedido: ${duplicates.map((item)=>item.id).join(", ")}`, duplicate: true }, { status: 409 });
     }
     await ensureInventoryTable();
     const stockRecords: Array<{productId:number;color:string;size:number;quantity:number;tracked:boolean}> = [];
-    for (const item of items) {
+    for (const item of stockTotals(items).values()) {
       const stockRows = await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>;
-      if (stockRows.length && stockRows[0].stock < item.quantity) return Response.json({ error:`Solo quedan ${stockRows[0].stock} unidades de ${item.model}, color ${item.color}, talla ${item.size}.` }, { status:409 });
+      if (stockRows.length && stockRows[0].stock < item.quantity) return Response.json({ error:`Solo quedan ${stockRows[0].stock} unidades de ${catalog.find(product=>product.id===item.productId)?.model || "este calzado"}, color ${item.color}, talla ${item.size}.` }, { status:409 });
       stockRecords.push({productId:item.productId,color:item.color,size:item.size,quantity:item.quantity,tracked:Boolean(stockRows.length)});
     }
     const id = crypto.randomUUID();
@@ -137,7 +143,12 @@ export async function POST(request: Request) {
       sql`UPDATE rahy_quotes SET order_id=(SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey}),status='Convertida',version=version+1,updated_at=NOW() WHERE id=${quote.id}::uuid`
     ] : queries);
     const inserted = results[quote?1:0] as Array<{id:string}>;
-    if (!inserted.length) { await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined); proofKey=""; return Response.json({error:"Este formulario ya fue registrado.",duplicateRequest:true},{status:409}); }
+    if (!inserted.length) {
+      await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined); proofKey="";
+      const saved = await sql`SELECT * FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as OrderRow[];
+      const order = adminOrderData(saved)[0];
+      return order ? Response.json({order,replayed:true}) : Response.json({error:"Este formulario ya fue registrado. Revisa el listado de pedidos.",duplicateRequest:true},{status:409});
+    }
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
     return Response.json({ order: { id: inserted[0].id, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments, initialProofReceived:true, preparation:{} } }, { status: 201 });
   } catch (cause) {
