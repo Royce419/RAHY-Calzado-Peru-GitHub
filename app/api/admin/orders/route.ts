@@ -181,12 +181,23 @@ async function patchOrder(request: Request) {
   const id = await orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
-  const body = await request.json().catch(() => null) as { paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; partialPayment?: number; pickupCode?: string; trackingNumber?: string; seller?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown; seller?: unknown }; recolor?: { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown } } | null;
+  const body = await request.json().catch(() => null) as { amounts?: {total?:unknown;received?:unknown;balance?:unknown;expectedTotal?:unknown;expectedBalance?:unknown}; paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; partialPayment?: number; pickupCode?: string; trackingNumber?: string; seller?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown; seller?: unknown }; recolor?: { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown } } | null;
   await ensureOrdersTable();
   const sql = await auditedOrderDb(request);
   let rows: OrderRow[] = [];
 
   const catalog = body?.edit || body?.recolor ? await fullCatalog() : [];
+  if(body?.amounts){
+    const {total,received,balance,expectedTotal,expectedBalance}=body.amounts;
+    const values=[total,received,balance,expectedTotal,expectedBalance];
+    if(values.some(value=>typeof value!=="number"||!Number.isFinite(value)||value<0||value>21474836.47||Math.abs(value*100-Math.round(value*100))>0.000001))return Response.json({error:"Ingresa importes válidos, sin negativos y con hasta dos decimales."},{status:400});
+    const [totalCents,receivedCents,balanceCents,previousTotal,previousBalance]=values.map(value=>Math.round(Number(value)*100));
+    if(totalCents!==receivedCents+balanceCents)return Response.json({error:"El total debe ser igual al monto recibido más el saldo."},{status:400});
+    const label=`Importes corregidos · Total S/ ${(totalCents/100).toFixed(2)} · Recibido S/ ${(receivedCents/100).toFixed(2)} · Saldo S/ ${(balanceCents/100).toFixed(2)}`;
+    rows=await sql`UPDATE rahy_orders SET total_cents=${totalCents},balance_cents=${balanceCents},status=CASE WHEN ${balanceCents}=0 THEN 'Pago concluido' ELSE 'Debe' END,status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${label}::text,'at',NOW()::text)) WHERE id=${id} AND cancelled_at IS NULL AND total_cents=${previousTotal} AND balance_cents=${previousBalance} RETURNING *` as OrderRow[];
+    if(!rows.length)return Response.json({error:"El pedido cambió, fue anulado o ya no existe. Actualiza los pedidos antes de corregir los importes."},{status:409});
+    return Response.json({order:adminOrderData(rows)[0]});
+  }
   if (body?.edit) {
     const fullName = typeof body.edit.fullName === "string" ? body.edit.fullName.trim().slice(0, 120) : "";
     const dni = typeof body.edit.dni === "string" ? body.edit.dni.trim() : "";

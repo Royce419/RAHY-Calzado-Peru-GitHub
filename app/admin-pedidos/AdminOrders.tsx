@@ -18,6 +18,7 @@ import { dispatchReady, nextOrderAction, orderDelay, type OrderPreparation } fro
 import { proofTransferSources } from "../../lib/proof-image";
 
 import {useProofImages} from "../../lib/use-proof-images";
+import OrderAmountsEditor, {type OrderAmounts} from "./OrderAmountsEditor";
 import PaymentReceipts from "./PaymentReceipts";
 import ProofPreviews from "./ProofPreviews";
 import AdminBrand from "../components/AdminBrand";
@@ -465,6 +466,18 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     finally { setWorking(""); }
   }
 
+  async function saveOrderAmounts(id:string,amounts:OrderAmounts){
+    setWorking(id);setError("");setSuccess("");
+    try{
+      const response=await reliableFetch(`/api/admin/orders?id=${encodeURIComponent(id)}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({amounts})});
+      const result=await responseData<{error?:string;order?:AdminOrder}>(response);
+      if(!response.ok||!result.order)throw new Error(result.error||"No se pudieron guardar los importes.");
+      setOrderList(current=>current.map(order=>order.id===id?result.order!:order));
+      setDetailOrder(current=>current?.id===id?result.order!:current);
+      setCashRevision(value=>value+1);setSuccess(`Total, recibido y saldo del pedido ${id} actualizados.`);
+    }finally{setWorking("");}
+  }
+
   async function updateTracking(id: string, change: { balance: number } | { seller: string } | { pickupCode: string } | { trackingNumber: string }) {
     const previous = orderList.find((order) => order.id === id);
     setWorking(id); setError("");
@@ -785,7 +798,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
 <div className="staffPaymentSummary"><div className="staffPaymentAmounts"><span><small>Total</small><b>S/ {order.total.toFixed(2)}</b></span><span><small>Recibido</small><b>S/ {Math.max(0,order.total-order.balance).toFixed(2)}</b></span><span className="staffPaymentBalance"><small>Saldo pendiente</small><b>S/ {order.balance.toFixed(2)}</b></span></div><div className="staffPaymentActions"><button type="button" className="registerPaymentButton" disabled={order.balance<=0||working===order.id} onClick={()=>registerPartialPayment(order)}>{order.balance>0?"+ REGISTRAR PAGO":"PAGADO"}</button><button type="button" className="balanceReminderButton" disabled={order.balance <= 0 || order.paymentStatus === "Pago concluido"} onClick={() => remindBalance(order)}>RECORDAR PAGO</button></div></div>
 <PaymentReceipts orderId={order.id} payments={order.payments||[]}/><div className="staffPaymentReview"><div className="orderManageField"><h4>Comprobante inicial</h4><button type="button" className="viewProofButton" onPointerEnter={() => prepareProof(order.id)} onPointerDown={() => prepareProof(order.id)} onFocus={() => prepareProof(order.id)} onClick={() => setPhotoViewer({ order, type: "initial" })}>VER FOTO</button></div><div className="orderManageField"><h4>Estado del pago</h4><select aria-label={`Estado de pago de ${order.id}`} className={`orderStatus payment-${order.paymentStatus === "Debe" ? "due" : "paid"}`} data-status={order.paymentStatus} value={order.paymentStatus} onChange={(event) => updateStatus(order.id, { paymentStatus: event.target.value as PaymentStatus })}>{paymentStatuses.map((status) => <option key={status}>{status}</option>)}</select></div></div>
 <div className="staffPaymentReview"><div className="orderManageField"><h4>Comprobante del saldo</h4>{order.balanceProofReceived ? <button type="button" className="viewProofButton balanceProofButton" onClick={() => setPhotoViewer({ order, type: "balance" })}>VER PAGO</button> : <span className="proofPending">Aún no enviado</span>}</div><div className="orderManageField"><h4>Validación del saldo</h4><select aria-label={`Validación del saldo de ${order.id}`} className={`orderStatus balance-${order.balanceStatus === "Confirmado" ? "confirmed" : order.balanceStatus === "En revisión" ? "review" : "pending"}`} data-status={order.balanceStatus} value={order.balanceStatus} onChange={(event) => updateStatus(order.id, { balanceStatus: event.target.value as BalanceStatus })}>{balanceStatuses.map((status) => <option key={status}>{status}</option>)}</select></div></div>
-<details className="staffBalanceCorrection"><summary>Corregir saldo manualmente</summary><p>Para registrar dinero recibido usa “Registrar pago”. Esta opción corrige el importe pendiente.</p><div className="orderManageField"><h4>Saldo pendiente (S/)</h4><div className="adminInlineEdit"><span>S/</span><input type="number" min="0" step="0.01" defaultValue={order.balance.toFixed(2)} aria-label={`Saldo pendiente de ${order.id}`} onBlur={(event) => { const value = Number(event.target.value); const normalized = Number.isFinite(value) ? Math.max(0, Math.round(value * 100) / 100) : order.balance; if (normalized === order.balance) { event.target.value = order.balance.toFixed(2); return; } updateTracking(order.id, { balance: normalized }); }} onKeyDown={(event) => { if (event.key === "Enter") (event.target as HTMLInputElement).blur(); }}/></div></div></details>
+<OrderAmountsEditor key={`${order.id}-${order.total}-${order.balance}`} total={order.total} balance={order.balance} busy={Boolean(working)} onSave={amounts=>saveOrderAmounts(order.id,amounts)}/>
 </div></div>
 <div className="staffManageGroup staffShippingPanel"><div className="staffGroupFields">
 <div className="orderManageField"><h4>Estado del envío</h4><select aria-label={`Estado de envío de ${order.id}`} className={`orderStatus shipping-${order.shippingStatus === "Retornado" ? "returned" : order.shippingStatus === "Empacado" ? "pending" : order.shippingStatus === "Entregado" ? "delivered" : order.shippingStatus === "En destino" ? "destino" : "enviado"}`} data-status={order.shippingStatus} value={order.shippingStatus} disabled={Boolean(working)} onChange={(event) => updateStatus(order.id, { shippingStatus: event.target.value as ShippingStatus })}>{shippingStatuses.map((status) => <option key={status} disabled={status === "Entregado" ? !["En destino","Entregado"].includes(order.shippingStatus) : ["Enviado","En destino"].includes(status)&&!["Enviado","En destino","Entregado"].includes(order.shippingStatus)&&!dispatchReady(order.products,order.preparation)}>{status}</option>)}</select><small>En destino: llegó a la agencia. Entregado: el cliente ya recibió el calzado.</small>{order.shippingStatus==="Retornado"&&<small>Vuelve a Empacado para separar y revisar nuevamente antes de reenviar.</small>}</div>

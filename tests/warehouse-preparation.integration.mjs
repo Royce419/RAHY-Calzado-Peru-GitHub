@@ -177,8 +177,26 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   saved=await read('price-edit');assert.equal(saved.total_cents,39980);assert.equal(saved.balance_cents,34980);
  });
 
+ await t.test('total, received and balance corrections are consistent, audited and reject stale edits',async()=>{
+  const captures=[{id:'initial',amount:150,proofKey:'initial.png',proofs:[{proofKey:'initial.png'}]}];
+  await sql`INSERT INTO rahy_orders(id,full_name,items_json,status,total_cents,balance_cents,payments) VALUES('amounts','Cliente',${JSON.stringify([product])},'Pago concluido',30800,0,${JSON.stringify(captures)}::jsonb)`;
+  const amounts={total:260,received:150,balance:110,expectedTotal:308,expectedBalance:0};
+  let response=await patch('amounts',{amounts});assert.equal(response.status,200,await response.clone().text());
+  let saved=await read('amounts');assert.equal(saved.total_cents,26000);assert.equal(saved.balance_cents,11000);assert.equal(saved.status,'Debe');assert.deepEqual(saved.payments,captures);
+  assert.match(saved.status_history.at(-1).status,/Recibido S\/ 150.00/);
+  const events=await sql`SELECT * FROM rahy_order_audit WHERE order_id='amounts' ORDER BY id DESC`;
+  assert.equal(events[0].before_data.total_centimos,30800);assert.equal(events[0].after_data.total_centimos,26000);assert.equal(events[0].actor.name,'Ana');
+  assert.equal((await patch('amounts',{amounts})).status,409);
+  for(const change of [{total:-1},{received:151},{balance:null},{total:260.001},{total:'260'},{received:Infinity}]){
+   assert.equal((await patch('amounts',{amounts:{...amounts,expectedTotal:260,expectedBalance:110,...change}})).status,400);
+  }
+  response=await patch('amounts',{amounts:{total:260,received:260,balance:0,expectedTotal:260,expectedBalance:110}});assert.equal(response.status,200);
+  saved=await read('amounts');assert.equal(saved.status,'Pago concluido');assert.equal(saved.balance_cents,0);assert.deepEqual(saved.payments,captures);
+  await sql`UPDATE rahy_orders SET cancelled_at=NOW() WHERE id='amounts'`;
+  assert.equal((await patch('amounts',{amounts:{...amounts,expectedTotal:260,expectedBalance:0}})).status,409);
+ });
  await t.test('unauthorized users cannot change preparation',async()=>{
-  allowed=false;assert.equal((await prepare('1',true,4)).status,403);
+  allowed=false;assert.equal((await prepare('1',true,4)).status,403);assert.equal((await patch('1',{amounts:{total:100,received:50,balance:50,expectedTotal:100,expectedBalance:50}})).status,403);
  });
  await db.close();
 });

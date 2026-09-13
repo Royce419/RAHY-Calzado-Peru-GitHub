@@ -330,3 +330,11 @@
 .paymentReceipts>div{flex-wrap:wrap}
 
 .proofModalImage:has(img:nth-child(2)){display:flex;flex-direction:column;gap:16px}
+
+.orderAmountsEditor fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:0;padding:0;margin:14px 0;min-width:0}
+.orderAmountsEditor legend{font-weight:700;margin-bottom:10px}
+.orderAmountsEditor label{display:grid;gap:6px;font-size:12px;font-weight:700;min-width:0}
+.orderAmountsEditor input{width:100%;min-width:0;padding:12px;border:1px solid #cfdee4;border-radius:8px;background:#fff;color:#142b46}
+.orderAmountsEditor>button{border:0;border-radius:8px;padding:12px 18px;background:#0064cc;color:#fff;font-weight:800;cursor:pointer}
+.orderAmountsEditor>button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){.orderAmountsEditor fieldset{grid-template-columns:1fr}}
