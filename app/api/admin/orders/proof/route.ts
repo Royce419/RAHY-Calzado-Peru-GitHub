@@ -19,12 +19,16 @@ export async function GET(request: Request) {
   let stream: ReadableStream<Uint8Array> | null = null;
   const paymentId = url.searchParams.get("paymentId")?.trim();
   const payment = proofKind === "payment" && paymentId && Array.isArray(order.payments)
-    ? (order.payments as Array<{id?:string;proofKey?:string;proofUrl?:string;proofType?:string}>).find((item)=>item.id===paymentId)
+    ? (order.payments as Array<{id?:string;proofKey?:string;proofUrl?:string;proofType?:string;proofs?:Array<{proofKey:string;proofUrl:string;proofType:string}>}>).find((item)=>item.id===paymentId)
     : undefined;
   if (proofKind === "payment" && !payment) return new Response("Comprobante no encontrado", { status:404 });
-  const proofKey = payment?.proofKey || (isBalance ? order.balance_proof_key : order.proof_key);
-  const proofUrl = payment?.proofUrl || (isBalance ? order.balance_proof_url : order.proof_url);
-  let contentType = payment?.proofType || (isBalance ? order.balance_proof_type : order.proof_type);
+  const index=Number(url.searchParams.get("index")||0);
+  if(!Number.isInteger(index)||index<0)return new Response("Captura inválida",{status:400});
+  const attachment=payment?.proofs?.[index];
+  if(index>0&&!attachment)return new Response("Comprobante no encontrado",{status:404});
+  const proofKey = attachment?.proofKey || payment?.proofKey || (isBalance ? order.balance_proof_key : order.proof_key);
+  const proofUrl = attachment?.proofUrl || payment?.proofUrl || (isBalance ? order.balance_proof_url : order.proof_url);
+  let contentType = attachment?.proofType || payment?.proofType || (isBalance ? order.balance_proof_type : order.proof_type);
   if (!proofKey) return new Response("Comprobante no encontrado", { status: 404 });
   try {
     const object = await get(proofKey, { access: "private", token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });

@@ -44,3 +44,16 @@ export async function readProofImage(source: File | string): Promise<File> {
   const blob = await response.blob();
   return validateProofImage(new File([blob], "comprobante", { type: blob.type }));
 }
+
+
+export function proofTransferSources(data: DataTransfer): Array<File | string> {
+  const files = Array.from(data.files);
+  if (files.length) return files;
+  const items = Array.from(data.items || []).flatMap(item => {
+    const file = item.kind === "file" ? item.getAsFile() : null;
+    return file ? [file] : [];
+  });
+  if (items.length) return items;
+  const source = proofTransferSource(data);
+  return source ? [source] : [];
+}

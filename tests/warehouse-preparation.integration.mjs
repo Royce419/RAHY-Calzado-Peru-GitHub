@@ -94,10 +94,11 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   const form=new FormData();
   for(const [key,value] of Object.entries({fullName:'Cliente Nuevo',dni:'87654321',phone:'900000001',shalomAgency:'Agencia Lima',items:JSON.stringify(edit.items),requestKey:crypto.randomUUID(),initialPayment:'89.90',seller:'Ana',allowDuplicate:'yes'}))form.set(key,value);
   form.set('yapeProof',new File(['test'],'proof.jpg',{type:'image/jpeg'}));
+  form.append('yapeProof',new File(['second'],'second.png',{type:'image/png'}));
   const response=await admin.POST(new Request('http://localhost/api/admin/orders',{method:'POST',body:form}));
   assert.equal(response.status,201,await response.clone().text());
   const {order}=await response.json();assert.equal(order.balance,99.10);assert.equal(order.initialProofReceived,true);
-  const row=await read(order.id);assert.equal(row.payments[0].kind,'Adelanto');assert.equal(row.payments[0].amount,89.90);
+  const row=await read(order.id);assert.equal(row.payments[0].kind,'Adelanto');assert.equal(row.payments[0].amount,89.90);assert.equal(row.payments[0].proofs.length,2);assert.notEqual(row.payments[0].proofs[0].proofKey,row.payments[0].proofs[1].proofKey);assert.equal(row.proof_key,row.payments[0].proofs[0].proofKey);
   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima'}).format(new Date());
   assert.equal(dailyCash([row],day).total,8990);
  });

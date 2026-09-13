@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { validateProofImage, proofTransferSource, readProofImage } from '../lib/proof-image.ts';
+import { validateProofImage, proofTransferSource, proofTransferSources, readProofImage } from '../lib/proof-image.ts';
 
 const png = new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0]);
 test('clipboard images without MIME or extension become uploadable PNG files', async () => {
@@ -25,4 +25,12 @@ test('a dropped image URI can be read without executing unsupported schemes', as
   assert.equal(proofTransferSource({files:[],items:[],getData:(type)=>type==='text/uri-list'?'# image\n'+uri:''}),uri);
   assert.equal((await readProofImage(uri)).type,'image/png');
   await assert.rejects(readProofImage('javascript:alert(1)'), /enlace/);
+});
+
+test('multiple dropped or pasted files are all retained without duplicating transfer items',()=>{
+ const files=[new File([png],'one.png',{type:'image/png'}),new File([png],'two.png',{type:'image/png'})];
+ const items=files.map(file=>({kind:'file',getAsFile:()=>file}));
+ assert.deepEqual(proofTransferSources({files,items,getData:()=>''}),files);
+ assert.deepEqual(proofTransferSources({files:[],items,getData:()=>''}),files);
+ assert.deepEqual(proofTransferSources({files:[],items:[],getData:()=>''}),[]);
 });

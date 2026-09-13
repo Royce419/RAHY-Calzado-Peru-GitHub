@@ -47,6 +47,7 @@ function stockTotals(items: StockItem[]) {
 export async function POST(request: Request) {
   if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   let proofKey = "";
+  const uploadedKeys:string[]=[];
   try {
     const form = await request.formData();
     const catalog = await fullCatalog();
@@ -75,7 +76,8 @@ export async function POST(request: Request) {
     const requestKey = quote?.id || formText(form, "requestKey", 80);
     const staff=await staffFromRequest(request);
     const seller = staff?.name || formText(form, "seller", 120);
-    const proof = form.get("yapeProof");
+    const proofs = form.getAll("yapeProof");
+    const proof = proofs[0];
     let submittedItems: Array<{productId:number;color:string;size:number;quantity:number}> = [];
     try { submittedItems = quote ? quote.items : itemsJson ? JSON.parse(itemsJson) : [{ productId, color:colorName, size, quantity }]; }
     catch { return Response.json({ error:"La lista de calzados no es válida." }, { status:400 }); }
@@ -95,6 +97,7 @@ export async function POST(request: Request) {
     if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia Shalom." }, { status: 400 });
     if (!PAYMENT_STATUSES.has(requestedPaymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
     if (shippingStatus !== "Empacado") return Response.json({error:"Registra el pedido como Empacado y completa la revisión de calzados antes de enviarlo."},{status:400});
+    if(proofs.length>10 || proofs.some(file=>!(file instanceof File)||!file.size||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)) return Response.json({error:"Adjunta entre 1 y 10 capturas JPG, PNG o WEBP de hasta 5 MB cada una."},{status:400});
     if (!(proof instanceof File) || !proof.size) return Response.json({ error: "Adjunta la foto del Yape." }, { status: 400 });
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return Response.json({error:"Actualiza la página e intenta registrar nuevamente."},{status:400});
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
@@ -130,10 +133,17 @@ export async function POST(request: Request) {
     }
     const id = crypto.randomUUID();
     const orderCode = `RAHY-${id.slice(0, 8).toUpperCase()}`;
-    const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
-    proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
-    const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
-    const payments = [{id:crypto.randomUUID(),amount:advanceCents/100,at:new Date().toISOString(),kind:"Adelanto",proofKey,proofUrl:blob.url,proofType:proof.type}];
+    const attachments:Array<{proofKey:string;proofUrl:string;proofType:string}>=[];
+    for(const [index,file] of (proofs as File[]).entries()){
+      const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+      const key=`yape/${new Date().toISOString().slice(0,10)}/${id}-${index}.${extension}`;
+      uploadedKeys.push(key);
+      const uploaded=await put(key,file,{access:"public",addRandomSuffix:false,token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN});
+      attachments.push({proofKey:key,proofUrl:uploaded.url,proofType:file.type});
+    }
+    proofKey=attachments[0].proofKey;
+    const blob={url:attachments[0].proofUrl};
+    const payments = [{id:crypto.randomUUID(),amount:advanceCents/100,at:new Date().toISOString(),kind:"Adelanto",...attachments[0],proofs:attachments}];
     const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}${quote?` · Cotización ${quote.number}`:""}`, at: new Date().toISOString() }]);
     await ensureCustomersTable();
     const customers=await sql`SELECT id FROM rahy_customers WHERE dni=${dni} LIMIT 1` as Array<{id:string}>;
@@ -150,7 +160,7 @@ export async function POST(request: Request) {
     ] : queries);
     const inserted = results[quote?1:0] as Array<{id:string}>;
     if (!inserted.length) {
-      await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined); proofKey="";
+      await Promise.all(uploadedKeys.map(key=>del(key,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined))); uploadedKeys.length=0; proofKey="";
       const saved = await sql`SELECT * FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as OrderRow[];
       const order = adminOrderData(saved)[0];
       return order ? Response.json({order,replayed:true}) : Response.json({error:"Este formulario ya fue registrado. Revisa el listado de pedidos.",duplicateRequest:true},{status:409});
@@ -158,7 +168,7 @@ export async function POST(request: Request) {
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
     return Response.json({ order: { id: inserted[0].id, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments, initialProofReceived:true, preparation:{} } }, { status: 201 });
   } catch (cause) {
-    if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
+    await Promise.all(uploadedKeys.map(key=>del(key,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined)));
     if((cause as {code?:string})?.code==="22012")return Response.json({error:"El stock o la cotización cambió durante el registro. Actualiza los datos y vuelve a intentarlo."},{status:409});
     console.error("Unable to create admin order", cause);
     return Response.json({ error: "No se pudo registrar el pedido." }, { status: 500 });
