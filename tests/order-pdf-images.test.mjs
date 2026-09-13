@@ -46,12 +46,12 @@ test('three and four pairs fit compactly with the brand and every product detail
  const images=new Map([[item.image,{width:360,height:240,hex:'ffd8ffd9'}],[ORDER_PDF_LOGO,{width:900,height:300,hex:'ffd8ffd9'}]]);
  for(const count of [1,3,4]){
   const items=Array.from({length:count},(_,i)=>({...item,model:`MODELO ${i+1}`,size:39+i}));
-  const pdf=Buffer.from(buildOrderPdf({...order,items},images)).toString('latin1');
+  const pdf=Buffer.from(buildOrderPdf({...order,total:189*count,items},images)).toString('latin1');
   assert.equal((pdf.match(/\/Type\/Page\//g)||[]).length,1,`${count} pairs should fit on one page`);
   assert.match(pdf,/RAHY PERÚ/);assert.match(pdf,/\/Im1 Do/);
   for(const row of items){assert.ok(pdf.includes(row.model));assert.ok(pdf.includes(String(row.size)));}
   assert.equal((pdf.match(/S\/ 189.00 por par/g)||[]).length,count);
  }
- const pdf=Buffer.from(buildOrderPdf({...order,items:[{...item,quantity:3}]},images)).toString('latin1');
+ const pdf=Buffer.from(buildOrderPdf({...order,total:567,items:[{...item,quantity:3}]},images)).toString('latin1');
  assert.match(pdf,/PRODUCTOS DEL PEDIDO · 3 PARES/);assert.match(pdf,/S\/ 567.00/);assert.match(pdf,/\/F1 8 Tf/);
 });

@@ -129,8 +129,34 @@ export function wrap(value: string, maxChars: number): string[] {
   return lines.length ? lines : [""];
 }
 
+// Reconcile older and manually corrected totals without changing catalog prices.
+// Split a quantity only when a one-cent remainder needs a different unit price.
+export function orderPdfPricedItems(order: Pick<OrderPdfData,"total"|"items">): OrderPdfItem[] {
+  const target=Math.round(order.total*100);
+  if(!Number.isSafeInteger(target)||target<0||!order.items.length)return order.items;
+  if(order.items.some(item=>!Number.isSafeInteger(item.quantity)||item.quantity<1))return order.items;
+  const original=order.items.map(item=>Math.max(0,Math.round((Number.isFinite(item.price)?item.price!:0)*100))*item.quantity);
+  const originalTotal=original.reduce((sum,cents)=>sum+cents,0);
+  if(originalTotal===target)return order.items;
+  const weights=originalTotal>0?original:order.items.map(item=>item.quantity);
+  const weightTotal=weights.reduce((sum,weight)=>sum+weight,0);
+  const shares=weights.map(weight=>target*weight/weightTotal);
+  const cents=shares.map(Math.floor);
+  let remaining=target-cents.reduce((sum,value)=>sum+value,0);
+  const ranking=shares.map((value,index)=>({index,fraction:value-cents[index]})).sort((a,b)=>b.fraction-a.fraction||a.index-b.index);
+  for(const row of ranking){if(remaining<=0)break;cents[row.index]++;remaining--;}
+  return order.items.flatMap((item,index)=>{
+    const unit=Math.floor(cents[index]/item.quantity),extra=cents[index]%item.quantity;
+    const rows:OrderPdfItem[]=[];
+    if(item.quantity>extra)rows.push({...item,quantity:item.quantity-extra,price:unit/100});
+    if(extra)rows.push({...item,quantity:extra,price:(unit+1)/100});
+    return rows;
+  });
+}
+
 // PDF DEL CLIENTE: compone encabezado, calzados, importes y páginas del pedido.
 export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, PdfProductImage | null> = imageCache): Uint8Array<ArrayBuffer> {
+  order={...order,items:orderPdfPricedItems(order)};
   const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short", timeZone: "America/Lima" }).format(new Date(order.createdAt));
   const advance = order.total - order.balance;
   const pairs=order.items.reduce((sum,item)=>sum+item.quantity,0);
