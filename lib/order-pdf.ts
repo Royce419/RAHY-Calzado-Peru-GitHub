@@ -73,15 +73,16 @@ const PAGE_W = 420;
 const PAGE_H = 595;
 const MARGIN = 32;
 const BOTTOM = 535;
-const BRAND_DARK = "0.078 0.169 0.212";
-
-const BRAND = "0.094 0.208 0.259";
-const DARK = "0.094 0.153 0.180";
-const GRAY = "0.392 0.482 0.525";
-const SOFT = "0.929 0.961 0.969";
-const ZEBRA = "0.973 0.980 0.984";
+// Match the blue palette of Administración → Pedidos (#0064cc).
+const BRAND_DARK = "0 0.329 0.702";
+const BRAND = "0 0.392 0.800";
+const DARK = "0.078 0.169 0.275";
+const GRAY = "0.314 0.404 0.514";
+const SOFT = "0.902 0.949 1";
+const ZEBRA = "0.957 0.973 1";
 const WHITE = "1 1 1";
-const ACCENT = "0.549 0.827 0.898";
+const ACCENT = "0.902 0.949 1";
+const LINE = "0.749 0.863 1";
 
 function latin1(text: string): string {
   let out = "";
@@ -138,7 +139,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     emit(`BT /${font} ${size} Tf ${color} rg 1 0 0 1 ${x} ${yTop(top)} Tm (${pdfText(value)}) Tj ET`);
   const textRight = (right: number, top: number, size: number, value: string, font = "F1", color = DARK) =>
     text(right - approxWidth(size, value), top, size, value, font, color);
-  const rule = (top: number, x1: number, x2: number, width = 0.6, color = "0.863 0.894 0.906") =>
+  const rule = (top: number, x1: number, x2: number, width = 0.6, color = LINE) =>
     emit(`q ${width} w ${color} RG ${x1} ${yTop(top)} m ${x2} ${yTop(top)} l S Q`);
   const box = (top: number, height: number, x: number, width: number, color = SOFT) =>
     emit(`${color} rg ${x} ${yTop(top + height)} ${width} ${height} re f`);
@@ -285,7 +286,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
   roundRect(y, 104, rightX, PAGE_W - MARGIN - rightX, 10, SOFT);
   text(rightX + 8, y + 10, 7, "TOTAL DEL PEDIDO", "F2", BRAND);
   textRight(PAGE_W - MARGIN - 10, y + 28, 13, `S/ ${order.total.toFixed(2)}`, "F2");
-  rule(y + 42, rightX + 8, PAGE_W - MARGIN, 0.8, "0.863 0.894 0.906");
+  rule(y + 42, rightX + 8, PAGE_W - MARGIN, 0.8);
   roundRect(y + 48, 50, rightX + 8, PAGE_W - MARGIN - (rightX + 8) - 6, 9, BRAND);
   text(rightX + 16, y + 59, 6.5, "SALDO PENDIENTE", "F2", ACCENT);
   textRight(PAGE_W - MARGIN - 16, y + 78, 14, `S/ ${order.balance.toFixed(2)}`, "F2", WHITE);
