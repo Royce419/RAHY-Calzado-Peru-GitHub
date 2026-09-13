@@ -264,7 +264,7 @@
 
 
 /* A continuous campaign scene: the photograph blends into the cover. */
-#inicio .campaignCover{position:relative;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:1fr 1fr;column-gap:0;min-height:560px;max-width:1440px;margin:0 auto;padding:64px 5%;border:0;border-radius:0 0 36px 36px;background:#171410;box-shadow:none;overflow:hidden}
+#inicio .campaignCover{position:relative;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:1fr 1fr;column-gap:0;min-height:560px;max-width:1440px;margin:0 auto;padding:64px 5%;border:0;border-radius:0 0 36px 36px;background:#12282f;box-shadow:none;overflow:hidden}
 #inicio .campaignCover:before,#inicio .campaignCover:after{display:none}
 #inicio .campaignHeading{position:relative;grid-column:1;grid-row:1;z-index:2;padding:0;align-self:end}
 #inicio .campaignHeading>small{font-size:9px;letter-spacing:1.8px;line-height:1.6;color:#e6cf88}
