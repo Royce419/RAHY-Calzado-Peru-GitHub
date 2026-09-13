@@ -13,12 +13,18 @@
 .ordersWorkspace .manualOrderFooter{display:flex}
 .ordersWorkspace .ordersReturnLinks{max-width:1500px;margin-inline:auto}
 .ordersWorkspace .adminDashboard article{min-width:0}
+.ordersWorkspace .ordersHeaderTop{min-width:0;flex-wrap:wrap}
+.ordersWorkspace .ordersHeaderTop>div{max-width:100%}
+.ordersWorkspace .ordersSession{min-width:0;flex-wrap:wrap;margin-left:auto;gap:12px}
+.ordersWorkspace .ordersSession>a{max-width:100%;white-space:normal;text-align:center}
 @media(max-width:1000px){
  .ordersWorkspace .adminDashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .ordersWorkspace .orderDetailGrid{grid-template-columns:1fr}
 }
 @media(max-width:680px){
  .ordersWorkspace{padding-inline:14px}
+ .ordersWorkspace .ordersHeaderTop{align-items:center;gap:12px}
+ .ordersWorkspace .ordersSession>a{min-height:44px;padding:10px 12px;font-size:12px;line-height:1.4}
  .ordersWorkspace :is(input,select,textarea){font-size:16px!important}
  .ordersWorkspace :is(button,.ordersReturnLinks a){min-height:44px}
  .ordersWorkspace .orderCardActions{display:flex;flex-wrap:wrap;gap:8px}

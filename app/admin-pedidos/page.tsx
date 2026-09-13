@@ -34,7 +34,7 @@ export default async function AdminPedidosPage({searchParams}:{searchParams:Prom
   const staff=await staffFromRequest(request);
   return <main className="adminPage ordersWorkspace">
     <header className="adminHeader">
-      <div className="ordersHeaderTop"><AdminBrand inverse label="PANEL DE PEDIDOS" /><div className="ordersSession"><span>PORTAL ADMINISTRATIVO</span><a href="/api/admin/logout">Cerrar sesión ↗</a></div></div>
+      <div className="ordersHeaderTop"><AdminBrand inverse compact label="PANEL DE PEDIDOS" /><div className="ordersSession"><span>PORTAL ADMINISTRATIVO</span><a href="/api/admin/logout">Cerrar sesión ↗</a></div></div>
       <div className="ordersHeaderIntro"><div><small>RAHY PEDIDOS</small><h1>Tu negocio, todo en orden.</h1><p>Gestiona tus ventas, pagos y entregas en un solo lugar.</p></div><span className="ordersWorkspaceLabel">Panel de pedidos</span></div>
     </header>
     <div className="ordersReturnLinks" role="navigation" aria-label="Navegación entre paneles"><Link href="/">← Volver a RAHY Perú</Link><Link prefetch={true} href="/admin-pedidos/historial">Historial y anulaciones</Link><Link href="/administrador/cotizaciones">Cotizaciones → <small>Acceso del propietario</small></Link><Link prefetch={true} href="/administrador#clientes">Ver clientes registrados → <small>Acceso del propietario</small></Link></div>
