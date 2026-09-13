@@ -25,6 +25,7 @@ export type OrderPdfData = {
 };
 
 export type PdfProductImage = { hex: string; width: number; height: number };
+export const ORDER_PDF_LOGO = "/rahy-navbar-logo.png";
 const imageCache = new Map<string, PdfProductImage | null>();
 const pendingImages = new Map<string, Promise<void>>();
 
@@ -38,7 +39,7 @@ export function orderPdfImagesReady(order: OrderPdfData): boolean {
 
 // FOTOS: carga las imágenes antes de habilitar la generación del documento.
 export async function prepareOrderPdfImages(order: Pick<OrderPdfData, "items">): Promise<void> {
-  await Promise.all(order.items.map((item) => {
+  await Promise.all([...order.items,{image:ORDER_PDF_LOGO}].map((item) => {
     const src = item.image;
     if (!src || imageCache.has(src)) return;
     const pending = pendingImages.get(src);
@@ -132,9 +133,11 @@ export function wrap(value: string, maxChars: number): string[] {
 export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, PdfProductImage | null> = imageCache): Uint8Array<ArrayBuffer> {
   const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short", timeZone: "America/Lima" }).format(new Date(order.createdAt));
   const advance = order.total - order.balance;
-  const bodyFont = 9;
+  const pairs=order.items.reduce((sum,item)=>sum+item.quantity,0);
+  const compact=pairs>=3;
+  const bodyFont = compact?8:9;
 
-  const embedded = [...new Set(order.items.map((item) => item.image).filter((src): src is string => Boolean(src)))].filter((src) => images.get(src));
+  const embedded = [...new Set([...order.items.map((item) => item.image),ORDER_PDF_LOGO].filter((src): src is string => Boolean(src)))].filter((src) => images.get(src));
   const pages: string[][] = [];
   const heights: number[] = [];
   let page: string[] = [];
@@ -181,10 +184,16 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 
   function masthead() {
     box(0, 64, 0, PAGE_W, BRAND);
-    circle(30, 13, ACCENT);
-    text(47.5, 34, 12, "R", "F2", BRAND);
-    text(76, 30, 21, "RAHY PERÚ", "F2", WHITE);
-    text(76, 45, 8, "CALZADO · MAYOR Y MENOR", "F1", ACCENT);
+    const logo=images.get(ORDER_PDF_LOGO);
+    if(logo){
+      roundRect(10,35,MARGIN,94,5,WHITE);
+      const scale=Math.min(86/logo.width,29/logo.height),w=logo.width*scale,h=logo.height*scale;
+      emit(`q ${w} 0 0 ${h} ${MARGIN+4+(86-w)/2} ${yTop(13+(29+h)/2)} cm /Im${embedded.indexOf(ORDER_PDF_LOGO)} Do Q`);
+    }else{
+      circle(30,13,ACCENT);text(47.5,34,12,"R","F2",BRAND);
+    }
+    text(logo?136:76, 27, 17, "RAHY PERÚ", "F2", WHITE);
+    text(logo?136:76, 42, 6.5, "CALZADO · MAYOR Y MENOR", "F1", ACCENT);
     textRight(388, 23, 7, "N.º DE PEDIDO", "F2", ACCENT);
     textRight(388, 39, 10, order.id, "F2", WHITE);
     text(32, 59, 7, "Hecho para acompañar tus pasos", "F1", ACCENT);
@@ -215,6 +224,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
   function newPage(initial: boolean) {
     pages.push([]);
     page = pages[pages.length - 1];
+    box(0,PAGE_H,0,PAGE_W,WHITE);
     masthead();
     if (initial) {
       text(MARGIN + 2, 88, 13, "DETALLE DE TU PEDIDO", "F2", BRAND);
@@ -225,15 +235,16 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
         ["AGENCIA SHALOM", order.shalomAgency],
       ];
       const rows = fields.map(([label, value]) => ({ label, lines: wrap(value, 58) }));
-      const panelHeight = rows.reduce((height, row) => height + 28 + row.lines.length * 12, 12);
+      const fieldGap=compact?12:28,lineGap=compact?10:12;
+      const panelHeight = rows.reduce((height, row) => height + fieldGap + row.lines.length * lineGap, compact?8:12);
       roundRect(117, panelHeight, MARGIN, PAGE_W - MARGIN * 2, 10, SOFT);
       let fieldY = 134;
       rows.forEach(({ label, lines }) => {
         text(44, fieldY, 7, label, "F2", BRAND);
-        lines.forEach((line, index) => text(44, fieldY + 15 + index * 12, 10, line, "F2"));
-        fieldY += 28 + lines.length * 12;
+        lines.forEach((line, index) => text(44, fieldY + (compact?11:15) + index * lineGap, compact?9:10, line, "F2"));
+        fieldY += fieldGap + lines.length * lineGap;
       });
-      text(MARGIN + 2, 117 + panelHeight + 20, 8, "PRODUCTOS DEL PEDIDO", "F2", BRAND);
+      text(MARGIN + 2, 117 + panelHeight + 20, 8, `PRODUCTOS DEL PEDIDO · ${pairs} ${pairs===1?"PAR":"PARES"}`, "F2", BRAND);
       tableHeader(117 + panelHeight + 28);
       y = 117 + panelHeight + 53;
     } else {
@@ -253,50 +264,55 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 
   order.items.forEach((item, index) => {
     const model = `${item.code ? `${item.code} ` : ""}${item.model}`;
-    const modelLines = wrap(model, Math.floor(138 / (0.52 * bodyFont)));
+    const modelX=compact?84:MARGIN+4;
+    const modelWidth=compact?96:138;
+    const modelLines = wrap(model, Math.floor(modelWidth / (0.52 * bodyFont)));
     const colorLines = wrap(item.color, Math.floor(65 / (0.52 * bodyFont)));
     const maxLines = Math.max(modelLines.length, colorLines.length);
     const photo = item.image ? images.get(item.image) : null;
-    const photoHeight = item.image ? 76 : 0;
-    const rowH = Math.max(22, 16 + maxLines * 10 + photoHeight);
+    const photoHeight = !compact&&item.image ? 76 : 0;
+    const rowH = compact?Math.max(44,26+maxLines*10):Math.max(32,16+maxLines*10+photoHeight);
     ensureSpace(rowH + 2);
     if (index % 2 === 1) box(y, rowH, MARGIN, PAGE_W - MARGIN * 2, ZEBRA);
     if (photo && item.image) {
-      const scale = Math.min(130 / photo.width, 70 / photo.height);
+      const photoW=compact?42:130,photoH=compact?40:70;
+      const scale = Math.min(photoW / photo.width, photoH / photo.height);
       const w = photo.width * scale, h = photo.height * scale;
       const imageIndex = embedded.indexOf(item.image);
-      emit(`q ${w} 0 0 ${h} ${MARGIN + 4 + (130 - w) / 2} ${yTop(y + 70)} cm /Im${imageIndex} Do Q`);
+      emit(`q ${w} 0 0 ${h} ${MARGIN + 4 + (photoW - w) / 2} ${yTop(y + 4+(photoH+h)/2)} cm /Im${imageIndex} Do Q`);
     } else if (item.image) {
-      text(MARGIN + 20, y + 36, 8, "Foto no disponible", "F1", GRAY);
+      if(compact){text(MARGIN+5,y+20,6,"Sin foto","F1",GRAY);}
+      else text(MARGIN + 20, y + 36, 8, "Foto no disponible", "F1", GRAY);
     }
-    const lineTop = y + 10;
+    const lineTop = y + 12;
     for (let i = 0; i < maxLines; i++) {
       const currentTop = lineTop + i * 10;
-      if (modelLines[i]) text(MARGIN + 4, currentTop + photoHeight, bodyFont, modelLines[i]);
+      if (modelLines[i]) text(modelX, currentTop + photoHeight, bodyFont, modelLines[i]);
       if (colorLines[i]) text(186, currentTop, bodyFont, colorLines[i]);
     }
+    text(modelX,lineTop+modelLines.length*10+photoHeight,7,`S/ ${(item.price??0).toFixed(2)} por par`,"F1",GRAY);
     text(260, lineTop, bodyFont, String(item.size));
     text(296, lineTop, bodyFont, String(item.quantity));
     textRight(386, lineTop, bodyFont, `S/ ${((item.price ?? 0) * item.quantity).toFixed(2)}`);
     y += rowH + 2;
   });
 
-  ensureSpace(120);
-  roundRect(y, 104, MARGIN, 186, 10, SOFT);
+  ensureSpace(compact?98:120);
+  roundRect(y, compact?86:104, MARGIN, 186, 10, SOFT);
   text(40, y + 10, 7, "MEDIO DE PAGO Y ENTREGA", "F2", BRAND);
   const info = ["· Pago por Yape", "· Entrega: Agencia Shalom", "· WhatsApp: +51 912 512 980"];
   if (advance > 0.01) info.push(`· Adelanto de S/ ${advance.toFixed(2)} ya descontado`);
   info.forEach((line, index) => text(40, y + 28 + index * 13, 7.5, line, "F1", GRAY));
 
   const rightX = 232;
-  roundRect(y, 104, rightX, PAGE_W - MARGIN - rightX, 10, SOFT);
+  roundRect(y, compact?86:104, rightX, PAGE_W - MARGIN - rightX, 10, SOFT);
   text(rightX + 8, y + 10, 7, "TOTAL DEL PEDIDO", "F2", BRAND);
   textRight(PAGE_W - MARGIN - 10, y + 28, 13, `S/ ${order.total.toFixed(2)}`, "F2");
   rule(y + 42, rightX + 8, PAGE_W - MARGIN, 0.8);
-  roundRect(y + 48, 50, rightX + 8, PAGE_W - MARGIN - (rightX + 8) - 6, 9, BRAND);
+  roundRect(y + 48, compact?32:50, rightX + 8, PAGE_W - MARGIN - (rightX + 8) - 6, 9, BRAND);
   text(rightX + 16, y + 59, 6.5, "SALDO PENDIENTE", "F2", ACCENT);
-  textRight(PAGE_W - MARGIN - 16, y + 78, 14, `S/ ${order.balance.toFixed(2)}`, "F2", WHITE);
-  y += 112;
+  textRight(PAGE_W - MARGIN - 16, y + (compact?75:78), 14, `S/ ${order.balance.toFixed(2)}`, "F2", WHITE);
+  y += compact?94:112;
 
   footer();
 
