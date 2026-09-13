@@ -1,6 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchesOrderFilter, matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders } from '../lib/admin-order-view.ts';
+import { matchesOrderFilter, matchesOrderSelection, matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders } from '../lib/admin-order-view.ts';
+
+test('payment and shipment filters combine independently with warehouse tasks', () => {
+  const orders = [
+    {id:'1',paymentStatus:'Debe',shippingStatus:'Empacado'},
+    {id:'2',paymentStatus:'Pago concluido',shippingStatus:'Empacado'},
+    {id:'3',paymentStatus:'Debe',shippingStatus:'En destino'},
+    {id:'4',paymentStatus:'Pago concluido',shippingStatus:'Retornado'},
+  ];
+  const ids = (payment,shipping) => orders.filter(order => matchesOrderSelection(order,{payment,shipping})).map(order=>order.id);
+  assert.deepEqual(ids('Todos','Todos'),['1','2','3','4']);
+  assert.deepEqual(ids('Debe','Todos'),['1','3']);
+  assert.deepEqual(ids('Todos','Empacado'),['1','2']);
+  assert.deepEqual(ids('Debe','Empacado'),['1']);
+  assert.deepEqual(ids('Pago concluido','Retornado'),['4']);
+  assert.deepEqual(ids('Debe','Enviado'),[]);
+  assert.equal(matchesOrderSelection(orders[0],{payment:'Debe',shipping:'Empacado',taskMatches:false}),false);
+});
+
+test('an open order stays visible during management but explicit filter changes can close it', () => {
+  const order={id:'1',paymentStatus:'Pago concluido',shippingStatus:'Enviado'};
+  const filters={payment:'Debe',shipping:'Empacado',taskMatches:false};
+  assert.equal(matchesOrderSelection(order,filters,'1'),true);
+  assert.equal(matchesOrderSelection(order,filters,null),false);
+  assert.equal(matchesOrderSelection(order,filters,'2'),false);
+});
 
 test('822 orders render in pages of 20 without losing records', () => {
   const orders = Array.from({ length: 822 }, (_, id) => ({ id }));

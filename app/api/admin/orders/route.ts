@@ -12,7 +12,7 @@ import { fullCatalog } from "../../../../db/catalog";
 import { isValidShoeSize } from "../../../../lib/shoe-size";
 
 const PAYMENT_STATUSES = new Set(["Debe", "Pago concluido"]);
-const SHIPPING_STATUSES = new Set(["Empacado", "Enviado", "En destino", "Retornado"]);
+const SHIPPING_STATUSES = new Set(["Empacado", "Enviado", "En destino", "Entregado", "Retornado"]);
 const BALANCE_STATUSES = new Set(["Pendiente", "En revisión", "Confirmado"]);
 
 async function orderId(request: Request) {
@@ -218,7 +218,9 @@ async function patchOrder(request: Request) {
     if (!previous) return Response.json({error:"Pedido no encontrado."},{status:404});
     if (previous.cancelled_at || previous.status === "Anulado") return Response.json({error:"El pedido está anulado."},{status:409});
     if (previous.shipping_status === body.shippingStatus) return Response.json({ok:true,order:adminOrderData([previous])[0]});
-    if (["Enviado","En destino"].includes(body.shippingStatus) && !["Enviado","En destino"].includes(previous.shipping_status)) {
+    if (body.shippingStatus === "Entregado" && previous.shipping_status !== "En destino")
+      return Response.json({error:"Primero registra la llegada a destino. Marca Entregado cuando el cliente haya recibido el calzado."},{status:409});
+    if (["Enviado","En destino"].includes(body.shippingStatus) && !["Enviado","En destino","Entregado"].includes(previous.shipping_status)) {
       let products = [];
       try { products = JSON.parse(previous.items_json); } catch { /* incomplete legacy order */ }
       if (!Array.isArray(products) || !dispatchReady(products,previous.preparation))

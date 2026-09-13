@@ -29,7 +29,7 @@ export function adminOrderData(rows: OrderRow[]): AdminOrder[] {
     products,
     total: order.total_cents / 100,
     paymentStatus: order.status === "Pago concluido" ? "Pago concluido" : "Debe",
-    shippingStatus: order.shipping_status === "Retornado" ? "Retornado" : order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado",
+    shippingStatus: order.shipping_status === "Entregado" ? "Entregado" : order.shipping_status === "Retornado" ? "Retornado" : order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado",
     balance: order.balance_cents / 100,
     pickupCode: order.pickup_code,
     balanceProofReceived: Boolean(order.balance_proof_key),

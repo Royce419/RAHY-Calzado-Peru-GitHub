@@ -145,6 +145,15 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   assert.equal((await read('reordered')).preparation.checked,undefined);
   assert.equal((await patch('reordered',{shippingStatus:'Enviado'})).status,409);
  });
+ await t.test('delivery is recorded separately after arrival, keeps balances and has dated audit history',async()=>{
+  await sql`INSERT INTO rahy_orders(id,full_name,items_json,status,shipping_status,balance_cents,total_cents) VALUES('DELIVERY','Cliente',${JSON.stringify([product])},'Debe','Empacado',13900,18900)`;
+  assert.equal((await patch('DELIVERY',{shippingStatus:'Entregado'})).status,409);
+  await sql`UPDATE rahy_orders SET shipping_status='En destino' WHERE id='DELIVERY'`;
+  const response=await patch('DELIVERY',{shippingStatus:'Entregado'});assert.equal(response.status,200,await response.clone().text());const data=await response.json();assert.equal(data.order.shippingStatus,'Entregado');
+  const row=await read('DELIVERY');assert.equal(row.shipping_status,'Entregado');assert.equal(row.balance_cents,13900);assert.equal(row.status,'Debe');assert.equal(row.status_history.at(-1).status,'Envío: Entregado');assert.ok(row.status_history.at(-1).at);
+  assert.equal((await patch('DELIVERY',{shippingStatus:'Entregado'})).status,200);assert.equal((await read('DELIVERY')).status_history.length,row.status_history.length);
+  assert.equal((await patch('DELIVERY',{shippingStatus:'Retornado'})).status,200);assert.equal((await read('DELIVERY')).preparation.separated,false);
+ });
  await t.test('unauthorized users cannot change preparation',async()=>{
   allowed=false;assert.equal((await prepare('1',true,4)).status,403);
  });

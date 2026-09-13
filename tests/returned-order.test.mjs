@@ -12,3 +12,9 @@ test('returned orders retain their shipping status when reloaded and remain filt
  assert.equal(matchesOrderFilter(order,'Empacado'),false);
  assert.equal(matchesOrderFilter(order,'Enviado'),false);
 });
+
+ test('delivery to the buyer is distinct from destination and preserves the payment balance',()=>{
+ const [order]=adminOrderData([{id:'DELIVERED',created_at:new Date().toISOString(),items_json:'[]',total_cents:15900,balance_cents:10900,status:'Debe',shipping_status:'Entregado'}]);
+ assert.equal(order.shippingStatus,'Entregado');assert.equal(order.balance,109);assert.equal(order.paymentStatus,'Debe');
+ assert.equal(matchesOrderFilter(order,'Entregado'),true);assert.equal(matchesOrderFilter(order,'En destino'),false);
+ });

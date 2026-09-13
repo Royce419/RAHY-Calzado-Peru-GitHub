@@ -65,6 +65,20 @@ export function matchesOrderFilter(order: AttentionOrder, filter: string, expand
   return filter === "Todos" || order.paymentStatus === filter || order.shippingStatus === filter;
 }
 
+export const paymentFilters = ["Todos", "Debe", "Pago concluido"] as const;
+export const shippingFilters = ["Todos", "Empacado", "Enviado", "En destino", "Entregado", "Retornado"] as const;
+
+export function matchesOrderSelection(
+  order: Pick<AttentionOrder, "id" | "paymentStatus" | "shippingStatus">,
+  filters: {payment: string; shipping: string; taskMatches?: boolean},
+  expandedOrderId?: string | null,
+): boolean {
+  if (expandedOrderId && order.id === expandedOrderId) return true;
+  return filters.taskMatches !== false &&
+    (filters.payment === "Todos" || order.paymentStatus === filters.payment) &&
+    (filters.shipping === "Todos" || order.shippingStatus === filters.shipping);
+}
+
 export function orderMissingData(order: {
   products: Array<{size: number|string; model: string; color: string}>;
   shalomAgency: string; initialProofReceived?: boolean; trackingNumber: string;

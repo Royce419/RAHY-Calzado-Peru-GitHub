@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     total: order.total_cents / 100,
     balance: order.balance_cents / 100,
     paymentStatus: order.status === "Anulado" ? "Anulado" : order.status === "Pago concluido" ? "Pago concluido" : "Debe",
-    shippingStatus: order.shipping_status === "Retornado" ? "Retornado" : order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado",
+    shippingStatus: order.shipping_status === "Entregado" ? "Entregado" : order.shipping_status === "Retornado" ? "Retornado" : order.shipping_status === "Enviado" ? "Enviado" : order.shipping_status === "En destino" ? "En destino" : "Empacado",
     pickupCode: order.status !== "Anulado" && order.balance_status === "Confirmado" && order.pickup_code ? order.pickup_code : null,
     trackingNumber: order.tracking_number || null,
     balanceProofReceived: Boolean(order.balance_proof_key),
