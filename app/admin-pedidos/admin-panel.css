@@ -202,7 +202,8 @@
 .orderStatusBadge[data-shipping="Enviado"]{background:#e8f0fc;color:#254f8b;border-color:#82a8dc}
 @media(max-width:600px){.orderStatusOverview{padding:12px 12px 0;gap:8px}.orderStatusBadge{padding:12px 10px}.orderStatusBadge strong{font-size:20px}.orderStatusBadge small{font-size:10px}}
 
-.editProducts article{grid-template-columns:minmax(0,1fr) 90px 95px auto}
+.editProducts article{grid-template-columns:repeat(3,minmax(0,1fr))}
+.editProducts article>p{grid-column:1/-1;margin:4px 0}
 .editProducts article>label:first-child{grid-column:1/-1}
 .editProducts .editColorPicker{grid-column:1/-1;min-width:0;margin:4px 0 8px}
 .editProducts .editColorPicker>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
@@ -310,3 +311,10 @@
 @media(max-width:600px){.saleDatePanel,.warehousePanel{padding:16px}.saleDateControls label{width:100%}.saleDateControls input{width:100%}.saleDateControls button{flex:1}.warehousePanel table{min-width:560px}}
 
 .ordersWorkspace .orderStatusBadge[data-shipping="Entregado"],.ordersWorkspace .orderStatus.shipping-delivered,.ordersWorkspace .detailStatusStrip [data-shipping="Entregado"],.ordersWorkspace select[data-status="Entregado"]{background:#166534;color:#fff;border-color:#14532d;font-weight:800}
+
+.paymentEntryModal .paymentDropPhoto{grid-column:auto;min-width:0;overflow-wrap:anywhere}
+.paymentEntryModal .paymentDropPhoto input{min-height:0;padding:0;border:0}
+.paymentEntryModal .paymentDropPhoto img{display:block;max-width:100%;max-height:220px;object-fit:contain;margin:auto}
+.paymentEntryModal .paymentDropPhoto:focus-visible{outline:3px solid #478ca0;outline-offset:3px}
+.paymentEntryModal .paymentProofRemove{padding:8px;border:1px solid #cfdee4;border-radius:8px;background:#fff;color:#142b46;cursor:pointer}
+.paymentEntryModal button:disabled{opacity:.55;cursor:not-allowed}

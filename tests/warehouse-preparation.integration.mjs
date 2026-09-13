@@ -154,6 +154,28 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   assert.equal((await patch('DELIVERY',{shippingStatus:'Entregado'})).status,200);assert.equal((await read('DELIVERY')).status_history.length,row.status_history.length);
   assert.equal((await patch('DELIVERY',{shippingStatus:'Retornado'})).status,200);assert.equal((await read('DELIVERY')).preparation.separated,false);
  });
+ await t.test('editing shoe prices updates totals and balances without changing stock or preparation',async()=>{
+  await sql`INSERT INTO rahy_orders(id,full_name,items_json,status,shipping_status,balance_cents,total_cents,preparation) VALUES('price-edit','Cliente',${JSON.stringify([{...product,quantity:2}])},'Debe','Empacado',32800,37800,'{"separated":true,"version":1}')`;
+  const edit={fullName:'Cliente Prueba',dni:'12345678',phone:'900000000',shalomAgency:'Agencia Lima',items:[{productId:178,color:'Nuez',size:41.5,quantity:2,price:'149.90'}]};
+  const stockBefore=await sql`SELECT * FROM rahy_inventory`;
+  const response=await patch('price-edit',{edit});
+  assert.equal(response.status,200,await response.clone().text());
+  let saved=await read('price-edit');
+  assert.equal(saved.total_cents,29980);
+  assert.equal(saved.balance_cents,24980);
+  assert.equal(JSON.parse(saved.items_json)[0].price,149.90);
+  assert.equal(saved.preparation.separated,true);
+  assert.deepEqual(await sql`SELECT * FROM rahy_inventory`,stockBefore);
+  for(const price of [0,-1,'',null,true,'invalid',1.001,1000001,20]){
+   assert.equal((await patch('price-edit',{edit:{...edit,items:[{...edit.items[0],price}]}})).status,400);
+  }
+  const unchanged={productId:178,color:'Nuez',size:41.5,quantity:2};
+  assert.equal((await patch('price-edit',{edit:{...edit,items:[unchanged]}})).status,200);
+  saved=await read('price-edit');assert.equal(saved.total_cents,29980);
+  assert.equal((await patch('price-edit',{edit:{...edit,items:[{...unchanged,price:199.90}]}})).status,200);
+  saved=await read('price-edit');assert.equal(saved.total_cents,39980);assert.equal(saved.balance_cents,34980);
+ });
+
  await t.test('unauthorized users cannot change preparation',async()=>{
   allowed=false;assert.equal((await prepare('1',true,4)).status,403);
  });

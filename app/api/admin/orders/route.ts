@@ -187,24 +187,29 @@ async function patchOrder(request: Request) {
     if (fullName.length < 3 || !/^\d{8}$/.test(dni) || !/^\+?\d[\d\s-]{7,14}$/.test(phone) || shalomAgency.length < 3 || !Array.isArray(body.edit.items) || !body.edit.items.length || body.edit.items.length > 30)
       return Response.json({ error: "Revisa los datos y agrega entre 1 y 30 calzados." }, { status: 400 });
     const items = [];
-    for (const submitted of body.edit.items as Array<{productId?:unknown;color?:unknown;size?:unknown;quantity?:unknown}>) {
+    for (const submitted of body.edit.items as Array<{productId?:unknown;color?:unknown;size?:unknown;quantity?:unknown;price?:unknown}>) {
       const product = catalog.find((entry) => entry.id === Number(submitted.productId));
       const color = product?.colors.find((entry) => entry.name === submitted.color);
       const size = Number(submitted.size); const quantity = Number(submitted.quantity);
       if (!product || !color || !isValidShoeSize(size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 100)
         return Response.json({ error: "Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status: 400 });
-      items.push({ productId:product.id, code:product.code, model:product.model, size, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity, price:product.price });
+      const price = submitted.price === undefined ? product.price : Number(submitted.price);
+      if ((submitted.price !== undefined && !["number", "string"].includes(typeof submitted.price)) || !Number.isFinite(price) || price <= 0 || price > 1000000 || Math.abs(price * 100 - Math.round(price * 100)) > 0.000001)
+        return Response.json({ error: "Ingresa un precio por par válido, mayor que cero y con hasta dos decimales." }, { status: 400 });
+      items.push({ productId:product.id, code:product.code, model:product.model, size, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity, price:Math.round(price*100)/100 });
     }
     let totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0)*100);
     const historyLabel = `Pedido editado · ${items.reduce((sum,item)=>sum+item.quantity,0)} unidades`;
     await ensureInventoryTable();
-    const previousRows = await sql`SELECT items_json FROM rahy_orders WHERE id=${id} LIMIT 1` as Array<{items_json:string}>;
+    const previousRows = await sql`SELECT items_json,total_cents,balance_cents FROM rahy_orders WHERE id=${id} LIMIT 1` as Array<{items_json:string;total_cents:number;balance_cents:number}>;
     if (!previousRows.length) return Response.json({ error:"Pedido no encontrado" }, { status:404 });
     // Customer-only corrections retain the agreed prices saved on each unchanged row.
     let savedItems:Array<{productId?:number;color?:string;size?:number;quantity?:number;price?:number}>=[];
     try{const parsed=JSON.parse(previousRows[0].items_json);if(Array.isArray(parsed))savedItems=parsed;}catch{}
-    items.forEach((item,index)=>{const saved=savedItems[index];if(saved&&Number(saved.productId)===item.productId&&saved.color===item.color&&Number(saved.size)===item.size&&Number(saved.quantity)===item.quantity&&typeof saved.price==="number"&&Number.isFinite(saved.price)&&saved.price>0)item.price=saved.price;});
+    items.forEach((item,index)=>{const saved=savedItems[index];if((body.edit!.items as Array<{price?:unknown}>)[index].price===undefined&&saved&&Number(saved.productId)===item.productId&&saved.color===item.color&&Number(saved.size)===item.size&&Number(saved.quantity)===item.quantity&&typeof saved.price==="number"&&Number.isFinite(saved.price)&&saved.price>0)item.price=saved.price;});
     totalCents=items.reduce((sum,item)=>sum+Math.round(item.price*100)*item.quantity,0);
+    if (!Number.isSafeInteger(totalCents) || totalCents > 2147483647) return Response.json({error:"El total del pedido supera el importe permitido."},{status:400});
+    if (totalCents < previousRows[0].total_cents - previousRows[0].balance_cents) return Response.json({error:"El total no puede ser menor que los pagos ya recibidos."},{status:400});
     const previousStock = stockTotals(stockItems(previousRows[0].items_json));
     const nextStock = stockTotals(items);
     // Review counts follow product rows; a reordered or regrouped list needs a new review too.
@@ -222,7 +227,7 @@ async function patchOrder(request: Request) {
     }
     const orderChange = sql`UPDATE rahy_orders SET full_name=${fullName}, dni=${dni}, phone=${phone}, shalom_agency=${shalomAgency}, preparation=CASE WHEN ${productsChanged}::boolean THEN jsonb_build_object('separated',false,'version',COALESCE((preparation->>'version')::integer,0)+1,'at',NOW(),'by','Cambio de calzados') ELSE preparation END, items_json=${JSON.stringify(items)}, balance_cents=GREATEST(0,${totalCents}-(total_cents-balance_cents)), total_cents=${totalCents}, admin_notes=${adminNotes}, seller=${seller}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND items_json=${previousRows[0].items_json} RETURNING *`;
     // Lock and verify the source before changing inventory; a stale edit rolls back.
-    const changes=await sql.transaction([sql`SELECT CASE WHEN items_json=${previousRows[0].items_json} AND cancelled_at IS NULL THEN 1 ELSE 1/(length(id)-length(id)) END FROM rahy_orders WHERE id=${id} FOR UPDATE`,...inventoryChanges,orderChange]);
+    const changes=await sql.transaction([sql`SELECT CASE WHEN items_json=${previousRows[0].items_json} AND cancelled_at IS NULL AND total_cents-balance_cents<=${totalCents} THEN 1 ELSE 1/(length(id)-length(id)) END FROM rahy_orders WHERE id=${id} FOR UPDATE`,...inventoryChanges,orderChange]);
     rows=changes[changes.length-1] as OrderRow[];
     if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
     const order = rows[0];
