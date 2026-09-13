@@ -8,6 +8,7 @@ import "./staff-order-guide.css";
 import "./panel-responsive.css";
 import "./order-filters.css";
 import "./order-management.css";
+import "./registration-photos.css";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { listOrders } from "../../db";

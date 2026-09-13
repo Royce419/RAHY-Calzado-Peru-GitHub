@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import {manualCatalogModels} from '../lib/manual-catalog-models.ts';
+
+function load(path, dependencies = {}) {
+  const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+  const code = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText;
+  const exports = {};
+  vm.runInNewContext(code, {exports, require: name => {
+    assert.ok(dependencies[name], `Unexpected dependency: ${name}`);
+    return dependencies[name];
+  }});
+  return exports;
+}
+const tundra = load('../lib/tundra-catalog.ts');
+const {manualOrderCatalog: catalog} = load('../lib/manual-order-catalog.ts', {'./tundra-catalog': tundra});
+
+test('255 D is one model with every original variant available for registration', () => {
+  const before = JSON.stringify(catalog);
+  const matches = manualCatalogModels(catalog).filter(p => p.code === '255 D');
+  assert.equal(matches.length, 1);
+  const [model] = matches;
+  assert.deepEqual(model.productIds, [37,38,39,40,41,43]);
+  assert.equal(model.colors.length, 32);
+  assert.equal(new Set(model.colors.map(color => color.label)).size, 32);
+  assert.equal(JSON.stringify(catalog), before, 'Grouping must not mutate server catalog or stock keys');
+  for (const color of model.colors) {
+    const original = catalog.find(p => p.id === color.productId);
+    const originalColor = original.colors.find(c => c.name === color.name);
+    assert.ok(originalColor, 'Selected color must pass server validation with its original ID');
+    assert.equal(originalColor.image, color.image);
+    assert.equal(originalColor.hex, color.hex);
+    assert.equal(original.price, 149);
+  }
+});
+
+test('equal color names on distinct designs preserve distinct inventory identities', () => {
+  const model = manualCatalogModels(catalog).find(p => p.code === '255 D');
+  const pinks = model.colors.filter(c => c.name === 'Rosado');
+  assert.deepEqual(pinks.map(c => c.productId), [37,38]);
+  assert.notEqual(pinks[0].image, pinks[1].image);
+  assert.notEqual(pinks[0].label, pinks[1].label);
+  for (const id of [37,38,39,40,41,43]) {
+    assert.equal(manualCatalogModels(catalog).find(p => p.productIds.includes(id)).id, 37);
+  }
+});
+
+test('same code does not combine different models, genders, categories or prices', () => {
+  const product = catalog.find(p => p.id === 37);
+  const variants = [product, {...product,id:100,model:'Otro modelo'}, {...product,id:101,gender:'Hombre'}, {...product,id:102,category:'Botines'}, {...product,id:103,price:159}];
+  assert.equal(manualCatalogModels(variants).length, 5);
+  assert.equal(manualCatalogModels(catalog).filter(p => p.code === '500').length, 2);
+  assert.equal(manualCatalogModels(catalog).filter(p => p.code === '255').length, 1);
+});
