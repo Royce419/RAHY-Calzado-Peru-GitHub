@@ -215,18 +215,18 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 
   function footer() {
     rule(y + 8, MARGIN, PAGE_W - MARGIN, 0.8);
-    text(MARGIN, y + 25, 9, "RAHY PERÚ · Gracias por tu compra", "F2", BRAND);
+    text(MARGIN, y + 25, 9, "Gracias por tu compra", "F2", BRAND);
     text(MARGIN, y + 39, 8, "Atención por WhatsApp: +51 912 512 980", "F1", GRAY);
     textRight(PAGE_W - MARGIN, y + 39, 7, `Página ${pages.length}`, "F1", GRAY);
     heights.push(y + 54);
   }
 
-  function newPage(initial: boolean) {
+  function newPage(initial: boolean, products = true) {
     pages.push([]);
     page = pages[pages.length - 1];
     box(0,PAGE_H,0,PAGE_W,WHITE);
-    masthead();
     if (initial) {
+      masthead();
       text(MARGIN + 2, 88, 13, "DETALLE DE TU PEDIDO", "F2", BRAND);
       text(MARGIN + 2, 105, 8, itemDate, "F1", GRAY);
       const fields = [
@@ -248,16 +248,17 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
       tableHeader(117 + panelHeight + 28);
       y = 117 + panelHeight + 53;
     } else {
-      text(MARGIN + 2, 78, 8, "PRODUCTOS DEL PEDIDO · CONTINUACIÓN", "F2", BRAND);
-      tableHeader(88);
-      y = 114;
+      text(MARGIN + 2, 24, 8, products ? "PRODUCTOS DEL PEDIDO · CONTINUACIÓN" : "RESUMEN DEL PEDIDO", "F2", BRAND);
+      textRight(PAGE_W - MARGIN, 38, 8, `Pedido ${order.id}`, "F2", GRAY);
+      if (products) tableHeader(48);
+      y = products ? 74 : 52;
     }
   }
 
-  function ensureSpace(needed: number) {
+  function ensureSpace(needed: number, products = true) {
     if (y + needed + 8 <= BOTTOM) return;
     footer();
-    newPage(false);
+    newPage(false, products);
   }
 
   newPage(true);
@@ -297,7 +298,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     y += rowH + 2;
   });
 
-  ensureSpace(compact?98:120);
+  ensureSpace(compact?98:120, false);
   roundRect(y, compact?86:104, MARGIN, 186, 10, SOFT);
   text(40, y + 10, 7, "MEDIO DE PAGO Y ENTREGA", "F2", BRAND);
   const info = ["· Pago por Yape", "· Entrega: Agencia Shalom", "· WhatsApp: +51 912 512 980"];
