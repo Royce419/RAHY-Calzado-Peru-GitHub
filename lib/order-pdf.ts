@@ -270,9 +270,24 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
         lines.forEach((line, index) => text(44, fieldY + (compact?11:15) + index * lineGap, compact?9:10, line, "F2"));
         fieldY += fieldGap + lines.length * lineGap;
       });
-      text(MARGIN + 2, 117 + panelHeight + 20, 8, `PRODUCTOS DEL PEDIDO · ${pairs} ${pairs===1?"PAR":"PARES"}`, "F2", BRAND);
-      tableHeader(117 + panelHeight + 28);
-      y = 117 + panelHeight + 53;
+      // Keep the payment summary on page one, even when products continue later.
+      const summaryTop=117+panelHeight+12;
+      const gap=8,cardWidth=(PAGE_W-MARGIN*2-gap*2)/3;
+      const amounts=[
+        {label:"TOTAL DEL PEDIDO",value:order.total},
+        {label:"MONTO RECIBIDO",value:advance},
+        {label:"SALDO PENDIENTE",value:order.balance},
+      ];
+      amounts.forEach((amount,index)=>{
+        const x=MARGIN+index*(cardWidth+gap),isBalance=index===2;
+        roundRect(summaryTop,50,x,cardWidth,8,isBalance?BRAND:SOFT);
+        text(x+8,summaryTop+15,6.5,amount.label,"F2",isBalance?WHITE:BRAND);
+        text(x+8,summaryTop+36,13,`S/ ${amount.value.toFixed(2)}`,"F2",isBalance?WHITE:DARK);
+      });
+      text(MARGIN+2,summaryTop+64,7,"Pago por Yape · Entrega: Agencia Shalom","F1",GRAY);
+      text(MARGIN + 2, summaryTop+80, 8, `PRODUCTOS DEL PEDIDO · ${pairs} ${pairs===1?"PAR":"PARES"}`, "F2", BRAND);
+      tableHeader(summaryTop+88);
+      y = summaryTop+114;
     } else {
       text(MARGIN + 2, 24, 8, products ? "PRODUCTOS DEL PEDIDO · CONTINUACIÓN" : "RESUMEN DEL PEDIDO", "F2", BRAND);
       textRight(PAGE_W - MARGIN, 38, 8, `Pedido ${order.id}`, "F2", GRAY);
@@ -323,23 +338,6 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     textRight(386, lineTop, bodyFont, `S/ ${((item.price ?? 0) * item.quantity).toFixed(2)}`);
     y += rowH + 2;
   });
-
-  ensureSpace(compact?98:120, false);
-  roundRect(y, compact?86:104, MARGIN, 186, 10, SOFT);
-  text(40, y + 10, 7, "MEDIO DE PAGO Y ENTREGA", "F2", BRAND);
-  const info = ["· Pago por Yape", "· Entrega: Agencia Shalom", "· WhatsApp: +51 912 512 980"];
-  if (advance > 0.01) info.push(`· Adelanto de S/ ${advance.toFixed(2)} ya descontado`);
-  info.forEach((line, index) => text(40, y + 28 + index * 13, 7.5, line, "F1", GRAY));
-
-  const rightX = 232;
-  roundRect(y, compact?86:104, rightX, PAGE_W - MARGIN - rightX, 10, SOFT);
-  text(rightX + 8, y + 10, 7, "TOTAL DEL PEDIDO", "F2", BRAND);
-  textRight(PAGE_W - MARGIN - 10, y + 28, 13, `S/ ${order.total.toFixed(2)}`, "F2");
-  rule(y + 42, rightX + 8, PAGE_W - MARGIN, 0.8);
-  roundRect(y + 48, compact?32:50, rightX + 8, PAGE_W - MARGIN - (rightX + 8) - 6, 9, BRAND);
-  text(rightX + 16, y + 59, 6.5, "SALDO PENDIENTE", "F2", ACCENT);
-  textRight(PAGE_W - MARGIN - 16, y + (compact?75:78), 14, `S/ ${order.balance.toFixed(2)}`, "F2", WHITE);
-  y += compact?94:112;
 
   footer();
 

@@ -55,3 +55,15 @@ test('three and four pairs fit compactly with the brand and every product detail
  const pdf=Buffer.from(buildOrderPdf({...order,total:567,items:[{...item,quantity:3}]},images)).toString('latin1');
  assert.match(pdf,/PRODUCTOS DEL PEDIDO · 3 PARES/);assert.match(pdf,/S\/ 567.00/);assert.match(pdf,/\/F1 8 Tf/);
 });
+
+test('payment amounts stay on the first page with wrapped details and multi-page orders',()=>{
+ for(const count of [1,12])for(const balance of [89,0]){
+  const items=Array.from({length:count},()=>({...item,model:'Botín Intruder',color:'Blanco, gris y naranja'}));
+  const pdf=Buffer.from(buildOrderPdf({...order,total:139,balance,items},new Map())).toString('latin1');
+  const first=pdf.match(/stream\n([\s\S]*?)\nendstream/)[1];
+  assert.match(first,/TOTAL DEL PEDIDO/);assert.match(first,/MONTO RECIBIDO/);assert.match(first,/SALDO PENDIENTE/);
+  assert.ok(first.includes(`(S/ ${balance.toFixed(2)})`));assert.ok(first.includes(`(S/ ${(139-balance).toFixed(2)})`));
+  assert.ok(first.indexOf('SALDO PENDIENTE')<first.indexOf('PRODUCTOS DEL PEDIDO'));
+  if(count===1)assert.equal((pdf.match(/\/Type\/Page\//g)||[]).length,1);
+ }
+});

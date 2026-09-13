@@ -6,7 +6,7 @@ const order={id:'701322',createdAt:'2026-09-13T18:58:00Z',fullName:'Cliente',dni
 const sum=rows=>rows.reduce((total,row)=>total+Math.round(row.price*100)*row.quantity,0);
 test('PDF shows the corrected 169 price in the product and total, never the old 199',()=>{
  const pdf=Buffer.from(buildOrderPdf(order,new Map())).toString('latin1');
- assert.match(pdf,/S\/ 169.00 por par/);assert.equal((pdf.match(/\(S\/ 169.00\)/g)||[]).length,2);assert.doesNotMatch(pdf,/199.00/);
+ assert.match(pdf,/S\/ 169.00 por par/);assert.equal((pdf.match(/\(S\/ 169.00\)/g)||[]).length,3);assert.doesNotMatch(pdf,/199.00/);
  assert.equal(item.price,199);
 });
 test('multiple models share the correction proportionally with exact cent totals',()=>{
