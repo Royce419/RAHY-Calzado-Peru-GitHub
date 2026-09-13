@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Envío del correo de recuperación mediante el servicio configurado.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import nodemailer from "nodemailer";
 
 export function recoveryEmailConfigured() {

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta de existencias para la tienda pública.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { ensureInventoryTable, getDb } from "../../../db";
 
 export async function GET() {

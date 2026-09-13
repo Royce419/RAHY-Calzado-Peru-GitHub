@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Interfaz de acceso y registro de clientes que se muestra desde la tienda.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import {readApiJson} from "../lib/read-api-json";
 import Link from "next/link";

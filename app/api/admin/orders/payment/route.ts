@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Registra abonos con comprobante y actualiza el saldo y el historial del pedido.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {auditedOrderDb} from "../../../../../lib/order-audit";
 import { del, put } from "@vercel/blob";
 import { findOrder, ensureOrdersTable, type OrderRow } from "../../../../../db";

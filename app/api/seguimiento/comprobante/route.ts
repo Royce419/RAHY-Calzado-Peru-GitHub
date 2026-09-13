@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Recibe el comprobante de saldo del titular para un pedido que se encuentra en destino.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { customerIdFromRequest } from "../../../../lib/customer-auth";
 import { del, put } from "@vercel/blob";
 import { ensureOrdersTable, getDb, type OrderRow } from "../../../../db";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Publicación y administración del catálogo dinámico, con autorización del propietario y validación de fotos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { put, del } from "@vercel/blob";
 import { ownerRequest } from "../../../../lib/owner-request";
 import { parseCatalogBatch } from "../../../../lib/dynamic-catalog";

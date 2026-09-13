@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta, registra, modifica o elimina existencias por producto, color y talla.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { ensureInventoryTable, getDb } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
 import { fullCatalog } from "../../../../db/catalog";

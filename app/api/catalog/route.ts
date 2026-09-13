@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Entrega el catálogo publicado para incorporarlo a la tienda y los selectores administrativos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { publishedCatalog } from "../../../db/catalog";
 export async function GET() {
   try { return Response.json({products: await publishedCatalog()}, {headers: {"Cache-Control": "no-store"}}); }

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Formulario que envía las credenciales administrativas y presenta errores de acceso.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 
 import { useState } from "react";

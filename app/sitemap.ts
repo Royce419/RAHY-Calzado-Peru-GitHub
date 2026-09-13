@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Lista de direcciones públicas que se presenta a los buscadores.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {

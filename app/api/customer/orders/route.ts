@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta de los pedidos que corresponden al cliente autenticado.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { ensureCustomersTable, ensureOrdersTable, getDb, type OrderRow } from "../../../../db";
 import { customerIdFromRequest } from "../../../../lib/customer-auth";
 async function handleGet(request:Request){

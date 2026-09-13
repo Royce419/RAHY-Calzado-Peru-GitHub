@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Contraseñas, cookies y verificación de sesiones de clientes.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 export const CUSTOMER_COOKIE="rahy_customer_session";

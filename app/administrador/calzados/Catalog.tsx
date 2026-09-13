@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Formulario para publicar calzados con código, precios, fotos y variantes o modelos distintos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { catalogCategories, type PublishedProduct } from "../../../lib/dynamic-catalog";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Verifica las credenciales para desbloquear una pestaña del panel.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { ownerRequest } from "../../../../lib/owner-request";
 import {customerIdFromRequest} from "../../../../lib/customer-auth";
 import { staffFromRequest } from "../../../../lib/staff-auth";

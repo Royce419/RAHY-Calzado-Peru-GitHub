@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Cálculo de necesidades de reposición según ventas, existencias y cobertura.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 type Sale = { created_at: string|Date; status:string; shipping_status:string; items_json:string };
 type Stock = {product_id:number;color:string;size:number;stock:number};
 type CatalogItem = {id:number;code:string;model:string;gender:string};

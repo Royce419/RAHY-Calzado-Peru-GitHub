@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Construcción del PDF de cotización con los datos y fotos de sus productos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { downloadPdfFile,loadPdfProductImages,pdfText,serializePdf,wrap,type PdfProductImage } from "./order-pdf";
 import { quoteState,type Quote } from "./quotes";
 

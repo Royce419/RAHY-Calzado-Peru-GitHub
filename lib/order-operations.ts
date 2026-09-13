@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Reglas de separación, revisión, demora, siguiente acción y enlaces internos del pedido.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export type OrderPreparation = { separated?: boolean; at?: string; by?: string; version?: number; checked?: number[]; checkedAt?: string; checkedBy?: string };
 
 export function validReviewQuantities(products: {quantity:number}[], counts: unknown): counts is number[] {

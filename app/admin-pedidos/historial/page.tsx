@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta administrativa del historial y de los pedidos anulados.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import Link from "next/link";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Edición de cotizaciones, precios, vigencia, estados, PDF y conversión a pedido.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { useCatalog } from "../../../lib/use-catalog";
 import Link from "next/link";

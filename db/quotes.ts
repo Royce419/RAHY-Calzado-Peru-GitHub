@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Preparación de tablas, consultas y transformación de cotizaciones guardadas.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { getDb } from "./index";
 import type { Quote,QuoteItem,QuoteState } from "../lib/quotes";
 export type QuoteRow={id:string;number:number|string;created_at:Date|string;updated_at:Date|string;client_name:string;document:string;phone:string;agency:string;valid_until:string|Date;notes:string;items:QuoteItem[];total_cents:number;status:QuoteState;version:number;order_id:string|null};

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Coordina el registro, búsqueda, filtros, pagos, inventario, preparación y gestión de pedidos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { useCatalog } from "../../lib/use-catalog";
 import { manualCatalogModels } from "../../lib/manual-catalog-models";
@@ -99,6 +103,7 @@ function prepareProof(id: string) {
 export default function AdminOrders({ orders, canManage=true, initialOrderId="" }: { orders: AdminOrder[]; canManage?:boolean; initialOrderId?:string }) {
   const {catalog: manualOrderCatalog, error: catalogError} = useCatalog();
   const catalogModels = useMemo(() => manualCatalogModels(manualOrderCatalog), [manualOrderCatalog]);
+  // ESTADO DEL PANEL: pedidos cargados, filtros, formularios abiertos y operaciones en curso.
   const [cancelId,setCancelId]=useState<string|null>(null);
   const [orderList, setOrderList] = useState(orders);
   const [search, setSearch] = useState(initialOrderId);
@@ -216,6 +221,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   }, [codeSearch, catalogModels]);
   const selectedProduct = manualOrderCatalog.find((product) => String(product.id) === productId);
   const selectedModel = catalogModels.find(model => model.productIds.includes(Number(productId)));
+  // STOCK DEL REGISTRO: consulta el modelo elegido; las cantidades del borrador reducen la disponibilidad mostrada.
   useEffect(()=>{
     if (!showCreate || !productId) return;
     const controller=new AbortController();
@@ -261,6 +267,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
       return normalizeCatalogSearch(`${product?.code || ""} ${product?.model || ""} ${row.color} ${row.size} ${row.stock}`).includes(term);
     });
   }, [inventory, inventorySearch, manualOrderCatalog]);
+  // LISTADO Y ALMACÉN: combina búsqueda, fecha, pago y envío; agrupa todos los resultados antes de paginar.
   const searchIndex = useMemo(() => orderList.map((order) => ({
     order,
     text: normalizeOrderSearch([order.id, order.legacyId || "", order.fullName, order.dni, order.phone, order.shalomAgency, order.seller, order.items, order.trackingNumber].join(" ")),
@@ -341,6 +348,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     return () => window.removeEventListener("keydown", closeWithEscape);
   }, [photoViewer]);
 
+  // CAMBIOS DEL PEDIDO: envía estados, separación y revisión al servidor para validarlos y guardarlos.
   async function updateStatus(id: string, change: { paymentStatus: PaymentStatus } | { shippingStatus: ShippingStatus } | { balanceStatus: BalanceStatus }) {
     const previous = orderList.find((order) => order.id === id);
     flushSync(() => {
@@ -387,6 +395,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     finally { setWorking(""); }
   }
 
+  // CORRECCIONES: edición del cliente y sus calzados, conservando las variantes originales.
   function openEditor(order: AdminOrder) {
     const items = order.products.map((product) => {
       const catalogProduct = manualOrderCatalog.find((entry) => entry.id === product.productId) || manualOrderCatalog.find((entry) => entry.model.toLowerCase() === product.model.toLowerCase());
@@ -423,6 +432,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     finally { setWorking(""); }
   }
 
+  // INVENTARIO: consulta y mantenimiento de existencias por modelo, color y talla.
   async function toggleInventory() {
     const next = !showInventory; setShowInventory(next); setError(""); setRecolorError("");
     if (!next) return;
@@ -471,6 +481,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     } finally { setWorking(""); }
   }
 
+  // COBROS: abre el formulario de abono y guarda comprobante, saldo e historial.
   async function registerPartialPayment(order: AdminOrder) {
     setPaymentOrder(order); setError("");
   }
@@ -489,6 +500,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
 
   function deleteOrder(order:AdminOrder){setCancelId(order.id);}
 
+  // COMUNICACIÓN: prepara mensajes para que el usuario complete el envío en WhatsApp.
   function notifyDestination(order: AdminOrder) {
     const digits = order.phone.replace(/\D/g, "");
     const whatsappPhone = digits.length === 9 ? `51${digits}` : digits;
@@ -532,6 +544,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(lines)}`, "_blank", "noopener,noreferrer");
   }
 
+  // DOCUMENTOS: resuelve fotos y datos antes de descargar o compartir el PDF.
   function orderToPdf(order: AdminOrder) {
     return { id: order.id, createdAt: order.createdAt, fullName: order.fullName, dni: order.dni, phone: order.phone, shalomAgency: order.shalomAgency, total: order.total, balance: order.balance, items: order.products.map(orderPdfProduct) };
   }
@@ -566,6 +579,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     } finally { setWorking(""); }
   }
 
+  // REGISTRO MANUAL: selección de variantes, tallas, cantidades y comprobante.
   function selectProduct(id: number) {
     const product = manualOrderCatalog.find((entry) => entry.id === id);
     if (!product) return;
@@ -609,6 +623,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     }
   }
 
+  // GUARDADO: bloquea el doble toque y reutiliza la clave de solicitud si hay que reintentar.
   async function createOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(createBusy.current)return;

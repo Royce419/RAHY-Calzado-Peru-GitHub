@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Comprobación de que una petición pertenece al propietario.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {customerIdFromRequest} from "./customer-auth";
 import {isOwnerCustomer} from "./owner-access";
 import {getDb,ensureCustomersTable} from "../db";

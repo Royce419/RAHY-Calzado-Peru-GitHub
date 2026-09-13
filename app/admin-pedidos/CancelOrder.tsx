@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Formulario de anulación con motivo y opción de reponer existencias de pedidos empacados.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import {useState,type FormEvent} from "react";
 export default function CancelOrder({id,onClose,onDone}:{id:string;onClose:()=>void;onDone:()=>void}){

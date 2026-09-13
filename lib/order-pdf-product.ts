@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Resuelve los datos y la imagen del producto para incorporarlos al PDF.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { manualOrderCatalog, normalizeCatalogSearch } from "./manual-order-catalog";
 import { baseProductId } from "./catalog-prices";
 import type { OrderPdfItem } from "./order-pdf";

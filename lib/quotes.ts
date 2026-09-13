@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Tipos, estados, vigencia, importes y validaciones de las cotizaciones.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import type { ManualCatalogProduct } from "./manual-order-catalog";
 
 export type QuoteItem = {productId:number;code:string;model:string;gender:string;category:string;color:string;colorHex:string;image:string;size:number;quantity:number;price:number};

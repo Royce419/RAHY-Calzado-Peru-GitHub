@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Reglas que determinan qué rutas y operaciones puede utilizar cada rol del equipo.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export function staffAllowed(role:string,method:string,path:string){
  if(role!=="operator"&&role!=="manager")return false;
  if(role==="manager")return true;

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Calcula sugerencias de reposición para el inventario.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { listOrders, ensureInventoryTable, getDb } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { fullCatalog } from "../../../../../db/catalog";

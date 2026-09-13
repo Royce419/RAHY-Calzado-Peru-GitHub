@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Lectura y preparación de comprobantes pegados, arrastrados o elegidos como archivo.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 const MAX_PROOF_SIZE = 5 * 1024 * 1024;
 
 // Read the transfer synchronously: browsers clear its contents after the event.

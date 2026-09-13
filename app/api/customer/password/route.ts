@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Proceso de recuperación de contraseña del cliente.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { ensureCustomersTable, getDb } from "../../../../db";
 import { recoveryEmailConfigured, sendRecoveryEmail } from "../../../../lib/customer-email";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Catálogo base que utiliza el registro administrativo: códigos, modelos, precios y colores.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { tundraCatalog } from "./tundra-catalog";
 
 export type ManualCatalogColor = { name: string; hex: string; image?: string };

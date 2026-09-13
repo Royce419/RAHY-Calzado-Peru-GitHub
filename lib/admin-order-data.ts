@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Convierte filas de la base de datos al formato que utiliza la interfaz administrativa.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import type { OrderRow } from "../db";
 import type { OrderProduct } from "../app/admin-pedidos/page";
 import type { AdminOrder } from "../app/admin-pedidos/AdminOrders";

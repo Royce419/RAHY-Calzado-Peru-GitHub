@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Límite de intentos de acceso para proteger los formularios de autenticación.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { createHash } from "node:crypto";
 import { getDb } from "../db";
 

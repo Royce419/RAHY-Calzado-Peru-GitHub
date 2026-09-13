@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Revisión de las cantidades de cada calzado antes de autorizar el despacho.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { useState } from "react";
 import type { AdminOrder } from "./AdminOrders";

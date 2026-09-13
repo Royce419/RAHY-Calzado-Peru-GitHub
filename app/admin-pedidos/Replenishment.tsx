@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta sugerencias de reposición a partir de ventas, stock y cobertura elegida.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { useEffect,useState } from "react";
 import type { replenishmentReport } from "../../lib/replenishment";

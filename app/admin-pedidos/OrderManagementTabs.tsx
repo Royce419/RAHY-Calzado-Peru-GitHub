@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Pestañas accesibles de Pedido, Pagos y Envío; conservan montado el contenido al cambiar de sección.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from "react";
 

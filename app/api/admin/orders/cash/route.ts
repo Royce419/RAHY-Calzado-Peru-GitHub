@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Calcula ventas y cobros de una fecha de Perú y su desglose por vendedor.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { listOrders } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { dailyCash, dailySalesSummary, limaDay } from "../../../../../lib/daily-cash";

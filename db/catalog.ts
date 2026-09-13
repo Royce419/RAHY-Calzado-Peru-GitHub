@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Persistencia y lectura de productos publicados; combinación con el catálogo administrativo base.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { getDb } from "./index";
 import { manualOrderCatalog } from "../lib/manual-order-catalog";
 import type { PublishedProduct } from "../lib/dynamic-catalog";

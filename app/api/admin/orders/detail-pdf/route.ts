@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Recibe un PDF generado y lo almacena para obtener su dirección de acceso.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { put } from "@vercel/blob";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 

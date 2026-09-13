@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Tienda pública: portada, catálogo por categorías, variantes, carrito y formulario de compra.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { usePublishedCatalog } from "../lib/use-catalog";
 import type { PublishedProduct } from "../lib/dynamic-catalog";
@@ -23,6 +27,7 @@ type P = {
 type C = P & { q: number; s: number; co: string; cn: string };
 type PublicStock = { product_id: number; color: string; size: number; stock: number };
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
+// CATÁLOGO BASE: productos de la tienda y sus datos comerciales.
 const baseProducts: P[] = [
   {
     id: tundraCatalog.id,
@@ -2979,11 +2984,13 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
   );
 }
 
+// ENTRADA A LA TIENDA: combina el catálogo base con los modelos publicados desde administración.
 export default function Home() {
   const {products: published, error: catalogError} = usePublishedCatalog();
   const products = useMemo(() => [...ps, ...published.flatMap(publishedVariants)], [published]);
   return <StoreHome products={products} catalogError={catalogError}/>;
 }
+// INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
 function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: string}) {
   const [g, setG] = useState("Todos"),
     [cat, setCat] = useState("Todos"),
@@ -3281,6 +3288,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
   const total = cart.reduce((a, x) => a + x.p * x.q, 0),
     count = cart.reduce((a, x) => a + x.q, 0);
   const inventoryFor = (product: P, selectedSize: number) => publicStock.find((item)=>item.product_id===baseProductId(product.id)&&item.color===customerColor(product)&&item.size===selectedSize);
+  // CARRITO: agrega la variante y talla seleccionadas.
   function add(p: P) {
     if (p.p <= 0) return;
     const inventory = inventoryFor(p,size);
@@ -3298,6 +3306,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     setAddNotice(`${modelName(p)} fue añadido a tu bolsa`);
     window.setTimeout(() => setAddNotice(""), 3200);
   }
+  // DETALLE DEL CALZADO: abre el modelo elegido y sincroniza la navegación.
   function showProduct(p: P) {
     setSel(p);
     setSize(p.g === "Dama" ? 35 : 38);

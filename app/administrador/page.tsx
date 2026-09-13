@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Entrada al panel del propietario y carga de información de clientes y ventas.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import Link from "next/link";
 import { headers } from "next/headers";
 import { ensureOrdersTable, getDb } from "../../db";

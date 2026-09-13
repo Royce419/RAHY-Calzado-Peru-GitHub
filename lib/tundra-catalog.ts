@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Datos compartidos del modelo TUNDRA, código 020, sus precios y variantes.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export const tundraCatalog = {
   id: 178,
   code: "020",

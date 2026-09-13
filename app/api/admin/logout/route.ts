@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Cierra la sesión administrativa.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {CUSTOMER_COOKIE} from "../../../../lib/customer-auth";
 import {STAFF_COOKIE,tokenHash} from "../../../../lib/staff-auth";
 import {getDb} from "../../../../db";

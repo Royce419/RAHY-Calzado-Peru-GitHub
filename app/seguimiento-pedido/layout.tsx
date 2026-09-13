@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Configuración de la página de seguimiento, incluidos sus metadatos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

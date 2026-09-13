@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Operaciones de autenticación y registro de clientes.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { loginRateStatus, recordLoginFailure, clearLoginFailures } from "../../../../lib/login-rate-limit";
 import { isOwnerCustomer } from "../../../../lib/owner-access";
 import { NextResponse } from "next/server";

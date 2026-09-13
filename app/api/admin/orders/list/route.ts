@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Devuelve la lista actualizada de pedidos a usuarios administrativos autorizados.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { listOrders } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { adminOrderData } from "../../../../../lib/admin-order-data";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Agrupa modelos en los selectores sin perder el identificador original de cada variante.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import type { ManualCatalogColor, ManualCatalogProduct } from "./manual-order-catalog";
 
 type ModelColor = ManualCatalogColor & { productId: number; label: string };

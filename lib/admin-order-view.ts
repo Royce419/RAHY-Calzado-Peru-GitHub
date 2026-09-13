@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Filtros de pedidos, fechas de Perú, paginación, pendientes y agrupación para almacén.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export const ORDER_PAGE_SIZE = 20;
 
 const peruDate = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" });

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Administración del equipo y sus permisos, reservada al propietario.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {ownerRequest} from "../../../../lib/owner-request";
 import {ensureStaff, revokeStaffSessions} from "../../../../lib/staff-auth";
 import {hashCustomerPassword} from "../../../../lib/customer-auth";

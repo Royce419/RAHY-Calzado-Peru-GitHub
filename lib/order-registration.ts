@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Comparación de calzados para detectar duplicados y cálculo de disponibilidad descontando el borrador.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export type RegistrationItem = {productId:number; color:string; size:number; quantity:number};
 
 export function registrationItemsKey(value: unknown): string {

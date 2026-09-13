@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Resolución de precios e identificadores del catálogo para validar compras.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { tundraCatalog } from "./tundra-catalog";
 
 const prices = new Map<number, number>([

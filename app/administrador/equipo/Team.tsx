@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Interfaz para gestionar integrantes del equipo y sus permisos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import {useState, type FormEvent} from "react";
 import {useRouter} from "next/navigation";

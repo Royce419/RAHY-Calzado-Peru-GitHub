@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Guarda la separación y revisión de pares, comprobando la versión del pedido.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { findOrder, type OrderRow } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { auditedOrderDb } from "../../../../../lib/order-audit";

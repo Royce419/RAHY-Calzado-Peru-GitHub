@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Comprueba el acceso y carga las cotizaciones del propietario.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import Link from "next/link";
 import {headers} from "next/headers";
 import {ownerRequest} from "../../../lib/owner-request";

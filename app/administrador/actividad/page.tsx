@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta del registro de actividad y cambios administrativos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import Link from "next/link";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";

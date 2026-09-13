@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Valida el acceso, carga los pedidos del servidor y monta el encabezado y el panel.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {staffFromRequest} from "../../lib/staff-auth";
 import Link from "next/link";
 import AdminBrand from "../components/AdminBrand";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta el cierre diario: ventas, cobros, saldos y pedidos por enviar, con desglose por vendedor.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { useEffect, useState } from "react";
 import { orderSaleDate } from "../../lib/admin-order-view";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Página de acceso al panel administrativo.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { orderReference } from "../../lib/order-operations";
 import type { Metadata } from "next";
 import Link from "next/link";

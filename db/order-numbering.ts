@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Migración y reglas SQL de numeración de pedidos, conservando referencias anteriores.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 /** One atomic migration: preserve legacy links and serialize numbering with inserts. */
 export const ORDER_NUMBERING_MIGRATION = `
 DO $migration$

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Acceso a base de datos con contexto de auditoría de las operaciones administrativas.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {ensureOrdersTable,getDb} from "../db";
 import {staffFromRequest} from "./staff-auth";
 import {ownerRequest} from "./owner-request";

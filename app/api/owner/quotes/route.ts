@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Operaciones de cotizaciones protegidas para el propietario, con validación de datos y versiones.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { ownerRequest } from "../../../../lib/owner-request";
 import { getDb } from "../../../../db";
 import { ensureQuotesTable,listQuotes,quoteData,type QuoteRow } from "../../../../db/quotes";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Generación y descarga de etiquetas de cajas con códigos QR hacia el pedido.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import QRCode from "qrcode";
 import { adminOrderLink, orderReference } from "./order-operations";
 import { downloadPdfFile, pdfText, serializePdf, wrap, type OrderPdfItem } from "./order-pdf";

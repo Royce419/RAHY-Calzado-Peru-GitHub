@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta los pedidos registrados en RAHY por DNI y aplica restricciones de titularidad y visibilidad.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { customerIdFromRequest } from "../../../lib/customer-auth";
 import { isAdminRequest } from "../../../lib/admin-auth";
 import { ensureOrdersTable, getDb, type OrderRow } from "../../../db";

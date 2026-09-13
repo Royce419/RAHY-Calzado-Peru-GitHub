@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Validación del PNG preparado por el formulario y de sus píxeles en el servidor.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { unzlibSync } from "fflate";
 import { checkWhitePhoto } from "./catalog-photo";
 

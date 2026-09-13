@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Visualización de indicadores y datos de clientes para el propietario.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import Link from "next/link";
 import { useState, useMemo, useDeferredValue } from "react";

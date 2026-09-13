@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Valida el acceso administrativo y establece la sesión correspondiente.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { isOwnerCustomer } from "../../../../lib/owner-access";
 import { ensureStaff, newStaffSession, STAFF_COOKIE } from "../../../../lib/staff-auth";
 import { ensureCustomersTable, getDb } from "../../../../db";

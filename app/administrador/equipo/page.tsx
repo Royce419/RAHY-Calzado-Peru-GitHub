@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Página protegida para administrar el equipo de trabajo.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {headers} from "next/headers";
 import Link from "next/link";
 import {ownerRequest} from "../../../lib/owner-request";

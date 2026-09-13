@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Registra compras desde la tienda: valida cliente, productos, comprobante, importe y existencias.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { publishedCatalog } from "../../../db/catalog";
 import type { PublishedProduct } from "../../../lib/dynamic-catalog";
 import { uploadErrorCode } from "../../../lib/upload-error";

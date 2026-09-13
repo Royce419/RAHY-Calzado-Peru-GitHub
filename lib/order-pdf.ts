@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Preparación de fotos, creación de PDF de pedido y almacén, descarga y opciones para compartir.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export type OrderPdfItem = {
   model: string;
   image?: string;
@@ -32,6 +36,7 @@ export function orderPdfImagesReady(order: OrderPdfData): boolean {
   return order.items.every((item) => !item.image || imageCache.has(item.image));
 }
 
+// FOTOS: carga las imágenes antes de habilitar la generación del documento.
 export async function prepareOrderPdfImages(order: Pick<OrderPdfData, "items">): Promise<void> {
   await Promise.all(order.items.map((item) => {
     const src = item.image;
@@ -123,6 +128,7 @@ export function wrap(value: string, maxChars: number): string[] {
   return lines.length ? lines : [""];
 }
 
+// PDF DEL CLIENTE: compone encabezado, calzados, importes y páginas del pedido.
 export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, PdfProductImage | null> = imageCache): Uint8Array<ArrayBuffer> {
   const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short", timeZone: "America/Lima" }).format(new Date(order.createdAt));
   const advance = order.total - order.balance;
@@ -368,6 +374,7 @@ export function createOrderPdfFile(order: OrderPdfData): File {
 
 export type WarehousePdfOrder = { id: string; items: OrderPdfItem[]; separated?: boolean };
 
+// PDF DE ALMACÉN: presenta los calzados que deben separarse según el listado seleccionado.
 export function buildWarehousePdf(orders: WarehousePdfOrder[], label: string, filter: string, images: ReadonlyMap<string, PdfProductImage | null> = imageCache): Uint8Array<ArrayBuffer> {
   const width = 595, height = 842, bottom = 786;
   const embedded = [...new Set(orders.flatMap(order=>order.items.map(item=>item.image)).filter((src):src is string=>Boolean(src)))].filter(src=>images.get(src));
@@ -463,6 +470,7 @@ export function orderPdfWhatsAppUrl(order: OrderPdfData): string {
 }
 
 // Call directly from the click handler: sharing and opening windows need user activation.
+// COMPARTIR: usa las capacidades del navegador y ofrece descarga cuando no puede adjuntar archivos.
 export async function shareOrderPdf(order: OrderPdfData): Promise<"shared" | "cancelled" | "manual" | "popup-blocked"> {
   const file = createOrderPdfFile(order);
   if (navigator.share && navigator.canShare?.({ files: [file] })) {

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Carga del catálogo publicado y combinación con los modelos base para la interfaz.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import { manualOrderCatalog } from "./manual-order-catalog";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta de los pedidos asociados a la cuenta del cliente.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 import {readApiJson} from "../../lib/read-api-json";
 import Link from "next/link";

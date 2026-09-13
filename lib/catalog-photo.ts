@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Revisa fondo blanco y tamaño visible del calzado y prepara la foto en el navegador.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export function checkWhitePhoto(pixels: Uint8ClampedArray | Uint8Array, width: number, height: number) {
   let edges = 0, white = 0, foreground = 0;
   let left = width, top = height, right = 0, bottom = 0;

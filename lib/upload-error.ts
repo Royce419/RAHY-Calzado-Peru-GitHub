@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Clasificación de errores al subir archivos y mensajes que se muestran al usuario.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 // Match known SDK messages without recording credentials, URLs or request data.
 export function uploadErrorCode(cause: unknown): string {
   const message = cause instanceof Error ? cause.message : "";

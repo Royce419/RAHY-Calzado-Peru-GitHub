@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Conexión a PostgreSQL, preparación de tablas y lectura de pedidos, clientes e inventario.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import type { OrderPreparation } from "../lib/order-operations";
 import { ORDER_NUMBERING_MIGRATION } from "./order-numbering";
 import { neon } from "@neondatabase/serverless";

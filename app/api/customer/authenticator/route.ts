@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Configuración y verificación de la autenticación adicional del cliente.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 // Retired endpoint: older clients cannot enable the removed second factor.
 function retired() {
   return Response.json(

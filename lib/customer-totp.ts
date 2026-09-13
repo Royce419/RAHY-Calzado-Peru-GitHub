@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Generación y validación de códigos temporales de autenticación adicional.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { createCipheriv,createDecipheriv,createHash,createHmac,randomBytes,timingSafeEqual } from "node:crypto";
 const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 function key(){return createHash("sha256").update(process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_PASSWORD||"").digest()}

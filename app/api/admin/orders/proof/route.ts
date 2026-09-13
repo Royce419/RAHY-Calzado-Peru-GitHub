@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Entrega comprobantes de pedidos a usuarios administrativos autorizados.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { get } from "@vercel/blob";
 import { findOrder } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";

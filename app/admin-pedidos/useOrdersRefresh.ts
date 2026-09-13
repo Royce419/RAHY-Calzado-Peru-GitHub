@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Actualización de la lista de pedidos, con control de pausa, carga y errores.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";

@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Tipos, transformación y validación de calzados publicados desde administración.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import type { ManualCatalogProduct } from "./manual-order-catalog";
 
 export const DYNAMIC_CATALOG_START = 1_000_000;

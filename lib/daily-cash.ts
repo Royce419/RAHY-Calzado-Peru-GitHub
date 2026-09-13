@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Cálculo de cobros por fecha de pago y resumen de ventas y saldos por vendedor.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export function limaDay(value: string | Date) {
   const date=new Date(value);
   if(!Number.isFinite(date.getTime()))return "";

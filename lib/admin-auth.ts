@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Comprobación del acceso administrativo y de las sesiones aceptadas por el panel.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {ownerRequest} from "./owner-request";
 import {staffAllowed} from "./staff-permissions";
 import { staffFromRequest } from "./staff-auth";

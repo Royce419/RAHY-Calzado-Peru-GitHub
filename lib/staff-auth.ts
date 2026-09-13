@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Identificación y autenticación de integrantes del equipo administrativo.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { randomBytes, createHash } from "node:crypto";
 import { getDb } from "../db";
 export const STAFF_COOKIE="rahy_staff_session";

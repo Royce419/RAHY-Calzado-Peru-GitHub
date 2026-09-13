@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Iconos del panel administrativo.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 type IconName = "orders" | "sales" | "paid" | "balance" | "delivery";
 const paths: Record<IconName, string> = {
   orders: "M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 12h8 M8 16h5",

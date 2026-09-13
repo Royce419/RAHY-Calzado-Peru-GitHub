@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Cálculo de indicadores de clientes y ventas para el propietario.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 export type InsightCustomer = { id:string; full_name:string; email:string; phone:string; created_at:string };
 export type InsightOrder = { customer_id:string|null; total_cents:number; balance_cents:number; status:string; shipping_status:string; items_json:string; created_at:string };
 export function customerInsights(customers:InsightCustomer[], orders:InsightOrder[]) {

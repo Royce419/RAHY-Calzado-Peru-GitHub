@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Anula conservando el historial y repone stock si se solicita y el pedido sigue empacado.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import {isAdminRequest} from "../../../../../lib/admin-auth";
 import {auditedOrderDb} from "../../../../../lib/order-audit";
 import {ensureInventoryTable} from "../../../../../db";

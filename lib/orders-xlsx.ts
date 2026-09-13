@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Construcción del archivo Excel de pedidos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { strToU8, zipSync } from "fflate";
 
 export type ExportOrder = {

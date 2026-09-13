@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Logotipo administrativo reutilizable, con variantes para fondos oscuros y pantallas pequeñas.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import styles from "./AdminBrand.module.css";
 
 export default function AdminBrand({ inverse = false, compact = false, label = "CALZADO PERÚ" }: { inverse?: boolean; compact?: boolean; label?: string }) {

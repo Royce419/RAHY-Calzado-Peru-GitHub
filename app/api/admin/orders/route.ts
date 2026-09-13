@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Registra y modifica pedidos administrativos; valida importes, variantes, stock, estados y reintentos.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { registrationItemsKey } from "../../../../lib/order-registration";
 import { ownerRequest } from "../../../../lib/owner-request";
 import { findQuote } from "../../../../db/quotes";
@@ -39,6 +43,7 @@ function stockTotals(items: StockItem[]) {
   return totals;
 }
 
+// ALTA DE PEDIDO: valida los datos y el comprobante; reserva stock junto con la inserción.
 export async function POST(request: Request) {
   if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   let proofKey = "";
@@ -104,6 +109,7 @@ export async function POST(request: Request) {
     const paymentStatus = balanceCents === 0 ? "Pago concluido" : "Debe";
     await ensureOrdersTable();
     const sql = await auditedOrderDb(request);
+    // REINTENTOS: devuelve el pedido existente si esta misma solicitud ya se guardó.
     const previous = await sql`SELECT * FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as OrderRow[];
     if (previous.length) {
       const order = adminOrderData(previous)[0];
@@ -159,6 +165,7 @@ export async function POST(request: Request) {
   }
 }
 
+// MODIFICACIONES: valida cambios del pedido y ajusta existencias cuando cambian sus productos.
 async function patchOrder(request: Request) {
   if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const id = await orderId(request);

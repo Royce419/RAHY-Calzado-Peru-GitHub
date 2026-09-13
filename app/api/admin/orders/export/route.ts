@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Genera la exportación de pedidos a Excel, con filtro de fecha cuando se solicita.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { listOrders } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { createOrdersWorkbook, type ExportOrder } from "../../../../../lib/orders-xlsx";

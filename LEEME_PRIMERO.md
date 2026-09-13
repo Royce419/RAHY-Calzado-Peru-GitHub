@@ -2,14 +2,18 @@
 
 Este paquete contiene el código fuente completo de la tienda RAHY y está preparado para abrirse como una carpeta en Visual Studio Code y guardarse en GitHub.
 
+## Guía de las funciones del código
+
+Consulta [docs/GUIA_DEL_CODIGO.md](docs/GUIA_DEL_CODIGO.md) para conocer la función de cada módulo y cómo se conectan.
+
 ## Contenido principal
 
 - `app/page.tsx`: tienda, catálogo, carrito y formulario de pago.
 - `app/admin-pedidos/`: pantalla para consultar los pedidos.
 - `app/api/orders/`: registro de nuevos pedidos.
-- `app/api/admin/orders/`: comprobantes de Yape y descarga de Excel.
+- `app/api/admin/orders/`: registro, edición, pagos, separación, comprobantes y exportación de pedidos.
 - `db/`: estructura de la base de datos.
-- `lib/`: seguridad del administrador y creación del Excel.
+- `lib/`: reglas de negocio, seguridad, catálogo y generación de documentos.
 - `public/`: imágenes y elementos visuales.
 - Archivos `.css`: diseño para computadora, Android y iPhone.
 
@@ -42,15 +46,9 @@ La opción más sencilla es utilizar GitHub Desktop:
 5. Presiona **Publish repository**.
 6. Usa el nombre `rahy-calzado-peru` y mantenlo privado.
 
-## Importante antes de Vercel
+## Entorno actual
 
-La tienda actual guarda pedidos y comprobantes con servicios de Cloudflare. El catálogo y la interfaz están incluidos, pero antes de publicarla en Vercel se deben adaptar:
-
-- La base de datos de pedidos a una base compatible, como Neon.
-- Las imágenes de los comprobantes a Vercel Blob.
-- Las funciones del administrador y la descarga de Excel al entorno de Vercel.
-
-No publiques la tienda como definitiva en Vercel sin realizar esa adaptación, porque podrían fallar el registro de pedidos y las fotografías de Yape.
+La aplicación se prepara con Next.js y OpenNext para Cloudflare Workers. Los pedidos se guardan en PostgreSQL/Neon y los comprobantes en Vercel Blob. Consulta los comandos vigentes en [README.md](README.md) y la configuración de destino en `wrangler.jsonc`.
 
 ## Seguridad
 

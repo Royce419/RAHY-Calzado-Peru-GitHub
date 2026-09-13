@@ -1,31 +1,48 @@
-# RAHY Calzado Perú — Vercel
+# RAHY Calzado Perú
 
-Tienda responsive de calzado RAHY con catálogo, variantes de color, tallas, carrito, checkout Yape, registro de pedidos, comprobantes y exportación a Excel.
+Tienda de calzado y sistema de gestión con catálogo, variantes, carrito, registro de pedidos, comprobantes, inventario, almacén, seguimiento, cotizaciones y documentos con fotos.
+
+## Entender el código
+
+Abre la **[Guía del código](docs/GUIA_DEL_CODIGO.md)**. Incluye el mapa de módulos, la función principal de cada archivo, el recorrido de un pedido, los estilos, la base de datos y los comandos del proyecto. Los módulos de `app/`, `lib/` y `db/` tienen comentarios `FUNCIÓN PRINCIPAL` para orientarte desde el editor.
 
 ## Ejecutar localmente
 
-1. Copia `.env.example` como `.env.local` y completa sus valores.
-2. Ejecuta `npm install`.
-3. Ejecuta `npm run dev`.
-4. Abre `http://localhost:3000`.
+1. Usa una versión de Node compatible con `package.json` (mínimo 22.13.0).
+2. Configura las variables privadas del entorno local. Si utilizas `.env.example`, completa los valores requeridos por los módulos de base de datos, autenticación y archivos.
+3. Ejecuta:
 
-## Publicar
+```bash
+npm install
+npm run dev
+```
 
-Lee `VERCEL_PASO_A_PASO.md`. La compilación de producción fue validada con `npm run build`.
+Abre la dirección que indique Next.js, normalmente `http://localhost:3000`.
 
-## Rutas
+## Rutas principales
 
-- Tienda: `/`
-- Administración: `/admin-pedidos`
-- Acceso administrativo: `/admin-login`
+| Dirección | Función |
+| --- | --- |
+| `/` | Tienda, catálogo y carrito. |
+| `/admin-login` | Acceso administrativo. |
+| `/admin-pedidos` | Registro y gestión de pedidos. |
+| `/admin-pedidos/historial` | Historial y anulaciones. |
+| `/administrador` | Panel del propietario. |
+| `/administrador/calzados` | Publicar calzados y variantes. |
+| `/administrador/cotizaciones` | Cotizaciones de clientes. |
+| `/administrador/equipo` | Personal y permisos. |
+| `/mi-cuenta`, `/mis-pedidos` | Cuenta y pedidos del cliente. |
+| `/seguimiento-pedido` | Consulta del seguimiento registrado en RAHY. |
 
-## Variables requeridas
+## Servicios y publicación
 
-- `DATABASE_URL`: conexión Postgres/Neon.
-- `BLOB_READ_WRITE_TOKEN`: almacenamiento Vercel Blob.
-- `ADMIN_PASSWORD`: contraseña privada del administrador.
-- `CUSTOMER_SESSION_SECRET`: secreto largo para las sesiones de clientes.
-- `RESEND_API_KEY`: clave de Resend para enviar códigos de recuperación.
-- `EMAIL_FROM`: remitente autorizado por Resend, por ejemplo `RAHY Perú <no-reply@tudominio.com>`.
+La aplicación utiliza Next.js y React, PostgreSQL/Neon para los datos y Vercel Blob para los archivos. OpenNext prepara la versión que se publica en Cloudflare Workers.
 
-La recuperación de contraseña envía un código de 6 números al mismo correo que el cliente registró. Para que llegue a cualquier correo en producción, verifica tu dominio en Resend y configura `RESEND_API_KEY` y `EMAIL_FROM` en Vercel.
+```bash
+npm run build:cloudflare
+npm run preview:cloudflare
+```
+
+Para publicar la compilación, el comando configurado es `npm run deploy:cloudflare`. Revisa `wrangler.jsonc` para identificar el Worker de destino.
+
+Las contraseñas, conexiones y tokens se configuran en el entorno y no se incluyen en la documentación. La [guía de Vercel](VERCEL_PASO_A_PASO.md) se conserva como referencia de ese entorno; no sustituye la configuración actual de Cloudflare.

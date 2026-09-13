@@ -1,3 +1,7 @@
+/**
+ * FUNCIÓN PRINCIPAL: Consulta y operaciones del perfil del cliente autenticado.
+ * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+ */
 import { isOwnerCustomer } from "../../../../lib/owner-access";
 import { NextResponse } from "next/server";
 import { ensureCustomersTable, getDb } from "../../../../db";
