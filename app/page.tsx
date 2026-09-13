@@ -1,4 +1,6 @@
 "use client";
+import { usePublishedCatalog } from "../lib/use-catalog";
+import type { PublishedProduct } from "../lib/dynamic-catalog";
 import { tundraCatalog } from "../lib/tundra-catalog";
 import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
@@ -6,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
 type P = {
+  published?: PublishedProduct;
   id: number;
   n: string;
   b: string;
@@ -2590,7 +2593,7 @@ const cleanModelName = (p: P) =>
 const isMaleIntruderCollection = (p: P) =>
   p.g === "Hombre" && /^Zapatillas Intruder (I|II|III|IV|V)$/.test(p.n);
 const modelName = (p: P) =>
-  isMaleIntruderCollection(p) ? "Intruder" : p.c === "Sport" ? p.n : cleanModelName(p);
+  p.published ? p.n : isMaleIntruderCollection(p) ? "Intruder" : p.c === "Sport" ? p.n : cleanModelName(p);
 const damaCodes: Record<string, string> = {
   "Flex Dama": "405",
   "Cross Dama I": "CROSS D",
@@ -2643,7 +2646,7 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
-  baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
+  p.published ? p.published.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
   baseProductId(p.id) === 6 ? "084" :
   p.g === "Dama" && p.n.includes("Intruder")
     ? (p.n === "Botín Intruder Dama" ? "250 D" : "255 D")
@@ -2652,7 +2655,7 @@ const productCode = (p: P) =>
       : hombreCodes[modelName(p)] || "";
 const normalizedTerm = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLocaleLowerCase("es-PE");
-const modelKey = (p: P) => p.g + "|" + p.c + "|" + modelName(p) + "|" + productCode(p);
+const modelKey = (p: P) => p.published ? `published-${p.published.id}` : p.g + "|" + p.c + "|" + modelName(p) + "|" + productCode(p);
 const variantsByModel = new Map<string, P[]>();
 ps.forEach((p) => {
   const key = modelKey(p),
@@ -2660,7 +2663,8 @@ ps.forEach((p) => {
   if (items) items.push(p);
   else variantsByModel.set(key, [p]);
 });
-const variantsFor = (p: P) => variantsByModel.get(modelKey(p)) || [p];
+const publishedVariants = (product: PublishedProduct): P[] => product.colors.map((color, index) => ({id: product.id + index, n: product.model, b: "RAHY", g: product.gender, c: product.category, p: product.price, op: product.originalPrice > product.price ? product.originalPrice : undefined, r: 0, im: color.image || product.image, d: product.description, published: product}));
+const variantsFor = (p: P) => p.published ? publishedVariants(p.published) : variantsByModel.get(modelKey(p)) || [p];
 const gpColors = [
   { name: "Arena", hex: "#c89f63" },
   { name: "Negro", hex: "#111111" },
@@ -2871,6 +2875,7 @@ const robotColors = [
   { name: "Azul marino", hex: "#17243d" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
   if (baseProductId(p.id) === tundraCatalog.id) return tundraCatalog.colors[i % tundraCatalog.colors.length];
   if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];
   if (baseProductId(p.id) === 10) return robotColors[i % robotColors.length];
@@ -2961,7 +2966,7 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
         {products.map((product) => (
           <article className="featuredCard" key={product.id}>
             <button type="button" onClick={() => onOpen(product)} aria-label={`Ver ${modelName(product)}`}>
-              <Image src={product.im} alt={modelName(product)} width={500} height={500} sizes="(max-width: 700px) 78vw, (max-width: 1000px) 44vw, 310px" />
+              <Image unoptimized={Boolean(product.published)} src={product.im} alt={modelName(product)} width={500} height={500} sizes="(max-width: 700px) 78vw, (max-width: 1000px) 44vw, 310px" />
               <span className="featuredCategory">{customerGender(product)} · {product.c}</span>
               <h3>{modelName(product).toLocaleLowerCase("es-PE").replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase("es-PE"))}</h3>
               <span className="featuredPrice">{product.p > 0 ? `S/ ${product.p.toFixed(2)}` : "Consultar"}</span>
@@ -2975,6 +2980,11 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
 }
 
 export default function Home() {
+  const {products: published, error: catalogError} = usePublishedCatalog();
+  const products = useMemo(() => [...ps, ...published.flatMap(publishedVariants)], [published]);
+  return <StoreHome products={products} catalogError={catalogError}/>;
+}
+function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: string}) {
   const [g, setG] = useState("Todos"),
     [cat, setCat] = useState("Todos"),
     [hasCatalogSelection, setHasCatalogSelection] = useState(false),
@@ -3069,7 +3079,7 @@ export default function Home() {
     queueMicrotask(restoreFromAddress);
     window.addEventListener("popstate", restoreFromAddress);
     return () => window.removeEventListener("popstate", restoreFromAddress);
-  }, []);
+  }, [ps]);
   useEffect(() => {
     let restored: C[] = [];
     try {
@@ -3128,7 +3138,7 @@ export default function Home() {
       ) ||
       null
     );
-  }, [normalizedSearch, normalizedCodeSearch]);
+  }, [normalizedSearch, normalizedCodeSearch, ps]);
   const categories = Array.from(
     new Set(
       ps
@@ -3154,7 +3164,7 @@ export default function Home() {
             : belongsToGender(x, g) && (cat === "Todos" || x.c === cat);
         return matchesSearch && (isSearching || matchesSelection);
       }),
-    [g, cat, normalizedSearch, normalizedCodeSearch, isSearching],
+    [g, cat, normalizedSearch, normalizedCodeSearch, isSearching, ps],
   );
   const catalogList = useMemo(
     () =>
@@ -3349,6 +3359,7 @@ export default function Home() {
   }
   return (
     <main id="inicio">
+      {catalogError && <p role="alert">{catalogError}</p>}
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
       <header>
         <a
@@ -3427,7 +3438,7 @@ export default function Home() {
           <button type="button" onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER MODELOS <span aria-hidden="true">→</span></button>
         </div>
         <div className="campaignVisual">
-          <Image className="campaignPoster" src="/portada-seguridad.png" alt="Calzado industrial sobre maquinaria amarilla. Seguridad que marca la diferencia." width={1448} height={1086} sizes="(max-width: 700px) 100vw, 60vw" priority />
+          <Image className="campaignPoster" src="/portada-rahy-rocas.png" alt="Calzado sport, industrial y trekking sobre rocas: zapatilla negra y amarilla, bota marrón y botín gris." width={1536} height={1024} sizes="(max-width: 700px) 100vw, 60vw" priority />
         </div>
       </section>
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
@@ -3602,7 +3613,7 @@ export default function Home() {
                   onClick={() => showProduct(p)}
                 >
                   <div className="maleShoe">
-                    <Image
+                    <Image unoptimized={Boolean(p.published)}
                       src={p.im}
                       width={760}
                       height={760}
@@ -3650,7 +3661,7 @@ export default function Home() {
                   className="photo"
                   onClick={() => showProduct(p)}
                 >
-                  <Image src={p.im} width={760} height={760} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 48vw, 25vw" loading="lazy" alt={p.n} />
+                  <Image unoptimized={Boolean(p.published)} src={p.im} width={760} height={760} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 48vw, 25vw" loading="lazy" alt={p.n} />
                   <span>VER DETALLE +</span>
                 </button>
                 <div className="info">
@@ -3834,7 +3845,7 @@ export default function Home() {
                 <span>NUEVO</span>
                 <b>{customerGender(sel)}</b>
               </div>
-              <Image src={sel.im} alt={modelName(sel)} width={1000} height={1000} sizes="(max-width: 900px) 100vw, 55vw" priority />
+              <Image unoptimized={Boolean(sel.published)} src={sel.im} alt={modelName(sel)} width={1000} height={1000} sizes="(max-width: 900px) 100vw, 55vw" priority />
               <div className="imageAssurance">
                 <span>✓</span>
                 <p>
@@ -3909,7 +3920,7 @@ export default function Home() {
                           title={`${modelName(v)} · ${tone.name}`}
                           aria-label={`Ver ${modelName(v)} color ${tone.name}`}
                         >
-                          <Image
+                          <Image unoptimized={Boolean(v.published)}
                             src={v.im}
                             width={160}
                             height={160}
@@ -4095,7 +4106,7 @@ export default function Home() {
           {cart.map((x, i) => (
             <article className="item" key={`${x.id}-${x.s}-${x.co}-${i}`}>
               <div className="cartProductImage">
-                <Image src={x.im} alt={x.n} width={160} height={160} sizes="112px" />
+                <Image unoptimized={Boolean(x.published)} src={x.im} alt={x.n} width={160} height={160} sizes="112px" />
                 <span>{x.q}</span>
               </div>
               <div className="cartProductInfo">
@@ -4309,7 +4320,7 @@ export default function Home() {
                   <div className="checkoutProductSummary">
                     {cart.map((x, i) => (
                       <article key={`${x.id}-${x.s}-${i}`}>
-                        <Image src={x.im} alt={x.n} width={160} height={160} sizes="72px" />
+                        <Image unoptimized={Boolean(x.published)} src={x.im} alt={x.n} width={160} height={160} sizes="72px" />
                         <div>
                           <b>{x.n.toLocaleUpperCase("es-PE")}</b>
                           <span>

@@ -485,3 +485,11 @@ export async function shareOrderPdf(order: OrderPdfData): Promise<"shared" | "ca
   downloadPdfFile(file);
   return chat ? "manual" : "popup-blocked";
 }
+
+/** Prepare a reusable, complete photo set for documents such as quotations. */
+export async function loadPdfProductImages(items:OrderPdfItem[]):Promise<ReadonlyMap<string,PdfProductImage|null>> {
+  for(const item of items)if(item.image&&imageCache.has(item.image)&&!imageCache.get(item.image))imageCache.delete(item.image);
+  await prepareOrderPdfImages({items});
+  if(items.some(item=>!item.image||!imageCache.get(item.image)))throw new Error("No se pudieron cargar todas las fotos. Vuelve a intentar la descarga.");
+  return new Map(items.map(item=>[item.image!,imageCache.get(item.image!)!]));
+}

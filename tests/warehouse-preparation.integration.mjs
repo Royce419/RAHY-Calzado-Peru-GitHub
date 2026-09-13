@@ -30,7 +30,7 @@ const catalog=[{id:178,code:'020',model:'TUNDRA',price:189,gender:'Hombre',categ
 globalThis.warehouseMocks={
  validReviewQuantities,dispatchReady,getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>false,
- customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,
+ customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,fullCatalog:async()=>catalog,
  findOrder:async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0],
  put:async key=>({url:`https://example.test/${key}`}),del:async()=>{},
 };
@@ -100,6 +100,14 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   const row=await read(order.id);assert.equal(row.payments[0].kind,'Adelanto');assert.equal(row.payments[0].amount,89.90);
   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima'}).format(new Date());
   assert.equal(dailyCash([row],day).total,8990);
+ });
+ await t.test('a model published from the web registers with its saved image, price and color',async()=>{
+  const added={...catalog[0],id:1000000,code:'WEB-01',model:'Nuevo desde web',price:179.90,image:'https://example.test/catalogo/nuevo.png',colors:[{name:'Azul',hex:'#123456',image:'https://example.test/catalogo/azul.png'}]};catalog.push(added);
+  const form=new FormData();
+  for(const [key,value] of Object.entries({fullName:'Cliente Web',dni:'87654320',phone:'900000002',shalomAgency:'Agencia Lima',items:JSON.stringify([{productId:added.id,color:'Azul',size:41.5,quantity:2,price:.01}]),requestKey:crypto.randomUUID(),initialPayment:'50',allowDuplicate:'yes'}))form.set(key,value);
+  form.set('yapeProof',new File(['test'],'proof.jpg',{type:'image/jpeg'}));
+  const response=await admin.POST(new Request('http://localhost/api/admin/orders',{method:'POST',body:form}));
+  assert.equal(response.status,201,await response.clone().text());const {order}=await response.json();assert.equal(order.total,359.80);assert.equal(order.products[0].image,added.colors[0].image);assert.equal(order.products[0].code,'WEB-01');assert.equal(order.products[0].productId,1000000);
  });
  await t.test('dispatch requires all pairs, protects against stale reviews and resets on return',async()=>{
   const items=[{...product,quantity:2},{...product,color:'Marrón',quantity:1}];

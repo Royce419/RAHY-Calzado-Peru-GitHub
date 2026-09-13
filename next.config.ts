@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   images: {
     localPatterns: [
       {
-        pathname: "/portada-seguridad.png",
+        pathname: "/portada-rahy-rocas.png",
         search: "",
       },
       {

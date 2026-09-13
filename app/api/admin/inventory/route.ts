@@ -1,6 +1,6 @@
 import { ensureInventoryTable, getDb } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
-import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
+import { fullCatalog } from "../../../../db/catalog";
 import { isValidShoeSize } from "../../../../lib/shoe-size";
 
 export async function GET(request: Request) {
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const body = await request.json().catch(() => null) as { productId?: unknown; color?: unknown; size?: unknown; stock?: unknown } | null;
-  const product = manualOrderCatalog.find((item) => item.id === Number(body?.productId));
+  const product = (await fullCatalog()).find((item) => item.id === Number(body?.productId));
   const color = typeof body?.color === "string" && product?.colors.some((item) => item.name === body.color) ? body.color : "";
   const size = Number(body?.size), stock = Number(body?.stock);
   if (!product || !color || !isValidShoeSize(size) || !Number.isInteger(stock) || stock < 0 || stock > 10000)

@@ -23,6 +23,7 @@ const prices = new Map<number, number>([
 ]);
 
 export function baseProductId(id: number) {
+  if (id >= 1_000_000) return Math.floor(id / 100) * 100;
   if (id >= 5560 && id < 5580) return tundraCatalog.id;
   if (id >= 6540 && id < 6560) return 177;
   if (id >= 5520 && id < 5540) return 176;

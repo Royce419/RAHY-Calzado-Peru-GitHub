@@ -31,7 +31,7 @@ export default async function TeamPage() {
           <Link prefetch={true} href="/administrador#ranking">↗ <span>Compradores destacados</span></Link>
           <Link prefetch={true} href="/administrador#clientes">◎ <span>Clientes registrados</span></Link>
           <Link prefetch={true} className="ownerMenuCurrent" href="/administrador/equipo">♙ <span>Equipo y permisos</span></Link>
-          <Link prefetch={true} href="/admin-pedidos">▤ <span>Gestionar pedidos</span></Link>
+          <Link href="/administrador/calzados">◈ <span>Calzados</span></Link><Link href="/administrador/cotizaciones">▧ <span>Cotizaciones</span></Link><Link prefetch={true} href="/admin-pedidos">▤ <span>Gestionar pedidos</span></Link>
         </div>
         <div className="ownerSidebarBottom"><span className="ownerAvatar">R</span><div><b>Propietario</b><small>Administración RAHY</small></div></div>
         <Link className="ownerBack" href="/">← Volver a la tienda</Link>

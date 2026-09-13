@@ -1,3 +1,5 @@
+import { publishedCatalog } from "../../../db/catalog";
+import type { PublishedProduct } from "../../../lib/dynamic-catalog";
 import { uploadErrorCode } from "../../../lib/upload-error";
 import { del, put } from "@vercel/blob";
 import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
@@ -27,14 +29,17 @@ function text(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
-function validatedItems(value: string) {
+function validatedItems(value: string, published: PublishedProduct[]) {
   let submitted: unknown;
   try { submitted = JSON.parse(value); } catch { throw new Error("El pedido contiene datos inválidos."); }
   if (!Array.isArray(submitted) || submitted.length < 1 || submitted.length > 30)
     throw new Error("El pedido debe contener entre 1 y 30 productos.");
   return (submitted as SubmittedItem[]).map((item) => {
     const productId = Number(item.productId);
-    const price = catalogPrice(productId);
+    const dynamic = productId >= 1_000_000 ? published.find(product => product.id === baseProductId(productId)) : undefined;
+    const variant = dynamic?.colors[productId - dynamic.id];
+    const price = dynamic ? dynamic.price : catalogPrice(productId);
+    if (productId >= 1_000_000 && (!dynamic || !variant || variant.name !== item.color)) throw new Error("El modelo o color cambió. Quita el producto y vuelve a seleccionarlo en la tienda.");
     const quantity = Number(item.quantity);
     const size = Number(item.size);
     if (!Number.isInteger(productId) || price === undefined || price <= 0)
@@ -44,10 +49,10 @@ function validatedItems(value: string) {
     if (!isValidShoeSize(size))
       throw new Error("La talla de un producto no es válida.");
     return {
-      productId, model: text(item.model, 120), size, color: text(item.color, 60),
-      colorHex: /^#[0-9a-f]{3,8}$/i.test(text(item.colorHex, 9)) ? text(item.colorHex, 9) : "#111111",
-      gender: text(item.gender, 30), category: text(item.category, 80),
-      image: text(item.image, 300), quantity, price,
+      productId: dynamic?.id ?? productId, code: dynamic?.code, model: dynamic?.model ?? text(item.model, 120), size, color: variant?.name ?? text(item.color, 60),
+      colorHex: variant?.hex ?? (/^#[0-9a-f]{3,8}$/i.test(text(item.colorHex, 9)) ? text(item.colorHex, 9) : "#111111"),
+      gender: dynamic?.gender ?? text(item.gender, 30), category: dynamic?.category ?? text(item.category, 80),
+      image: variant?.image ?? text(item.image, 300), quantity, price,
     };
   });
 }
@@ -81,7 +86,7 @@ export async function POST(request: Request) {
     if (!itemsJson) return error("El pedido no contiene productos.");
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return error("Actualiza la página e intenta registrar nuevamente.");
     let items;
-    try { items = validatedItems(itemsJson); }
+    try { items = validatedItems(itemsJson, await publishedCatalog()); }
     catch (cause) { return error(cause instanceof Error ? cause.message : "El pedido es inválido."); }
     if (!(proof instanceof File) || proof.size === 0) return error("Adjunta la foto del pago por Yape.");
     if (!ACCEPTED_PROOF_TYPES.has(proof.type)) return error("La foto debe ser JPG, PNG o WEBP.");

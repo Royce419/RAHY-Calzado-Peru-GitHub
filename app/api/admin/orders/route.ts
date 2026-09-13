@@ -1,3 +1,6 @@
+import { ownerRequest } from "../../../../lib/owner-request";
+import { findQuote } from "../../../../db/quotes";
+import { quoteId,quoteState,type Quote } from "../../../../lib/quotes";
 import { dispatchReady } from "../../../../lib/order-operations";
 import {auditedOrderDb} from "../../../../lib/order-audit";
 import { adminOrderData } from "../../../../lib/admin-order-data";
@@ -5,7 +8,7 @@ import {staffFromRequest} from "../../../../lib/staff-auth";
 import { del, put } from "@vercel/blob";
 import { findOrder, ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, type OrderRow } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
-import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
+import { fullCatalog } from "../../../../db/catalog";
 import { isValidShoeSize } from "../../../../lib/shoe-size";
 
 const PAYMENT_STATUSES = new Set(["Debe", "Pago concluido"]);
@@ -40,6 +43,17 @@ export async function POST(request: Request) {
   let proofKey = "";
   try {
     const form = await request.formData();
+    const catalog = await fullCatalog();
+    let quote:Quote|null=null;
+    const requestedQuote=formText(form,"quoteId",80);
+    if(requestedQuote){
+      if(!await ownerRequest(request))return Response.json({error:"Solo el propietario puede convertir cotizaciones."},{status:403});
+      if(!quoteId(requestedQuote))return Response.json({error:"Cotización inválida."},{status:400});
+      quote=await findQuote(requestedQuote);
+      if(!quote)return Response.json({error:"Cotización no encontrada."},{status:404});
+      if(quote.orderId)return Response.json({error:`La cotización ya tiene el pedido ${quote.orderId}.`,orderId:quote.orderId},{status:409});
+      if(quoteState(quote)!=="Aceptada"||quote.version!==Number(formText(form,"quoteVersion",12)))return Response.json({error:"La cotización debe estar aceptada, vigente y actualizada antes de convertirla."},{status:409});
+    }
     const fullName = formText(form, "fullName", 120);
     const dni = formText(form, "dni", 8);
     const phone = formText(form, "phone", 15);
@@ -52,22 +66,22 @@ export async function POST(request: Request) {
     const requestedPaymentStatus = formText(form, "paymentStatus", 30) || "Debe";
     const shippingStatus = formText(form, "shippingStatus", 30) || "Empacado";
     const allowDuplicate = formText(form, "allowDuplicate", 5) === "yes";
-    const requestKey = formText(form, "requestKey", 80);
+    const requestKey = quote?.id || formText(form, "requestKey", 80);
     const staff=await staffFromRequest(request);
     const seller = staff?.name || formText(form, "seller", 120);
     const proof = form.get("yapeProof");
     let submittedItems: Array<{productId:number;color:string;size:number;quantity:number}> = [];
-    try { submittedItems = itemsJson ? JSON.parse(itemsJson) : [{ productId, color:colorName, size, quantity }]; }
+    try { submittedItems = quote ? quote.items : itemsJson ? JSON.parse(itemsJson) : [{ productId, color:colorName, size, quantity }]; }
     catch { return Response.json({ error:"La lista de calzados no es válida." }, { status:400 }); }
     if (!Array.isArray(submittedItems) || !submittedItems.length || submittedItems.length > 30) return Response.json({ error:"Agrega entre 1 y 30 calzados diferentes." }, { status:400 });
     const items = [];
-    for (const submitted of submittedItems) {
-      const product = manualOrderCatalog.find((entry) => entry.id === Number(submitted.productId));
+    for (const [index,submitted] of submittedItems.entries()) {
+      const product = catalog.find((entry) => entry.id === Number(submitted.productId));
       const color = product?.colors.find((entry) => entry.name === String(submitted.color));
       const itemSize = Number(submitted.size); const itemQuantity = Number(submitted.quantity);
       if (!product || !color || !isValidShoeSize(itemSize) || !Number.isInteger(itemQuantity) || itemQuantity < 1 || itemQuantity > 100)
         return Response.json({ error:"Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status:400 });
-      items.push({ productId:product.id, code:product.code, model:product.model, size:itemSize, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity:itemQuantity, price:product.price });
+      items.push({ productId:product.id, code:product.code, model:product.model, size:itemSize, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity:itemQuantity, price:quote ? quote.items[index].price : product.price });
     }
     if (fullName.length < 3) return Response.json({ error: "Ingresa el nombre completo." }, { status: 400 });
     if (!/^\d{8}$/.test(dni)) return Response.json({ error: "El DNI debe tener 8 números." }, { status: 400 });
@@ -79,7 +93,8 @@ export async function POST(request: Request) {
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return Response.json({error:"Actualiza la página e intenta registrar nuevamente."},{status:400});
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
 
-    const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0) * 100);
+    const totalCents = items.reduce((sum,item)=>sum+Math.round(item.price*100)*item.quantity,0);
+    if(quote&&quote.totalCents!==totalCents)return Response.json({error:"Revisa los importes de la cotización antes de convertirla."},{status:409});
     const submittedAdvance = formText(form, "initialPayment", 20);
     const advanceCents = submittedAdvance ? Math.round(Number(submittedAdvance) * 100) : requestedPaymentStatus === "Pago concluido" ? totalCents : Math.min(5000,totalCents);
     if (!Number.isFinite(advanceCents) || advanceCents <= 0 || advanceCents > totalCents)
@@ -107,7 +122,7 @@ export async function POST(request: Request) {
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
     const blob = await put(proofKey, proof, { access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
     const payments = [{id:crypto.randomUUID(),amount:advanceCents/100,at:new Date().toISOString(),kind:"Adelanto",proofKey,proofUrl:blob.url,proofType:proof.type}];
-    const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }]);
+    const initialHistory = JSON.stringify([{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}${quote?` · Cotización ${quote.number}`:""}`, at: new Date().toISOString() }]);
     await ensureCustomersTable();
     const customers=await sql`SELECT id FROM rahy_customers WHERE dni=${dni} LIMIT 1` as Array<{id:string}>;
     const customerId=customers[0]?.id||null;
@@ -115,13 +130,19 @@ export async function POST(request: Request) {
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id, seller, payments)
       VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId}, ${seller}, ${JSON.stringify(payments)}::jsonb)
       ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(stock=>stock.tracked).map(stock=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${stock.quantity} THEN stock-${stock.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
-    const results=await sql.transaction(queries);
-    const inserted = results[0] as Array<{id:string}>;
+    // Lock the quote and link it in the same transaction as the order and stock changes.
+    const results=await sql.transaction(quote ? [
+      sql`SELECT CASE WHEN version=${quote.version} AND status='Aceptada' AND order_id IS NULL AND valid_until >= (NOW() AT TIME ZONE 'America/Lima')::date THEN 1 ELSE 1/(version-version) END FROM rahy_quotes WHERE id=${quote.id}::uuid FOR UPDATE`,
+      ...queries,
+      sql`UPDATE rahy_quotes SET order_id=(SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey}),status='Convertida',version=version+1,updated_at=NOW() WHERE id=${quote.id}::uuid`
+    ] : queries);
+    const inserted = results[quote?1:0] as Array<{id:string}>;
     if (!inserted.length) { await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined); proofKey=""; return Response.json({error:"Este formulario ya fue registrado.",duplicateRequest:true},{status:409}); }
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
     return Response.json({ order: { id: inserted[0].id, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments, initialProofReceived:true, preparation:{} } }, { status: 201 });
   } catch (cause) {
     if (proofKey) await del(proofKey, { token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(() => undefined);
+    if((cause as {code?:string})?.code==="22012")return Response.json({error:"El stock o la cotización cambió durante el registro. Actualiza los datos y vuelve a intentarlo."},{status:409});
     console.error("Unable to create admin order", cause);
     return Response.json({ error: "No se pudo registrar el pedido." }, { status: 500 });
   }
@@ -137,6 +158,7 @@ async function patchOrder(request: Request) {
   const sql = await auditedOrderDb(request);
   let rows: OrderRow[] = [];
 
+  const catalog = body?.edit || body?.recolor ? await fullCatalog() : [];
   if (body?.edit) {
     const fullName = typeof body.edit.fullName === "string" ? body.edit.fullName.trim().slice(0, 120) : "";
     const dni = typeof body.edit.dni === "string" ? body.edit.dni.trim() : "";
@@ -148,18 +170,23 @@ async function patchOrder(request: Request) {
       return Response.json({ error: "Revisa los datos y agrega entre 1 y 30 calzados." }, { status: 400 });
     const items = [];
     for (const submitted of body.edit.items as Array<{productId?:unknown;color?:unknown;size?:unknown;quantity?:unknown}>) {
-      const product = manualOrderCatalog.find((entry) => entry.id === Number(submitted.productId));
+      const product = catalog.find((entry) => entry.id === Number(submitted.productId));
       const color = product?.colors.find((entry) => entry.name === submitted.color);
       const size = Number(submitted.size); const quantity = Number(submitted.quantity);
       if (!product || !color || !isValidShoeSize(size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 100)
         return Response.json({ error: "Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status: 400 });
       items.push({ productId:product.id, code:product.code, model:product.model, size, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity, price:product.price });
     }
-    const totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0)*100);
+    let totalCents = Math.round(items.reduce((sum,item)=>sum+item.price*item.quantity,0)*100);
     const historyLabel = `Pedido editado · ${items.reduce((sum,item)=>sum+item.quantity,0)} unidades`;
     await ensureInventoryTable();
     const previousRows = await sql`SELECT items_json FROM rahy_orders WHERE id=${id} LIMIT 1` as Array<{items_json:string}>;
     if (!previousRows.length) return Response.json({ error:"Pedido no encontrado" }, { status:404 });
+    // Customer-only corrections retain the agreed prices saved on each unchanged row.
+    let savedItems:Array<{productId?:number;color?:string;size?:number;quantity?:number;price?:number}>=[];
+    try{const parsed=JSON.parse(previousRows[0].items_json);if(Array.isArray(parsed))savedItems=parsed;}catch{}
+    items.forEach((item,index)=>{const saved=savedItems[index];if(saved&&Number(saved.productId)===item.productId&&saved.color===item.color&&Number(saved.size)===item.size&&Number(saved.quantity)===item.quantity&&typeof saved.price==="number"&&Number.isFinite(saved.price)&&saved.price>0)item.price=saved.price;});
+    totalCents=items.reduce((sum,item)=>sum+Math.round(item.price*100)*item.quantity,0);
     const previousStock = stockTotals(stockItems(previousRows[0].items_json));
     const nextStock = stockTotals(items);
     // Review counts follow product rows; a reordered or regrouped list needs a new review too.
@@ -234,7 +261,7 @@ async function patchOrder(request: Request) {
     rows = await sql`UPDATE rahy_orders SET seller = ${seller} WHERE id = ${id} RETURNING *` as OrderRow[];
   } else if (body?.recolor && typeof body.recolor === "object" && !Array.isArray(body.recolor)) {
     const recolor = body.recolor as { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown };
-    const product = manualOrderCatalog.find((entry) => entry.id === Number(recolor.productId));
+    const product = catalog.find((entry) => entry.id === Number(recolor.productId));
     const toColorName = typeof recolor.toColor === "string" ? recolor.toColor.trim() : "";
     const targetColor = product?.colors.find((entry) => entry.name === toColorName);
     const fromColor = typeof recolor.color === "string" ? recolor.color : "";

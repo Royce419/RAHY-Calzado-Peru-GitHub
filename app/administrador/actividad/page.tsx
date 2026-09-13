@@ -19,7 +19,7 @@ export default async function Activity({searchParams}:{searchParams:Promise<{day
  ]);
  const cash=dailyCash(orders as {id:string;full_name:string;status:string;payments:unknown}[],day);
  return <main className="ownerPanel" style={{padding:"32px clamp(16px,5vw,64px)"}}>
- <Link href="/administrador">← Volver al administrador</Link>
+ <Link href="/administrador">← Volver al administrador</Link> · <Link href="/administrador/calzados">◈ <span>Calzados</span></Link><Link href="/administrador/cotizaciones">Cotizaciones →</Link>
  <div className="ownerHeading"><div><p>CONTROL DIARIO · HORA DE PERÚ</p><h1>Actividad y caja</h1><span>Consulta los abonos registrados y los cambios del equipo.</span></div></div>
  <form className="ownerFilters"><label>Fecha<input type="date" name="day" defaultValue={day} required/></label><button className="ownerAction" type="submit">Consultar</button></form>
  <section className="ownerStats"><article><span>Abonos registrados</span><strong>{money(cash.total)}</strong><small>Importes del registro de pagos</small></article><article><span>Movimientos de pago</span><strong>{cash.entries.length}</strong><small>En la fecha seleccionada</small></article><article><span>Actividad reciente</span><strong>{events.length}</strong><small>Se muestran hasta 100 cambios del día</small></article></section>

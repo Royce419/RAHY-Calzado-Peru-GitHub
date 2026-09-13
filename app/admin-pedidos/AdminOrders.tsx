@@ -1,4 +1,5 @@
 "use client";
+import { useCatalog } from "../../lib/use-catalog";
 import CancelOrder from "./CancelOrder";
 import DailyCash from "./DailyCash";
 import Replenishment from "./Replenishment";
@@ -92,6 +93,7 @@ function prepareProof(id: string) {
 }
 
 export default function AdminOrders({ orders, canManage=true, initialOrderId="" }: { orders: AdminOrder[]; canManage?:boolean; initialOrderId?:string }) {
+  const {catalog: manualOrderCatalog, error: catalogError} = useCatalog();
   const [cancelId,setCancelId]=useState<string|null>(null);
   const [orderList, setOrderList] = useState(orders);
   const [search, setSearch] = useState(initialOrderId);
@@ -190,7 +192,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const matches = useMemo(() => {
     const term = normalizeCatalogSearch(codeSearch);
     return term ? manualOrderCatalog.filter((product) => normalizeCatalogSearch(`${product.code} ${product.model} ${product.gender}`).includes(term)) : [];
-  }, [codeSearch]);
+  }, [codeSearch, manualOrderCatalog]);
   const selectedProduct = manualOrderCatalog.find((product) => String(product.id) === productId);
   const manualTotal = manualItems.reduce((sum, item) => sum + (manualOrderCatalog.find((product) => product.id === item.productId)?.price || 0) * item.quantity, 0);
   const inventoryProduct = manualOrderCatalog.find((product) => String(product.id) === inventoryProductId);
@@ -201,7 +203,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
       const product = manualOrderCatalog.find((item) => item.id === row.product_id);
       return normalizeCatalogSearch(`${product?.code || ""} ${product?.model || ""} ${row.color} ${row.size} ${row.stock}`).includes(term);
     });
-  }, [inventory, inventorySearch]);
+  }, [inventory, inventorySearch, manualOrderCatalog]);
   const searchIndex = useMemo(() => orderList.map((order) => ({
     order,
     text: normalizeOrderSearch([order.id, order.legacyId || "", order.fullName, order.dni, order.phone, order.shalomAgency, order.seller, order.items, order.trackingNumber].join(" ")),
@@ -577,6 +579,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   </div>;
 
   return <>
+    {catalogError && <p role="alert">{catalogError}</p>}
     {cancelId&&<CancelOrder id={cancelId} onClose={()=>setCancelId(null)} onDone={()=>{setOrderList(current=>current.filter(order=>order.id!==cancelId));setCancelId(null);setExpandedOrder(null);}}/>}
     {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><AdminBrand /><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
     <section className="saleDatePanel" aria-label="Filtrar ventas por fecha">
