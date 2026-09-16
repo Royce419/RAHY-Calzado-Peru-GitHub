@@ -84,7 +84,7 @@ const specialImages: Record<number, string[]> = {
   14:["arena.webp","negro.webp","marron.webp","plomo.webp","gris-claro.webp","amarillo.webp","habano.png"].map((name)=>`/catalog/hombre-variants/expies/${name}`),
   20:["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name)=>`/catalog/intruder-hombre-2026/${name}.png`),
   1:["/catalog/hombre-white/gp-white.png?v=47","/catalog/hombre-white/gp-negro.png?v=47","/catalog/hombre-white/gp-marron.png?v=47","/catalog/hombre-white/gp-plomo.png?v=47","/catalog/hombre-white/gp-gris-claro.png?v=47","/catalog/hombre-white/gp-amarillo.png?v=47"],
-  2:["/catalog/hombre-white/rayker-white.png","/catalog/hombre-variants/rayker/negro-completo.png","/catalog/hombre-variants/rayker/marron.png","/catalog/hombre-variants/rayker/plomo-completo.png","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp"],
+  2:["/catalog/hombre-white/rayker-white.png","/catalog/hombre-variants/rayker/negro-completo.png","/catalog/hombre-variants/rayker/marron.png","/catalog/hombre-variants/rayker/plomo-completo.png","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp","/catalog/raptor/marron-claro.png","/catalog/raptor/beige.png","/catalog/raptor/verde-olivo.png"],
   3:["/catalog/hombre-white/tacoma-white.png"],
   176:[...Array.from({length:6},(_,index)=>`/catalog/intruder-botin/download${index ? `-${index}` : ""}.png`), ...["blanco-negro","negro-amarillo","negro-entero","blanco-gris-naranja","negro-rojo"].map((name)=>`/catalog/intruder-botin/${name}.png`)],
   177:["pink.png","brown.png","white-orange.png","yellow.png","black.png","black-yellow.png","white-black.png","olive.png","white-yellow.png"].map((name)=>`/catalog/dama-intruder-botin/${name}`),
@@ -105,6 +105,7 @@ const namedColors = (...names: string[]): ManualCatalogColor[] =>
 // Los archivos de Sport y Dama no siguen una paleta genérica. Este mapa conserva
 // el orden exacto de cada fotografía para que pedido e inventario usen el color real.
 const productColorOverrides: Record<number, ManualCatalogColor[]> = {
+  2: [...standard, ...colors(["Marrón claro", "#9a6f56"], ["Beige", "#c6a27c"], ["Verde olivo", "#797652"])],
   6: colors(["Negro", "#242424"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"], ["Marrón claro", "#9a8063"], ["Beige", "#cbb994"], ["Habano", "#b7753c"], ["Marrón", "#704e3d"]),
   10: colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"]),
   14: colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"], ["Habano", "#b7753c"]),

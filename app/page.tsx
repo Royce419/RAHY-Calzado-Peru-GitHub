@@ -2366,6 +2366,9 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/rayker/plomo-completo.png",
     "/catalog/hombre-variants/rayker/gris-claro.webp",
     "/catalog/hombre-variants/rayker/amarillo.webp",
+    "/catalog/raptor/marron-claro.png",
+    "/catalog/raptor/beige.png",
+    "/catalog/raptor/verde-olivo.png",
   ],
   4: [
     "/catalog/hombre-white/jaguar-white.png",
@@ -2879,8 +2882,15 @@ const robotColors = [
   ...gpColors.slice(0, 6),
   { name: "Azul marino", hex: "#17243d" },
 ];
+const raptorColors = [
+  ...gpColors.slice(0, 6),
+  { name: "Marrón claro", hex: "#9a6f56" },
+  { name: "Beige", hex: "#c6a27c" },
+  { name: "Verde olivo", hex: "#797652" },
+];
 const variantColor = (p: P, i: number) => {
   if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
+  if (baseProductId(p.id) === 2) return raptorColors[i % raptorColors.length];
   if (baseProductId(p.id) === tundraCatalog.id) return tundraCatalog.colors[i % tundraCatalog.colors.length];
   if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];
   if (baseProductId(p.id) === 10) return robotColors[i % robotColors.length];
@@ -3062,21 +3072,14 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     }
   };
   useEffect(() => {
-    const syncCustomer = (event?: Event) => {
+    // CustomerAccount loads the session and publishes login/logout changes.
+    const syncCustomer = (event: Event) => {
       const detail = event instanceof CustomEvent
         ? (event.detail as { customer?: { name: string; email: string } | null } | undefined)
         : undefined;
       const nextCustomer = detail?.customer ?? null;
-      if (event) {
-        setCustomer(nextCustomer);
-        return;
-      }
-      fetch("/api/customer/me", { cache: "no-store" })
-        .then((response) => response.json())
-        .then((result: { customer?: { name: string; email: string } | null }) => setCustomer(result.customer ?? null))
-        .catch(() => setCustomer(null));
+      setCustomer(nextCustomer);
     };
-    syncCustomer();
     window.addEventListener("rahy:customer-changed", syncCustomer);
     fetch("/api/inventory").then((response)=>response.json()).then((result:{inventory?:PublicStock[]})=>setPublicStock(result.inventory||[])).catch(()=>undefined);
     return () => window.removeEventListener("rahy:customer-changed", syncCustomer);
@@ -3377,7 +3380,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           aria-label="Ir al inicio"
           onClick={(event) => { event.preventDefault(); goHome(); }}
         >
-          <img src="/rahy-navbar-logo.png" alt="RAHY" width={180} height={60}/>
+          <img src="/rahy-navbar-logo.webp" alt="RAHY" width={180} height={60}/>
         </a>
         <nav>
           <a
@@ -3455,7 +3458,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/hombre-white/gp-white.png"},
           {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/intruder-botin/download.png"},
           {title:"Trekking dama", subtitle:"Para tus próximas aventuras", gender:"Dama", category:"Trekking dama", image:"/catalog/dama-white/p10-v1.webp"},
-        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><img src={collection.image} alt={`Calzado ${collection.title}`} width={180} height={140} loading="lazy"/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
+        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><Image src={collection.image} alt={`Calzado ${collection.title}`} width={180} height={140} sizes="(max-width: 600px) 36vw, (max-width: 1000px) 30vw, (max-width: 1435px) 13vw, 165px" loading="lazy"/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[
