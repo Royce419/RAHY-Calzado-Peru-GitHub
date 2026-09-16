@@ -1,5 +1,6 @@
 .ordersWorkspace .orderFilters{margin:20px 0 10px;padding:16px;border:1px solid var(--panel-line,#bfdcff);border-radius:12px;background:#fff}
-.orderFiltersMain{display:grid;grid-template-columns:minmax(220px,1.8fr) minmax(165px,1fr) minmax(165px,1fr) minmax(165px,1fr);gap:12px;align-items:end}
+.orderFiltersMain{display:grid;grid-template-columns:minmax(180px,1.4fr) repeat(4,minmax(140px,1fr));gap:12px;align-items:start}
+.orderShoeCodeFilter small{display:block;margin-top:6px;font-size:11px;font-weight:400;line-height:1.4;color:#506783}
 .orderFiltersMain>label,.orderAdvancedFields>label{display:block;min-width:0;font-size:12px;font-weight:700;color:#506783}
 .ordersWorkspace .orderFiltersMain input,.ordersWorkspace .orderFiltersMain select,.ordersWorkspace .orderAdvancedFields>label select{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:6px 0 0;padding:10px 12px;background:#fff;border:1px solid #bfd3e9;border-radius:7px;font:inherit;font-size:14px;color:#173650;box-shadow:none}
 .ordersWorkspace .orderFiltersMain input::placeholder{font-weight:400;color:#71869b}
@@ -29,7 +30,7 @@
 @media(max-width:600px){
  .ordersWorkspace .orderFilters{padding:12px}
  .orderFiltersMain{gap:10px 8px}
- .orderFiltersMain .orderFilterSearch,.orderFiltersMain .orderFilterDate{grid-column:1/-1}
+ .orderFiltersMain .orderFilterSearch,.orderFiltersMain .orderFilterDate,.orderFiltersMain .orderShoeCodeFilter{grid-column:1/-1}
  .ordersWorkspace .orderFiltersMain input,.ordersWorkspace .orderFiltersMain select{font-size:16px;padding:9px 7px}
  .orderFiltersShortcuts{gap:2px}
  .ordersWorkspace .orderFiltersShortcuts button{font-size:11px;padding:7px 8px;min-height:40px}

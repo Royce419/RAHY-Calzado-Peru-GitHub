@@ -32,6 +32,12 @@ export function normalizeOrderSearch(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
+export function matchesShoeCode(order: { products: { code?: string }[] }, code: string): boolean {
+  const normalize = (value: string) => normalizeOrderSearch(value).replace(/\s+/g, "");
+  const term = normalize(code);
+  return !term || order.products.some(product => normalize(product.code || "") === term);
+}
+
 export function paginateOrders<T>(orders: T[], requestedPage: number) {
   const pageCount = Math.max(1, Math.ceil(orders.length / ORDER_PAGE_SIZE));
   const page = Math.min(pageCount, Math.max(1, Math.floor(requestedPage) || 1));

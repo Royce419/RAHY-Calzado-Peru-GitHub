@@ -39,6 +39,9 @@
 .orderCustomer h3{margin:0 0 6px;font-size:17px;overflow-wrap:anywhere}
 .orderCustomer p,.orderCustomer>span{display:block;font-size:13px;line-height:1.6;color:var(--panel-muted);margin:0;overflow-wrap:anywhere}
 .orderProductPreview{display:flex;align-items:center;gap:12px;min-width:0}
+.orderProductsSummary{min-width:0}
+.orderProductsList{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.orderProductsTotal{display:block;margin-top:12px;color:var(--panel-muted);font-size:11px}
 .orderProductPreview img,.orderProductPlaceholder{flex:none;object-fit:contain;width:60px;height:60px;border:1px solid #dce4e7;border-radius:10px;background:#f5f8fa}
 .orderProductPlaceholder{display:grid;place-items:center;font-size:24px;font-weight:800;color:#6596a6}
 .orderProductPreview>div{min-width:0}.orderProductPreview b{display:block;font-size:14px;overflow-wrap:anywhere}.orderProductPreview small{display:block;color:var(--panel-muted);font-size:11px;margin:5px 0}

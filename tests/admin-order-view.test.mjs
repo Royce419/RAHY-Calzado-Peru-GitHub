@@ -1,6 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchesOrderFilter, matchesOrderSelection, matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders } from '../lib/admin-order-view.ts';
+import { matchesOrderFilter, matchesOrderSelection, matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, matchesShoeCode } from '../lib/admin-order-view.ts';
+
+test('shoe code finds any product without confusing customer or order numbers', () => {
+  const order = {id:'070',phone:'070',products:[{code:'083'},{code:'255 D'}]};
+  assert.equal(matchesShoeCode(order,'255d'),true);
+  assert.equal(matchesShoeCode(order,' 255  D '),true);
+  assert.equal(matchesShoeCode(order,'255'),false);
+  assert.equal(matchesShoeCode(order,'070'),false);
+  assert.equal(matchesShoeCode({products:[{}]},'070'),false);
+  assert.equal(matchesShoeCode(order,''),true);
+});
+
+test('shoe code combines with every shipping state before pagination', () => {
+  const states=['Empacado','Enviado','En destino','Entregado','Retornado'];
+  const orders=states.flatMap((shippingStatus,index)=>[
+    {id:`match-${index}`,shippingStatus,paymentStatus:'Debe',products:[{code:'083'},{code:'070'}]},
+    {id:`other-${index}`,shippingStatus,paymentStatus:'Debe',products:[{code:'1070'}]},
+  ]);
+  for (const [index,shipping] of states.entries()) {
+    const found=orders.filter(order=>matchesShoeCode(order,'070')&&matchesOrderSelection(order,{payment:'Todos',shipping}));
+    assert.deepEqual(paginateOrders(found,1).items.map(order=>order.id),[`match-${index}`]);
+  }
+});
 
 test('payment and shipment filters combine independently with warehouse tasks', () => {
   const orders = [

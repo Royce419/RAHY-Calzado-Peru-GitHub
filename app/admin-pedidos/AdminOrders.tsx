@@ -7,7 +7,7 @@ import { useCatalog } from "../../lib/use-catalog";
 import { manualCatalogModels } from "../../lib/manual-catalog-models";
 import { availableForRegistration } from "../../lib/order-registration";
 import OrderManagementTabs from "./OrderManagementTabs";
-import { paymentFilters, shippingFilters, matchesOrderSelection } from "../../lib/admin-order-view";
+import { paymentFilters, shippingFilters, matchesOrderSelection, matchesShoeCode } from "../../lib/admin-order-view";
 import CancelOrder from "./CancelOrder";
 import DailyCash from "./DailyCash";
 import Replenishment from "./Replenishment";
@@ -111,6 +111,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const [cancelId,setCancelId]=useState<string|null>(null);
   const [orderList, setOrderList] = useState(orders);
   const [search, setSearch] = useState(initialOrderId);
+  const [shoeCodeFilter, setShoeCodeFilter] = useState("");
   const [now,setNow]=useState(()=>Date.now());
   const [warehouseDays,setWarehouseDays]=useState(2),[transitDays,setTransitDays]=useState(5);
   useEffect(()=>{
@@ -159,9 +160,9 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const [paymentFilter, setPaymentFilter] = useState("Todos");
   const [shippingFilter, setShippingFilter] = useState("Todos");
   const [moreFilters, setMoreFilters] = useState(false);
-  const selectedFilterLabel = [paymentFilter !== "Todos" ? `Pago: ${paymentFilter}` : "", shippingFilter !== "Todos" ? `Envío: ${shippingFilter}` : "", statusFilter !== "Todos" ? statusFilter : ""].filter(Boolean).join(" · ") || "Todos";
+  const selectedFilterLabel = [shoeCodeFilter.trim() ? `Calzado: ${shoeCodeFilter.trim()}` : "", paymentFilter !== "Todos" ? `Pago: ${paymentFilter}` : "", shippingFilter !== "Todos" ? `Envío: ${shippingFilter}` : "", statusFilter !== "Todos" ? statusFilter : ""].filter(Boolean).join(" · ") || "Todos";
   function resetStatusFilters() {
-    setPaymentFilter("Todos"); setShippingFilter("Todos"); setStatusFilter("Todos"); setPageNumber(1); setExpandedOrder(null);
+    setShoeCodeFilter(""); setPaymentFilter("Todos"); setShippingFilter("Todos"); setStatusFilter("Todos"); setPageNumber(1); setExpandedOrder(null);
   }
   function changeStatusFilter(group: "payment" | "shipping", value: string) {
     if (group === "payment") setPaymentFilter(value); else setShippingFilter(value);
@@ -278,8 +279,22 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const taskOrders = useMemo(() => contextOrders.filter(order => statusFilter === "Demorados" ? orderDelay(order,now,warehouseDays,transitDays)?.overdue : statusFilter === "Datos pendientes" ? orderMissingData(order).length > 0 : matchesOrderFilter(order, statusFilter)), [contextOrders, statusFilter, now, warehouseDays, transitDays]);
   const visible = useMemo(() => {
     const taskIds = new Set(taskOrders.map(order => order.id));
-    return contextOrders.filter(order => matchesOrderSelection(order, {payment: paymentFilter, shipping: shippingFilter, taskMatches: taskIds.has(order.id)}, expandedOrder));
-  }, [contextOrders, taskOrders, paymentFilter, shippingFilter, expandedOrder]);
+    return contextOrders.filter(order => matchesShoeCode(order, shoeCodeFilter) && matchesOrderSelection(order, {payment: paymentFilter, shipping: shippingFilter, taskMatches: taskIds.has(order.id)}, expandedOrder));
+  }, [contextOrders, taskOrders, paymentFilter, shippingFilter, expandedOrder, shoeCodeFilter]);
+  const availableShoeCodes = useMemo(() => {
+    const codes = new Map<string, Set<string>>();
+    for (const order of taskOrders) {
+      if (!matchesOrderSelection(order, {payment: paymentFilter, shipping: shippingFilter})) continue;
+      for (const product of order.products) {
+        const code = product.code?.trim();
+        if (!code) continue;
+        const models = codes.get(code) || new Set<string>();
+        models.add(product.model);
+        codes.set(code, models);
+      }
+    }
+    return [...codes].sort(([a], [b]) => a.localeCompare(b, "es", {numeric: true}));
+  }, [taskOrders, paymentFilter, shippingFilter]);
   const warehouseRows = useMemo(() => warehouseSummary(visible), [visible]);
   const warehousePairs = warehouseRows.reduce((sum, row) => sum + row.quantity, 0);
   const saleDateLabel = saleDate ? saleDate.split("-").reverse().join("/") : "Todas las fechas";
@@ -694,6 +709,11 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     <section className="orderFilters" aria-label="Filtros de pedidos">
       <div className="orderFiltersMain">
         <label className="orderFilterSearch" htmlFor="order-search">Buscar pedido<input id="order-search" type="search" value={search} onChange={(event) => {setSearch(event.target.value); setPageNumber(1); setExpandedOrder(null);}} placeholder={searchByNumber ? "N.º de pedido" : "N.º, cliente, DNI o agencia…"}/></label>
+        <label className="orderShoeCodeFilter" htmlFor="order-shoe-code">Código de calzado
+          <input id="order-shoe-code" type="search" list="order-shoe-codes" value={shoeCodeFilter} onChange={event => {setShoeCodeFilter(event.target.value); setPageNumber(1); setExpandedOrder(null);}} placeholder="Escribe o elige: 070, 255 D…" aria-describedby="order-shoe-code-help"/>
+          <datalist id="order-shoe-codes">{availableShoeCodes.map(([code, models]) => <option key={code} value={code}>{[...models].join(" / ")}</option>)}</datalist>
+          <small id="order-shoe-code-help">Códigos de los pedidos con los filtros actuales. Deja vacío para ver todos.</small>
+        </label>
         <label className="orderFilterDate" htmlFor="sale-date">Fecha de venta<input id="sale-date" type="date" value={saleDate} onChange={(event) => selectSaleDate(event.target.value)}/></label>
         <label htmlFor="order-payment-filter">Pago<select id="order-payment-filter" value={paymentFilter} onChange={event=>changeStatusFilter("payment",event.target.value)}>{paymentFilters.map(option=><option key={option} value={option}>{option}</option>)}</select></label>
         <label htmlFor="order-shipping-filter">Envío<select id="order-shipping-filter" value={shippingFilter} onChange={event=>changeStatusFilter("shipping",event.target.value)}>{shippingFilters.map(option=><option key={option} value={option}>{option}</option>)}</select></label>
@@ -775,7 +795,16 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
         </div>
         <div className="orderCardBody">
           <div className="orderCustomer"><h3>{order.fullName}</h3><p>DNI {order.dni} · {order.phone}</p><span>Shalom · {order.shalomAgency}</span></div>
-          <div className="orderProductPreview">{order.products[0]?.image ? <img src={order.products[0].image} alt="" width={52} height={52} loading="lazy" decoding="async"/> : <span className="orderProductPlaceholder" aria-hidden="true">R</span>}<div><b>{orderProductLabel(order.products[0])}</b><small>{order.products.reduce((sum, item) => sum + item.quantity, 0)} pares{order.products.length > 1 ? ` · ${order.products.length} productos` : ` · Talla ${order.products[0]?.size || "—"}`}</small></div></div>
+          <div className="orderProductsSummary">
+            <ul className="orderProductsList" aria-label={`Calzados del pedido ${order.id}`}>
+              {order.products.map((product, index) => <li className="orderProductPreview" key={index}>
+                {product.image ? <img src={product.image} alt="" width={60} height={60} loading="lazy" decoding="async"/> : <span className="orderProductPlaceholder" aria-hidden="true">R</span>}
+                <div><b>{orderProductLabel(product)}</b><small>Color: {product.color || "—"} · Talla {product.size || "—"}</small><small>{product.quantity} {product.quantity === 1 ? "par" : "pares"}</small></div>
+              </li>)}
+            </ul>
+            {order.products.length > 1 && <small className="orderProductsTotal">{order.products.reduce((sum, item) => sum + item.quantity, 0)} pares en total · {order.products.length} productos</small>}
+            {!order.products.length && <p>Sin calzados detallados</p>}
+          </div>
           <div className="orderAmounts"><span>Total <b>S/ {order.total.toFixed(2)}</b></span><span className={order.balance > 0 ? "hasBalance" : "noBalance"}>Saldo <b>S/ {order.balance.toFixed(2)}</b></span></div>
         </div>
         <DelayBadge order={order} now={now} warehouseDays={warehouseDays} transitDays={transitDays}/>
