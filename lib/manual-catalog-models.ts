@@ -16,10 +16,12 @@ export function manualCatalogModels(catalog: readonly ManualCatalogProduct[]): M
   const models = new Map<string, ManualCatalogModel>();
   const normalized = (value: string) => value.trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
   for (const product of catalog) {
-    const key = JSON.stringify([product.code, product.model, product.gender, product.category].map(normalized).concat(String(product.price)));
+    const displayName = product.gender === "Hombre" && product.category === "Sport" && product.code === "500" && /^Invader (I|II)$/.test(product.model)
+      ? "Invader" : product.model;
+    const key = JSON.stringify([product.code, displayName, product.gender, product.category].map(normalized).concat(String(product.price)));
     let model = models.get(key);
     if (!model) {
-      model = {...product, productIds: [], colors: []};
+      model = {...product, model: displayName, productIds: [], colors: []};
       models.set(key, model);
     }
     model.productIds.push(product.id);

@@ -52,6 +52,28 @@ test('same code does not combine different models, genders, categories or prices
   const product = catalog.find(p => p.id === 37);
   const variants = [product, {...product,id:100,model:'Otro modelo'}, {...product,id:101,gender:'Hombre'}, {...product,id:102,category:'Botines'}, {...product,id:103,price:159}];
   assert.equal(manualCatalogModels(variants).length, 5);
-  assert.equal(manualCatalogModels(catalog).filter(p => p.code === '500').length, 2);
+  assert.equal(manualCatalogModels(catalog).filter(p => p.code === '500').length, 1);
   assert.equal(manualCatalogModels(catalog).filter(p => p.code === '255').length, 1);
+});
+
+test('Invader I and II share one 500 model while preserving every stock identity', () => {
+  const before = JSON.stringify(catalog);
+  const models = manualCatalogModels(catalog);
+  const model = models.find(p => p.code === '500');
+  assert.equal(model.model, 'Invader');
+  assert.deepEqual(model.productIds, [26, 27]);
+  const originals = catalog.filter(p => [26, 27].includes(p.id));
+  assert.equal(model.colors.length, originals.reduce((count, p) => count + p.colors.length, 0));
+  assert.equal(new Set(model.colors.map(c => c.label)).size, model.colors.length);
+  for (const color of model.colors) {
+    const original = originals.find(p => p.id === color.productId);
+    const matching = original.colors.find(c => c.name === color.name);
+    assert.ok(matching);
+    assert.equal(matching.image, color.image);
+    assert.equal(original.price, model.price);
+  }
+  for (const id of [28, 29, 30]) {
+    assert.deepEqual(models.find(p => p.productIds.includes(id)).productIds, [id]);
+  }
+  assert.equal(JSON.stringify(catalog), before);
 });

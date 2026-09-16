@@ -2629,8 +2629,10 @@ const cleanModelName = (p: P) =>
   p.n.replace(/\s+(I|II|III|IV|V|VI)$/, "").trim();
 const isMaleIntruderCollection = (p: P) =>
   p.g === "Hombre" && /^Zapatillas Intruder (I|II|III|IV|V)$/.test(p.n);
+const isMaleInvaderCollection = (p: P) =>
+  p.g === "Hombre" && p.c === "Sport" && /^Invader (I|II)$/.test(p.n);
 const modelName = (p: P) =>
-  p.published ? p.n : isMaleIntruderCollection(p) ? "Intruder" : p.c === "Sport" ? p.n : cleanModelName(p);
+  p.published ? p.n : isMaleInvaderCollection(p) ? "Invader" : isMaleIntruderCollection(p) ? "Intruder" : p.c === "Sport" ? p.n : cleanModelName(p);
 const damaCodes: Record<string, string> = {
   "Flex Dama": "405",
   "Cross Dama I": "CROSS D",
@@ -2669,6 +2671,7 @@ const hombreCodes: Record<string, string> = {
   "Zapatillas Intruder V": "255",
   Intruder: "255",
   "Oufusen": "430",
+  "Invader": "500",
   "Invader I": "500",
   "Invader II": "500",
   "Invader III": "405",
