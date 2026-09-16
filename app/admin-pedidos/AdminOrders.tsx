@@ -22,6 +22,8 @@ import OrderAmountsEditor, {type OrderAmounts} from "./OrderAmountsEditor";
 import PaymentReceipts from "./PaymentReceipts";
 import ProofPreviews from "./ProofPreviews";
 import AdminBrand from "../components/AdminBrand";
+import AmountVisibilityToggle from "../components/AmountVisibilityToggle";
+import { useAmountVisibility } from "../../lib/use-amount-visibility";
 
 import { type DragEvent, type FormEvent, useRef, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter, orderSaleDate, matchesSaleDate, warehouseSummary, orderMissingData } from "../../lib/admin-order-view";
@@ -105,6 +107,8 @@ function prepareProof(id: string) {
 }
 
 export default function AdminOrders({ orders, canManage=true, initialOrderId="" }: { orders: AdminOrder[]; canManage?:boolean; initialOrderId?:string }) {
+  const {hidden:amountsHidden,toggle:toggleAmounts}=useAmountVisibility();
+  const summaryAmount=(amount:number)=>amountsHidden!==false?<span aria-label="Importe oculto">S/ ••••</span>:`S/ ${amount.toFixed(2)}`;
   const {catalog: manualOrderCatalog, error: catalogError} = useCatalog();
   const catalogModels = useMemo(() => manualCatalogModels(manualOrderCatalog), [manualOrderCatalog]);
   // ESTADO DEL PANEL: pedidos cargados, filtros, formularios abiertos y operaciones en curso.
@@ -692,7 +696,8 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     {catalogError && <p role="alert">{catalogError}</p>}
     {cancelId&&<CancelOrder id={cancelId} onClose={()=>setCancelId(null)} onDone={()=>{setOrderList(current=>current.filter(order=>order.id!==cancelId));setCancelId(null);setExpandedOrder(null);}}/>}
     {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><AdminBrand /><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
-    <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>{saleDate ? "PEDIDOS DEL DÍA ELEGIDO" : "PEDIDOS DE HOY"}</span></div><strong>{saleDate ? dateOrders.length : stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>S/ {stats.sales.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>S/ {stats.paid.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>S/ {stats.balance.toFixed(2)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
+    <AmountVisibilityToggle hidden={amountsHidden} onToggle={toggleAmounts}/>
+    <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>{saleDate ? "PEDIDOS DEL DÍA ELEGIDO" : "PEDIDOS DE HOY"}</span></div><strong>{saleDate ? dateOrders.length : stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>{summaryAmount(stats.sales)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>{summaryAmount(stats.paid)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>{summaryAmount(stats.balance)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
     {canManage && <><DailyCash selectedDate={saleDate} refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/><Replenishment refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/></>}
     <section className="ordersAttention" aria-label="Pendientes de atender">
       <div className="ordersAttentionHeading"><div><h2>Pendientes de atender <span>{attentionCounts.any}</span></h2><p>{attentionCounts.any ? "Elige una tarea para ver los pedidos que necesitan atención." : "Todo al día. No tienes pedidos pendientes de atender."}</p></div><button type="button" aria-pressed={statusFilter === "Pendientes"} onClick={() => selectAttention("Pendientes")}>Ver pendientes</button></div>

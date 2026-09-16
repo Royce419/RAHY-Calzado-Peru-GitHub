@@ -1,0 +1,6 @@
+.amountVisibility{display:flex;justify-content:flex-end;margin:0 0 14px}
+.amountVisibility button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 13px;border:1px solid #bfdcff;border-radius:8px;background:#fff;color:#0064cc;font-size:12px;font-weight:700;cursor:pointer}
+.amountVisibility button:hover{background:#e6f2ff}
+.amountVisibility button:focus-visible{outline:3px solid #0064cc;outline-offset:3px}
+.amountVisibility button:disabled{cursor:wait;opacity:.65}
+.amountVisibility svg{flex-shrink:0}
