@@ -10,6 +10,7 @@ import { raptorDamaCatalog } from "../lib/raptor-dama-catalog";
 import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
 import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
+import CatalogShoeImage from "./CatalogShoeImage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
@@ -3657,12 +3658,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                   onClick={() => showProduct(p)}
                 >
                   <div className="maleShoe">
-                    <Image unoptimized={Boolean(p.published)}
+                    <CatalogShoeImage unoptimized={Boolean(p.published)}
                       src={p.im}
-                      width={760}
-                      height={760}
-                      sizes="(max-width: 700px) 92vw, (max-width: 1100px) 48vw, 25vw"
-                      loading="lazy"
                       alt={p.n}
                     />
                     <div className="pricePair">

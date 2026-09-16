@@ -1,0 +1,42 @@
+/* Size the visible shoe rather than the source photo's white canvas. */
+.catalogShoeFrame {
+  --shoe-height: 185px;
+  height: var(--shoe-height);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  position: relative;
+  z-index: 1;
+}
+.catalogShoeCrop {
+  position: relative;
+  width: min(92%, calc(var(--shoe-height) * var(--shoe-ratio) * .92));
+  aspect-ratio: var(--shoe-ratio);
+  overflow: hidden;
+  transition: transform .22s ease;
+}
+.maleShoe .catalogShoeCrop > img {
+  position: absolute;
+  width: var(--source-width) !important;
+  height: var(--source-height) !important;
+  max-width: none;
+  padding: 0 !important;
+  object-fit: fill !important;
+  background: #fff !important;
+  filter: none !important;
+}
+.maleCardBody .maleShoe .catalogShoeCrop > img,
+.maleCardBody:is(:hover, :focus-visible) .maleShoe .catalogShoeCrop > img {
+  transform: none !important;
+}
+.maleShoe .catalogShoeUnmeasured > img { object-fit: contain !important; }
+.maleCardBody:hover .catalogShoeCrop,
+.maleCardBody:focus-visible .catalogShoeCrop { transform: scale(1.035); }
+@media (max-width: 540px) {
+  .catalogShoeFrame { --shoe-height: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalogShoeCrop { transition: none; }
+}
