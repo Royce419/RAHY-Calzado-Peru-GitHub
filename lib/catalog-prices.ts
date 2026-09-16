@@ -3,8 +3,12 @@
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
 import { tundraCatalog } from "./tundra-catalog";
+import { raptorDamaCatalog } from "./raptor-dama-catalog";
+import { raptorProDamaCatalog } from "./raptor-pro-dama-catalog";
 
 const prices = new Map<number, number>([
+  [raptorProDamaCatalog.id, raptorProDamaCatalog.price],
+  [raptorDamaCatalog.id, raptorDamaCatalog.price],
   [tundraCatalog.id, tundraCatalog.price],
   [1,209],[2,199],[3,179],[4,189],[5,189],[6,179],[7,179],[8,179],[9,179],[10,159],
   [11,169],[12,169],[13,179],[14,159],[15,169],[16,159],[17,149],[18,359],[19,359],[20,159],

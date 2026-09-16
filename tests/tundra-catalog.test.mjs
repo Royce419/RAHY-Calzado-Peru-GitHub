@@ -15,9 +15,47 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load("../lib/tundra-catalog.ts");
-const dependencies = { "./tundra-catalog": tundra };
+const dependencies = { "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
 const { catalogPrice, baseProductId } = load("../lib/catalog-prices.ts", dependencies);
 const { manualOrderCatalog } = load("../lib/manual-order-catalog.ts", dependencies);
+
+test("RAPTOR dama keeps its own code and discounted price for all variants", () => {
+  const { raptorDamaCatalog } = dependencies["./raptor-dama-catalog"];
+  const product = manualOrderCatalog.find(item => item.id === raptorDamaCatalog.id);
+  assert.equal(product.code, "070 D");
+  assert.equal(product.gender, "Dama");
+  assert.equal(product.price, 209);
+  assert.equal(raptorDamaCatalog.originalPrice, 219);
+  assert.equal(new Set(product.colors.map(color => color.name)).size, product.colors.length);
+  product.colors.forEach((color, index) => {
+    const id = index === 0 ? product.id : 4000 + product.id * 20 + index - 1;
+    assert.equal(baseProductId(id), product.id);
+    assert.equal(catalogPrice(id), 209);
+    assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)), color.image);
+    assert.equal(color.name, raptorDamaCatalog.colors[index].name);
+  });
+  assert.equal(catalogPrice(2), 199, "RAPTOR hombre conserva su precio");
+});
+
+test("RAPTOR PRO dama offers five colors under 850 D with the discounted checkout price", () => {
+  const { raptorProDamaCatalog: catalog } = dependencies["./raptor-pro-dama-catalog"];
+  const product = manualOrderCatalog.find(item => item.id === catalog.id);
+  assert.equal(product.code, "850 D");
+  assert.equal(product.model, "RAPTOR PRO");
+  assert.equal(product.gender, "Dama");
+  assert.equal(product.price, 209);
+  assert.equal(catalog.originalPrice, 219);
+  assert.equal(product.colors.length, 5);
+  assert.equal(new Set(product.colors.map(color => color.image)).size, 5);
+  product.colors.forEach((color, index) => {
+    const id = index === 0 ? product.id : 4000 + product.id * 20 + index - 1;
+    assert.equal(baseProductId(id), product.id);
+    assert.equal(catalogPrice(id), 209);
+    assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)), color.image);
+    assert.equal(color.name, catalog.colors[index].name);
+  });
+  assert.notEqual(product.id, dependencies["./raptor-dama-catalog"].raptorDamaCatalog.id);
+});
 
 test("TUNDRA variants retain their own product and discounted checkout price", () => {
   for (const id of [178, 5560, 5561, 5562, 5563, 5564]) {

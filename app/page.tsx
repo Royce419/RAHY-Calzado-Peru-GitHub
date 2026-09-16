@@ -6,6 +6,8 @@
 import { usePublishedCatalog } from "../lib/use-catalog";
 import type { PublishedProduct } from "../lib/dynamic-catalog";
 import { tundraCatalog } from "../lib/tundra-catalog";
+import { raptorDamaCatalog } from "../lib/raptor-dama-catalog";
+import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
 import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -604,6 +606,30 @@ const baseProducts: P[] = [
   },
 ];
 const damaIndustrial: P[] = [
+  {
+    id: raptorProDamaCatalog.id,
+    n: raptorProDamaCatalog.model,
+    b: "CARUBI",
+    g: "Dama",
+    c: "Industrial dama",
+    p: raptorProDamaCatalog.price,
+    op: raptorProDamaCatalog.originalPrice,
+    r: 0,
+    im: raptorProDamaCatalog.colors[0].image,
+    d: "Botín RAPTOR PRO para dama con cordones, cuello acolchado y refuerzos exteriores. Disponible en cinco colores.",
+  },
+  {
+    id: raptorDamaCatalog.id,
+    n: raptorDamaCatalog.model,
+    b: "GOLDPIERS",
+    g: "Dama",
+    c: "Industrial dama",
+    p: raptorDamaCatalog.price,
+    op: raptorDamaCatalog.originalPrice,
+    r: 0,
+    im: raptorDamaCatalog.colors[0].image,
+    d: "Botín RAPTOR para dama con cordones, cuello acolchado y refuerzos exteriores. Disponible en varios colores.",
+  },
   {
     id: 46,
     n: "Strong Dama",
@@ -2570,6 +2596,8 @@ const damaPaths = (page: number, count: number) =>
     (_, i) => `/catalog/dama-white/p${page}-v${i + 1}.webp`,
   );
 const damaVariantImages: Record<number, string[]> = {
+  [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
+  [raptorDamaCatalog.id]: raptorDamaCatalog.colors.map(color => color.image),
   46: damaPaths(2, 4),
   47: damaPaths(4, 7),
   48: damaPaths(5, 6),
@@ -2655,6 +2683,8 @@ const hombreCodes: Record<string, string> = {
 };
 const productCode = (p: P) =>
   p.published ? p.published.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
+  baseProductId(p.id) === raptorProDamaCatalog.id ? raptorProDamaCatalog.code :
+  baseProductId(p.id) === raptorDamaCatalog.id ? raptorDamaCatalog.code :
   baseProductId(p.id) === 6 ? "084" :
   p.g === "Dama" && p.n.includes("Intruder")
     ? (p.n === "Botín Intruder Dama" ? "250 D" : "255 D")
@@ -2890,6 +2920,8 @@ const raptorColors = [
 ];
 const variantColor = (p: P, i: number) => {
   if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
+  if (baseProductId(p.id) === raptorProDamaCatalog.id) return raptorProDamaCatalog.colors[i % raptorProDamaCatalog.colors.length];
+  if (baseProductId(p.id) === raptorDamaCatalog.id) return raptorDamaCatalog.colors[i % raptorDamaCatalog.colors.length];
   if (baseProductId(p.id) === 2) return raptorColors[i % raptorColors.length];
   if (baseProductId(p.id) === tundraCatalog.id) return tundraCatalog.colors[i % tundraCatalog.colors.length];
   if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];

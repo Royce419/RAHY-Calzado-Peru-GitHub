@@ -3,6 +3,8 @@
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
 import { tundraCatalog } from "./tundra-catalog";
+import { raptorDamaCatalog } from "./raptor-dama-catalog";
+import { raptorProDamaCatalog } from "./raptor-pro-dama-catalog";
 
 export type ManualCatalogColor = { name: string; hex: string; image?: string };
 export type ManualCatalogProduct = {
@@ -18,6 +20,8 @@ const item = (id: number, code: string, model: string, gender: "Hombre" | "Dama"
   ({ id, code, model, gender, category, price, image, colors: productColors });
 
 const catalog: ManualCatalogProduct[] = [
+  item(raptorProDamaCatalog.id,raptorProDamaCatalog.code,raptorProDamaCatalog.model,"Dama",raptorProDamaCatalog.price,raptorProDamaCatalog.colors[0].image,raptorProDamaCatalog.colors,"Industrial dama"),
+  item(raptorDamaCatalog.id,raptorDamaCatalog.code,raptorDamaCatalog.model,"Dama",raptorDamaCatalog.price,raptorDamaCatalog.colors[0].image,raptorDamaCatalog.colors,"Industrial dama"),
   item(tundraCatalog.id,tundraCatalog.code,tundraCatalog.model,"Hombre",tundraCatalog.price,tundraCatalog.colors[0].image,tundraCatalog.colors,"Construcción"),
   item(1,"090","GP Anti Clavo","Hombre",209,"/catalog/industrial/page-02.jpg",standard,"Industriales"),
   item(2,"070","RAPTOR","Hombre",199,"/catalog/industrial/page-03.jpg",standard,"Industriales"),
@@ -77,6 +81,8 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
+  [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
+  [raptorDamaCatalog.id]: raptorDamaCatalog.colors.map(color => color.image),
   [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
   30:["/catalog/hombre-sport-white/p12-v1.webp", "/catalog/hombre-sport-white/p12-v2.webp", ...["amarillo", "habano", "marron", "azul", "olivo", "beige"].map((color)=>`/catalog/invader-v/${color}.png`)],
   6:["negro","amarillo","azul-marino","marron-claro","beige","habano","marron"].map((color)=>`/catalog/chelse-084/${color}.png`),
