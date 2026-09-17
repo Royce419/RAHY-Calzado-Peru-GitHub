@@ -2482,6 +2482,8 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/eqt/plomo.webp",
     "/catalog/hombre-variants/eqt/gris-claro.webp",
     "/catalog/hombre-variants/eqt/amarillo.webp",
+    "/catalog/eqt/beige.png",
+    "/catalog/eqt/habano.png",
   ],
   13: [
     "/catalog/hombre-white/holton-white.png",
@@ -2923,6 +2925,7 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === 12) return [...gpColors.slice(0, 6), { name: "Beige", hex: "#cbb994" }, { name: "Habano", hex: "#9a6a45" }][i];
   if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
   if (baseProductId(p.id) === raptorProDamaCatalog.id) return raptorProDamaCatalog.colors[i % raptorProDamaCatalog.colors.length];
   if (baseProductId(p.id) === raptorDamaCatalog.id) return raptorDamaCatalog.colors[i % raptorDamaCatalog.colors.length];

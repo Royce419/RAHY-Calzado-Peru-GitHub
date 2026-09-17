@@ -19,6 +19,19 @@ const dependencies = { "./tundra-catalog": tundra, "./raptor-dama-catalog": load
 const { catalogPrice, baseProductId } = load("../lib/catalog-prices.ts", dependencies);
 const { manualOrderCatalog } = load("../lib/manual-order-catalog.ts", dependencies);
 
+test("EQT adds beige and habano after the six existing color identities", () => {
+  const product = manualOrderCatalog.find(item => item.id === 12);
+  assert.equal(product.code, "505");
+  assert.equal(product.price, 169);
+  assert.equal(Array.from(product.colors, color => color.name).join(","), "Arena,Negro,Marrón,Plomo,Gris claro,Amarillo,Beige,Habano");
+  for (const [index, name] of ["beige", "habano"].entries()) {
+    assert.equal(product.colors[6 + index].image, `/catalog/eqt/${name}.png`);
+    assert.ok(existsSync(new URL(`../public${product.colors[6 + index].image}`, import.meta.url)));
+    assert.equal(baseProductId(2245 + index), 12);
+    assert.equal(catalogPrice(2245 + index), 169);
+  }
+});
+
 test("RAPTOR dama keeps its own code and discounted price for all variants", () => {
   const { raptorDamaCatalog } = dependencies["./raptor-dama-catalog"];
   const product = manualOrderCatalog.find(item => item.id === raptorDamaCatalog.id);
