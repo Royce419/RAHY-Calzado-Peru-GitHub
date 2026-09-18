@@ -2358,7 +2358,7 @@ Object.assign(maleVariantImages, {
   26: sportPaths(8, [1, 2, 3, 4, 5, 6]),
   27: sportPaths(9, [1, 2]),
   28: sportPaths(10, [1, 2, 3, 4, 5, 6]),
-  30: [...sportPaths(12, [1, 2]), ...["amarillo", "habano", "marron", "azul", "olivo", "beige"].map((color) => `/catalog/invader-v/${color}.png`)],
+  30: [...sportPaths(12, [1, 2]), ...["amarillo", "habano-caramelo", "marron", "azul", "olivo", "beige"].map((color) => `/catalog/invader-v/${color}.png`)],
   31: sportPaths(13, [1, 2, 3, 4, 5]),
   32: sportPaths(14, [1, 2, 3, 4, 5, 6]),
   33: sportPaths(15, [1, 2, 3, 4, 5]),
