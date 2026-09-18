@@ -3,6 +3,15 @@
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
 export const ORDER_PAGE_SIZE = 20;
+export const ORDER_CLOSURE_CUTOFF = "2026-09-01T00:00:00-05:00";
+
+export function isClosedPeriod(value: string | Date): boolean {
+  return new Date(value).getTime() < new Date(ORDER_CLOSURE_CUTOFF).getTime();
+}
+
+export function matchesOperationalPeriod(value: string | Date, date: string, search = ""): boolean {
+  return matchesSaleDate(value, date) && (Boolean(date || search.trim()) || !isClosedPeriod(value));
+}
 
 const peruDate = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" });
 export function orderSaleDate(value: string | Date): string {

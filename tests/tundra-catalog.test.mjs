@@ -93,3 +93,49 @@ test("manual orders offer all six TUNDRA colors with existing photos", () => {
     assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)), color.image);
   }
 });
+
+
+test("050 and 030 add Habano without changing their existing color identities", () => {
+  for (const [id,code] of [[5,"050"],[8,"030"]]) {
+    const product = manualOrderCatalog.find(p => p.id === id);
+    assert.equal(product.code, code);
+    assert.equal(Array.from(product.colors, c=>c.name).join(","), "Arena,Negro,Marrón,Plomo,Gris claro,Amarillo,Habano");
+    assert.equal(product.colors.at(-1).hex, "#b7753c");
+    product.colors.forEach(c=>assert.ok(existsSync(new URL(`../public${c.image}`, import.meta.url)), c.image));
+  }
+});
+
+test("Tacoma offers all four requested colors with distinct photos and valid checkout IDs", () => {
+  const product = manualOrderCatalog.find(p=>p.id === 3);
+  assert.equal(product.code, "010");
+  assert.equal(Array.from(product.colors,c=>c.name).join(","), "Habano,Negro,Marrón claro,Amarillo");
+  assert.equal(new Set(product.colors.map(c=>c.image)).size,4);
+  product.colors.forEach((c,i)=>{
+    assert.ok(existsSync(new URL(`../public${c.image}`, import.meta.url)), c.image);
+    assert.equal(catalogPrice(i === 0 ? 3 : 2060+i-1),179);
+  });
+  assert.equal(catalogPrice(29),undefined);
+  assert.equal(catalogPrice(2580),undefined);
+});
+
+
+test("storefront colors, codes and images agree with registration for the corrected models", () => {
+  const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
+  const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
+  const context = {baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
+  vm.runInNewContext(code, context);
+  const {ps, productCode, customerColor, variantsFor} = context.result;
+  assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
+  for (const id of [3,5,8,30]) {
+    const product = manualOrderCatalog.find(p=>p.id === id);
+    const variants = variantsFor(ps.find(p=>p.id === id));
+    assert.equal(variants.length,product.colors.length);
+    variants.forEach((variant,index)=>{
+      assert.equal(productCode(variant),product.code);
+      assert.equal(customerColor(variant),product.colors[index].name);
+      assert.equal(variant.im.split("?")[0],product.colors[index].image.split("?")[0]);
+      assert.equal(catalogPrice(variant.id),product.price);
+    });
+  }
+});

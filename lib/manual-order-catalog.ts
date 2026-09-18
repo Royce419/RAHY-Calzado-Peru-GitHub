@@ -54,8 +54,7 @@ const catalog: ManualCatalogProduct[] = [
   item(26,"500","Invader I","Hombre",159,"/catalog/hombre-sport-white/p8-v1.webp"),
   item(27,"500","Invader II","Hombre",159,"/catalog/hombre-sport-white/p9-v1.webp"),
   item(28,"405","Invader III","Hombre",159,"/catalog/hombre-sport-white/p10-v1.webp"),
-  item(29,"083","Invader IV","Hombre",159,"/catalog/hombre-sport-white/p11-v1.webp"),
-  item(30,"083","Invader V","Hombre",159,"/catalog/hombre-sport-white/p12-v1.webp"),
+  item(30,"083","CHELSE BOOST","Hombre",159,"/catalog/hombre-sport-white/p12-v1.webp"),
   item(31,"CROSS","Cross Hombre","Hombre",169,"/catalog/hombre-sport-white/p13-v1.webp"),
   item(32,"CRAIL","Crail Low","Hombre",149,"/catalog/hombre-sport-white/p14-v1.webp"),
   item(33,"AJÁ","Tim Aja I","Hombre",169,"/catalog/hombre-sport-white/p15-v1.webp"),
@@ -76,7 +75,7 @@ const catalog: ManualCatalogProduct[] = [
 ];
 
 const folders: Record<number, string> = { 2:"rayker",3:"tacoma",4:"jaguar",5:"chelse",7:"colorado",8:"raichu",9:"renur",10:"robot",11:"ecot",12:"eqt",13:"holton",14:"expies",15:"ken",16:"wuldu",17:"calu",18:"templarios",19:"tempest" };
-const sportPages: Record<number, [number, number]> = {20:[2,6],21:[3,6],22:[4,6],23:[5,4],24:[6,6],25:[7,6],26:[8,6],27:[9,2],28:[10,6],29:[11,6],30:[12,2],31:[13,5],32:[14,6],33:[15,5],34:[16,5],35:[17,6],36:[18,6]};
+const sportPages: Record<number, [number, number]> = {20:[2,6],21:[3,6],22:[4,6],23:[5,4],24:[6,6],25:[7,6],26:[8,6],27:[9,2],28:[10,6],30:[12,2],31:[13,5],32:[14,6],33:[15,5],34:[16,5],35:[17,6],36:[18,6]};
 const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39:[22,6],40:[23,6],41:[24,5],42:[25,7],43:[26,3],44:[27,5],45:[28,3]};
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
@@ -92,7 +91,7 @@ const specialImages: Record<number, string[]> = {
   20:["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name)=>`/catalog/intruder-hombre-2026/${name}.png`),
   1:["/catalog/hombre-white/gp-white.png?v=47","/catalog/hombre-white/gp-negro.png?v=47","/catalog/hombre-white/gp-marron.png?v=47","/catalog/hombre-white/gp-plomo.png?v=47","/catalog/hombre-white/gp-gris-claro.png?v=47","/catalog/hombre-white/gp-amarillo.png?v=47"],
   2:["/catalog/hombre-white/rayker-white.png","/catalog/hombre-variants/rayker/negro-completo.png","/catalog/hombre-variants/rayker/marron.png","/catalog/hombre-variants/rayker/plomo-completo.png","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp","/catalog/raptor/marron-claro.png","/catalog/raptor/beige.png","/catalog/raptor/verde-olivo.png"],
-  3:["/catalog/hombre-white/tacoma-white.png"],
+  3:["/catalog/hombre-white/tacoma-white.png", ...["negro","marron-claro","amarillo"].map(color=>`/catalog/tacoma/${color}.png`)],
   176:[...Array.from({length:6},(_,index)=>`/catalog/intruder-botin/download${index ? `-${index}` : ""}.png`), ...["blanco-negro","negro-amarillo","negro-entero","blanco-gris-naranja","negro-rojo"].map((name)=>`/catalog/intruder-botin/${name}.png`)],
   177:["pink.png","brown.png","white-orange.png","yellow.png","black.png","black-yellow.png","white-black.png","olive.png","white-yellow.png"].map((name)=>`/catalog/dama-intruder-botin/${name}`),
 };
@@ -112,6 +111,9 @@ const namedColors = (...names: string[]): ManualCatalogColor[] =>
 // Los archivos de Sport y Dama no siguen una paleta genérica. Este mapa conserva
 // el orden exacto de cada fotografía para que pedido e inventario usen el color real.
 const productColorOverrides: Record<number, ManualCatalogColor[]> = {
+  3: colors(["Habano", "#b7753c"], ["Negro", "#242424"], ["Marrón claro", "#9a8063"], ["Amarillo", "#e5ae21"]),
+  5: [...standard, ...colors(["Habano", "#b7753c"])],
+  8: [...standard, ...colors(["Habano", "#b7753c"])],
   12: [...standard, ...namedColors("Beige", "Habano")],
   2: [...standard, ...colors(["Marrón claro", "#9a6f56"], ["Beige", "#c6a27c"], ["Verde olivo", "#797652"])],
   6: colors(["Negro", "#242424"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"], ["Marrón claro", "#9a8063"], ["Beige", "#cbb994"], ["Habano", "#b7753c"], ["Marrón", "#704e3d"]),
@@ -122,7 +124,6 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   26: namedColors("Marrón", "Azul marino", "Beige", "Plomo", "Marrón oscuro", "Amarillo"),
   27: namedColors("Negro", "Verde olivo"),
   28: namedColors("Azul marino", "Marrón", "Beige", "Marrón oscuro", "Negro", "Amarillo"),
-  29: namedColors("Arena y amarillo", "Habano", "Marrón oscuro", "Beige", "Azul marino", "Plomo"),
   30: namedColors("Marrón y azul marino", "Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Beige"),
   31: namedColors("Amarillo", "Negro", "Marrón", "Plomo", "Verde olivo"),
   32: namedColors("Amarillo", "Arena y marrón", "Negro y amarillo", "Plomo y azul", "Verde olivo", "Marrón y rojo"),
@@ -152,6 +153,10 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
 
 function productImages(product: ManualCatalogProduct) {
   if (specialImages[product.id]) return specialImages[product.id];
+  if ([5,8].includes(product.id)) {
+    const folder = folders[product.id];
+    return [`/catalog/hombre-white/${folder}-white.png`, `/catalog/hombre-variants/${folder}/${product.id === 5 ? "negro.png" : "negro-completo.png"}`, ...["marron","plomo","gris-claro","amarillo"].map(color=>`/catalog/hombre-variants/${folder}/${color}.webp`), `/catalog/hombre-variants/${folder}/habano.png`];
+  }
   const sport = sportPages[product.id];
   if (sport) return Array.from({length:sport[1]},(_,index)=>`/catalog/hombre-sport-white/p${sport[0]}-v${index + 1}.webp`);
   const damaSport = damaSportPages[product.id];

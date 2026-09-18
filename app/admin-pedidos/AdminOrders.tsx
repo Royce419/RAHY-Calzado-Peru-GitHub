@@ -26,7 +26,7 @@ import AmountVisibilityToggle from "../components/AmountVisibilityToggle";
 import { useAmountVisibility } from "../../lib/use-amount-visibility";
 
 import { type DragEvent, type FormEvent, useRef, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter, orderSaleDate, matchesSaleDate, warehouseSummary, orderMissingData } from "../../lib/admin-order-view";
+import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter, orderSaleDate, matchesOperationalPeriod, warehouseSummary, orderMissingData } from "../../lib/admin-order-view";
 import PanelIcon from "./PanelIcon";
 import { useOrdersRefresh } from "./useOrdersRefresh";
 import { flushSync } from "react-dom";
@@ -131,7 +131,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const [saleDate, setSaleDate] = useState("");
   const [cashRevision,setCashRevision] = useState(0);
   const [initialPayment,setInitialPayment] = useState("50");
-  const dateOrders = useMemo(() => orderList.filter((order) => matchesSaleDate(order.createdAt, saleDate)), [orderList, saleDate]);
+  const dateOrders = useMemo(() => orderList.filter((order) => matchesOperationalPeriod(order.createdAt, saleDate)), [orderList, saleDate]);
   const deferredSearch = useDeferredValue(search);
   const [searchByNumber, setSearchByNumber] = useState(Boolean(initialOrderId));
   const [pageNumber, setPageNumber] = useState(1);
@@ -278,7 +278,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   })), [orderList]);
   const contextOrders = useMemo(() => {
     const term = normalizeOrderSearch(deferredSearch);
-    return searchIndex.filter(({order, text}) => matchesSaleDate(order.createdAt, saleDate) && (!term || (searchByNumber ? matchesOrderNumber(order, term) : text.includes(term)))).map(({order}) => order);
+    return searchIndex.filter(({order, text}) => matchesOperationalPeriod(order.createdAt, saleDate, deferredSearch) && (!term || (searchByNumber ? matchesOrderNumber(order, term) : text.includes(term)))).map(({order}) => order);
   }, [searchIndex, deferredSearch, searchByNumber, saleDate]);
   const taskOrders = useMemo(() => contextOrders.filter(order => statusFilter === "Demorados" ? orderDelay(order,now,warehouseDays,transitDays)?.overdue : statusFilter === "Datos pendientes" ? orderMissingData(order).length > 0 : matchesOrderFilter(order, statusFilter)), [contextOrders, statusFilter, now, warehouseDays, transitDays]);
   const visible = useMemo(() => {
@@ -697,6 +697,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     {cancelId&&<CancelOrder id={cancelId} onClose={()=>setCancelId(null)} onDone={()=>{setOrderList(current=>current.filter(order=>order.id!==cancelId));setCancelId(null);setExpandedOrder(null);}}/>}
     {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><AdminBrand /><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
     <AmountVisibilityToggle hidden={amountsHidden} onToggle={toggleAmounts}/>
+    {!saleDate && <p className="periodNotice">Resumen desde el 1 de septiembre de 2026. Para consultar pedidos hasta el 31 de agosto, elige su fecha de venta o búscalos.</p>}
     <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>{saleDate ? "PEDIDOS DEL DÍA ELEGIDO" : "PEDIDOS DE HOY"}</span></div><strong>{saleDate ? dateOrders.length : stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>{summaryAmount(stats.sales)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>{summaryAmount(stats.paid)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>{summaryAmount(stats.balance)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
     {canManage && <><DailyCash selectedDate={saleDate} refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/><Replenishment refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/></>}
     <section className="ordersAttention" aria-label="Pendientes de atender">

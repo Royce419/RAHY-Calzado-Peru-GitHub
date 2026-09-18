@@ -72,8 +72,18 @@ test('Invader I and II share one 500 model while preserving every stock identity
     assert.equal(matching.image, color.image);
     assert.equal(original.price, model.price);
   }
-  for (const id of [28, 29, 30]) {
+  for (const id of [28, 30]) {
     assert.deepEqual(models.find(p => p.productIds.includes(id)).productIds, [id]);
   }
   assert.equal(JSON.stringify(catalog), before);
+});
+
+
+test('083 removes Invader IV and keeps the same ID and colors for CHELSE BOOST', () => {
+  assert.equal(catalog.some(p => p.id === 29), false);
+  const model = catalog.find(p => p.id === 30);
+  assert.equal(model.code, '083');
+  assert.equal(model.model, 'CHELSE BOOST');
+  assert.equal(model.colors.length, 8);
+  assert.equal(catalog.filter(p => p.code === '083').length, 1);
 });

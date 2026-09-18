@@ -380,20 +380,8 @@ const baseProducts: P[] = [
     d: "Variedad de botines Invader para uso urbano.",
   },
   {
-    id: 29,
-    n: "Invader IV",
-    b: "RAHY SPORT",
-    g: "Hombre",
-    c: "Sport",
-    p: 159,
-    op: 169,
-    r: 0,
-    im: "/catalog/sport/page-11.jpg",
-    d: "Botines Invader disponibles en varios acabados.",
-  },
-  {
     id: 30,
-    n: "Invader V",
+    n: "CHELSE BOOST",
     b: "RAHY SPORT",
     g: "Hombre",
     c: "Sport",
@@ -401,7 +389,7 @@ const baseProducts: P[] = [
     op: 169,
     r: 0,
     im: "/catalog/sport/page-12.jpg",
-    d: "Línea Invader para hombre con opciones de color.",
+    d: "Chelse Boost para hombre con opciones de color.",
   },
   {
     id: 31,
@@ -2337,6 +2325,7 @@ const shoePaths = (folder: string, page: number, variants: number[]) =>
 const sportPaths = (page: number, variants: number[]) =>
   variants.map((v) => `/catalog/hombre-sport-white/p${page}-v${v}.webp`);
 Object.assign(maleVariantImages, {
+  3: ["/catalog/hombre-white/tacoma-white.png", ...["negro", "marron-claro", "amarillo"].map(color => `/catalog/tacoma/${color}.png`)],
   1: [
     "/catalog/hombre-white/gp-white.png?v=47",
     "/catalog/hombre-white/gp-negro.png?v=47",
@@ -2346,7 +2335,6 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-white/gp-amarillo.png?v=47",
   ],
   2: shoePaths("industrial", 3, [9, 11, 13, 15, 17, 19]),
-  3: shoePaths("industrial", 4, [7]),
   4: shoePaths("industrial", 5, [5, 11]),
   5: shoePaths("industrial", 7, [5, 7, 9, 11, 13, 15, 17]),
   7: shoePaths("industrial", 9, [3, 5, 7, 9, 13]),
@@ -2363,7 +2351,6 @@ Object.assign(maleVariantImages, {
   26: sportPaths(8, [1, 2, 3, 4, 5, 6]),
   27: sportPaths(9, [1, 2]),
   28: sportPaths(10, [1, 2, 3, 4, 5, 6]),
-  29: sportPaths(11, [1, 2, 3, 4, 5, 6]),
   30: [...sportPaths(12, [1, 2]), ...["amarillo", "habano", "marron", "azul", "olivo", "beige"].map((color) => `/catalog/invader-v/${color}.png`)],
   31: sportPaths(13, [1, 2, 3, 4, 5]),
   32: sportPaths(14, [1, 2, 3, 4, 5, 6]),
@@ -2412,6 +2399,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/chelse/plomo.webp",
     "/catalog/hombre-variants/chelse/gris-claro.webp",
     "/catalog/hombre-variants/chelse/amarillo.webp",
+    "/catalog/hombre-variants/chelse/habano.png",
   ],
   7: [
     "/catalog/hombre-white/colorado-white.png",
@@ -2428,6 +2416,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/raichu/plomo.webp",
     "/catalog/hombre-variants/raichu/gris-claro.webp",
     "/catalog/hombre-variants/raichu/amarillo.webp",
+    "/catalog/hombre-variants/raichu/habano.png",
   ],
   9: [
     "/catalog/hombre-white/renur-white.png",
@@ -2677,8 +2666,7 @@ const hombreCodes: Record<string, string> = {
   "Invader I": "500",
   "Invader II": "500",
   "Invader III": "405",
-  "Invader IV": "083",
-  "Invader V": "083",
+  "CHELSE BOOST": "083",
   "Cross Hombre": "CROSS",
   "Crail Low": "CRAIL",
   "Tim Aja I": "AJÁ",
@@ -2691,6 +2679,7 @@ const productCode = (p: P) =>
   p.published ? p.published.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
   baseProductId(p.id) === raptorProDamaCatalog.id ? raptorProDamaCatalog.code :
   baseProductId(p.id) === raptorDamaCatalog.id ? raptorDamaCatalog.code :
+  baseProductId(p.id) === 30 ? "083" :
   baseProductId(p.id) === 6 ? "084" :
   p.g === "Dama" && p.n.includes("Intruder")
     ? (p.n === "Botín Intruder Dama" ? "250 D" : "255 D")
@@ -2770,15 +2759,7 @@ const sportPalette: Record<string, string[]> = {
     "#2e2e2e",
     "#aa783f",
   ],
-  "Invader IV": [
-    "#be8e3c",
-    "#a06938",
-    "#53413c",
-    "#bca999",
-    "#3b3e4a",
-    "#5f5c5a",
-  ],
-  "Invader V": ["#48403d", "#313030", "#dfb335", "#ae783c", "#734b42", "#294777", "#686044", "#cbb994"],
+  "CHELSE BOOST": ["#48403d", "#313030", "#dfb335", "#ae783c", "#734b42", "#294777", "#686044", "#cbb994"],
   "Cross Hombre": ["#d9942a", "#333334", "#874c2e", "#67584e", "#796242"],
   "Crait Low": [
     "#c8921a",
@@ -2822,7 +2803,7 @@ const sportPalette: Record<string, string[]> = {
   "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
-  "Invader V": ["Marrón y azul marino", "Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Beige"],
+  "CHELSE BOOST": ["Marrón y azul marino", "Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Beige"],
   "BOTIN INTRUDER": [
     "Blanco y amarillo",
     "Amarillo y negro",
@@ -2925,6 +2906,8 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === 3) return [{ name: "Habano", hex: "#b7753c" }, { name: "Negro", hex: "#242424" }, { name: "Marrón claro", hex: "#9a8063" }, { name: "Amarillo", hex: "#e5ae21" }][i];
+  if ([5, 8].includes(baseProductId(p.id))) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#b7753c" }][i];
   if (baseProductId(p.id) === 12) return [...gpColors.slice(0, 6), { name: "Beige", hex: "#cbb994" }, { name: "Habano", hex: "#9a6a45" }][i];
   if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
   if (baseProductId(p.id) === raptorProDamaCatalog.id) return raptorProDamaCatalog.colors[i % raptorProDamaCatalog.colors.length];
