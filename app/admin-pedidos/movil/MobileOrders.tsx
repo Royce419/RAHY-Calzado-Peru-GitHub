@@ -73,7 +73,7 @@ export default function MobileOrders({ initialOrders }: { initialOrders: AdminOr
     </div>
     <div className={styles.listHeading}><b>{filtered.length} {filtered.length === 1 ? "pedido" : "pedidos"}</b><span>Más recientes primero</span></div>
     {!filtered.length && <div className={styles.empty}><h2>No hay pedidos con estos filtros</h2><p>Prueba con otro número o cambia el estado.</p><button type="button" onClick={() => {setSearch(""); setShipping("Todos"); setPayment("Todos"); resetPage();}}>Ver todos los pedidos</button></div>}
-    <div className={styles.list}>{paginated.items.map(order => <article className={styles.card} key={order.id}>
+    <div className={styles.list}>{paginated.items.map(order => <article className={styles.card} data-shipping={order.shippingStatus} key={order.id}>
       <div className={styles.cardTop}><strong>Pedido {order.id}</strong><time dateTime={order.createdAt}>{dateFormat.format(new Date(order.createdAt))}</time></div>
       <h2>{order.fullName}</h2><p className={styles.agency}>{order.shalomAgency || "Agencia por confirmar"}</p>
       <div className={styles.badges}><span data-state={order.shippingStatus}>{order.shippingStatus}</span><span data-state={order.paymentStatus}>{order.paymentStatus}</span></div>
@@ -82,7 +82,7 @@ export default function MobileOrders({ initialOrders }: { initialOrders: AdminOr
         <div className={styles.statusEditor}>
           <h3>Actualizar estado</h3><p>El cambio se guarda al elegir una opción.</p>
           <label>Estado del envío<select aria-label={`Estado del envío del pedido ${order.id}`} value={order.shippingStatus} disabled={Boolean(saving)} onChange={event => void changeStatus(order, "shipping", event.target.value)}>{mobileShippingStatuses.map(status => <option key={status}>{status}</option>)}</select></label>
-          <label>Estado del pago<select aria-label={`Estado del pago del pedido ${order.id}`} value={order.paymentStatus} disabled={Boolean(saving)} onChange={event => void changeStatus(order, "payment", event.target.value)}>{mobilePaymentStatuses.map(status => <option key={status}>{status}</option>)}</select></label>
+          <label>Estado del pago<select aria-label={`Estado del pago del pedido ${order.id}`} data-state={order.paymentStatus} value={order.paymentStatus} disabled={Boolean(saving)} onChange={event => void changeStatus(order, "payment", event.target.value)}>{mobilePaymentStatuses.map(status => <option key={status}>{status}</option>)}</select></label>
           {saving === order.id && <p role="status">Guardando en el registro…</p>}
         </div>
         <h3>Calzados del pedido</h3>
