@@ -9,6 +9,7 @@ export function staffAllowed(role:string,method:string,path:string){
  if(path==="/api/seguimiento")return method==="POST";
  if(path==="/api/admin/orders")return method==="POST"||method==="PATCH";
  if(path==="/api/admin/orders/payment")return method==="POST";
+ if(path==="/api/admin/orders/mobile-status")return method==="PATCH";
  if(path==="/api/admin/orders/preparation")return method==="PATCH";
  return false;
 }

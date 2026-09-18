@@ -15,7 +15,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load("../lib/tundra-catalog.ts");
-const dependencies = { "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
+const dependencies = { "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
 const { catalogPrice, baseProductId } = load("../lib/catalog-prices.ts", dependencies);
 const { manualOrderCatalog } = load("../lib/manual-order-catalog.ts", dependencies);
 
@@ -123,11 +123,11 @@ test("storefront colors, codes and images agree with registration for the correc
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
   const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
-  const context = {baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
+  const context = {...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
   vm.runInNewContext(code, context);
   const {ps, productCode, customerColor, variantsFor} = context.result;
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
-  for (const id of [3,5,8,30]) {
+  for (const id of [3,5,8,30,181]) {
     const product = manualOrderCatalog.find(p=>p.id === id);
     const variants = variantsFor(ps.find(p=>p.id === id));
     assert.equal(variants.length,product.colors.length);
@@ -138,4 +138,27 @@ test("storefront colors, codes and images agree with registration for the correc
       assert.equal(catalogPrice(variant.id),product.price);
     });
   }
+});
+
+test("ECOT 485 is a separate model at the same price as ECOT 325, with seven available images", () => {
+  const product = manualOrderCatalog.find(p => p.code === '485');
+  const existing = manualOrderCatalog.find(p => p.id === 11);
+  assert.ok(product);
+  assert.equal(product.id,181);
+  assert.equal(product.model,'ECOT');
+  assert.equal(product.price,existing.price);
+  assert.equal(product.price,169);
+  assert.equal(existing.code,'325');
+  assert.equal(product.colors.length,7);
+  assert.equal(new Set(product.colors.map(c=>c.name)).size,7);
+  assert.equal(new Set(product.colors.map(c=>c.image)).size,7);
+  product.colors.forEach((color,index)=>{
+    const id=index===0 ? product.id : 2000+product.id*20+index-1;
+    assert.equal(baseProductId(id),181);
+    assert.equal(catalogPrice(id),169);
+    assert.ok(existsSync(new URL(`../public${color.image}`,import.meta.url)),color.image);
+    const data=readFileSync(new URL(`../public${color.image}`,import.meta.url));
+    assert.equal(data.subarray(1,4).toString(),'PNG');
+    assert.ok(data.readUInt32BE(16)>=900 && data.readUInt32BE(20)>=900);
+  });
 });

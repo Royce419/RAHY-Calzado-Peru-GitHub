@@ -5,6 +5,7 @@
 "use client";
 import { usePublishedCatalog } from "../lib/use-catalog";
 import type { PublishedProduct } from "../lib/dynamic-catalog";
+import { ecot485Catalog } from "../lib/ecot-485-catalog";
 import { tundraCatalog } from "../lib/tundra-catalog";
 import { raptorDamaCatalog } from "../lib/raptor-dama-catalog";
 import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
@@ -32,6 +33,11 @@ type PublicStock = { product_id: number; color: string; size: number; stock: num
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 // CATÁLOGO BASE: productos de la tienda y sus datos comerciales.
 const baseProducts: P[] = [
+  {
+    id: ecot485Catalog.id, n: ecot485Catalog.model, b: "RAHY", g: "Hombre", c: "Construcción",
+    p: ecot485Catalog.price, op: ecot485Catalog.originalPrice, r: 0, im: ecot485Catalog.colors[0].image,
+    d: "Botín ECOT código 485 con lengüeta de cuero, punta de acero y suela de EVA y caucho. Disponible en los acabados de la colección.",
+  },
   {
     id: tundraCatalog.id,
     n: tundraCatalog.model,
@@ -2060,6 +2066,7 @@ const catOriginal: P[] = [
   },
 ];
 const maleVariantImages: Record<number, string[]> = {
+  [ecot485Catalog.id]: ecot485Catalog.colors.map(color => color.image),
   [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
   6: ["negro", "amarillo", "azul-marino", "marron-claro", "beige", "habano", "marron"].map((color) => `/catalog/chelse-084/${color}.png`),
   "1": [
@@ -2676,7 +2683,7 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
-  p.published ? p.published.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
+  p.published ? p.published.code : baseProductId(p.id) === ecot485Catalog.id ? ecot485Catalog.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
   baseProductId(p.id) === raptorProDamaCatalog.id ? raptorProDamaCatalog.code :
   baseProductId(p.id) === raptorDamaCatalog.id ? raptorDamaCatalog.code :
   baseProductId(p.id) === 30 ? "083" :
@@ -2906,6 +2913,7 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === ecot485Catalog.id) return ecot485Catalog.colors[i % ecot485Catalog.colors.length];
   if (baseProductId(p.id) === 3) return [{ name: "Habano", hex: "#b7753c" }, { name: "Negro", hex: "#242424" }, { name: "Marrón claro", hex: "#9a8063" }, { name: "Amarillo", hex: "#e5ae21" }][i];
   if ([5, 8].includes(baseProductId(p.id))) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#b7753c" }][i];
   if (baseProductId(p.id) === 12) return [...gpColors.slice(0, 6), { name: "Beige", hex: "#cbb994" }, { name: "Habano", hex: "#9a6a45" }][i];

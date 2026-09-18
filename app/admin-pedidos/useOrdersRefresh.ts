@@ -41,12 +41,15 @@ export function useOrdersRefresh(onOrders: (orders: AdminOrder[]) => void, pause
 
   useEffect(() => {
     if (paused) return;
-    const interval = window.setInterval(() => { void refresh(); }, 60_000);
+    void refresh();
+    const interval = window.setInterval(() => { void refresh(); }, 15_000);
     const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onVisible);
     return () => {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onVisible);
       active.current?.abort();
     };
   }, [paused, refresh]);

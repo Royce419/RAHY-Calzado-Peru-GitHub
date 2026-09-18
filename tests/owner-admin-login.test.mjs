@@ -43,3 +43,13 @@ test("login keeps a scanned order through success and password errors without ac
  passwordValid=true;
  assert.equal(new URL((await POST(request('?pedido=https://evil.test'))).url).searchParams.has('pedido'),false);
 });
+
+test('mobile login returns to the mobile view and preserves it after a password error',async()=>{
+ owner=true;passwordValid=true;
+ assert.equal(new URL((await POST(request('?vista=movil'))).url).pathname,'/admin-pedidos/movil');
+ passwordValid=false;
+ const failed=new URL((await POST(request('?vista=movil'))).url);
+ assert.equal(failed.pathname,'/admin-login');assert.equal(failed.searchParams.get('vista'),'movil');
+ passwordValid=true;
+ assert.equal(new URL((await POST(request('?vista=https://evil.test'))).url).pathname,'/admin-pedidos');
+});

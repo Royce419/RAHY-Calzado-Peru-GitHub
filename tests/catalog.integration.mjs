@@ -20,6 +20,7 @@ async function moduleAt(path, extra = '') {
   const compiled = ts.transpileModule(source + extra, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g, (_, names) => `const {${names}}=globalThis.catalogMocks;`);
   return import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 }
+Object.assign(globalThis.catalogMocks, await import("../lib/ecot-485-catalog.ts"), await import("../lib/raptor-dama-catalog.ts"), await import("../lib/raptor-pro-dama-catalog.ts"));
 const {unzlibSync} = await import('fflate'); Object.assign(globalThis.catalogMocks, {unzlibSync, tundraCatalog: {id:178,price:189}});
 const pixels = new Uint8Array(900 * 900 * 4).fill(255);
 for (let y=240;y<670;y++) for(let x=100;x<800;x++) {const i=(y*900+x)*4;pixels[i]=35;pixels[i+1]=30;pixels[i+2]=25;}
