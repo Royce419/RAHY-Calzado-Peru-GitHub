@@ -3428,7 +3428,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
               className={g === x ? "active" : ""}
               onClick={() => showGenderCategories(x as "Hombre" | "Dama")}
             >
-              {x.toUpperCase()}
+              {x === "Dama" ? "MUJER" : x.toUpperCase()}
             </button>
           ))}
           <button
@@ -3825,7 +3825,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         </a>
         <div>
           <h4>PRODUCTOS</h4>
-          <button type="button" onClick={() => chooseCollection("Dama", "Todos")}>Dama</button>
+          <button type="button" onClick={() => chooseCollection("Dama", "Todos")}>Mujer</button>
           <button type="button" onClick={() => chooseCollection("Hombre", "Todos")}>Caballero</button>
           <button type="button" onClick={() => chooseCollection("Hombre", "Industriales")}>Industriales</button>
           <button type="button" onClick={() => chooseCollection("CAT", "Originales CAT")}>CAT originales</button>
@@ -3844,6 +3844,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           </a>
           <a href="https://wa.me/51912512980">WhatsApp: 912 512 980 ↗</a>
         </div>
+        <a className="complaintsLink" href="/libro-de-reclamaciones"><span aria-hidden="true">▤</span> Libro de Reclamaciones</a>
         <small>© 2026 RAHY Perú · Calzado industrial y sport</small>
       </footer>
       {sel && (

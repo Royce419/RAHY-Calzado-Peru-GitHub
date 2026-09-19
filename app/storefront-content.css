@@ -20,3 +20,5 @@ main>.promo+header nav .trackingNav:active{transform:scale(.97)}
 .damaSportCard .maleShoe img,.damaSportZoom>img{padding:7%!important;object-fit:contain!important;background:#fff!important;transform:none!important;filter:none!important}
 .damaSportCard .maleCardBody:hover .maleShoe img,.damaSportCard .maleCardBody:focus-visible .maleShoe img{transform:scale(1.035)!important}
 @media(max-width:540px){.damaSportCard .maleShoe img,.damaSportZoom>img{padding:5%!important}}
+
+footer .complaintsLink{display:flex;align-items:center;justify-content:center;gap:12px;grid-column:1/-1;width:fit-content;max-width:100%;padding:16px 24px;border:1px solid currentColor;border-radius:6px;font-weight:700;text-decoration:none;margin:12px 0}footer .complaintsLink span{font-size:28px}footer .complaintsLink:focus-visible{outline:3px solid #e1b526;outline-offset:4px}
