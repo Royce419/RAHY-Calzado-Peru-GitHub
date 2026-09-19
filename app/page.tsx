@@ -2488,7 +2488,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/holton/plomo.webp",
     "/catalog/hombre-variants/holton/gris-claro.webp",
     "/catalog/hombre-variants/holton/amarillo.webp",
-    "/catalog/hombre-individual/industrial/p17-v8.webp",
+    "/catalog/hombre-variants/holton/habano.png",
   ],
   14: [
     "/catalog/hombre-variants/expies/arena.webp",
