@@ -30,7 +30,7 @@ test("insights exclude returns and retain unlinked totals without inventing cust
  assert.equal(data.amount,150000);
  assert.equal(data.balance,0);
  assert.equal(data.rows[0].balance,0);
- assert.equal(data.pending,2);
+ assert.equal(data.pending,0);
  assert.equal(data.unlinked,1);
  assert.equal(data.excluded,1);
 });
@@ -59,4 +59,20 @@ test("pending balances start on September 1 in Peru for linked and unlinked orde
  assert.equal(data.rows[0].orders,4);
  assert.equal(data.unlinked,2);
  assert.equal(data.excluded,2);
+});
+test("undelivered orders start at September 1 midnight in Peru regardless of balance",()=>{
+ const order={customer_id:null,total_cents:50000,balance_cents:0,status:"Pago concluido",shipping_status:"Empacado",items_json:"[]",created_at:"2026-09-01T05:00:00Z"};
+ const data=customerInsights([], [
+  {...order,created_at:"2026-09-01T04:59:59.999Z"},
+  order,
+  {...order,created_at:"2026-09-19T12:00:00Z",shipping_status:"En destino"},
+  {...order,shipping_status:"Entregado"},
+  {...order,status:"Anulado"},
+  {...order,status:"Cancelado"},
+  {...order,shipping_status:"Devuelto"},
+  {...order,created_at:"invalid"},
+ ]);
+ assert.equal(data.pending,2);
+ assert.equal(data.balance,0);
+ assert.equal(data.excluded,3);
 });
