@@ -82,6 +82,7 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
+  13: [...["arena", "negro", "marron", "plomo", "gris-claro", "amarillo"].map(name => `/catalog/hombre-variants/holton/${name}.webp`), "/catalog/hombre-individual/industrial/p17-v8.webp"],
   [ecot485Catalog.id]: ecot485Catalog.colors.map(color => color.image),
   12: ["/catalog/hombre-white/eqt-white.png", ...["negro", "marron", "plomo", "gris-claro", "amarillo"].map(name=>`/catalog/hombre-variants/eqt/${name}.webp`), "/catalog/eqt/beige.png", "/catalog/eqt/habano.png"],
   [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
@@ -118,6 +119,7 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   5: [...standard, ...colors(["Habano", "#b7753c"])],
   8: [...standard, ...colors(["Habano", "#b7753c"])],
   12: [...standard, ...namedColors("Beige", "Habano")],
+  13: [...standard, ...namedColors("Habano")],
   2: [...standard, ...colors(["Marrón claro", "#9a6f56"], ["Beige", "#c6a27c"], ["Verde olivo", "#797652"])],
   6: colors(["Negro", "#242424"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"], ["Marrón claro", "#9a8063"], ["Beige", "#cbb994"], ["Habano", "#b7753c"], ["Marrón", "#704e3d"]),
   10: colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"]),

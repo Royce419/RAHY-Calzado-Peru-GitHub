@@ -2488,6 +2488,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/holton/plomo.webp",
     "/catalog/hombre-variants/holton/gris-claro.webp",
     "/catalog/hombre-variants/holton/amarillo.webp",
+    "/catalog/hombre-individual/industrial/p17-v8.webp",
   ],
   14: [
     "/catalog/hombre-variants/expies/arena.webp",
@@ -2917,6 +2918,7 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === 3) return [{ name: "Habano", hex: "#b7753c" }, { name: "Negro", hex: "#242424" }, { name: "Marrón claro", hex: "#9a8063" }, { name: "Amarillo", hex: "#e5ae21" }][i];
   if ([5, 8].includes(baseProductId(p.id))) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#b7753c" }][i];
   if (baseProductId(p.id) === 12) return [...gpColors.slice(0, 6), { name: "Beige", hex: "#cbb994" }, { name: "Habano", hex: "#9a6a45" }][i];
+  if (baseProductId(p.id) === 13) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#9a6a45" }][i];
   if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
   if (baseProductId(p.id) === raptorProDamaCatalog.id) return raptorProDamaCatalog.colors[i % raptorProDamaCatalog.colors.length];
   if (baseProductId(p.id) === raptorDamaCatalog.id) return raptorDamaCatalog.colors[i % raptorDamaCatalog.colors.length];
