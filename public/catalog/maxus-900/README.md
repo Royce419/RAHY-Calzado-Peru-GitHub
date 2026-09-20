@@ -2,9 +2,9 @@
 
 Hombre, punta de acero. Precio regular S/ 220; oferta S/ 210.
 
-Fotos editadas con la herramienta integrada image_gen: negro-malla.png, plomo-malla.png, plomo-liso.png, marron-liso.png y negro-liso.png.
+Fotos editadas con la herramienta integrada image_gen: negro-malla.png, plomo-malla.png, plomo-liso.png, marron-liso.png, negro-liso.png y marron-malla.png.
 
-Pendiente: primera foto original (marrón con malla naranja). La herramienta admite como máximo las cinco imágenes recientes sin ruta local; se necesita volver a adjuntar esa foto. No se ha inventado ni reemplazado esa variante.
+Colección completa: seis variantes. La foto marrón con malla naranja fue reenviada y editada por separado. Se agregó al final para conservar los identificadores de las cinco variantes existentes.
 
 ## Instrucciones de edición
 

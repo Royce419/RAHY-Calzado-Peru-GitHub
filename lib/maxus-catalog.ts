@@ -11,5 +11,6 @@ export const maxusCatalog = {
     { name: "Plomo liso", hex: "#817566", file: "plomo-liso" },
     { name: "Marrón liso", hex: "#975b36", file: "marron-liso" },
     { name: "Negro liso", hex: "#202020", file: "negro-liso" },
+    { name: "Marrón con malla naranja", hex: "#654536", file: "marron-malla" },
   ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/maxus-900/${file}.png` })),
 };
