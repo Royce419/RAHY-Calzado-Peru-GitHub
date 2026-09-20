@@ -20,7 +20,7 @@ async function moduleAt(path, extra = '') {
   const compiled = ts.transpileModule(source + extra, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g, (_, names) => `const {${names}}=globalThis.catalogMocks;`);
   return import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 }
-Object.assign(globalThis.catalogMocks, await import("../lib/ecot-485-catalog.ts"), await import("../lib/raptor-dama-catalog.ts"), await import("../lib/raptor-pro-dama-catalog.ts"));
+Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"), await import("../lib/ecot-485-catalog.ts"), await import("../lib/raptor-dama-catalog.ts"), await import("../lib/raptor-pro-dama-catalog.ts"));
 const {unzlibSync} = await import('fflate'); Object.assign(globalThis.catalogMocks, {unzlibSync, tundraCatalog: {id:178,price:189}});
 const pixels = new Uint8Array(900 * 900 * 4).fill(255);
 for (let y=240;y<670;y++) for(let x=100;x<800;x++) {const i=(y*900+x)*4;pixels[i]=35;pixels[i+1]=30;pixels[i+2]=25;}
@@ -32,12 +32,12 @@ function png(pixels) {
   return new File([Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',Buffer.from(zlibSync(raw))),chunk('IEND',Buffer.alloc(0))])], 'shoe.png', {type:'image/png'});
 }
 const photo = png(pixels);
-const validation = await moduleAt('../lib/catalog-photo-server.ts'); Object.assign(globalThis.catalogMocks, validation);
-const catalogDb = await moduleAt('../db/catalog.ts'); Object.assign(globalThis.catalogMocks, catalogDb);
-const prices = await moduleAt('../lib/catalog-prices.ts'); Object.assign(globalThis.catalogMocks, prices);
+const validation = await moduleAt('../lib/catalog-photo-server.ts'); Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"), validation);
+const catalogDb = await moduleAt('../db/catalog.ts'); Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"), catalogDb);
+const prices = await moduleAt('../lib/catalog-prices.ts'); Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"), prices);
 const api = await moduleAt('../app/api/owner/catalog/route.ts');
 const checkout = await moduleAt('../app/api/orders/route.ts', '\nexport {validatedItems};');
-const quoteDb = await moduleAt('../db/quotes.ts'); Object.assign(globalThis.catalogMocks,quoteDb,await import('../lib/quotes.ts'));
+const quoteDb = await moduleAt('../db/quotes.ts'); Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"),quoteDb,await import('../lib/quotes.ts'));
 const quotes = await moduleAt('../app/api/owner/quotes/route.ts');
 const draft = {model:'Modelo desde web',code:'001-NUEVO',gender:'Hombre',category:'Sport',price:'189.90',originalPrice:'199',description:'Foto blanca',photos:[{index:0,name:'Negro',hex:'#111111'},{index:1,name:'Nuez',hex:'#654321'}]};
 const batch = (products=[draft],mode='single') => ({products,mode,whiteBackgroundConfirmed:true});

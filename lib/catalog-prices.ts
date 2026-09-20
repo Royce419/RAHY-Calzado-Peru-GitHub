@@ -1,3 +1,4 @@
+import { maxusCatalog } from "./maxus-catalog";
 /**
  * FUNCIÓN PRINCIPAL: Resolución de precios e identificadores del catálogo para validar compras.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -8,6 +9,7 @@ import { raptorDamaCatalog } from "./raptor-dama-catalog";
 import { raptorProDamaCatalog } from "./raptor-pro-dama-catalog";
 
 const prices = new Map<number, number>([
+  [maxusCatalog.id, maxusCatalog.price],
   [ecot485Catalog.id, ecot485Catalog.price],
   [raptorProDamaCatalog.id, raptorProDamaCatalog.price],
   [raptorDamaCatalog.id, raptorDamaCatalog.price],
@@ -33,6 +35,7 @@ const prices = new Map<number, number>([
 ]);
 
 export function baseProductId(id: number) {
+  if (id >= 2000 + maxusCatalog.id * 20 && id < 2000 + (maxusCatalog.id + 1) * 20) return maxusCatalog.id;
   if (id >= 1_000_000) return Math.floor(id / 100) * 100;
   if (id >= 2000 + ecot485Catalog.id * 20 && id < 2000 + (ecot485Catalog.id + 1) * 20) return ecot485Catalog.id;
   if (id >= 5560 && id < 5580) return tundraCatalog.id;

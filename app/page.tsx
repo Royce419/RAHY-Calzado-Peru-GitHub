@@ -1,8 +1,10 @@
+"use client";
+import { maxusCatalog } from "../lib/maxus-catalog";
 /**
  * FUNCIÓN PRINCIPAL: Tienda pública: portada, catálogo por categorías, variantes, carrito y formulario de compra.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
-"use client";
+
 import { usePublishedCatalog } from "../lib/use-catalog";
 import type { PublishedProduct } from "../lib/dynamic-catalog";
 import { ecot485Catalog } from "../lib/ecot-485-catalog";
@@ -33,6 +35,11 @@ type PublicStock = { product_id: number; color: string; size: number; stock: num
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 // CATÁLOGO BASE: productos de la tienda y sus datos comerciales.
 const baseProducts: P[] = [
+  {
+    id: maxusCatalog.id, n: maxusCatalog.model, b: "CARUBI PRO", g: "Hombre", c: "Construcción",
+    p: maxusCatalog.price, op: maxusCatalog.originalPrice, r: 0, im: maxusCatalog.colors[0].image,
+    d: "Botín MAXUS código 900 para hombre con punta de acero. Disponible en distintos colores y acabados.",
+  },
   {
     id: ecot485Catalog.id, n: ecot485Catalog.model, b: "RAHY", g: "Hombre", c: "Construcción",
     p: ecot485Catalog.price, op: ecot485Catalog.originalPrice, r: 0, im: ecot485Catalog.colors[0].image,
@@ -2066,6 +2073,7 @@ const catOriginal: P[] = [
   },
 ];
 const maleVariantImages: Record<number, string[]> = {
+  [maxusCatalog.id]: maxusCatalog.colors.map(color => color.image),
   [ecot485Catalog.id]: ecot485Catalog.colors.map(color => color.image),
   [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
   6: ["negro", "amarillo", "azul-marino", "marron-claro", "beige", "habano", "marron"].map((color) => `/catalog/chelse-084/${color}.png`),
@@ -2684,7 +2692,7 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
-  p.published ? p.published.code : baseProductId(p.id) === ecot485Catalog.id ? ecot485Catalog.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
+  p.published ? p.published.code : baseProductId(p.id) === maxusCatalog.id ? maxusCatalog.code : baseProductId(p.id) === ecot485Catalog.id ? ecot485Catalog.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
   baseProductId(p.id) === raptorProDamaCatalog.id ? raptorProDamaCatalog.code :
   baseProductId(p.id) === raptorDamaCatalog.id ? raptorDamaCatalog.code :
   baseProductId(p.id) === 30 ? "083" :
@@ -2914,6 +2922,7 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === maxusCatalog.id) return maxusCatalog.colors[i % maxusCatalog.colors.length];
   if (baseProductId(p.id) === ecot485Catalog.id) return ecot485Catalog.colors[i % ecot485Catalog.colors.length];
   if (baseProductId(p.id) === 3) return [{ name: "Habano", hex: "#b7753c" }, { name: "Negro", hex: "#242424" }, { name: "Marrón claro", hex: "#9a8063" }, { name: "Amarillo", hex: "#e5ae21" }][i];
   if ([5, 8].includes(baseProductId(p.id))) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#b7753c" }][i];

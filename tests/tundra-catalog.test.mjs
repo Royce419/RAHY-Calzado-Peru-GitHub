@@ -15,7 +15,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load("../lib/tundra-catalog.ts");
-const dependencies = { "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
+const dependencies = { "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
 const { catalogPrice, baseProductId } = load("../lib/catalog-prices.ts", dependencies);
 const { manualOrderCatalog } = load("../lib/manual-order-catalog.ts", dependencies);
 
@@ -123,7 +123,7 @@ test("storefront colors, codes and images agree with registration for the correc
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
   const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
-  const context = {...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
+  const context = {...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
   vm.runInNewContext(code, context);
   const {ps, productCode, customerColor, variantsFor} = context.result;
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
@@ -160,5 +160,22 @@ test("ECOT 485 is a separate model at the same price as ECOT 325, with seven ava
     const data=readFileSync(new URL(`../public${color.image}`,import.meta.url));
     assert.equal(data.subarray(1,4).toString(),'PNG');
     assert.ok(data.readUInt32BE(16)>=900 && data.readUInt32BE(20)>=900);
+  });
+});
+
+
+test("MAXUS 900 keeps discounted checkout prices and distinct photos for every variant", () => {
+  const { maxusCatalog } = dependencies["./maxus-catalog"];
+  const product = manualOrderCatalog.find(item => item.id === maxusCatalog.id);
+  assert.equal(product.code, "900");
+  assert.equal(product.gender, "Hombre");
+  assert.equal(product.price, 210);
+  assert.equal(maxusCatalog.originalPrice, 220);
+  assert.equal(new Set(product.colors.map(color => color.image)).size, product.colors.length);
+  product.colors.forEach((color, index) => {
+    assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)));
+    const id = index === 0 ? maxusCatalog.id : 2000 + maxusCatalog.id * 20 + index - 1;
+    assert.equal(baseProductId(id), maxusCatalog.id);
+    assert.equal(catalogPrice(id), 210);
   });
 });
