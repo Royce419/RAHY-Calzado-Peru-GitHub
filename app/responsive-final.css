@@ -2,6 +2,55 @@
 html,body{max-width:100%;overflow-x:clip}
 img{max-width:100%}
 
+/* Search includes the same detailed cards as the category catalog. */
+.productResults .grid:is(.maleCatalog, .globalSearchGrid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.productResults .maleProductCard {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.productResults .maleCardBody {
+  height: auto;
+  min-height: 245px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  row-gap: 14px;
+}
+
+.productResults .maleFeatures {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-bottom: 0;
+}
+
+.productResults .maleCardBody > i {
+  position: static;
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .productResults .maleCardBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Stack the contents based on the card's width, including narrow searches. */
+@container (max-width: 350px) {
+  .productResults .maleCardBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .productResults .maleShoe { padding-right: 0; }
+  .productResults .maleFeatures {
+    border-left: 0;
+    border-top: 1px solid #e4e4df;
+    padding: 15px 0 0;
+  }
+}
+
 @media(max-width:1280px) and (min-width:901px){
  main:has(>.promo)>.promo+header{padding-inline:2.2vw}
  main:has(>.promo)>header nav{gap:15px}
@@ -135,4 +184,36 @@ img{max-width:100%}
   letter-spacing:.7px;
  }
  .accountBrand{padding-top:20px}
+}
+
+/* Give navigation its own row before desktop controls run out of room. */
+@media (min-width: 701px) and (max-width: 1280px) {
+  main:has(> .promo) > .promo + header {
+    display: grid;
+    height: auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 10px 20px;
+    padding: 12px 3vw;
+  }
+  main:has(> .promo) > header .logo { grid-column: 1; grid-row: 1; }
+  main:has(> .promo) > header .tools {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+  main:has(> .promo) > header .tools > input {
+    display: block;
+    width: clamp(150px, 22vw, 260px);
+    min-width: 0;
+  }
+  main:has(> .promo) > header nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+    gap: 20px;
+  }
 }
