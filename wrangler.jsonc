@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
   "name": "rahy-peru",
+  "vars": {
+    "EMAIL_FROM": "RAHY Perú <seguridad@rahy-peru.com>"
+  },
   "compatibility_date": "2026-09-11",
   "compatibility_flags": [
     "nodejs_compat",
