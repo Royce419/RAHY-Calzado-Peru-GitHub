@@ -21,7 +21,9 @@ function declaration(name) {
   throw new Error(`Missing declaration: ${name}`);
 }
 const code = ts.transpileModule([
-  declaration('saveEdit'), declaration('saveOrderAmounts'),
+  declaration('saveEdit'), declaration('saveOrderAmounts'), declaration('createOrder'),
+  declaration('selectProduct'), declaration('addManualItem'),
+  `function draftTotal() { ${declaration('manualTotal')} return manualTotal; }`,
   `function summary() { ${declaration('dateOrders')} ${declaration('stats')} return stats; }`,
 ].join('\n'), {compilerOptions: {target: ts.ScriptTarget.ES2022}}).outputText;
 
@@ -77,4 +79,63 @@ test('an August sale affects its selected date, but not the September summary', 
   assert.equal(state.summary().sales, 269);
   state.saleDate = '';
   assert.equal(state.summary().sales, 0);
+});
+
+test('registering a September sale updates all three accumulated amounts exactly once', async () => {
+  const state = setup();
+  const order = {...state.orderList[0], id: '701600', total: 169, balance: 119};
+  state.orderList = [
+    {...order, id: 'september', total: 19559.98, balance: 8569.98},
+    {...order, id: 'august', createdAt: '2026-08-31T12:00:00Z', total: 1000, balance: 500},
+  ];
+  let postedItems;
+  Object.assign(state, {
+    createBusy: {current: false}, createRequestKey: {current: ''},
+    proofLoading: false, proof: ['proof'], manualItems: [{productId: 1, color: 'Negro', size: 40, quantity: 1, price: 169}],
+    FormData: class {set(key,value) {if(key==='items') postedItems=JSON.parse(value);} append() {}},
+    crypto: {randomUUID: () => 'test-request-key'},
+    fetch: async () => ({ok: true, status: 201}),
+    responseData: async () => ({order}),
+    initialProofs: {reset() {}},
+  });
+  for (const name of ['setProofError','setRegistrationError','resetStatusFilters','setSearch','selectSaleDate','setInventory','setInitialPayment','setCodeSearch','setProductId','setColor','setManualSize','setQuantity','setManualPrice','setManualItems','setCustomerName','setCustomerDni','setCustomerPhone','setCustomerAgency','setShowCreate']) state[name]=()=>{};
+  assert.equal(state.summary().sales.toFixed(2),'19559.98');
+  await state.createOrder({preventDefault() {}, currentTarget: {}});
+  assert.equal(postedItems[0].price,169);
+  assert.equal(state.summary().sales.toFixed(2),'19728.98');
+  assert.equal(state.summary().paid.toFixed(2),'11040.00');
+  assert.equal(state.summary().balance.toFixed(2),'8688.98');
+  // A recovered submission must replace the existing order, not count the sale twice.
+  state.responseData=async()=>({order,replayed:true});
+  await state.createOrder({preventDefault() {}, currentTarget: {}});
+  assert.equal(state.summary().sales.toFixed(2),'19728.98');
+  assert.equal(state.summary().paid.toFixed(2),'11040.00');
+  assert.equal(state.summary().balance.toFixed(2),'8688.98');
+});
+
+test('registration requires a manual price per pair and sums different prices without replacing them', () => {
+  const state=setup();
+  const product={id:1,code:'020',price:199,colors:[{name:'Negro'}]};
+  Object.assign(state,{
+    manualOrderCatalog:[product],selectedProduct:product,manualItems:[],manualPrice:'',
+    color:'Negro',manualSize:'40',quantity:2,availableStock:10,
+    isValidShoeSize:size=>size===40,
+    setProductId:()=>{},setColor:()=>{},setCodeSearch:()=>{},setManualSize:()=>{},setQuantity:()=>{},
+    setManualPrice:value=>{state.manualPrice=value;},
+    setManualItems:fn=>{state.manualItems=fn(state.manualItems);},
+  });
+  state.selectProduct(1);
+  assert.equal(state.manualPrice,'');
+  state.addManualItem();
+  assert.equal(state.manualItems.length,0);
+  state.manualPrice='169.90';state.addManualItem();
+  assert.equal(state.draftTotal(),339.80);
+  assert.equal(state.manualItems[0].price,169.90);
+  state.quantity=1;state.manualPrice='150';state.addManualItem();
+  assert.equal(state.manualItems.length,2);
+  assert.equal(state.draftTotal(),489.80);
+  state.manualPrice='150';state.addManualItem();
+  assert.equal(state.manualItems.length,2);
+  assert.equal(state.manualItems[1].quantity,2);
+  assert.equal(state.draftTotal(),639.80);
 });

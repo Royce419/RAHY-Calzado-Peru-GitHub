@@ -645,7 +645,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     setProductId(String(id));
     setColor(product.colors[0]?.name || "");
     setCodeSearch(product.code);
-    setManualPrice(product.price.toFixed(2));
+    setManualPrice("");
   }
 
   function addManualItem() {
