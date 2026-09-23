@@ -11,12 +11,13 @@ export default function PhotoSearchDialog({request,onClose}:{request:PhotoSearch
  const [catalog,setCatalog]=useState<ManualCatalogProduct[]>(manualOrderCatalog),[results,setResults]=useState<VisualMatch[]|null>(null),[skipped,setSkipped]=useState(0);
  const originalFile=useRef<File|undefined>(undefined);
  const [area,setArea]=useState<PhotoArea>('all');
+ const [catalogWarning,setCatalogWarning]=useState('');
  const alive=useRef(true);
  useEffect(()=>{alive.current=true;dialog.current?.showModal();return()=>{alive.current=false;worker.current?.terminate();};},[]);
  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview);},[preview]);
  async function search(file?:File,selectedArea:PhotoArea='all'){
   if(!file||busy)return;
-  setError('');setResults(null);setSkipped(0);
+  setError('');setCatalogWarning('');setResults(null);setSkipped(0);
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024){setError('Elige una foto JPG, PNG o WEBP de hasta 12 MB.');return;}
   originalFile.current=file;setArea(selectedArea);setBusy(true);setStatus('Preparando la foto…');
   try{
@@ -30,10 +31,15 @@ export default function PhotoSearchDialog({request,onClose}:{request:PhotoSearch
    context.drawImage(bitmap,sx,sy,sw,sh,0,0,canvas.width,canvas.height);bitmap.close();
    const image=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('No se pudo preparar la foto.')),'image/png'));
    if(!alive.current)return;setPreview(URL.createObjectURL(image));
-   const response=await fetch('/api/catalog',{cache:'no-store',signal:AbortSignal.timeout(20000)});
-   if(!response.ok)throw new Error('No se pudo actualizar el catálogo. Comprueba tu conexión y vuelve a intentarlo.');
-   const data=await response.json();if(!Array.isArray(data.products))throw new Error('No se pudo leer el catálogo.');
-   const products=[...manualOrderCatalog,...data.products] as ManualCatalogProduct[];
+   let products:ManualCatalogProduct[]=[...manualOrderCatalog];
+   try{
+    const response=await fetch('/api/catalog',{cache:'no-store',signal:AbortSignal.timeout(20000)});
+    if(!response.ok)throw new Error('Catálogo no disponible');
+    const data=await response.json();if(!Array.isArray(data.products))throw new Error('Catálogo inválido');
+    products=[...products,...data.products];
+   }catch{
+    if(alive.current)setCatalogWarning('No se pudieron cargar los modelos nuevos. La búsqueda incluye el catálogo base; vuelve a intentar más tarde para incluir nuevas publicaciones.');
+   }
    if(!alive.current)return;setCatalog(products);
    if(!worker.current){
     worker.current=new Worker(new URL('../../lib/visual-search/worker.ts',import.meta.url));
@@ -55,8 +61,9 @@ export default function PhotoSearchDialog({request,onClose}:{request:PhotoSearch
   <div className="photoSearchActions"><button type="button" disabled={busy} onClick={()=>upload.current?.click()}>Subir foto</button><button type="button" disabled={busy} onClick={()=>camera.current?.click()}>Tomar foto</button><small>También puedes pegar una imagen aquí.</small></div>
   <small className="photoSearchPrivacy">Tu foto se analiza en este dispositivo y no se guarda en RAHY.</small>
   {preview&&<><img className="photoSearchPreview" src={preview} alt="Zona de la foto que estás buscando"/><label className="photoSearchArea">Enfocar la búsqueda<select value={area} disabled={busy} onChange={event=>void search(originalFile.current,event.target.value as PhotoArea)}><option value="all">Toda la foto (automático)</option><option value="top">Calzado de arriba</option><option value="bottom">Calzado de abajo</option><option value="left">Calzado de la izquierda</option><option value="right">Calzado de la derecha</option><option value="center">Calzado del centro</option></select></label></>}
+  {catalogWarning&&<p role="status" className="photoSearchCatalogWarning">{catalogWarning}</p>}
   {busy&&<p role="status" className="photoSearchStatus">{status}</p>}{error&&<p role="alert" className="photoSearchError">{error}</p>}
-  {results&&<><h3>Coincidencias de mayor a menor</h3><p>El porcentaje mide similitud visual, no certeza. Si hay varios calzados o mucho fondo, enfoca la búsqueda en uno.</p>{results.length>1&&similarityPercent(results[0].score)-similarityPercent(results[1].score)<3&&<p className="photoSearchStatus">Los primeros modelos tienen una similitud cercana. Compara los detalles o enfoca el calzado.</p>}{skipped>0&&<p role="status">No se pudieron comparar {skipped} fotos nuevas. Puedes volver a intentar.</p>}
+  {results&&<><h3>Coincidencias de mayor a menor</h3><p>Comparamos la estructura y la apariencia del calzado. El porcentaje mide similitud, no certeza: confirma la suela, los paneles laterales y el color.</p>{results.length>1&&similarityPercent(results[0].score)-similarityPercent(results[1].score)<3&&<p className="photoSearchStatus">Los primeros modelos tienen una similitud cercana. Compara los detalles o enfoca el calzado.</p>}{skipped>0&&<p role="status">No se pudieron comparar {skipped} fotos nuevas. Puedes volver a intentar.</p>}
   <div className="photoSearchResults">{results.map((match,index)=>{const product=catalog.find(product=>product.id===match.productId);if(!product)return null;return <button type="button" key={product.id} onClick={()=>{if(request.onSelect)request.onSelect({product,color:match.color,image:match.image});else window.location.assign(`/?producto=${product.id}`);onClose();}}><span className="photoSearchScore">{similarityPercent(match.score).toFixed(1)}% de similitud</span>{index===0&&<small className="photoSearchBest">Mayor coincidencia visual</small>}<img src={match.image} alt={`${product.model} ${match.color}`}/><b>{product.code} · {product.model}</b><span>{product.gender} · {match.color}</span><strong>S/ {product.price.toFixed(2)}</strong><small>{request.onSelect?'Elegir este calzado':'Ver en catálogo'}</small></button>;})}</div>{results.length===0&&<p>No hay coincidencias disponibles. Intenta con una foto más clara.</p>}</>}
   </div>
  </dialog>;
