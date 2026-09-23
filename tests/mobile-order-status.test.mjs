@@ -15,12 +15,12 @@ function setup({authorized=true,row=original,race=false,fail=false}={}) {
     queries.push({text:parts.join('?'),values});
     if(fail)throw new Error('private database credentials');
     if(race)return [];
-    return [{...row,shipping_status:values[0],status:values[1]}];
+    return [{...row,shipping_status:values[0],status:values[1],balance_cents:values[4]?0:row.balance_cents}];
   };
   const dependencies={findOrder:async()=>{reads++;return row;},isAdminRequest:async()=>authorized,auditedOrderDb:async()=>sql,adminOrderData,validMobileStatusChange};
   const source=readFileSync(new URL('../app/api/admin/orders/mobile-status/route.ts',import.meta.url),'utf8');
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
-  const exports={};vm.runInNewContext(code,{exports,require:()=>dependencies,URL,Response});
+  const exports={};vm.runInNewContext(code,{exports,require:()=>dependencies,URL,Response,crypto});
   const patch=(body={kind:'shipping',value:'Enviado',expectedShipping:'Empacado',expectedPayment:'Debe'},id='701500')=>exports.PATCH(new Request(`https://example.test/api/admin/orders/mobile-status?id=${encodeURIComponent(id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
   return {patch,queries,get reads(){return reads;}};
 }
@@ -50,11 +50,12 @@ test('mobile can record each observed shipping state directly without fabricatin
     else{const query=endpoint.queries[0];assert.match(query.text,/status_history=/);assert.match(query.text,/cancelled_at IS NULL/);assert.match(query.text,/items_json=/);assert.match(query.text,/preparation->>'version'/);assert.equal(query.values[2],value==='Retornado');assert.equal(query.values[3],`Envío: ${value}`);}
   }
 });
-test('payment change updates the shared state without inventing a receipt or changing amounts',async()=>{
+test('payment completion clears the shared balance without changing the sale total',async()=>{
   const endpoint=setup();const {order}=await (await endpoint.patch(change('payment','Pago concluido'))).json();
-  assert.equal(order.paymentStatus,'Pago concluido');assert.equal(order.shippingStatus,'Empacado');assert.equal(order.balance_cents,12900);
+  assert.equal(order.paymentStatus,'Pago concluido');assert.equal(order.shippingStatus,'Empacado');assert.equal(order.balance_cents,0);assert.equal(order.total_cents,17900);
   const query=endpoint.queries[0];assert.equal(query.values[2],false);assert.equal(query.values[3],'Pago: Pago concluido');
-  assert.doesNotMatch(query.text,/\b(?:balance_cents|total_cents|payments)\s*=/);
+  assert.doesNotMatch(query.text,/\btotal_cents\s*=/);
+  assert.equal(query.values[4],true);
   const paid=setup({row:{...original,status:'Pago concluido'}});
   assert.equal((await paid.patch({...change('payment','Debe'),expectedPayment:'Pago concluido'})).status,200);
 });

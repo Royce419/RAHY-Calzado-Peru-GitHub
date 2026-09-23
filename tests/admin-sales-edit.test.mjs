@@ -21,7 +21,7 @@ function declaration(name) {
   throw new Error(`Missing declaration: ${name}`);
 }
 const code = ts.transpileModule([
-  declaration('saveEdit'), declaration('saveOrderAmounts'), declaration('createOrder'),
+  declaration('saveEdit'), declaration('saveOrderAmounts'), declaration('createOrder'), declaration('updateStatus'),
   declaration('selectProduct'), declaration('addManualItem'),
   `function draftTotal() { ${declaration('manualTotal')} return manualTotal; }`,
   `function summary() { ${declaration('dateOrders')} ${declaration('stats')} return stats; }`,
@@ -138,4 +138,28 @@ test('registration requires a manual price per pair and sums different prices wi
   assert.equal(state.manualItems.length,2);
   assert.equal(state.manualItems[1].quantity,2);
   assert.equal(state.draftTotal(),639.80);
+});
+
+test('concluding payment clears the debt in the order and dashboard after saving', async () => {
+  const state=setup();
+  state.flushSync=fn=>fn();
+  const paid={...state.orderList[0],balance:0,paymentStatus:'Pago concluido'};
+  state.responseData=async()=>({order:paid});
+  const before=state.summary();
+  await state.updateStatus(paid.id,{paymentStatus:'Pago concluido'});
+  assert.equal(state.orderList[0].balance,0);
+  assert.equal(state.detail.balance,0);
+  assert.equal(state.summary().sales,before.sales);
+  assert.equal(state.summary().balance,before.balance-149);
+  assert.equal(state.summary().paid,before.paid+149);
+  assert.equal(state.revision,1);
+});
+
+test('a rejected payment conclusion restores status and leaves dashboard amounts unchanged',async()=>{
+  const state=setup({failed:true});state.flushSync=fn=>fn();
+  await state.updateStatus('701500',{paymentStatus:'Pago concluido'});
+  assert.equal(state.orderList[0].paymentStatus,'Debe');
+  assert.equal(state.orderList[0].balance,149);
+  assert.equal(state.summary().balance,199);
+  assert.equal(state.revision,0);
 });

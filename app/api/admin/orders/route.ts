@@ -260,8 +260,14 @@ async function patchOrder(request: Request) {
     return Response.json({ order: adminOrderData([order])[0] });
   } else if (body?.paymentStatus && PAYMENT_STATUSES.has(body.paymentStatus)) {
     const historyLabel = `Pago: ${body.paymentStatus}`;
-    try { rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus}, status_history = COALESCE(status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', ${historyLabel}::text, 'at', NOW()::text)) WHERE id = ${id} RETURNING *` as OrderRow[]; }
-    catch { rows = await sql`UPDATE rahy_orders SET status = ${body.paymentStatus} WHERE id = ${id} RETURNING *` as OrderRow[]; }
+    const completed = body.paymentStatus === "Pago concluido";
+    rows = await sql`UPDATE rahy_orders SET status=${body.paymentStatus},
+      payments=CASE WHEN ${completed}::boolean AND balance_cents>0 THEN COALESCE(payments,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('id',${crypto.randomUUID()}::text,'amount',balance_cents/100.0,'kind','Abono','at',NOW(),'source','pago-concluido')) ELSE payments END,
+      balance_cents=CASE WHEN ${completed}::boolean THEN 0 ELSE balance_cents END,
+      status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text))
+      WHERE id=${id} AND cancelled_at IS NULL AND status<>'Anulado' RETURNING *` as OrderRow[];
+    if (!rows.length) return Response.json({error:"El pedido no existe o está anulado."},{status:409});
+    return Response.json({ok:true,order:adminOrderData(rows)[0]});
   } else if (body?.shippingStatus && SHIPPING_STATUSES.has(body.shippingStatus)) {
     const previous = await findOrder(id);
     if (!previous) return Response.json({error:"Pedido no encontrado."},{status:404});

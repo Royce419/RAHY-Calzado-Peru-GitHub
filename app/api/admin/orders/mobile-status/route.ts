@@ -7,8 +7,7 @@ import { validMobileStatusChange } from "../../../../../lib/mobile-order-status"
 const headers = { "Cache-Control": "private, no-store" };
 const reply = (data: unknown, status = 200) => Response.json(data, { status, headers });
 
-// Esta vista registra el estado observado por el trabajador, sin solicitar
-// la lista de preparación del panel completo ni crear pagos o revisiones ficticias.
+// Concluir el pago liquida el saldo; los cambios de envío conservan los importes.
 export async function PATCH(request: Request) {
   try {
     if (!await isAdminRequest(request)) return reply({ error: "Tu sesión terminó. Vuelve a iniciar sesión." }, 403);
@@ -23,13 +22,16 @@ export async function PATCH(request: Request) {
       return reply({ error: "Otra persona actualizó este pedido. Revisa sus estados actuales y vuelve a elegir.", order: current }, 409);
     const shipping = body.kind === "shipping" ? body.value : previous.shipping_status;
     const payment = body.kind === "payment" ? body.value : previous.status;
-    if ((body.kind === "shipping" ? current.shippingStatus : current.paymentStatus) === body.value) return reply({ order: current });
+    const completed = body.kind === "payment" && body.value === "Pago concluido";
+    if ((body.kind === "shipping" ? current.shippingStatus : current.paymentStatus) === body.value && !(completed && previous.balance_cents > 0)) return reply({ order: current });
     const resetPreparation = body.kind === "shipping" && ["Empacado", "Retornado"].includes(body.value);
     const label = `${body.kind === "shipping" ? "Envío" : "Pago"}: ${body.value}`;
     const sql = await auditedOrderDb(request);
     const rows = await sql`UPDATE rahy_orders SET shipping_status=${shipping}, status=${payment},
       preparation=CASE WHEN ${resetPreparation}::boolean THEN jsonb_build_object('separated',false,'version',COALESCE((preparation->>'version')::integer,0)+1,'at',NOW(),'by','Cambio de envío desde celular') ELSE preparation END,
-      status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${label}::text,'at',NOW(),'source','movil'))
+      status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${label}::text,'at',NOW(),'source','movil')),
+      payments=CASE WHEN ${completed}::boolean AND balance_cents>0 THEN COALESCE(payments,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('id',${crypto.randomUUID()}::text,'amount',balance_cents/100.0,'kind','Abono','at',NOW(),'source','pago-concluido')) ELSE payments END,
+      balance_cents=CASE WHEN ${completed}::boolean THEN 0 ELSE balance_cents END
       WHERE id=${previous.id} AND shipping_status=${previous.shipping_status} AND status=${previous.status}
       AND items_json=${previous.items_json} AND COALESCE((preparation->>'version')::integer,0)=${previous.preparation?.version || 0}
       AND cancelled_at IS NULL RETURNING *` as OrderRow[];
