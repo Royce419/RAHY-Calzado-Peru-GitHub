@@ -8,5 +8,5 @@ export default function PhotoSearch(){
  const previous=useRef<HTMLElement|null>(null);
  useEffect(()=>{const open=(event:Event)=>{previous.current=document.activeElement as HTMLElement;setRequest((event as CustomEvent<PhotoSearchRequest>).detail||{});};window.addEventListener('rahy:photo-search',open);return()=>window.removeEventListener('rahy:photo-search',open);},[]);
  function close(){setRequest(null);previous.current?.focus();}
- return <><button type="button" className="photoSearchGlobal" onClick={event=>{previous.current=event.currentTarget;setRequest({});}} aria-label="Buscar calzado por foto"><span aria-hidden="true">⌕</span> Buscar por foto</button>{request&&<Dialog request={request} onClose={close}/>}</>;
+ return request?<Dialog request={request} onClose={close}/>:null;
 }

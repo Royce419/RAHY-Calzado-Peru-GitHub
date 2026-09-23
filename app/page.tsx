@@ -1,4 +1,5 @@
 "use client";
+import { catalogSearchScore } from "../lib/catalog-search";
 import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
 import { maxusCatalog } from "../lib/maxus-catalog";
 /**
@@ -18,6 +19,7 @@ import CatalogShoeImage from "./CatalogShoeImage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
+import PhotoSearchButton from "./components/PhotoSearchButton";
 type P = {
   published?: PublishedProduct;
   id: number;
@@ -2626,7 +2628,7 @@ const damaExtraVariants: P[] = damaIndustrial.flatMap((p) =>
 );
 const displayCat = catOriginal;
 const ps: P[] = [
-  ...displayBase.filter((p) => p.id !== 38 && ![21, 22, 23, 24].includes(p.id)),
+  ...displayBase.filter((p) => p.id !== 38 && ![21, 22, 23, 24, 30].includes(p.id)),
   ...maleExtraVariants,
   ...damaSportExtraVariants,
   ...displayDama,
@@ -2776,7 +2778,7 @@ const sportPalette: Record<string, string[]> = {
     "#2e2e2e",
     "#aa783f",
   ],
-  "CHELSE BOOST": ["#48403d", "#313030", "#dfb335", "#ae783c", "#734b42", "#294777", "#686044", "#cbb994"],
+  "CHELSE BOOST": ["#313030", "#dfb335", "#ae783c", "#734b42", "#294777", "#686044", "#cbb994"],
   "Cross Hombre": ["#d9942a", "#333334", "#874c2e", "#67584e", "#796242"],
   "Crait Low": [
     "#c8921a",
@@ -2820,7 +2822,7 @@ const sportPalette: Record<string, string[]> = {
   "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
-  "CHELSE BOOST": ["Marrón y azul marino", "Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Beige"],
+  "CHELSE BOOST": ["Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Beige"],
   "BOTIN INTRUDER": [
     "Blanco y amarillo",
     "Amarillo y negro",
@@ -3086,7 +3088,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
   const applyStoreUrl = () => {
     const params = new URLSearchParams(window.location.search);
     const productId = Number(params.get("producto"));
-    const linkedProduct = productId ? ps.find((product) => product.id === productId) : null;
+    const linkedProduct = productId ? ps.find((product) => product.id === (productId === 30 ? 2600 : productId)) : null;
     const linkedGender = params.get("genero");
     const linkedCategory = params.get("categoria");
     if (linkedProduct) {
@@ -3138,7 +3140,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
       const saved = window.localStorage.getItem("rahy-cart");
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) restored = parsed as C[];
+        if (Array.isArray(parsed)) restored = (parsed as C[]).filter(item => item.id !== 30);
       }
     } catch {
       window.localStorage.removeItem("rahy-cart");
@@ -3205,25 +3207,21 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
   const filtered = useMemo(
     () =>
       ps.filter((x) => {
-        const matchesSearch =
-          !normalizedSearch ||
-          [x.n, x.b, x.g, x.c, x.d].some((value) =>
-            value.toLocaleLowerCase("es-PE").includes(normalizedSearch),
-          ) || normalizedTerm(productCode(x)).includes(normalizedCodeSearch);
+        const matchesSearch = catalogSearchScore(search, productCode(x), modelName(x), [x.b, x.g, x.c, x.d, customerColor(x)]) >= 0;
         const matchesSelection =
           cat === "Originales CAT"
             ? x.c === "Originales CAT"
             : belongsToGender(x, g) && (cat === "Todos" || x.c === cat);
         return matchesSearch && (isSearching || matchesSelection);
       }),
-    [g, cat, normalizedSearch, normalizedCodeSearch, isSearching, ps],
+    [g, cat, search, isSearching, ps],
   );
   const catalogList = useMemo(
     () =>
       Array.from(
-        new Map(filtered.map((x) => [modelKey(x), cardProduct(x)])).values(),
+        new Map(filtered.map((x) => [modelKey(x), isSearching ? x : cardProduct(x)])).values(),
       ),
-    [filtered],
+    [filtered, isSearching],
   );
   const list = useMemo(() => {
     const priced = catalogList.filter((product) => {
@@ -3238,8 +3236,10 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     if (sortOrder === "Mayor precio") {
       return [...priced].sort((a, b) => b.p - a.p);
     }
-    return priced;
-  }, [catalogList, priceRange, sortOrder]);
+    return isSearching ? [...priced].sort((a, b) =>
+      catalogSearchScore(search, productCode(b), modelName(b), [b.b, b.g, b.c, b.d, customerColor(b)]) -
+      catalogSearchScore(search, productCode(a), modelName(a), [a.b, a.g, a.c, a.d, customerColor(a)])) : priced;
+  }, [catalogList, priceRange, sortOrder, isSearching, search]);
   const visibleList = useMemo(
     () => list.slice(0, visibleCount),
     [list, visibleCount],
@@ -3451,21 +3451,12 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         </nav>
         <div className="tools">
           <CustomerAccount />
-          <input
-            aria-label="Buscar en todo el catálogo"
-            placeholder="Buscar modelo, código o color"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setVisibleCount(24);
-            }}
-          />
           <button onClick={() => setOpen(true)}>
             BOLSA <b className="cartCount" key={count}>{count}</b>
           </button>
         </div>
       </header>
-      <label className="mobileCatalogSearch">
+      <div className="storeSearch" role="search" aria-label="Buscar calzado">
         <span aria-hidden="true">⌕</span>
         <input
           aria-label="Buscar modelo, código o color"
@@ -3481,7 +3472,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
             ×
           </button>
         )}
-      </label>
+        <PhotoSearchButton label="Buscar por foto"/>
+      </div>
       <section className="campaignCover" aria-labelledby="cover-title">
         <div className="campaignHeading">
           <small>CIUDAD · TRABAJO · AVENTURA</small>

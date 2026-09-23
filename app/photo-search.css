@@ -25,3 +25,9 @@
 .photoZoom{border:0;border-radius:16px;padding:18px;width:min(760px,94vw);max-height:92dvh;box-sizing:border-box;position:fixed;inset:0;margin:auto}
 .photoZoom::backdrop{background:#00152acc}.photoZoom img{display:block;width:100%;max-height:72dvh;object-fit:contain}.photoZoom>button{display:block;margin-left:auto;padding:10px 14px;background:#075ab9;color:#fff;border:0;border-radius:8px;cursor:pointer}
 @media(max-width:650px){.photoSearchResults{grid-template-columns:1fr}.photoSearchResults .photoSearchEnlarge img{height:190px}}
+
+#inicio .storeSearch{position:static;display:flex;align-items:center;gap:12px;width:min(1100px,calc(100% - 32px));margin:16px auto;padding:10px 14px;border:1px solid #bbcbd5;border-radius:12px;background:#fff;box-sizing:border-box}
+#inicio .storeSearch>span{font-size:27px;color:#0755a2}#inicio .storeSearch>input{flex:1;min-width:0;border:0;padding:10px 0;font-size:16px;background:transparent;color:#193149}
+#inicio .storeSearch>button[aria-label]{border:0;background:#edf5ff;border-radius:50%;width:32px;height:32px;font-size:22px}
+#inicio .storeSearch .photoSearchButton{flex:none;margin:0;background:#075ab9;color:#fff}
+@media(max-width:540px){#inicio .storeSearch{gap:8px;padding:10px;flex-wrap:wrap}#inicio .storeSearch>input{flex-basis:calc(100% - 70px)}#inicio .storeSearch .photoSearchButton{width:100%}}

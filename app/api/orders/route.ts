@@ -40,6 +40,8 @@ function validatedItems(value: string, published: PublishedProduct[]) {
     throw new Error("El pedido debe contener entre 1 y 30 productos.");
   return (submitted as SubmittedItem[]).map((item) => {
     const productId = Number(item.productId);
+    if (productId === 30 || (baseProductId(productId) === 30 && text(item.color, 60).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === "marron y azul marino"))
+      throw new Error("El color Marrón y azul marino del modelo 083 ya no está disponible. Elige otro color.");
     const dynamic = productId >= 1_000_000 ? published.find(product => product.id === baseProductId(productId)) : undefined;
     const variant = dynamic?.colors[productId - dynamic.id];
     const price = dynamic ? dynamic.price : catalogPrice(productId);

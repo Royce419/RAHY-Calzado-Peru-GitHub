@@ -129,7 +129,7 @@ test("storefront colors, codes and images agree with registration for the correc
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
   for (const id of [3,5,8,30,181]) {
     const product = manualOrderCatalog.find(p=>p.id === id);
-    const variants = variantsFor(ps.find(p=>p.id === id));
+    const variants = variantsFor(ps.find(p=>baseProductId(p.id) === id));
     assert.equal(variants.length,product.colors.length);
     variants.forEach((variant,index)=>{
       assert.equal(productCode(variant),product.code);
