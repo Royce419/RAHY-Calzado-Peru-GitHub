@@ -3058,6 +3058,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     [size, setSize] = useState(38),
     [color, setColor] = useState(co[0]),
     [search, setSearch] = useState(""),
+    [searchExpanded, setSearchExpanded] = useState(false),
     [priceRange, setPriceRange] = useState("Todos"),
     [sortOrder, setSortOrder] = useState("Destacados"),
     [sending, setSending] = useState(false),
@@ -3448,6 +3449,12 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
             CAT ORIGINALES
           </button>
           <a className="trackingNav" href="/seguimiento-pedido"><span aria-hidden="true">⌖</span><b>SEGUIR PEDIDO</b><i aria-hidden="true">→</i></a>
+          <div className="navSearchActions">
+            <button type="button" className="textSearchToggle" aria-label="Buscar por texto" title="Buscar por texto" aria-expanded={searchExpanded} aria-controls="store-text-search" onClick={() => { setSearchExpanded(!searchExpanded); if (!searchExpanded) window.scrollTo({top:0,behavior:"smooth"}); }}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+            </button>
+            <PhotoSearchButton label="Buscar por foto"/>
+          </div>
         </nav>
         <div className="tools">
           <CustomerAccount />
@@ -3456,9 +3463,11 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           </button>
         </div>
       </header>
-      <div className="storeSearch" role="search" aria-label="Buscar calzado">
+      {searchExpanded && <div id="store-text-search" className="storeSearch" role="search" aria-label="Buscar calzado">
         <span aria-hidden="true">⌕</span>
         <input
+          autoFocus
+          onKeyDown={(event) => { if (event.key === "Escape") { setSearchExpanded(false); document.querySelector<HTMLButtonElement>(".textSearchToggle")?.focus(); } }}
           aria-label="Buscar modelo, código o color"
           placeholder="Buscar modelo, código o color"
           value={search}
@@ -3472,8 +3481,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
             ×
           </button>
         )}
-        <PhotoSearchButton label="Buscar por foto"/>
-      </div>
+      </div>}
       <section className="campaignCover" aria-labelledby="cover-title">
         <div className="campaignHeading">
           <small>CIUDAD · TRABAJO · AVENTURA</small>

@@ -38,3 +38,12 @@
  #inicio .storeSearch .photoSearchButtonLabel{display:none}
 }
 #inicio .storeSearch .photoSearchButton:focus-visible{outline:3px solid #dfb335;outline-offset:2px}
+
+#inicio header nav .navSearchActions{display:flex;align-items:center;gap:5px;flex:none}
+#inicio header nav .navSearchActions>button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;min-width:38px;min-height:38px;margin:0;padding:0;border:1px solid #dce4e3;border-radius:50%;background:#f5f8f8;color:#173e49;box-shadow:none}
+#inicio header nav .navSearchActions>button::after{display:none}
+#inicio header nav .navSearchActions>button:hover{background:#e7f0f1;border-color:#8caeb4}
+#inicio header nav .navSearchActions>button:focus-visible{outline:3px solid #16778b;outline-offset:2px}
+#inicio header nav .navSearchActions .photoSearchButtonLabel{display:none}
+#inicio #store-text-search{max-width:620px}
+@media(max-width:700px){#inicio>header nav:has(.navSearchActions){grid-template-columns:.72fr .82fr 1.32fr 1.5fr auto!important}#inicio header nav .navSearchActions{gap:3px}#inicio header nav .navSearchActions>button{width:34px;height:38px;min-width:34px}}
