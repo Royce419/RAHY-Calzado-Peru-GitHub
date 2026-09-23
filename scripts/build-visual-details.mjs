@@ -1,3 +1,4 @@
+import {catalogReferenceBox} from '../lib/visual-search/catalog-reference.ts';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import {AutoProcessor,AutoModel,RawImage,env} from '@huggingface/transformers';
@@ -12,7 +13,8 @@ const saved=existsSync(target)?JSON.parse(readFileSync(target)):{};
 const colors={};
 for(const [i,e] of entries.entries()){
 
- const photo=await RawImage.read(path.resolve('public',new URL(e.image,'https://rahy-peru.com').pathname.slice(1)));
+ let photo=await RawImage.read(path.resolve('public',new URL(e.image,'https://rahy-peru.com').pathname.slice(1)));
+ const box=catalogReferenceBox(e.image);if(box)photo=await photo.crop([Math.floor(box[0]*photo.width),Math.floor(box[1]*photo.height),Math.ceil(box[2]*photo.width)-1,Math.ceil(box[3]*photo.height)-1]);
  const rgb=photo.rgb();colors[e.image]=colorVector(rgb.data,rgb.channels);
  if(saved[e.image])continue;
  const output=await shapeModel(await shapeProcessor(photo));const t=output.last_hidden_state;

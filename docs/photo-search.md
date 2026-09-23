@@ -1,11 +1,11 @@
 # Búsqueda de calzado por foto
 
-El acceso flotante está en todas las páginas. Los botones de pedidos, inventario y cotizaciones seleccionan el modelo y color; el usuario confirma talla, cantidad y precio antes de guardar. Los filtros de pedidos permiten encontrar pedidos del modelo elegido.
+En la tienda, la cámara está junto a la lupa y «Seguir pedido» en el encabezado. Los botones de pedidos, inventario y cotizaciones seleccionan el modelo y color; el usuario confirma talla, cantidad y precio antes de guardar. Los filtros de pedidos permiten encontrar pedidos del modelo elegido.
 
 La foto se procesa localmente en un Web Worker. Se combinan dos modelos q8:
 
-- DINOv2 (`Xenova/dinov2-small`): descriptor visual de estructura, comparado exclusivamente con las 332 fotos principales de variantes. Las escenas con cajas no pueden reemplazar esta comparación.
-- CLIP (`Xenova/clip-vit-base-patch32`): apariencia, usando esas fotos y 41 referencias adicionales de escenas del catálogo.
+- DINOv2 (`Xenova/dinov2-small`): descriptor visual de estructura, comparado exclusivamente con las fotos principales de variantes. Las escenas con cajas no pueden reemplazar esta comparación.
+- CLIP (`Xenova/clip-vit-base-patch32`): apariencia, usando esas fotos y referencias adicionales de escenas del catálogo.
 
 Las imágenes se comparan completas y por zonas solapadas (hasta cuatro vistas). DINOv2 usa el token CLS normalizado; CLIP usa su proyección normalizada y conserva toda la vista con relleno blanco. Las fotos del índice y las publicaciones dinámicas usan el mismo extractor correspondiente. El usuario puede enfocar una zona del original.
 
@@ -54,3 +54,18 @@ advierte si sus primeros candidatos difieren. Esto no calibra probabilidades.
 El diálogo carga `/api/catalog` una sola vez por apertura (incluido el intento fallido).
 Recortes y segunda toma reutilizan el catálogo en memoria. No se suben imágenes ni
 se crean registros o consultas adicionales a Neon por estas operaciones.
+
+
+## CAT originales
+
+Las 123 referencias de `lib/cat-original-catalog.ts` se comparten entre la tienda y `manualOrderCatalog`, por lo que están disponibles en búsqueda, registro, inventario y cotizaciones. Conservan sus identificadores y precios; el código se obtiene de la descripción de la ficha existente. El catálogo fuente no tiene un campo de color verificado para esas referencias: se muestra «Según ficha P…», sin inventar un nombre de color.
+
+`catalogReferenceBox()` delimita la zona del zapato en las fichas CAT; el generador de vectores, los detalles y el procesamiento de respaldo usan ese mismo encuadre. Los originales completos se conservan para consultar la ficha. Los vectores se generan previamente como archivos estáticos: añadir estas referencias no introduce consultas adicionales a Neon por comparación ni subidas de las fotos del usuario.
+
+Regenerar también los descriptores de detalle después de ampliar el índice:
+
+```sh
+node --experimental-strip-types scripts/build-visual-details.mjs
+```
+
+El benchmark incluye tres zapatos CAT recortados de sus propias fichas (Invader ST, Colorado Sneaker Low y Carlie Boot), además de las regresiones anteriores. Esto comprueba integración y correspondencia de las referencias; no mide la precisión ante cualquier fotografía real ni certifica la autenticidad de un calzado.

@@ -15,7 +15,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load("../lib/tundra-catalog.ts");
-const dependencies = { "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
+const dependencies = { "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
 const { catalogPrice, baseProductId } = load("../lib/catalog-prices.ts", dependencies);
 const { manualOrderCatalog } = load("../lib/manual-order-catalog.ts", dependencies);
 
@@ -123,11 +123,11 @@ test("storefront colors, codes and images agree with registration for the correc
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
   const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
-  const context = {...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
+  const context = {...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
   vm.runInNewContext(code, context);
   const {ps, productCode, customerColor, variantsFor} = context.result;
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
-  for (const id of [3,5,8,30,181]) {
+  for (const id of [3,5,8,30,181,53,111,172]) {
     const product = manualOrderCatalog.find(p=>p.id === id);
     const variants = variantsFor(ps.find(p=>baseProductId(p.id) === id));
     assert.equal(variants.length,product.colors.length);
@@ -178,4 +178,23 @@ test("MAXUS 900 keeps discounted checkout prices and distinct photos for every v
     assert.equal(baseProductId(id), maxusCatalog.id);
     assert.equal(catalogPrice(id), 210);
   });
+});
+
+
+test("all CAT originals share store IDs, codes and prices and have precomputed visual references", () => {
+ const originals=dependencies["./cat-original-catalog"].catOriginalProducts;
+ const entries=JSON.parse(readFileSync(new URL("../public/visual-search/catalog-v2.json",import.meta.url))).entries;
+ const details=JSON.parse(readFileSync(new URL("../public/visual-search/details-v1.json",import.meta.url)));
+ const colors=JSON.parse(readFileSync(new URL("../public/visual-search/colors-v1.json",import.meta.url)));
+ assert.equal(originals.length,123);
+ for(const original of originals){
+  const product=manualOrderCatalog.find(p=>p.id===original.id);
+  assert.ok(product);assert.equal(product.category,"Originales CAT");
+  assert.equal(product.code,original.d.match(/código\s+([A-Z0-9]+)/i)[1]);
+  assert.equal(product.image,original.im);assert.equal(product.price,catalogPrice(original.id));
+  assert.ok(existsSync(new URL(`../public${product.image}`,import.meta.url)));
+  const entry=entries.find(e=>e.image===original.im);
+  assert.ok(entry?.vector.length&&entry?.shapeVector.length);
+  assert.ok(details[original.im]?.length);assert.ok(colors[original.im]?.length);
+ }
 });

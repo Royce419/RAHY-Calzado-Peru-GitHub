@@ -1,3 +1,4 @@
+import {catalogReferenceBox} from '../lib/visual-search/catalog-reference.ts';
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
 import path from 'node:path';import vm from 'node:vm';import ts from 'typescript';
 import {AutoProcessor,AutoModel,CLIPVisionModelWithProjection,RawImage,env} from '@huggingface/transformers';
@@ -22,7 +23,8 @@ const references=sources.flatMap(image=>{
 for(const [index,{image,reference}] of references.entries()){
  const existing=entries.find(entry=>entry.image===image&&(entry.reference||entry.image)===reference);
  if(existing&&(reference!==image||existing.shapeVector))continue;
- const photo=await RawImage.read(path.resolve('public',new URL(reference,'https://rahy-peru.com').pathname.slice(1)));
+ let photo=await RawImage.read(path.resolve('public',new URL(reference,'https://rahy-peru.com').pathname.slice(1)));
+ const box=catalogReferenceBox(reference);if(box)photo=await photo.crop([Math.floor(box[0]*photo.width),Math.floor(box[1]*photo.height),Math.ceil(box[2]*photo.width)-1,Math.ceil(box[3]*photo.height)-1]);
  const entry=existing||{image,reference,vector:normalizeVector((await model(await processor(photo))).image_embeds.data).map(value=>Math.round(value*1e6)/1e6)};
  if(reference===image){const output=await shapeModel(await shapeProcessor(photo));const tensor=output.last_hidden_state;entry.shapeVector=normalizeVector(tensor.data.slice(0,tensor.dims[2])).map(value=>Math.round(value*1e6)/1e6);}
  if(!existing)entries.push(entry);

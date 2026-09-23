@@ -1,3 +1,4 @@
+import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
 /**
  * FUNCIÓN PRINCIPAL: Catálogo base que utiliza el registro administrativo: códigos, modelos, precios y colores.
@@ -178,11 +179,11 @@ function productImages(product: ManualCatalogProduct) {
   return [product.image];
 }
 
-export const manualOrderCatalog = catalog.map((product) => {
+export const manualOrderCatalog = [...catalog.map((product) => {
   const images = productImages(product);
   const productColors = productColorOverrides[product.id] || product.colors;
   return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: productColors[index]?.name || `Color ${index + 1}`, hex: productColors[index]?.hex || "#777777", image })) };
-});
+}), ...catOriginalCatalog];
 
 export function normalizeCatalogSearch(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase();

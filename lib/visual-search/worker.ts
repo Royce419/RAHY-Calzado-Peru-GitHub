@@ -1,3 +1,4 @@
+import {catalogReferenceBox} from './catalog-reference';
 import {photoViews} from './views';
 import {AutoProcessor,AutoModel,CLIPVisionModelWithProjection,RawImage,env} from '@huggingface/transformers';
 import {colorVector,detailVectors,normalizeVector,rankVisualMatches,VISUAL_MODEL,SHAPE_MODEL,VISUAL_INDEX_VERSION,VISUAL_INDEX_URL,type VisualEntry,type VisualVariant} from './core';
@@ -53,7 +54,7 @@ self.onmessage=async(event:MessageEvent<{file:Blob;variants:VisualVariant[]}>)=>
   let skipped=0;
   for(const [index,image] of missing.entries()){
    progress(`Comparando modelos nuevos: ${index+1} de ${missing.length}…`);
-   try{const photo=await RawImage.read(image);const output=await shapeModel(await shapeProcessor(photo));const t=output.last_hidden_state;entries.push({image,vector:await embed(photo),shapeVector:normalizeVector(t.data.slice(0,t.dims[2]) as Float32Array),details:detailVectors(t.data as Float32Array,t.dims[1],t.dims[2]),colorVector:colorVector(photo.rgb().data)});}catch{skipped++;}
+   try{let photo=await RawImage.read(image);const box=catalogReferenceBox(image);if(box)photo=await photo.crop([Math.floor(box[0]*photo.width),Math.floor(box[1]*photo.height),Math.ceil(box[2]*photo.width)-1,Math.ceil(box[3]*photo.height)-1]);const output=await shapeModel(await shapeProcessor(photo));const t=output.last_hidden_state;entries.push({image,vector:await embed(photo),shapeVector:normalizeVector(t.data.slice(0,t.dims[2]) as Float32Array),details:detailVectors(t.data as Float32Array,t.dims[1],t.dims[2]),colorVector:colorVector(photo.rgb().data)});}catch{skipped++;}
   }
   const matches=rankVisualMatches(query,entries,event.data.variants,event.data.variants.length,shapeQueries,queryDetails,colorVector(original.rgb().data));
   self.postMessage({type:'results',matches,skipped});

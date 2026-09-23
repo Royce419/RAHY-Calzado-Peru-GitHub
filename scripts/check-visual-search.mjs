@@ -1,3 +1,4 @@
+import {catalogReferenceBox} from '../lib/visual-search/catalog-reference.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import path from 'node:path';import vm from 'node:vm';import ts from 'typescript';import sharp from 'sharp';
 import {AutoProcessor,AutoModel,CLIPVisionModelWithProjection,RawImage,env} from '@huggingface/transformers';
@@ -24,12 +25,17 @@ const a=await sharp('public/catalog/hombre-individual/sport/p7-v2.webp').resize(
 const b=await sharp('public/catalog/hombre-individual/sport/p7-v4.webp').resize(240,280,{fit:'cover'}).toBuffer();
 await sharp({create:{width:340,height:600,channels:3,background:'#d5d1c6'}}).composite([{input:a,left:50,top:15},{input:b,left:50,top:305}]).jpeg({quality:65}).toFile('/tmp/rahy-oufusen-collage.jpg');
 const cases=[['Oufusen collage','/tmp/rahy-oufusen-collage.jpg',25],['Oufusen original','public/catalog/hombre-individual/sport/p7-v2.webp',25],['GP','public/catalog/hombre-white/gp-white.png',1],['Colorado','public/catalog/hombre-variants/colorado/negro.webp',7]];
+for(const filename of ['page-002.jpg','page-060.jpg','page-122.jpg']){
+ const product=manualOrderCatalog.find(p=>p.image===`/catalog/cat-original/${filename}`);
+ cases.push([`CAT original ${product.code}`,`public${product.image}`,product.id,undefined,true]);
+}
 if(process.env.VISUAL_TEST_PHOTO)cases.push(['Customer photo',process.env.VISUAL_TEST_PHOTO,20,'Habano']);
 if(process.env.VISUAL_CHELSEA_PHOTO)cases.push(['Chelsea live photo',process.env.VISUAL_CHELSEA_PHOTO,6]);
 let failures=0;const report=[];
-for(const [label,file,expected,expectedColor] of cases){
+for(const [label,file,expected,expectedColor,cropReference] of cases){
  queryDetails=undefined;
  let image=await RawImage.read(file);
+ if(cropReference){const box=catalogReferenceBox(file.replace(/^public/,""));image=await image.crop([Math.floor(box[0]*image.width),Math.floor(box[1]*image.height),Math.ceil(box[2]*image.width)-1,Math.ceil(box[3]*image.height)-1]);}
  if(Math.max(image.width,image.height)>960){const scale=960/Math.max(image.width,image.height);image=await image.resize(Math.round(image.width*scale),Math.round(image.height*scale));}
 
 
