@@ -28,3 +28,17 @@ El generador reutiliza referencias por URL. Si cambia el contenido manteniendo l
 La comprobación con inferencia real crea un collage temporal, verifica Oufusen, GP y Colorado y compara el ranking de CLIP con el combinado. Opcionalmente, `VISUAL_TEST_PHOTO` permite probar una foto local del Intruder Habano (modelo 20); la foto no se añade al repositorio ni al índice. Estas pruebas verifican regresiones concretas, no estiman precisión general en fotos nuevas.
 
 Si falla `/api/catalog`, la búsqueda continúa con el catálogo base y muestra explícitamente que las nuevas publicaciones no se pudieron cargar. No se interpreta el fallo como ausencia de productos nuevos. Esto permite buscar modelos base durante una interrupción de la base de datos; no restablece pedidos ni inventario.
+
+### Refinamiento de escenas con baja similitud
+
+Cuando la mejor comparación global es inferior a 0.60, se comparan descriptores
+locales DINOv2 de las distintas vistas y el histograma de color (excluyendo blanco).
+El umbral es una regla del buscador, no una probabilidad calibrada. Los casos con
+mejor coincidencia global conservan la clasificación anterior. No hay reglas por
+código de producto ni fotos de clientes dentro de los índices públicos.
+
+`node --experimental-strip-types scripts/build-visual-details.mjs` genera
+`details-v1.json` (descriptores cuantizados) y `colors-v1.json` a partir del catálogo.
+Se normalizan al cargarlos en el worker del navegador. Para la prueba privada de
+la captura Chelsea, pasar `VISUAL_CHELSEA_PHOTO=/ruta/local.jpg` al script de
+verificación. No copiar esa captura a `public`.

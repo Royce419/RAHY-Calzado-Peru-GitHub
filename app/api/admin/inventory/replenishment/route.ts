@@ -2,7 +2,7 @@
  * FUNCIÓN PRINCIPAL: Calcula sugerencias de reposición para el inventario.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
-import { listOrders, ensureInventoryTable, getDb } from "../../../../../db";
+import { listReplenishmentOrders, ensureInventoryTable, getDb } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { fullCatalog } from "../../../../../db/catalog";
 import { baseProductId } from "../../../../../lib/catalog-prices";
@@ -16,8 +16,9 @@ export async function GET(request:Request) {
   try {
     await ensureInventoryTable();
     const sql=getDb();
-    const [orders,stock]=await Promise.all([listOrders(),sql`SELECT product_id,color,size::float8 AS size,stock FROM rahy_inventory`]);
-    const report=replenishmentReport(orders,stock as {product_id:number;color:string;size:number;stock:number}[],await fullCatalog(),Date.now(),days,coverage,baseProductId);
+    const now = Date.now();
+    const [orders,stock]=await Promise.all([listReplenishmentOrders(days,now),sql`SELECT product_id,color,size::float8 AS size,stock FROM rahy_inventory`]);
+    const report=replenishmentReport(orders,stock as {product_id:number;color:string;size:number;stock:number}[],await fullCatalog(),now,days,coverage,baseProductId);
     return Response.json(report,{headers:{"Cache-Control":"private, no-store"}});
   } catch { return Response.json({error:"No se pudo calcular la reposición."},{status:500}); }
 }

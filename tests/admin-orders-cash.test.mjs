@@ -9,7 +9,7 @@ function endpoint(authorized,listOrders) {
  const source=readFileSync(new URL('../app/api/admin/orders/cash/route.ts',import.meta.url),'utf8');
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  const exports={};
- vm.runInNewContext(code,{exports,Response,URL,require:name=>name.endsWith('/db')?{listOrders}:name.endsWith('/admin-auth')?{isAdminRequest:()=>authorized}:{dailyCash,dailySalesSummary,limaDay}});
+ vm.runInNewContext(code,{exports,Response,URL,require:name=>name.endsWith('/db')?{listCashOrders:listOrders}:name.endsWith('/admin-auth')?{isAdminRequest:()=>authorized}:{dailyCash,dailySalesSummary,limaDay}});
  return exports.GET;
 }
 test('cash API separates sales and collections and includes payments for old and cancelled orders',async()=>{

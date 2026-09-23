@@ -12,9 +12,11 @@ export function useOrdersRefresh(onOrders: (orders: AdminOrder[]) => void, pause
   const [refreshError, setRefreshError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const active = useRef<AbortController | null>(null);
+  const lastActivity = useRef(Date.now());
 
   const refresh = useCallback(async () => {
     if (paused || active.current || document.visibilityState === "hidden") return;
+    lastActivity.current = Date.now();
     const controller = new AbortController();
     active.current = controller;
     setRefreshing(true);
@@ -42,14 +44,28 @@ export function useOrdersRefresh(onOrders: (orders: AdminOrder[]) => void, pause
   useEffect(() => {
     if (paused) return;
     void refresh();
-    const interval = window.setInterval(() => { void refresh(); }, 15_000);
+    const interval = window.setInterval(() => {
+      if (Date.now() - lastActivity.current < 300_000) {
+        const activity = lastActivity.current;
+        void refresh();
+        lastActivity.current = activity;
+      }
+    }, 60_000);
+    const onActivity = () => {
+      const wasIdle = Date.now() - lastActivity.current >= 300_000;
+      lastActivity.current = Date.now();
+      if (wasIdle) void refresh();
+    };
     const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    const activityEvents = ["pointerdown", "keydown", "scroll"];
+    activityEvents.forEach(event => window.addEventListener(event, onActivity, { passive: true, capture: true }));
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", onVisible);
     return () => {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", onVisible);
+      activityEvents.forEach(event => window.removeEventListener(event, onActivity, true));
       active.current?.abort();
     };
   }, [paused, refresh]);

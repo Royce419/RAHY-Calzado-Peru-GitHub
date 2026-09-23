@@ -8,7 +8,7 @@ const code=ts.transpileModule(readFileSync(new URL('../app/api/admin/inventory/r
 function api(authorized,orders,stock){
  const exports={};
  const sql=async(parts)=>{assert.doesNotMatch(parts.join(''),/LIMIT/i);return stock;};
- const deps={isAdminRequest:async()=>authorized,listOrders:async()=>orders,ensureInventoryTable:async()=>{},getDb:()=>sql,manualOrderCatalog:[{id:178,code:'020',model:'TUNDRA',gender:'Hombre'}],fullCatalog:async()=>[{id:178,code:"020",model:"TUNDRA",gender:"Hombre"}],baseProductId:id=>id,replenishmentReport};
+ const deps={isAdminRequest:async()=>authorized,listReplenishmentOrders:async()=>orders,ensureInventoryTable:async()=>{},getDb:()=>sql,manualOrderCatalog:[{id:178,code:'020',model:'TUNDRA',gender:'Hombre'}],fullCatalog:async()=>[{id:178,code:"020",model:"TUNDRA",gender:"Hombre"}],baseProductId:id=>id,replenishmentReport};
  vm.runInNewContext(code,{exports,URL,Response,require:()=>deps});return exports.GET;
 }
 test('replenishment endpoint reads inventory beyond the first 500 records',async()=>{

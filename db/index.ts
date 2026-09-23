@@ -128,6 +128,25 @@ export async function findOrder(id: string): Promise<OrderRow | undefined> {
   return rows[0];
 }
 
+// Reports do not need proof URLs, audit histories, addresses or preparation data.
+// Keep all payment dates for cash: an old order may receive a payment today.
+export async function listCashOrders() {
+  const sql = getDb();
+  return await sql`SELECT id, full_name, created_at, status, payments, seller,
+    total_cents, balance_cents, shipping_status FROM rahy_orders` as
+    Pick<OrderRow, "id" | "full_name" | "created_at" | "status" | "payments" | "seller" | "total_cents" | "balance_cents" | "shipping_status">[];
+}
+
+export async function listReplenishmentOrders(days: number, now: number) {
+  const sql = getDb();
+  const at = new Date(now).toISOString();
+  return await sql`SELECT created_at, status, shipping_status, items_json FROM rahy_orders
+    WHERE created_at >= ((((${at}::timestamptz AT TIME ZONE 'America/Lima')::date
+      - (${days}::integer - 1))::timestamp) AT TIME ZONE 'America/Lima')
+    AND created_at <= ${at}::timestamptz` as
+    Pick<OrderRow, "created_at" | "status" | "shipping_status" | "items_json">[];
+}
+
 let customersTableReady: Promise<void> | null = null;
 export async function ensureCustomersTable() {
   if (!customersTableReady) customersTableReady = (async () => {

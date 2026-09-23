@@ -1,6 +1,6 @@
 import {photoViews} from './views';
 import {AutoProcessor,AutoModel,CLIPVisionModelWithProjection,RawImage,env} from '@huggingface/transformers';
-import {normalizeVector,rankVisualMatches,VISUAL_MODEL,SHAPE_MODEL,VISUAL_INDEX_VERSION,VISUAL_INDEX_URL,type VisualEntry,type VisualVariant} from './core';
+import {colorVector,detailVectors,normalizeVector,rankVisualMatches,VISUAL_MODEL,SHAPE_MODEL,VISUAL_INDEX_VERSION,VISUAL_INDEX_URL,type VisualEntry,type VisualVariant} from './core';
 env.allowLocalModels=false;
 if(env.backends.onnx.wasm){env.backends.onnx.wasm.numThreads=1;env.backends.onnx.wasm.proxy=false;}
 let loaded:Promise<Awaited<ReturnType<typeof initialize>>>|undefined;
@@ -8,7 +8,7 @@ let entries:VisualEntry[]=[];
 const progress=(message:string)=>self.postMessage({type:'progress',message});
 async function initialize(){
  progress('Preparando el buscador. La primera vez puede tardar unos momentos…');
- const [processor,model,shapeProcessor,shapeModel,response]=await Promise.all([
+ const [processor,model,shapeProcessor,shapeModel,response,detailResponse,colorResponse]=await Promise.all([
   AutoProcessor.from_pretrained(VISUAL_MODEL),
   CLIPVisionModelWithProjection.from_pretrained(VISUAL_MODEL,{dtype:'q8',device:'wasm',progress_callback:event=>{
    if(event.status==='progress'&&event.file.endsWith('.onnx'))progress(`Preparando buscador: ${Math.round(event.progress)}%`);
@@ -16,18 +16,24 @@ async function initialize(){
   AutoProcessor.from_pretrained(SHAPE_MODEL),
   AutoModel.from_pretrained(SHAPE_MODEL,{dtype:'q8',device:'wasm',progress_callback:event=>{if(event.status==='progress'&&event.file.endsWith('.onnx'))progress(`Preparando comparación de detalles: ${Math.round(event.progress)}%`);}}),
   fetch(VISUAL_INDEX_URL,{cache:'no-store'}),
+  fetch('/visual-search/details-v1.json'),
+  fetch('/visual-search/colors-v1.json'),
  ]);
  if(!response.ok)throw new Error('No se pudo cargar el catálogo visual. Vuelve a intentarlo.');
  const index=await response.json();
  if(index.version!==VISUAL_INDEX_VERSION||index.model!==VISUAL_MODEL||index.shapeModel!==SHAPE_MODEL||!Array.isArray(index.entries))throw new Error('Actualiza la página para cargar el buscador.');
- entries=index.entries;
+ if(!detailResponse.ok||!colorResponse.ok)throw new Error("No se pudieron cargar los detalles del catálogo.");
+ const details=await detailResponse.json() as Record<string,number[][]>;
+ const colors=await colorResponse.json() as Record<string,number[]>;
+ entries=index.entries.map((entry:VisualEntry)=>({...entry,details:details[entry.image]?.map(normalizeVector),colorVector:colors[entry.image]}));
  return {processor,model,shapeProcessor,shapeModel};
 }
 self.onmessage=async(event:MessageEvent<{file:Blob;variants:VisualVariant[]}>)=>{
  try{
   loaded??=initialize().catch(error=>{loaded=undefined;throw error;});
   const {processor,model,shapeProcessor,shapeModel}=await loaded;
-  const embedShape=async(image:RawImage)=>{const output=await shapeModel(await shapeProcessor(image));const tensor=output.last_hidden_state;return normalizeVector(tensor.data.slice(0,tensor.dims[2]) as Float32Array);};
+  let queryDetails:number[][]|undefined;
+  const embedShape=async(image:RawImage,capture=false)=>{const output=await shapeModel(await shapeProcessor(image));const tensor=output.last_hidden_state;if(capture)queryDetails=(queryDetails||[]).concat(detailVectors(tensor.data as Float32Array,tensor.dims[1],tensor.dims[2],2));return normalizeVector(tensor.data.slice(0,tensor.dims[2]) as Float32Array);};
   const embed=async(image:RawImage)=>{const {image_embeds}=await model(await processor(image));return normalizeVector(image_embeds.data as Float32Array);};
   progress('Analizando tu foto…');
   const original=await RawImage.fromBlob(event.data.file);
@@ -36,7 +42,7 @@ self.onmessage=async(event:MessageEvent<{file:Blob;variants:VisualVariant[]}>)=>
   for(const [index,box] of views.entries()){
    progress(`Analizando detalles del calzado: ${index+1} de ${views.length}…`);
    const view=await original.crop([Math.floor(box[0]*original.width),Math.floor(box[1]*original.height),Math.ceil(box[2]*original.width)-1,Math.ceil(box[3]*original.height)-1]);
-   shapeQueries.push(await embedShape(view));
+   shapeQueries.push(await embedShape(view,true));
    // Preserve the complete shoe instead of CLIP's default center crop.
    const rgb=view.rgb(),size=Math.max(rgb.width,rgb.height),pixels=new Uint8ClampedArray(size*size*3).fill(255);
    const left=Math.floor((size-rgb.width)/2),top=Math.floor((size-rgb.height)/2);
@@ -47,9 +53,9 @@ self.onmessage=async(event:MessageEvent<{file:Blob;variants:VisualVariant[]}>)=>
   let skipped=0;
   for(const [index,image] of missing.entries()){
    progress(`Comparando modelos nuevos: ${index+1} de ${missing.length}…`);
-   try{const photo=await RawImage.read(image);entries.push({image,vector:await embed(photo),shapeVector:await embedShape(photo)});}catch{skipped++;}
+   try{const photo=await RawImage.read(image);const output=await shapeModel(await shapeProcessor(photo));const t=output.last_hidden_state;entries.push({image,vector:await embed(photo),shapeVector:normalizeVector(t.data.slice(0,t.dims[2]) as Float32Array),details:detailVectors(t.data as Float32Array,t.dims[1],t.dims[2]),colorVector:colorVector(photo.rgb().data)});}catch{skipped++;}
   }
-  const matches=rankVisualMatches(query,entries,event.data.variants,8,shapeQueries);
+  const matches=rankVisualMatches(query,entries,event.data.variants,8,shapeQueries,queryDetails,colorVector(original.rgb().data));
   self.postMessage({type:'results',matches,skipped});
  }catch(error){self.postMessage({type:'error',message:error instanceof Error?error.message:'No se pudo analizar la foto. Vuelve a intentarlo.'});}
 };
