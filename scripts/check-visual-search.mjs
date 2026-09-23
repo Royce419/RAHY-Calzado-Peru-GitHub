@@ -31,6 +31,8 @@ for(const filename of ['page-002.jpg','page-060.jpg','page-122.jpg']){
 }
 if(process.env.VISUAL_TEST_PHOTO)cases.push(['Customer photo',process.env.VISUAL_TEST_PHOTO,20,'Habano']);
 if(process.env.VISUAL_CHELSEA_PHOTO)cases.push(['Chelsea live photo',process.env.VISUAL_CHELSEA_PHOTO,6]);
+cases.push(['083 Negro y blanco','public/catalog/invader-v/negro-blanco.webp',30,'Negro y blanco']);
+cases.push(['083 Arena','public/catalog/invader-v/beige.png',30,'Arena']);
 let failures=0;const report=[];
 for(const [label,file,expected,expectedColor,cropReference] of cases){
  queryDetails=undefined;

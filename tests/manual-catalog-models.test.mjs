@@ -79,12 +79,16 @@ test('Invader I and II share one 500 model while preserving every stock identity
 });
 
 
-test('083 keeps its model ID and removes only the brown/navy variant', () => {
+test('083 keeps existing identities, renames beige to Arena and adds black/white without restoring brown/navy', () => {
   assert.equal(catalog.some(p => p.id === 29), false);
   const model = catalog.find(p => p.id === 30);
   assert.equal(model.code, '083');
   assert.equal(model.model, 'CHELSE BOOST');
-  assert.equal(model.colors.length, 7);
+  assert.equal(model.colors.length, 8);
+  assert.equal(model.colors[6].name, "Arena");
+  assert.equal(model.colors[6].image, "/catalog/invader-v/beige.png");
+  assert.equal(model.colors[7].name, "Negro y blanco");
+  assert.equal(model.colors[7].image, "/catalog/invader-v/negro-blanco.webp");
   assert.equal(model.colors.some(c => c.name === "Marrón y azul marino"), false);
   assert.equal(model.colors[0].name, "Negro y rojo");
   assert.equal(model.colors[0].image, "/catalog/hombre-sport-white/p12-v2.webp");

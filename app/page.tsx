@@ -1016,7 +1016,7 @@ Object.assign(maleVariantImages, {
   26: sportPaths(8, [1, 2, 3, 4, 5, 6]),
   27: sportPaths(9, [1, 2]),
   28: sportPaths(10, [1, 2, 3, 4, 5, 6]),
-  30: [...sportPaths(12, [1, 2]), ...["amarillo", "habano-caramelo", "marron", "azul", "olivo", "beige"].map((color) => `/catalog/invader-v/${color}.png`)],
+  30: [...sportPaths(12, [1, 2]), ...["amarillo", "habano-caramelo", "marron", "azul", "olivo", "beige"].map((color) => `/catalog/invader-v/${color}.png`), "/catalog/invader-v/negro-blanco.webp"],
   31: sportPaths(13, [1, 2, 3, 4, 5]),
   32: sportPaths(14, [1, 2, 3, 4, 5, 6]),
   33: sportPaths(15, [1, 2, 3, 4, 5]),
@@ -1426,7 +1426,7 @@ const sportPalette: Record<string, string[]> = {
     "#2e2e2e",
     "#aa783f",
   ],
-  "CHELSE BOOST": ["#313030", "#dfb335", "#ae783c", "#734b42", "#294777", "#686044", "#cbb994"],
+  "CHELSE BOOST": ["#313030", "#dfb335", "#ae783c", "#734b42", "#294777", "#686044", "#cbb994", "#242424"],
   "Cross Hombre": ["#d9942a", "#333334", "#874c2e", "#67584e", "#796242"],
   "Crait Low": [
     "#c8921a",
@@ -1470,7 +1470,7 @@ const sportPalette: Record<string, string[]> = {
   "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
-  "CHELSE BOOST": ["Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Beige"],
+  "CHELSE BOOST": ["Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Arena", "Negro y blanco"],
   "BOTIN INTRUDER": [
     "Blanco y amarillo",
     "Amarillo y negro",
@@ -1731,14 +1731,16 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     };
     if ("gender" in next) setParam("genero", next.gender);
     if ("category" in next) setParam("categoria", next.category);
-    if ("product" in next) setParam("producto", next.product);
+    if ("product" in next) { setParam("producto", next.product); url.searchParams.delete("foto"); }
     url.hash = "";
     window.history[mode === "replace" ? "replaceState" : "pushState"]({}, "", `${url.pathname}${url.search}`);
   };
   const applyStoreUrl = () => {
     const params = new URLSearchParams(window.location.search);
     const productId = Number(params.get("producto"));
-    const linkedProduct = productId ? ps.find((product) => product.id === (productId === 30 ? 2600 : productId)) : null;
+    const linkedModel = productId ? ps.find((product) => product.id === (productId === 30 ? 2600 : productId)) : null;
+    const linkedPhoto = params.get("foto");
+    const linkedProduct = linkedModel && (variantsFor(linkedModel).find(variant => variant.im === linkedPhoto) || linkedModel);
     const linkedGender = params.get("genero");
     const linkedCategory = params.get("categoria");
     if (linkedProduct) {
@@ -1790,7 +1792,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
       const saved = window.localStorage.getItem("rahy-cart");
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) restored = (parsed as C[]).filter(item => item.id !== 30);
+        if (Array.isArray(parsed)) restored = (parsed as C[]).filter(item => item.id !== 30).map(item => item.id === 2606 && item.cn === "Beige" ? {...item, cn:"Arena"} : item);
       }
     } catch {
       window.localStorage.removeItem("rahy-cart");

@@ -60,6 +60,15 @@ test("audit and cancellation transactions in PostgreSQL",async(t)=>{
  assert.equal((await POST(request("3",false))).status,200);
  assert.equal((await sql`SELECT stock FROM rahy_inventory`)[0].stock,12);
  });
+ await t.test("083 Arena and historical Beige restore the same stock once, including storefront variant IDs",async()=>{
+ await sql`INSERT INTO rahy_inventory VALUES(30,'Beige',40,5,NOW())`;
+ for (const [id,productId,color] of [['arena',30,'Arena'],['old-beige',30,'Beige'],['arena-store',2606,'Arena']]) {
+  await tracked`INSERT INTO rahy_orders(id,items_json,status,shipping_status) VALUES(${id},${JSON.stringify([{productId,color,size:40,quantity:2}])},'Debe','Empacado')`;
+  assert.equal((await POST(request(id))).status,200);
+  assert.equal((await POST(request(id))).status,409);
+ }
+ assert.equal((await sql`SELECT stock FROM rahy_inventory WHERE product_id=30 AND color='Beige'`)[0].stock,11);
+ });
  await t.test("denied actor cannot cancel",async()=>{
  permitted=false;assert.equal((await POST(request("2",false))).status,403);
  });

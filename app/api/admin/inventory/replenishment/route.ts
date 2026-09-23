@@ -6,6 +6,7 @@ import { listReplenishmentOrders, ensureInventoryTable, getDb } from "../../../.
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { fullCatalog } from "../../../../../db/catalog";
 import { baseProductId } from "../../../../../lib/catalog-prices";
+import { catalogColorName } from "../../../../../lib/catalog-color";
 import { replenishmentReport } from "../../../../../lib/replenishment";
 
 export async function GET(request:Request) {
@@ -18,7 +19,7 @@ export async function GET(request:Request) {
     const sql=getDb();
     const now = Date.now();
     const [orders,stock]=await Promise.all([listReplenishmentOrders(days,now),sql`SELECT product_id,color,size::float8 AS size,stock FROM rahy_inventory`]);
-    const report=replenishmentReport(orders,stock as {product_id:number;color:string;size:number;stock:number}[],await fullCatalog(),now,days,coverage,baseProductId);
+    const report=replenishmentReport(orders,stock as {product_id:number;color:string;size:number;stock:number}[],await fullCatalog(),now,days,coverage,baseProductId,catalogColorName);
     return Response.json(report,{headers:{"Cache-Control":"private, no-store"}});
   } catch { return Response.json({error:"No se pudo calcular la reposición."},{status:500}); }
 }

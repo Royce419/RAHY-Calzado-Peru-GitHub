@@ -1,3 +1,4 @@
+import * as catalogColors from "../lib/catalog-color.ts";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -20,13 +21,14 @@ function setup({prior=[],recent=[],stock=3,authorized=true,conflict=false}={}){
  sql.transaction=async()=>{transactions++;return [conflict?[]:[{id:'702000'}],[]];};
  const exports={};
  vm.runInNewContext(code,{exports,Response,URL,Request,FormData,File,crypto,console,process:{env:{}},require:name=>{
+  if(name.endsWith('/catalog-color'))return catalogColors;
   if(name.endsWith('/admin-auth'))return {isAdminRequest:async()=>authorized};
   if(name.endsWith('/order-registration'))return {registrationItemsKey};
   if(name.endsWith('/admin-order-data'))return {adminOrderData};
   if(name.endsWith('/staff-auth'))return {staffFromRequest:async()=>null};
   if(name.endsWith('/order-audit'))return {auditedOrderDb:async()=>sql};
   if(name.endsWith('/db'))return {ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{}};
-  if(name.endsWith('/catalog'))return {fullCatalog:async()=>[{id:37,code:'255 D',model:'Intruder Dama',price:149,colors:[{name:'Rosado',hex:'#123'}]}]};
+  if(name.endsWith('/catalog'))return {fullCatalog:async()=>[{id:37,code:'255 D',model:'Intruder Dama',price:149,colors:[{name:'Rosado',hex:'#123'}]},{id:30,code:'083',model:'CHELSE BOOST',price:159,colors:[{name:'Arena',hex:'#cbb994'},{name:'Negro y blanco',hex:'#242424'}]}]};
   if(name.endsWith('/shoe-size'))return {isValidShoeSize:size=>size>=30&&size<=50&&size*2%1===0};
   if(name==='@vercel/blob')return {put:async()=>{uploads++;return {url:'https://example.test/proof.png'};},del:async()=>{}};
   return {};
@@ -84,4 +86,17 @@ test('older clients retain catalog prices and received amount cannot exceed the 
  const endpoint=setup();assert.equal((await endpoint.request([{...item,price:40}])).status,400);assert.equal(endpoint.uploads,0);
  const paid=await setup().request([{...item,price:50}]);const {order}=await paid.json();
  assert.equal(order.total,50);assert.equal(order.balance,0);assert.equal(order.paymentStatus,'Pago concluido');
+});
+
+test('083 Arena and legacy Beige reserve the same existing stock and save the current color name',async()=>{
+ const endpoint=setup({stock:3});
+ const response=await endpoint.request([{productId:30,color:'Arena',size:40,quantity:1},{productId:30,color:'Beige',size:40,quantity:1}]);
+ assert.equal(response.status,201);const {order}=await response.json();
+ assert.deepEqual(order.products.map(p=>p.color),['Arena','Arena']);
+ const checks=endpoint.queries.filter(q=>q.text.includes('SELECT stock'));
+ assert.equal(checks.length,1);assert.deepEqual(checks[0].values,[30,'Beige',40]);
+ const updates=endpoint.queries.filter(q=>q.text.startsWith('UPDATE rahy_inventory'));
+ assert.equal(updates.length,1);assert.ok(updates[0].values.includes('Beige'));
+ assert.equal(updates[0].values[0],2);
+ const empty=setup({stock:0});assert.equal((await empty.request([{productId:30,color:'Arena',size:40,quantity:1}])).status,409);
 });

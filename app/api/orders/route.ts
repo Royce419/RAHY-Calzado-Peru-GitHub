@@ -10,6 +10,7 @@ import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } 
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
 import { customerIdFromRequest } from "../../../lib/customer-auth";
 import { isValidShoeSize } from "../../../lib/shoe-size";
+import { catalogColorName, inventoryColorKey } from "../../../lib/catalog-color";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -55,7 +56,7 @@ function validatedItems(value: string, published: PublishedProduct[]) {
     if (!isValidShoeSize(size))
       throw new Error("La talla de un producto no es válida.");
     return {
-      productId: dynamic?.id ?? productId, code: dynamic?.code, model: dynamic?.model ?? text(item.model, 120), size, color: variant?.name ?? text(item.color, 60),
+      productId: dynamic?.id ?? productId, code: dynamic?.code, model: dynamic?.model ?? text(item.model, 120), size, color: variant?.name ?? catalogColorName(productId,text(item.color, 60)),
       colorHex: variant?.hex ?? (/^#[0-9a-f]{3,8}$/i.test(text(item.colorHex, 9)) ? text(item.colorHex, 9) : "#111111"),
       gender: dynamic?.gender ?? text(item.gender, 30), category: dynamic?.category ?? text(item.category, 80),
       image: variant?.image ?? text(item.image, 300), quantity, price,
@@ -122,8 +123,9 @@ export async function POST(request: Request) {
     const stockMap = new Map<string,{ productId: number; color: string; size: number; quantity: number; model:string }>();
     for (const item of items) {
       const productId = baseProductId(item.productId);
-      const key=`${productId}|${item.color}|${item.size}`, existing=stockMap.get(key);
-      stockMap.set(key,existing?{...existing,quantity:existing.quantity+item.quantity}:{productId,color:item.color,size:item.size,quantity:item.quantity,model:item.model});
+      const color=inventoryColorKey(productId,item.color);
+      const key=`${productId}|${color}|${item.size}`, existing=stockMap.get(key);
+      stockMap.set(key,existing?{...existing,quantity:existing.quantity+item.quantity}:{productId,color,size:item.size,quantity:item.quantity,model:item.model});
     }
     const stockRecords: Array<{ productId: number; color: string; size: number; quantity: number; tracked: boolean }> = [];
     for (const item of stockMap.values()) { const stockRows=await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>; if(stockRows.length&&stockRows[0].stock<item.quantity){await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined);proofKey="";return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`);} stockRecords.push({...item,tracked:Boolean(stockRows.length)}); }

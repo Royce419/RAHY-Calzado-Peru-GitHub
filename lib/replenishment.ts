@@ -8,12 +8,12 @@ type CatalogItem = {id:number;code:string;model:string;gender:string};
 export type ReplenishmentRow = {productId:number;code:string;model:string;gender:string;color:string;size:number;sold:number;stock:number|null;target:number;suggested:number|null};
 
 const peruDay = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Lima",year:"numeric",month:"2-digit",day:"2-digit"});
-export function replenishmentReport(orders:Sale[],stock:Stock[],catalog:CatalogItem[],now:number,days:number,coverage:number,canonicalId:(id:number)=>number) {
+export function replenishmentReport(orders:Sale[],stock:Stock[],catalog:CatalogItem[],now:number,days:number,coverage:number,canonicalId:(id:number)=>number, colorName:(id:number,color:string)=>string=(_id,color)=>color) {
   const through = peruDay.format(new Date(now));
   const since = new Date(Date.parse(through)-(days-1)*86400000).toISOString().slice(0,10);
   const catalogById = new Map(catalog.map(item=>[item.id,item]));
   const key = (id:number,color:string,size:number)=>JSON.stringify([id,color,size]);
-  const stockByKey = new Map(stock.map(row=>[key(Number(row.product_id),row.color,Number(row.size)),Number(row.stock)]));
+  const stockByKey = new Map(stock.map(row=>[key(Number(row.product_id),colorName(Number(row.product_id),row.color),Number(row.size)),Number(row.stock)]));
   const rows = new Map<string,ReplenishmentRow>();
   let incomplete = 0;
   for (const order of orders) {
@@ -24,7 +24,7 @@ export function replenishmentReport(orders:Sale[],stock:Stock[],catalog:CatalogI
     if (!Array.isArray(items)) { incomplete++; continue; }
     for (const item of items) {
       const productId=canonicalId(Number(item?.productId)), product=catalogById.get(productId);
-      const quantity=Number(item?.quantity),size=Number(item?.size),color=typeof item?.color === "string" ? item.color.trim() : "";
+      const quantity=Number(item?.quantity),size=Number(item?.size),color=typeof item?.color === "string" ? colorName(productId,item.color.trim()) : "";
       if (!product || !color || color === "No especificado" || !Number.isInteger(quantity) || quantity<=0 || !Number.isInteger(size*2) || size<30 || size>50) { incomplete++; continue; }
       const rowKey=key(productId,color,size),existing=rows.get(rowKey);
       if (existing) existing.sold+=quantity;

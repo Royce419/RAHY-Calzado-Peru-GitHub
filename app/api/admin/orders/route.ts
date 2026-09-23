@@ -2,6 +2,7 @@
  * FUNCIÓN PRINCIPAL: Registra y modifica pedidos administrativos; valida importes, variantes, stock, estados y reintentos.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
+import { catalogColorName, inventoryColorKey } from "../../../../lib/catalog-color";
 import { registrationItemsKey } from "../../../../lib/order-registration";
 import { ownerRequest } from "../../../../lib/owner-request";
 import { findQuote } from "../../../../db/quotes";
@@ -39,7 +40,7 @@ function stockItems(value: string): StockItem[] {
 }
 function stockTotals(items: StockItem[]) {
   const totals = new Map<string,StockItem>();
-  for (const item of items) { const key=`${item.productId}|${item.color}|${item.size}`; const current=totals.get(key); totals.set(key,current?{...current,quantity:current.quantity+item.quantity}:{...item}); }
+  for (const original of items) { const item={...original,color:inventoryColorKey(original.productId,original.color)}; const key=`${item.productId}|${item.color}|${item.size}`; const current=totals.get(key); totals.set(key,current?{...current,quantity:current.quantity+item.quantity}:{...item}); }
   return totals;
 }
 
@@ -85,7 +86,7 @@ export async function POST(request: Request) {
     const items = [];
     for (const [index,submitted] of submittedItems.entries()) {
       const product = catalog.find((entry) => entry.id === Number(submitted.productId));
-      const color = product?.colors.find((entry) => entry.name === String(submitted.color));
+      const color = product?.colors.find((entry) => entry.name === catalogColorName(Number(submitted.productId),String(submitted.color)));
       const itemSize = Number(submitted.size); const itemQuantity = Number(submitted.quantity);
       if (!product || !color || !isValidShoeSize(itemSize) || !Number.isInteger(itemQuantity) || itemQuantity < 1 || itemQuantity > 100)
         return Response.json({ error:"Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status:400 });
@@ -215,7 +216,7 @@ async function patchOrder(request: Request) {
     const items = [];
     for (const submitted of body.edit.items as Array<{productId?:unknown;color?:unknown;size?:unknown;quantity?:unknown;price?:unknown}>) {
       const product = catalog.find((entry) => entry.id === Number(submitted.productId));
-      const color = product?.colors.find((entry) => entry.name === submitted.color);
+      const color = product?.colors.find((entry) => entry.name === catalogColorName(Number(submitted.productId),String(submitted.color)));
       const size = Number(submitted.size); const quantity = Number(submitted.quantity);
       if (!product || !color || !isValidShoeSize(size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 100)
         return Response.json({ error: "Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status: 400 });
@@ -232,7 +233,7 @@ async function patchOrder(request: Request) {
     // Customer-only corrections retain the agreed prices saved on each unchanged row.
     let savedItems:Array<{productId?:number;color?:string;size?:number;quantity?:number;price?:number}>=[];
     try{const parsed=JSON.parse(previousRows[0].items_json);if(Array.isArray(parsed))savedItems=parsed;}catch{}
-    items.forEach((item,index)=>{const saved=savedItems[index];if((body.edit!.items as Array<{price?:unknown}>)[index].price===undefined&&saved&&Number(saved.productId)===item.productId&&saved.color===item.color&&Number(saved.size)===item.size&&Number(saved.quantity)===item.quantity&&typeof saved.price==="number"&&Number.isFinite(saved.price)&&saved.price>0)item.price=saved.price;});
+    items.forEach((item,index)=>{const saved=savedItems[index];if((body.edit!.items as Array<{price?:unknown}>)[index].price===undefined&&saved&&Number(saved.productId)===item.productId&&catalogColorName(item.productId,String(saved.color))===item.color&&Number(saved.size)===item.size&&Number(saved.quantity)===item.quantity&&typeof saved.price==="number"&&Number.isFinite(saved.price)&&saved.price>0)item.price=saved.price;});
     totalCents=items.reduce((sum,item)=>sum+Math.round(item.price*100)*item.quantity,0);
     if (!Number.isSafeInteger(totalCents) || totalCents > 2147483647) return Response.json({error:"El total del pedido supera el importe permitido."},{status:400});
     if (totalCents < previousRows[0].total_cents - previousRows[0].balance_cents) return Response.json({error:"El total no puede ser menor que los pagos ya recibidos."},{status:400});
@@ -320,7 +321,7 @@ async function patchOrder(request: Request) {
     const recolor = body.recolor as { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown };
     const product = catalog.find((entry) => entry.id === Number(recolor.productId));
     const toColorName = typeof recolor.toColor === "string" ? recolor.toColor.trim() : "";
-    const targetColor = product?.colors.find((entry) => entry.name === toColorName);
+    const targetColor = product?.colors.find((entry) => entry.name === catalogColorName(Number(recolor.productId),toColorName));
     const fromColor = typeof recolor.color === "string" ? recolor.color : "";
     const recolorSize = Number(recolor.size);
     if (!product || !targetColor || !fromColor || !Number.isFinite(recolorSize) || recolorSize < 30 || recolorSize > 50)
@@ -334,8 +335,8 @@ async function patchOrder(request: Request) {
     const quantity = Number(recolorItems[targetIndex].quantity) || 1;
     recolorItems[targetIndex] = { productId: product.id, code: product.code, model: product.model, size: recolorSize, color: targetColor.name, colorHex: targetColor.hex, gender: product.gender, category: product.category, image: targetColor.image || product.image, quantity, price: product.price };
     await ensureInventoryTable();
-    const restoreColor=sql`UPDATE rahy_inventory SET stock=stock+${quantity},updated_at=NOW() WHERE product_id=${product.id} AND color=${fromColor} AND size=${recolorSize}`;
-    const reserveColor=sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${quantity} THEN stock-${quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${product.id} AND color=${targetColor.name} AND size=${recolorSize}`;
+    const restoreColor=sql`UPDATE rahy_inventory SET stock=stock+${quantity},updated_at=NOW() WHERE product_id=${product.id} AND color=${inventoryColorKey(product.id,fromColor)} AND size=${recolorSize}`;
+    const reserveColor=sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${quantity} THEN stock-${quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${product.id} AND color=${inventoryColorKey(product.id,targetColor.name)} AND size=${recolorSize}`;
     const historyLabel = `Color de ${product.model} (${fromColor}) cambiado a ${targetColor.name}`;
     const colorChange=sql`UPDATE rahy_orders SET preparation=jsonb_build_object('separated',false,'version',COALESCE((preparation->>'version')::integer,0)+1,'at',NOW(),'by','Cambio de color'), items_json=${JSON.stringify(recolorItems)}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} RETURNING *`;
     const colorChanges=await sql.transaction([sql`SELECT CASE WHEN items_json=${existingRows[0].items_json} AND cancelled_at IS NULL THEN 1 ELSE 1/(length(id)-length(id)) END FROM rahy_orders WHERE id=${id} FOR UPDATE`,restoreColor,reserveColor,colorChange]);

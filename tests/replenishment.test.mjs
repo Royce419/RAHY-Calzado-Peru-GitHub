@@ -1,3 +1,4 @@
+import {catalogColorName} from "../lib/catalog-color.ts";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {replenishmentReport} from '../lib/replenishment.ts';
@@ -26,4 +27,11 @@ test('date boundaries use Lima and exclude returns, cancellations, future or inv
 test('legacy products without identifiers are reported instead of inventing stock',()=>{
  const result=report([sale([{model:'Antiguo',quantity:1},null]),sale([],{items_json:'bad'})]);
  assert.equal(result.rows.length,0);assert.equal(result.incomplete,3);
+});
+
+test('083 renamed Arena combines old Beige sales and stock without duplicating a variant',()=>{
+ const product={id:30,code:'083',model:'CHELSE BOOST',gender:'Hombre'};
+ const rows=[sale([{productId:30,color:'Beige',size:40,quantity:2}]),sale([{productId:30,color:'Arena',size:40,quantity:1}])];
+ const result=replenishmentReport(rows,[{product_id:30,color:'Beige',size:40,stock:4}],[product],now,7,14,id=>id,catalogColorName);
+ assert.equal(result.rows.length,1);assert.equal(result.rows[0].color,'Arena');assert.equal(result.rows[0].sold,3);assert.equal(result.rows[0].stock,4);
 });

@@ -18,7 +18,8 @@ export async function POST(request:Request){
  WHERE id=${body.id} AND cancelled_at IS NULL AND (${!body.restock} OR shipping_status='Empacado')
  RETURNING id,items_json
  ), quantities AS (
- SELECT (item->>'productId')::integer product_id,item->>'color' color,(item->>'size')::numeric size,SUM((item->>'quantity')::integer) quantity
+ SELECT CASE WHEN (item->>'productId')::integer BETWEEN 2600 AND 2619 THEN 30 ELSE (item->>'productId')::integer END product_id,
+ CASE WHEN ((item->>'productId')::integer=30 OR (item->>'productId')::integer BETWEEN 2600 AND 2619) AND item->>'color'='Arena' THEN 'Beige' ELSE item->>'color' END color,(item->>'size')::numeric size,SUM((item->>'quantity')::integer) quantity
  FROM cancelled CROSS JOIN LATERAL jsonb_array_elements(items_json::jsonb) item
  WHERE ${body.restock} AND (item->>'quantity')::integer>0
  GROUP BY 1,2,3
