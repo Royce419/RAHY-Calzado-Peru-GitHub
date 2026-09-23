@@ -42,3 +42,15 @@ código de producto ni fotos de clientes dentro de los índices públicos.
 Se normalizan al cargarlos en el worker del navegador. Para la prueba privada de
 la captura Chelsea, pasar `VISUAL_CHELSEA_PHOTO=/ruta/local.jpg` al script de
 verificación. No copiar esa captura a `public`.
+
+### Selección, nitidez y segunda toma
+
+La imagen se recorta localmente antes de inferencia. El aviso de nitidez usa energía
+de bordes y resolución: es orientativo y no bloquea la búsqueda. Se muestran tres
+candidatos con ampliación. En casos débiles o cercanos se permite añadir una segunda
+toma; se promedian las puntuaciones de modelos presentes en ambas búsquedas y se
+advierte si sus primeros candidatos difieren. Esto no calibra probabilidades.
+
+El diálogo carga `/api/catalog` una sola vez por apertura (incluido el intento fallido).
+Recortes y segunda toma reutilizan el catálogo en memoria. No se suben imágenes ni
+se crean registros o consultas adicionales a Neon por estas operaciones.

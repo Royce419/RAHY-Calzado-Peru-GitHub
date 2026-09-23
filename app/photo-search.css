@@ -12,3 +12,16 @@
 .photoSearchResults .photoSearchBest{color:#196441;margin:0;font-size:11px}
 .photoSearchArea{display:flex;flex-direction:column;gap:7px;max-width:340px;font-size:14px;font-weight:600;margin:12px 0}
 .photoSearchArea select{font:inherit;padding:10px;border:1px solid #a6c8ef;border-radius:8px;background:#fff;color:#193149;width:100%}
+.photoCropImage{position:relative;width:fit-content;max-width:100%;margin:14px auto;overflow:hidden;touch-action:none;cursor:crosshair;line-height:0}
+.photoCropImage img{display:block;max-width:100%;max-height:48dvh;object-fit:contain;user-select:none}
+.photoCropImage>span{position:absolute;pointer-events:none;border:3px solid #0877df;box-shadow:0 0 0 2000px #00152a66;box-sizing:border-box}
+.photoCrop details label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.photoSearchResults{grid-template-columns:repeat(3,minmax(0,1fr))}
+.photoSearchResults>article{display:flex;flex-direction:column;gap:8px;border:1px solid #d0dfee;border-radius:12px;padding:12px;min-width:0}
+.photoSearchResults>article>button{width:100%;text-align:center;align-items:center}
+.photoSearchResults>article>button:last-child{margin-top:auto}
+.photoSearchResults .photoSearchEnlarge{padding:0;border:0}
+.photoSearchResults .photoSearchEnlarge img{height:170px}
+.photoZoom{border:0;border-radius:16px;padding:18px;width:min(760px,94vw);max-height:92dvh;box-sizing:border-box;position:fixed;inset:0;margin:auto}
+.photoZoom::backdrop{background:#00152acc}.photoZoom img{display:block;width:100%;max-height:72dvh;object-fit:contain}.photoZoom>button{display:block;margin-left:auto;padding:10px 14px;background:#075ab9;color:#fff;border:0;border-radius:8px;cursor:pointer}
+@media(max-width:650px){.photoSearchResults{grid-template-columns:1fr}.photoSearchResults .photoSearchEnlarge img{height:190px}}

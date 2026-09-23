@@ -20,8 +20,9 @@ export function usePublishedCatalog() {
         setProducts(current => JSON.stringify(current) === JSON.stringify(data.products) ? current : data.products); setError("");
       } catch { if (!controller.signal.aborted) setError("No se cargaron los modelos nuevos. Actualiza la página para volver a intentarlo."); }
     };
-    void refresh(); window.addEventListener("focus", refresh);
-    return () => {controller.abort(); window.removeEventListener("focus", refresh);};
+    const onFocus = () => { if (!document.querySelector(".photoSearchDialog[open]")) void refresh(); };
+    void refresh(); window.addEventListener("focus", onFocus);
+    return () => {controller.abort(); window.removeEventListener("focus", onFocus);};
   }, []);
   return {products, error};
 }

@@ -78,3 +78,9 @@ export function colorVector(data:ArrayLike<number>,channels=3):number[]{
  }
  return bins.some(Boolean)?normalizeVector(bins):bins;
 }
+
+/** Both photos must support a model; averaging never invents a certainty percentage. */
+export function combinePhotoMatches(first:VisualMatch[],second:VisualMatch[]):VisualMatch[]{
+ const lookup=new Map(second.map(match=>[match.productId,match]));
+ return first.flatMap(match=>{const other=lookup.get(match.productId);return other?[{...(other.score>match.score?other:match),score:(match.score+other.score)/2}]:[];}).sort((a,b)=>b.score-a.score);
+}

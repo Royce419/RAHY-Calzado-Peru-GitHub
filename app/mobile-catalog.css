@@ -42,30 +42,21 @@ header nav button.active::after {
 .whatsappFloat {
   position: fixed;
   right: 22px;
-  bottom: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
   z-index: 45;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 8px 8px 17px;
-  border-radius: 999px;
-  background: #075e54;
-  color: #fff;
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 900;
-  box-shadow: 0 12px 30px #0004;
-}
-
-.whatsappFloat b {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 56px;
+  height: 56px;
+  padding: 0;
   border-radius: 50%;
   background: #25d366;
-  font-size: 11px;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 20px #0003;
 }
+.whatsappFloat svg {width: 30px;height: 30px;display: block;}
+.whatsappFloat:focus-visible {outline: 3px solid #075e54;outline-offset: 4px;}
 
 .addToast {
   position: fixed;
@@ -225,7 +216,7 @@ header nav button.active::after {
 }
 
 .whatsappFloat {
-  animation: whatsappAttention 9s ease-in-out infinite;
+  animation: none;
 }
 
 .addToast {
@@ -396,12 +387,9 @@ header nav button.active::after {
     bottom: calc(14px + env(safe-area-inset-bottom));
   }
 
-  .whatsappFloat span {
-    display: none;
-  }
 
   .whatsappFloat {
-    padding: 6px;
+    padding: 0;
   }
 
   .addToast {

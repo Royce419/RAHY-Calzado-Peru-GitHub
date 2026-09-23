@@ -55,7 +55,7 @@ self.onmessage=async(event:MessageEvent<{file:Blob;variants:VisualVariant[]}>)=>
    progress(`Comparando modelos nuevos: ${index+1} de ${missing.length}…`);
    try{const photo=await RawImage.read(image);const output=await shapeModel(await shapeProcessor(photo));const t=output.last_hidden_state;entries.push({image,vector:await embed(photo),shapeVector:normalizeVector(t.data.slice(0,t.dims[2]) as Float32Array),details:detailVectors(t.data as Float32Array,t.dims[1],t.dims[2]),colorVector:colorVector(photo.rgb().data)});}catch{skipped++;}
   }
-  const matches=rankVisualMatches(query,entries,event.data.variants,8,shapeQueries,queryDetails,colorVector(original.rgb().data));
+  const matches=rankVisualMatches(query,entries,event.data.variants,event.data.variants.length,shapeQueries,queryDetails,colorVector(original.rgb().data));
   self.postMessage({type:'results',matches,skipped});
  }catch(error){self.postMessage({type:'error',message:error instanceof Error?error.message:'No se pudo analizar la foto. Vuelve a intentarlo.'});}
 };
