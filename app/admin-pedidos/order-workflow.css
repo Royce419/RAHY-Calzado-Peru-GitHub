@@ -13,7 +13,8 @@
 .ordersWorkspace .manualSizeChoices p{padding:10px 0;margin:0;font-size:13px;color:#35536f}
 .ordersWorkspace .manualSizeInput{order:4}
 .ordersWorkspace .manualQuantityInput{order:5}
-.ordersWorkspace .manualProductControls .addManualItem{order:6}
+.ordersWorkspace .manualPriceInput{order:6}
+.ordersWorkspace .manualProductControls .addManualItem{order:7}
 .ordersWorkspace .manualOrderFooter{flex-wrap:wrap}
 .ordersWorkspace .manualOrderFooter .manualFooterSummary{display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:#173650}
 .ordersWorkspace .manualFooterSummary strong{font-size:16px}

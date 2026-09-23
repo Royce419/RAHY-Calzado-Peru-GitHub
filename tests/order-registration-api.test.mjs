@@ -52,3 +52,36 @@ test('a simultaneous request-key conflict recovers the winning order',async()=>{
  const endpoint=setup({conflict:true});const response=await endpoint.request();const body=await response.json();assert.equal(response.status,200);assert.equal(body.replayed,true);assert.equal(body.order.id,saved.id);
 });
 test('unauthorized requests cannot access registration',async()=>{const endpoint=setup({authorized:false});assert.equal((await endpoint.request()).status,403);assert.equal(endpoint.queries.length,0);assert.equal(endpoint.uploads,0);});
+
+test('registration saves the agreed price per pair and calculates total and balance in cents',async()=>{
+ const endpoint=setup();const response=await endpoint.request([{...item,quantity:2,price:'129.90'}]);
+ assert.equal(response.status,201);const {order}=await response.json();
+ assert.equal(order.products[0].price,129.90);assert.equal(order.total,259.80);assert.equal(order.balance,209.80);
+ const insert=endpoint.queries.find(query=>query.text.includes('INSERT INTO rahy_orders'));
+ assert.ok(insert.values.includes(25980));assert.ok(insert.values.includes(20980));
+ assert.ok(insert.values.some(value=>typeof value==='string'&&value.includes('"price":129.9')));
+});
+
+test('same shoes may have different agreed prices, while stock is reserved together',async()=>{
+ const endpoint=setup();const response=await endpoint.request([{...item,price:120},{...item,price:130}]);
+ assert.equal(response.status,201);const {order}=await response.json();assert.equal(order.total,250);
+ assert.deepEqual(order.products.map(product=>product.price),[120,130]);
+ const updates=endpoint.queries.filter(query=>query.text.startsWith('UPDATE rahy_inventory'));
+ assert.equal(updates.length,1);assert.equal(updates[0].values[0],2);
+});
+
+test('invalid prices and excessive totals are rejected before uploads or writes',async()=>{
+ for(const price of ['',0,-1,'abc',null,true,{},1.001,1000001]){
+  const endpoint=setup();assert.equal((await endpoint.request([{...item,price}])).status,400,String(price));
+  assert.equal(endpoint.uploads,0);assert.equal(endpoint.transactions,0);
+ }
+ const endpoint=setup();assert.equal((await endpoint.request([{...item,price:1000000,quantity:100}])).status,400);
+ assert.equal(endpoint.uploads,0);
+});
+
+test('older clients retain catalog prices and received amount cannot exceed the agreed total',async()=>{
+ const response=await setup().request();assert.equal((await response.json()).order.total,149);
+ const endpoint=setup();assert.equal((await endpoint.request([{...item,price:40}])).status,400);assert.equal(endpoint.uploads,0);
+ const paid=await setup().request([{...item,price:50}]);const {order}=await paid.json();
+ assert.equal(order.total,50);assert.equal(order.balance,0);assert.equal(order.paymentStatus,'Pago concluido');
+});

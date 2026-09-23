@@ -152,6 +152,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const [productId, setProductId] = useState("");
   const [color, setColor] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [manualPrice, setManualPrice] = useState("");
   const [manualSize, setManualSize] = useState("");
   const [manualItems, setManualItems] = useState<ManualItem[]>([]);
   const [customerName, setCustomerName] = useState("");
@@ -263,7 +264,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     if(action.kind==="detail"){setDetailOrder(order);return;}
     openManagement(order,action.tab);
   }
-  const manualTotal = manualItems.reduce((sum, item) => sum + (manualOrderCatalog.find((product) => product.id === item.productId)?.price || 0) * item.quantity, 0);
+  const manualTotal = manualItems.reduce((sum, item) => sum + Math.round(Number(item.price ?? manualOrderCatalog.find((product) => product.id === item.productId)?.price ?? 0) * 100) * item.quantity, 0) / 100;
   const inventoryProduct = manualOrderCatalog.find((product) => String(product.id) === inventoryProductId);
   const visibleInventory = useMemo(() => {
     const term = normalizeCatalogSearch(inventorySearch);
@@ -434,6 +435,8 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
       const result = await responseData<{ order?: AdminOrder; error?: string }>(response);
       if (!response.ok || !result.order) throw new Error(result.error || "No se pudo editar el pedido");
       setOrderList((current) => current.map((order) => order.id === editing.id ? result.order! : order));
+      setDetailOrder(current => current?.id === editing.id ? result.order! : current);
+      setCashRevision(value => value + 1);
       setEditing(null); setSuccess(`Pedido ${editing.id} actualizado correctamente.`);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo editar el pedido"); }
     finally { setWorking(""); }
@@ -642,6 +645,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     setProductId(String(id));
     setColor(product.colors[0]?.name || "");
     setCodeSearch(product.code);
+    setManualPrice(product.price.toFixed(2));
   }
 
   function addManualItem() {
@@ -649,14 +653,19 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
       setError("Selecciona el modelo, color y una talla válida (puede terminar en .5) antes de agregarlo."); return;
     }
     if (availableStock !== null && quantity > availableStock) {setError(`Solo puedes agregar ${availableStock} pares más de este color y talla.`);return;}
-    const existing=manualItems.find(item=>item.productId===selectedProduct.id&&item.color===color&&item.size===Number(manualSize));
-    if ((existing?.quantity || 0)+quantity>100 || (!existing&&manualItems.length>=30)) {setError("El pedido admite hasta 30 variantes y 100 pares por variante.");return;}
-    const next = { productId:selectedProduct.id, color, size:Number(manualSize), quantity };
+    const price = Number(manualPrice);
+    if (!Number.isFinite(price) || price <= 0 || price > 1000000 || Math.abs(price*100-Math.round(price*100)) > 0.000001) {
+      setError("Ingresa un precio por par válido, mayor que cero y con hasta dos decimales."); return;
+    }
+    const variantItems=manualItems.filter(item=>item.productId===selectedProduct.id&&item.color===color&&item.size===Number(manualSize));
+    const existing=variantItems.find(item=>Number(item.price)===price);
+    if (variantItems.reduce((sum,item)=>sum+item.quantity,0)+quantity>100 || (!existing&&manualItems.length>=30)) {setError("El pedido admite hasta 30 variantes y 100 pares por variante.");return;}
+    const next = { productId:selectedProduct.id, color, size:Number(manualSize), quantity, price:Math.round(price*100)/100 };
     setManualItems((current) => {
-      const found = current.find((item) => item.productId===next.productId && item.color===next.color && item.size===next.size);
+      const found = current.find((item) => item.productId===next.productId && item.color===next.color && item.size===next.size && Number(item.price)===next.price);
       return found ? current.map((item) => item===found ? {...item, quantity:Math.min(100,item.quantity+next.quantity)} : item) : [...current,next];
     });
-    setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setError("");
+    setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setManualPrice(""); setError("");
   }
 
   async function acceptProof(sources:Array<File|string>) {
@@ -688,11 +697,11 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
       setOrderList((current) => [result.order!, ...current.filter(order=>order.id!==result.order!.id)]);
       resetStatusFilters(); setSearch("");
       selectSaleDate(saleDate ? orderSaleDate(result.order.createdAt) : "");
-      if(!result.replayed)setInventory((current) => current.map((stock) => { const sold=manualItems.find((item)=>item.productId===stock.product_id&&item.color===stock.color&&item.size===stock.size); return sold?{...stock,stock:Math.max(0,stock.stock-sold.quantity)}:stock; }));
+      if(!result.replayed)setInventory((current) => current.map((stock) => { const sold=manualItems.filter((item)=>item.productId===stock.product_id&&item.color===stock.color&&item.size===stock.size).reduce((sum,item)=>sum+item.quantity,0); return sold?{...stock,stock:Math.max(0,stock.stock-sold)}:stock; }));
       setSuccess(`Pedido ${result.order.id} ${result.replayed?"recuperado: ya estaba registrado":"registrado correctamente"}.`);
       setCashRevision(value=>value+1); setInitialPayment("50");
       createRequestKey.current="";
-      setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setManualItems([]); initialProofs.reset();
+      setCodeSearch(""); setProductId(""); setColor(""); setManualSize(""); setQuantity(1); setManualPrice(""); setManualItems([]); initialProofs.reset();
       setCustomerName(""); setCustomerDni(""); setCustomerPhone(""); setCustomerAgency(""); setShowCreate(false);
     } catch (cause) { setRegistrationError(cause instanceof Error ? cause.message : "No se pudo registrar el pedido. Puedes reintentar sin duplicarlo."); }
     finally { createBusy.current=false;setWorking(""); }
@@ -784,11 +793,12 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
             <label className="productModelLabel">MODELO<select value={selectedModel?.id || ""} onChange={(event) => selectProduct(Number(event.target.value))}><option value="">Seleccionar modelo</option>{matches.map((product) => <option value={product.id} key={product.id}>{product.code} · {product.model}</option>)}</select></label>
             <label className="manualSizeInput">TALLA *<input type="number" inputMode="decimal" min="30" max="50" step="0.5" value={manualSize} onChange={(event)=>setManualSize(event.target.value)} placeholder="Ej.: 41.5" onKeyDown={(event)=>{if(event.key==="Enter"){event.preventDefault();addManualItem();}}} /><small>Se aceptan tallas enteras y medias tallas, por ejemplo 41.5.</small></label>
             <label className="manualQuantityInput">CANTIDAD<input type="number" inputMode="numeric" min="1" max="100" value={quantity} onChange={(event)=>setQuantity(Math.max(1, Math.min(100, Number(event.target.value)||1)))} /></label>
+            <label className="manualPriceInput">PRECIO POR PAR (S/) *<input type="number" inputMode="decimal" min="0.01" max="1000000" step="0.01" value={manualPrice} disabled={!selectedProduct} onChange={event=>setManualPrice(event.target.value)} placeholder="Ej.: 169.00"/><small>Ingresa el precio acordado por un par. Se multiplica por la cantidad.</small></label>
             <fieldset className="visualColorPicker" disabled={!selectedModel}><legend>ELIGE EL COLOR SEGÚN LA FOTO{selectedModel ? ` · ${selectedModel.colors.length} variantes` : ""} *</legend>{selectedModel ? <div>{selectedModel.colors.map((item) => {const selected = Number(productId) === item.productId && color === item.name; return <button type="button" className={selected ? "selected" : ""} aria-pressed={selected} key={`${item.productId}-${item.name}-${item.image}`} onClick={() => {setProductId(String(item.productId)); setColor(item.name);}}><img src={item.image || selectedModel.image} alt={`${selectedModel.model} ${item.label}`}/><span>{item.label}</span>{selected&&<b aria-hidden="true">✓</b>}</button>;})}</div> : <p>Primero selecciona un modelo para ver sus colores disponibles.</p>}</fieldset>
             {selectedProduct&&<div className="manualSizeChoices"><span>Toca una talla o escribe una media talla</span><div role="group" aria-label="Tallas rápidas">{suggestedSizes.map(size=>{const row=variantStock.find(row=>Number(row.size)===size);const left=row?availableForRegistration(row.stock,{productId:Number(productId),color,size},manualItems):null;return <button type="button" key={size} aria-pressed={Number(manualSize)===size} disabled={left===0} onClick={()=>setManualSize(String(size))}>{size}{left!==null&&<small>{left} disp.</small>}</button>;})}</div><p role="status">{stockView.id!==productId||stockView.loading?"Consultando disponibilidad…":stockView.error?"No se pudo consultar el stock. Se verificará al guardar.":!manualSize?"Elige la talla para consultar su disponibilidad.":availableStock===null?"Esta talla no tiene stock registrado. Confirma disponibilidad con almacén.":`${availableStock} ${availableStock===1?"par disponible":"pares disponibles"} para agregar. Ya descontamos los que incluiste en este pedido.`}</p></div>}
             <button type="button" className="addManualItem" disabled={!selectedProduct || !color || !isValidShoeSize(Number(manualSize)) || (availableStock!==null&&quantity>availableStock)} onClick={()=>{addManualItem();window.setTimeout(()=>productSearchRef.current?.focus(),0);}}>+ AGREGAR CALZADO AL PEDIDO</button>
           </div>
-          <div className="manualItems">{manualItems.length?<>{manualItems.map((item,index)=>{const product=manualOrderCatalog.find((entry)=>entry.id===item.productId);const image=product?.colors.find((entry)=>entry.name===item.color)?.image||product?.image;return <article key={`${item.productId}-${item.color}-${item.size}`}><img src={image} alt=""/><div><b>{product?.code} · {product?.model}</b><span>{item.color} · Talla {item.size} · Cantidad {item.quantity}</span><strong>S/ {((product?.price||0)*item.quantity).toFixed(2)}</strong></div><button type="button" aria-label="Quitar calzado" onClick={()=>setManualItems((current)=>current.filter((_,position)=>position!==index))}>×</button></article>})}</>:<p>Los calzados agregados aparecerán aquí.</p>}</div>
+          <div className="manualItems">{manualItems.length?<>{manualItems.map((item,index)=>{const product=manualOrderCatalog.find((entry)=>entry.id===item.productId);const image=product?.colors.find((entry)=>entry.name===item.color)?.image||product?.image;return <article key={`${item.productId}-${item.color}-${item.size}-${item.price}`}><img src={image} alt=""/><div><b>{product?.code} · {product?.model}</b><span>{item.color} · Talla {item.size} · Cantidad {item.quantity}</span><span>Precio por par: S/ {Number(item.price ?? product?.price ?? 0).toFixed(2)}</span><strong>S/ {(Math.round(Number(item.price ?? product?.price ?? 0)*100)*item.quantity/100).toFixed(2)}</strong></div><button type="button" aria-label="Quitar calzado" onClick={()=>setManualItems((current)=>current.filter((_,position)=>position!==index))}>×</button></article>})}</>:<p>Los calzados agregados aparecerán aquí.</p>}</div>
         </section>
         <section id="registration-payment" className="manualStep manualPaymentStep">
           <header><b>3</b><div><h3>Pago y responsable</h3><p>Confirma los estados y adjunta el comprobante.</p></div></header>
@@ -801,7 +811,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
           </div>
         </section>
       </div>
-      <footer className="manualOrderFooter"><div className="manualFooterSummary"><strong>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} {manualItems.reduce((sum,item)=>sum+item.quantity,0)===1?"par":"pares"} · S/ {manualTotal.toFixed(2)}</strong><small>Saldo: S/ {Math.max(0,manualTotal-(Number(initialPayment)||0)).toFixed(2)}</small></div>{registrationError&&<p className="manualRegistrationError" role="alert">{registrationError}</p>}<button type="button" className="clearManualOrder" disabled={working==="create"} onClick={()=>{createRequestKey.current="";setRegistrationError("");setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualItems([]);initialProofs.reset();setProofError("");setInitialPayment("50");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof.length}>{working === "create" ? "GUARDANDO…" : "GUARDAR PEDIDO"}</button></footer>
+      <footer className="manualOrderFooter"><div className="manualFooterSummary"><strong>{manualItems.reduce((sum,item)=>sum+item.quantity,0)} {manualItems.reduce((sum,item)=>sum+item.quantity,0)===1?"par":"pares"} · S/ {manualTotal.toFixed(2)}</strong><small>Saldo: S/ {Math.max(0,manualTotal-(Number(initialPayment)||0)).toFixed(2)}</small></div>{registrationError&&<p className="manualRegistrationError" role="alert">{registrationError}</p>}<button type="button" className="clearManualOrder" disabled={working==="create"} onClick={()=>{createRequestKey.current="";setRegistrationError("");setCustomerName("");setCustomerDni("");setCustomerPhone("");setCustomerAgency("");setCodeSearch("");setProductId("");setColor("");setManualSize("");setQuantity(1);setManualPrice("");setManualItems([]);initialProofs.reset();setProofError("");setInitialPayment("50");}}>LIMPIAR</button><button className="saveManualOrder" disabled={working === "create" || proofLoading || !manualItems.length || !proof.length}>{working === "create" ? "GUARDANDO…" : "GUARDAR PEDIDO"}</button></footer>
     </form>}
     {saleDate && <section className="warehousePanel" aria-label="Lista para separar en almacén"><details key={saleDate}><summary>Lista de almacén · {saleDateLabel} · {visible.length} pedidos · {warehousePairs} pares</summary><p>Agrupados por modelo, color y talla según los filtros actuales. En “Más filtros”, elige “Por separar” para preparar únicamente los pedidos pendientes de almacén.</p><button type="button" className="warehouseDownload" disabled={!visible.length || Boolean(working)} onClick={()=>void downloadWarehouse()}>{working==="warehouse-pdf"?"PREPARANDO FOTOS…":"DESCARGAR HOJA DE ALMACÉN CON FOTOS"}</button><button type="button" className="warehouseDownload" disabled={!visible.length||Boolean(working)} onClick={()=>printLabels(visible)}>ETIQUETAS CON QR · {warehousePairs} PARES</button>{warehouseRows.length ? <div className="warehouseTableWrap"><table><thead><tr><th>Calzado</th><th>Color</th><th>Talla</th><th>Pares</th><th>Pedidos</th></tr></thead><tbody>{warehouseRows.map((row, index) => <tr key={index}><td><div className="warehouseProduct">{row.image&&<img src={row.image} alt={row.model} loading="lazy"/>}<b>{row.code ? `${row.code} · ` : ""}{row.model}</b></div>{row.gender && <small>{row.gender}</small>}</td><td>{row.color}</td><td>{row.size}</td><td><strong>{row.quantity}</strong></td><td>{row.orderIds.join(", ")}</td></tr>)}</tbody></table></div> : <p>No hay calzados para los filtros seleccionados.</p>}<div className="warehouseReadyList">{visible.filter(order=>order.shippingStatus==="Empacado").map(order=><label key={order.id}><input type="checkbox" checked={Boolean(order.preparation?.separated)} disabled={Boolean(working)} onChange={()=>void markPreparation(order)}/><span><b>{order.id} · {order.fullName}</b><small>{order.products.reduce((sum,item)=>sum+item.quantity,0)} pares · {order.preparation?.separated?"Separado":"Por separar"}</small></span></label>)}</div>{visible.some((order) => !order.products.length) && <p>Hay pedidos sin productos detallados. Revisa su detalle antes de separar los calzados.</p>}</details></section>}
     <section className="ordersResults" id="orders-list" aria-label="Lista de pedidos" aria-busy={search !== deferredSearch}>

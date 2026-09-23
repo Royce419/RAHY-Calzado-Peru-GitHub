@@ -78,7 +78,7 @@ export async function POST(request: Request) {
     const seller = staff?.name || formText(form, "seller", 120);
     const proofs = form.getAll("yapeProof");
     const proof = proofs[0];
-    let submittedItems: Array<{productId:number;color:string;size:number;quantity:number}> = [];
+    let submittedItems: Array<{productId:number;color:string;size:number;quantity:number;price?:unknown}> = [];
     try { submittedItems = quote ? quote.items : itemsJson ? JSON.parse(itemsJson) : [{ productId, color:colorName, size, quantity }]; }
     catch { return Response.json({ error:"La lista de calzados no es válida." }, { status:400 }); }
     if (!Array.isArray(submittedItems) || !submittedItems.length || submittedItems.length > 30) return Response.json({ error:"Agrega entre 1 y 30 calzados diferentes." }, { status:400 });
@@ -89,7 +89,11 @@ export async function POST(request: Request) {
       const itemSize = Number(submitted.size); const itemQuantity = Number(submitted.quantity);
       if (!product || !color || !isValidShoeSize(itemSize) || !Number.isInteger(itemQuantity) || itemQuantity < 1 || itemQuantity > 100)
         return Response.json({ error:"Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status:400 });
-      items.push({ productId:product.id, code:product.code, model:product.model, size:itemSize, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity:itemQuantity, price:quote ? quote.items[index].price : product.price });
+      const rawPrice = quote ? quote.items[index].price : submitted.price === undefined ? product.price : submitted.price;
+      const price = Number(rawPrice);
+      if (!["number", "string"].includes(typeof rawPrice) || !Number.isFinite(price) || price <= 0 || price > 1000000 || Math.abs(price * 100 - Math.round(price * 100)) > 0.000001)
+        return Response.json({error:"Ingresa un precio por par válido, mayor que cero y con hasta dos decimales."},{status:400});
+      items.push({ productId:product.id, code:product.code, model:product.model, size:itemSize, color:color.name, colorHex:color.hex, gender:product.gender, category:product.category, image:color.image||product.image, quantity:itemQuantity, price:Math.round(price*100)/100 });
     }
     if (fullName.length < 3) return Response.json({ error: "Ingresa el nombre completo." }, { status: 400 });
     if (!/^\d{8}$/.test(dni)) return Response.json({ error: "El DNI debe tener 8 números." }, { status: 400 });
@@ -103,6 +107,7 @@ export async function POST(request: Request) {
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
 
     const totalCents = items.reduce((sum,item)=>sum+Math.round(item.price*100)*item.quantity,0);
+    if (!Number.isSafeInteger(totalCents) || totalCents > 2147483647) return Response.json({error:"El total del pedido supera el importe permitido."},{status:400});
     if(quote&&quote.totalCents!==totalCents)return Response.json({error:"Revisa los importes de la cotización antes de convertirla."},{status:409});
     const submittedAdvance = formText(form, "initialPayment", 20);
     const advanceCents = submittedAdvance ? Math.round(Number(submittedAdvance) * 100) : requestedPaymentStatus === "Pago concluido" ? totalCents : Math.min(5000,totalCents);
