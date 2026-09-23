@@ -13,13 +13,17 @@ mkdirSync('public/visual-search',{recursive:true});
 const target='public/visual-search/catalog-v1.json';
 const previous=existsSync(target)?JSON.parse(readFileSync(target,'utf8')):null;
 const entries=previous?.model===VISUAL_MODEL&&previous?.version===VISUAL_INDEX_VERSION?previous.entries.filter(entry=>sources.includes(entry.image)):[];
-for(const [index,image] of sources.entries()){
- if(entries.some(entry=>entry.image===image))continue;
- const inputs=await processor(await RawImage.read(path.resolve('public',new URL(image,'https://rahy-peru.com').pathname.slice(1))));
+const references=sources.flatMap(image=>{
+ const original=image.replace(/^\/catalog\/(?:hombre|dama)-sport-white\//,'/catalog/hombre-individual/sport/');
+ return [{image,reference:image},...(original!==image&&existsSync(path.resolve('public',original.slice(1)))?[{image,reference:original}]:[])];
+});
+for(const [index,{image,reference}] of references.entries()){
+ if(entries.some(entry=>entry.image===image&&(entry.reference||entry.image)===reference))continue;
+ const inputs=await processor(await RawImage.read(path.resolve('public',new URL(reference,'https://rahy-peru.com').pathname.slice(1))));
  const {image_embeds}=await model(inputs);
- entries.push({image,vector:normalizeVector(image_embeds.data).map(value=>Math.round(value*1e6)/1e6)});
+ entries.push({image,reference,vector:normalizeVector(image_embeds.data).map(value=>Math.round(value*1e6)/1e6)});
  writeFileSync(target,JSON.stringify({version:VISUAL_INDEX_VERSION,model:VISUAL_MODEL,entries}));
- if(index%20===0)console.log(`${index+1}/${sources.length} catalog photos indexed`);
+ if(index%20===0)console.log(`${index+1}/${references.length} catalog photos indexed`);
 }
 console.log(`Ready: ${entries.length} images, ${manualOrderCatalog.length} models`);
 await model.dispose();

@@ -1,4 +1,5 @@
 "use client";
+import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
 import { maxusCatalog } from "../lib/maxus-catalog";
 /**
  * FUNCIÓN PRINCIPAL: Tienda pública: portada, catálogo por categorías, variantes, carrito y formulario de compra.
@@ -3784,7 +3785,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         <div className="faqList">
           {[
             ["¿Cómo elijo mi talla?", "Abre cualquier modelo y consulta la guía de tallas. Mide el pie desde el talón hasta el dedo más largo. La disponibilidad depende de cada modelo."],
-            ["¿Realizan envíos a todo el Perú?", "Sí. Coordinamos destino, costo y plazo de entrega contigo antes de despachar el pedido."],
+            ["¿Realizan envíos a todo el Perú?", SHIPPING_POLICY],
+            ["¿Cuánto demora la entrega?", "El tiempo de entrega es de 3 días desde que te compartimos la boleta de envío."],
             ["¿Cómo se confirma mi compra?", "Separa tu pedido con S/ 50 mediante Yape y adjunta el comprobante. Validaremos el pago por WhatsApp antes del envío. El saldo se paga cuando el pedido llegue a destino. Si el total es menor a S/ 50, abona únicamente ese total."],
             ["¿Puedo solicitar un cambio de talla?", "Contáctanos apenas recibas el producto. Revisaremos el estado del calzado y coordinaremos el cambio según disponibilidad; los costos de traslado se informan antes de proceder."],
             ["¿Emiten comprobante de pago?", "Sí. Indica durante la coordinación si necesitas boleta o factura y proporciona los datos correspondientes."],
@@ -3796,9 +3798,10 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           ))}
         </div>
         <div className="storePolicies" id="politicas">
-          <article id="como-comprar"><b>Cómo comprar</b><p>Elige modelo, color y talla, añádelo a tu bolsa y completa tus datos y agencia Shalom. Separa con S/ 50 por Yape y adjunta el comprobante. Coordinaremos el costo y plazo de envío por WhatsApp; paga el saldo al llegar a destino.</p></article>
+          <article id="como-comprar"><b>Cómo comprar</b><p>Elige modelo, color y talla, añádelo a tu bolsa y completa tus datos y agencia Shalom. Separa con S/ 50 por Yape y adjunta el comprobante. Coordinaremos el costo de envío por WhatsApp. La entrega demora 3 días desde que te compartimos la boleta de envío; paga el saldo al llegar a destino.</p></article>
           <article id="metodos-de-pago"><b>Métodos de pago</b><p>Separa con S/ 50 mediante Yape (o el total si es menor). Validamos tu comprobante antes del despacho. El saldo se paga cuando el pedido llegue a destino; coordinamos contigo el medio de pago.</p></article>
-          <article id="cambios"><b>Cambios</b><p>Solicita el cambio sin señales de uso y conservando el producto en buen estado. Está sujeto a evaluación y disponibilidad.</p></article>
+          <article id="cambios"><b>Política de cambios</b><p>{EXCHANGE_POLICY}</p></article>
+          <article id="envios"><b>Política de envíos</b><p>{SHIPPING_POLICY}</p></article>
         </div>
       </section>
       <a
@@ -3843,7 +3846,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           <h4>AYUDA</h4>
           <a href="#como-comprar">Cómo comprar</a>
           <a href="#metodos-de-pago">Métodos de pago</a>
-          <a href="#cambios">Cambios de talla</a>
+          <a href="#cambios">Política de cambios</a>
+          <a href="#envios">Política de envíos</a>
           <a href="#ayuda">Preguntas frecuentes</a>
         </div>
         <div>
@@ -4051,6 +4055,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
               <div className="detailAccordion">
                 {[
                   ["Descripción", sel.d],
+                  ["Política de cambios", EXCHANGE_POLICY],
+                  ["Política de envíos", SHIPPING_POLICY],
                   [
                     "Características",
                     "Suela antideslizante · Plantilla acolchada · Acabado resistente",
@@ -4062,7 +4068,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                 ].map((x, i) => (
                   <details key={x[0]} open={i === 0}>
                     <summary>
-                      <span>{i === 0 ? "01" : i === 1 ? "02" : "03"}</span>
+                      <span>{String(i + 1).padStart(2, "0")}</span>
                       {x[0]}
                       <b>+</b>
                     </summary>
@@ -4392,7 +4398,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                       <div>
                         <strong>Datos de entrega</strong>
                         <small>
-                          Usaremos esta información para coordinar tu envío.
+                          La entrega demora 3 días desde que te compartimos la boleta de envío.
                         </small>
                       </div>
                     </div>

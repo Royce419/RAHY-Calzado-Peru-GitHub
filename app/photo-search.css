@@ -8,3 +8,7 @@
 .photoSearchDialog .photoSearchBody>header{position:static;inset:auto;transform:none;width:auto;min-height:0;height:auto;padding:0;margin:0;border:0;background:transparent;box-shadow:none;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px}
 .photoSearchDialog .photoSearchBody>header>div{min-width:0}
 .photoSearchDialog .photoSearchBody>header>button{flex:0 0 40px;position:static;margin:0;padding:0}
+.photoSearchResults .photoSearchScore{font-size:15px;font-weight:800;color:#0755a2;background:#edf5ff;padding:7px;border-radius:7px;width:100%;box-sizing:border-box}
+.photoSearchResults .photoSearchBest{color:#196441;margin:0;font-size:11px}
+.photoSearchArea{display:flex;flex-direction:column;gap:7px;max-width:340px;font-size:14px;font-weight:600;margin:12px 0}
+.photoSearchArea select{font:inherit;padding:10px;border:1px solid #a6c8ef;border-radius:8px;background:#fff;color:#193149;width:100%}
