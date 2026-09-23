@@ -11,7 +11,7 @@ const quote={id:crypto.randomUUID(),number:'COT-000001',createdAt:'2026-09-12T18
 test('quotation PDF has photos, validity and agreed prices without claiming a payment or sale',()=>{
  const bytes=exports.buildQuotePdf(quote,new Map([['/nuez.jpg',{hex:'ffd8ffd9',width:360,height:240}]]));
  const text=Buffer.from(bytes).toString('latin1');
- for(const value of ['COT-000001','19/09/2026','020 · TUNDRA','41.5','149.90','449.70'])assert.ok(text.includes(value),value);
+ for(const value of ['COT-000001','19/09/2026','020','TUNDRA','41.5','149.90','449.70'])assert.ok(text.includes(value),value);
  assert.match(text,/\/Subtype\/Image/);assert.match(text,/\/Im0 Do/);
  assert.doesNotMatch(text,/SALDO PENDIENTE|Adelanto|Gracias por tu compra|DETALLE DE TU PEDIDO/);
 });
@@ -23,4 +23,11 @@ test('quotation PDF paginates all thirty shoes and long observations with valid 
  const xref=Number(text.match(/startxref\n(\d+)/)[1]);assert.equal(text.slice(xref,xref+4),'xref');
  const lines=text.slice(xref).split('\n'),count=Number(lines[1].split(' ')[1]);
  for(let i=1;i<count;i++)assert.ok(text.slice(Number(lines[2+i].slice(0,10))).startsWith(`${i} 0 obj `));
+});
+
+test('reference layout uses company, client, tax and bank sections with included tax',()=>{
+ const text=Buffer.from(exports.buildQuotePdf({...quote,totalCents:29800})).toString('latin1');
+ for(const value of ['COMPRAS PERUVIAN GROUP INC SAC','20609435527','JR. GRAU 631','DNI / RUC','DESTINO','SUBTOTAL','252.54','45.46','298.00','57078272169050','924 158 306'])assert.ok(text.includes(value),value);
+ assert.ok(text.includes('12/09/2026'));
+ for(const total of [1,10,29800,44970,100000000]){const result=exports.quoteTaxBreakdown(total);assert.equal(result.subtotalCents+result.igvCents,total);}
 });
