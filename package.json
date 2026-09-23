@@ -15,6 +15,7 @@
     "deploy:cloudflare": "opennextjs-cloudflare deploy --keep-vars"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "@neondatabase/serverless": "^1.0.2",
     "@types/qrcode": "^1.5.6",
     "@vercel/blob": "^2.0.0",

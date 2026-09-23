@@ -1,0 +1,25 @@
+import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
+import path from 'node:path';import vm from 'node:vm';import ts from 'typescript';
+import {AutoProcessor,CLIPVisionModelWithProjection,RawImage,env} from '@huggingface/transformers';
+import {normalizeVector,VISUAL_MODEL,VISUAL_INDEX_VERSION} from '../lib/visual-search/core.ts';
+const modules=new Map();
+function load(file){file=path.resolve(file);if(modules.has(file))return modules.get(file);const exports={};modules.set(file,exports);const code=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(code,{exports,require:name=>load(path.resolve(path.dirname(file),name+'.ts'))});return exports;}
+const {manualOrderCatalog}=load('lib/manual-order-catalog.ts');
+env.cacheDir=path.resolve('.sites-runtime/visual-model');
+const processor=await AutoProcessor.from_pretrained(VISUAL_MODEL);
+const model=await CLIPVisionModelWithProjection.from_pretrained(VISUAL_MODEL,{dtype:'q8',session_options:{intraOpNumThreads:2}});
+const sources=[...new Set(manualOrderCatalog.flatMap(product=>product.colors.map(color=>color.image||product.image)))];
+mkdirSync('public/visual-search',{recursive:true});
+const target='public/visual-search/catalog-v1.json';
+const previous=existsSync(target)?JSON.parse(readFileSync(target,'utf8')):null;
+const entries=previous?.model===VISUAL_MODEL&&previous?.version===VISUAL_INDEX_VERSION?previous.entries.filter(entry=>sources.includes(entry.image)):[];
+for(const [index,image] of sources.entries()){
+ if(entries.some(entry=>entry.image===image))continue;
+ const inputs=await processor(await RawImage.read(path.resolve('public',new URL(image,'https://rahy-peru.com').pathname.slice(1))));
+ const {image_embeds}=await model(inputs);
+ entries.push({image,vector:normalizeVector(image_embeds.data).map(value=>Math.round(value*1e6)/1e6)});
+ writeFileSync(target,JSON.stringify({version:VISUAL_INDEX_VERSION,model:VISUAL_MODEL,entries}));
+ if(index%20===0)console.log(`${index+1}/${sources.length} catalog photos indexed`);
+}
+console.log(`Ready: ${entries.length} images, ${manualOrderCatalog.length} models`);
+await model.dispose();
