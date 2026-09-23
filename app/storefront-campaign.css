@@ -80,9 +80,10 @@
 
 @media(max-width:700px){
  #inicio{padding-top:0!important}
- #inicio>.promo{height:32px!important;min-height:32px;padding-top:env(safe-area-inset-top);font-size:0}
+ #inicio>.promo{position:sticky!important;inset:auto!important;top:0!important;height:32px!important;min-height:32px;padding-top:env(safe-area-inset-top);font-size:0}
  #inicio>.promo:after{height:32px!important;font-size:8px!important;letter-spacing:1.1px!important}
  #inicio>.promo+header{
+  position:sticky!important;inset:auto!important;
   top:calc(32px + env(safe-area-inset-top))!important;
   display:grid!important;
   grid-template-columns:minmax(0,1fr) auto!important;
