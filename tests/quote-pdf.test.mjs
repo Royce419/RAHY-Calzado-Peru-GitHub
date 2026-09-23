@@ -15,10 +15,10 @@ test('quotation PDF has photos, validity and agreed prices without claiming a pa
  assert.match(text,/\/Subtype\/Image/);assert.match(text,/\/Im0 Do/);
  assert.doesNotMatch(text,/SALDO PENDIENTE|Adelanto|Gracias por tu compra|DETALLE DE TU PEDIDO/);
 });
-test('quotation PDF paginates all thirty shoes and long observations with valid PDF cross references',()=>{
+test('quotation PDF fits all thirty shoes and long observations on one A4 sheet with valid cross references',()=>{
  const lots={...quote,items:Array.from({length:30},(_,i)=>({...quote.items[0],model:`Modelo prueba ${i+1}`})),notes:'Condiciones de entrega y disponibilidad. '.repeat(25)};
  const text=Buffer.from(exports.buildQuotePdf(lots)).toString('latin1');
- assert.ok((text.match(/\/Type\/Page\//g)||[]).length>4);
+ assert.equal((text.match(/\/Type\/Page\//g)||[]).length,1);
  for(let i=1;i<=30;i++)assert.ok(text.includes(`Modelo prueba ${i})`));
  const xref=Number(text.match(/startxref\n(\d+)/)[1]);assert.equal(text.slice(xref,xref+4),'xref');
  const lines=text.slice(xref).split('\n'),count=Number(lines[1].split(' ')[1]);
@@ -30,4 +30,12 @@ test('reference layout uses company, client, tax and bank sections with included
  for(const value of ['COMPRAS PERUVIAN GROUP INC SAC','20609435527','JR. GRAU 631','DNI / RUC','DESTINO','SUBTOTAL','252.54','45.46','298.00','57078272169050','924 158 306'])assert.ok(text.includes(value),value);
  assert.ok(text.includes('12/09/2026'));
  for(const total of [1,10,29800,44970,100000000]){const result=exports.quoteTaxBreakdown(total);assert.equal(result.subtotalCents+result.igvCents,total);}
+});
+
+test('four, eight and thirty products keep totals and payment methods on a single sheet',()=>{
+ for(const count of [1,4,8,12,30]){
+  const text=Buffer.from(exports.buildQuotePdf({...quote,items:Array.from({length:count},()=>quote.items[0])})).toString('latin1');
+  assert.equal((text.match(/\/Type\/Page\//g)||[]).length,1);
+  assert.ok(text.includes('TOTAL S/'));assert.ok(text.includes('INTERBANK'));assert.ok(text.includes('924 158 306'));
+ }
 });
