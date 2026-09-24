@@ -1708,7 +1708,7 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
     <section className="featuredProducts" aria-labelledby="featured-title">
       <div className="featuredHeading">
         <div><small>SELECCIÓN RAHY</small><h2 id="featured-title">Destacados RAHY</h2></div>
-        <p>Explora modelos para el trabajo y para todos los días.</p>
+        <p>Descubre los nuevos modelos en colores que destacan, para hombre y dama.</p>
       </div>
       <div className="featuredGrid" tabIndex={0} role="region" aria-label="Modelos destacados; desliza para ver más">
         {products.map((product) => (
@@ -2013,14 +2013,15 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
   const featuredProducts = useMemo(
     () =>
       [
-        "/catalog/hombre-variants/rayker/amarillo.webp",
-        "/catalog/intruder-hombre-2026/blanco-amarillo.png",
-        "/catalog/dama-intruder-botin/pink.png",
-        "/catalog/invader-v/beige.png",
+        "/catalog/versage-525/amarillo.webp",
+        "/catalog/hombre-white/rayker-white.png",
+        "/catalog/maxus-900/marron-malla.png",
+        "/catalog/raptor-pro-dama/lila.png",
+        "/catalog/tundra/amarillo.png",
       ]
         .map((image) => ps.find((product) => product.im.split("?")[0] === image))
         .filter((product): product is P => Boolean(product)),
-    [],
+    [ps],
   );
   const total = cart.reduce((a, x) => a + x.p * x.q, 0),
     count = cart.reduce((a, x) => a + x.q, 0);

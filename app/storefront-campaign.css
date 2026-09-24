@@ -157,7 +157,7 @@
 #inicio .featuredHeading small{font-size:11px;font-weight:800;letter-spacing:1.6px;color:#686257}
 #inicio .featuredHeading h2{font-size:clamp(30px,3.5vw,48px);letter-spacing:-1.5px;line-height:1.1;margin:10px 0 0}
 #inicio .featuredHeading p{max-width:330px;color:#656158;font-size:14px;line-height:1.6;margin:0}
-#inicio .featuredGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+#inicio .featuredGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
 #inicio .featuredCard{min-width:0;border:1px solid #e1ded5;border-radius:12px;overflow:hidden;background:#fff}
 #inicio .featuredCard>button{display:flex;flex-direction:column;align-items:stretch;width:100%;height:100%;padding:16px;border:0;background:none;text-align:left;color:#171713;cursor:pointer}
 #inicio .featuredCard img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff;margin-bottom:18px}
