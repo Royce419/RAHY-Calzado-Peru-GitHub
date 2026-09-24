@@ -1,5 +1,6 @@
 #inicio #store-text-search.textSearchDialog{position:fixed;inset:0;width:min(580px,calc(100% - 32px));max-width:580px;max-height:calc(100dvh - 32px);margin:auto;padding:28px;border:1px solid #dce4e3;border-radius:20px;background:#fff;color:#173e49;box-shadow:0 20px 80px #0004;overflow:auto}
 .textSearchDialog::backdrop{background:#102c35a6}
+.textSearchLabel{display:none}
 .textSearchHeading{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .textSearchHeading h2{font-size:24px;line-height:1.2;margin:0}
 #inicio .textSearchDialog button{position:static;min-height:44px;padding:10px 16px;border:0;border-radius:10px;background:#edf3f4;color:#173e49;font-size:16px;cursor:pointer}
@@ -12,3 +13,8 @@
 #inicio .textSearchDialog .textSearchSubmit{display:flex;justify-content:space-between;gap:16px;width:100%;margin-top:16px;background:#173e49;color:white;font-weight:700}
 .textSearchDialog :focus-visible{outline:3px solid #16778b;outline-offset:2px}
 @media(max-width:480px){#inicio #store-text-search.textSearchDialog{padding:20px}.textSearchHeading h2{font-size:21px}}
+@media(max-width:700px){
+ #inicio #store-text-search.textSearchDialog{inset:calc(var(--search-viewport-top,0px) + 12px) 0 auto;margin:0 auto;width:calc(100% - 24px);max-height:calc(var(--search-viewport-height,100dvh) - 24px);padding:20px;border-radius:16px;overscroll-behavior:contain}
+ .textSearchDialog p{margin:12px 0 18px;font-size:14px}
+ #inicio .textSearchDialog .textSearchField button{flex:0 0 44px;width:44px;padding:0}
+}
