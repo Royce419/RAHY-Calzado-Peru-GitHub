@@ -1,5 +1,7 @@
 # Fotos de KENEDDY
 
+Actualización: estas vistas iniciales fueron reemplazadas en tienda por `public/catalog/keneddy-perfil/`. Ver [corrección de perspectiva](perfil-horizontal.md).
+
 Preparadas con la herramienta integrada imagegen a partir de las siete fotos proporcionadas por el usuario, en su orden original. Archivos finales en `public/catalog/keneddy/`: `negro.webp`, `marron.webp`, `olivo.webp`, `amarillo.webp`, `caramelo.webp`, `marron-oscuro.webp` y `habano.webp`. Los nombres de color se asignaron visualmente.
 
 Prompt aplicado individualmente a cada foto:

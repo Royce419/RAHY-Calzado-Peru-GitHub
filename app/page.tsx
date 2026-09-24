@@ -2565,7 +2565,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
               <div className="imageAssurance">
                 <span>✓</span>
                 <p>
-                  <b>Imagen real del modelo</b>
+                  <b>Imagen del modelo</b>
                   <small>Vista completa sobre fondo blanco</small>
                 </p>
               </div>

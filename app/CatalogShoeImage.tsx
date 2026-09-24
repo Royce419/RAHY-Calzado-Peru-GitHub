@@ -1,21 +1,21 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import imageBounds from "../lib/catalog-image-bounds.json";
-import imageOrientation from "../lib/catalog-image-orientation.json";
+import profileImages from "../lib/catalog-profile-images.json";
 
 const bounds: Record<string, number[]> = imageBounds;
-const orientation: Record<string, { angle: number; bounds: number[] }> = imageOrientation;
+const profiles: Record<string, string> = profileImages;
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
 export default function CatalogShoeImage({ src, alt, unoptimized = false, priority = false }: {
   src: string; alt: string; unoptimized?: boolean; priority?: boolean;
 }) {
+  src = profiles[src.split("?")[0]] ?? src;
   const key = src.split("?")[0];
-  const horizontal = orientation[key];
-  const measured = horizontal?.bounds ?? bounds[key];
+  const measured = bounds[key];
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
   return (
-    <div className="catalogShoeFrame" style={{ "--shoe-ratio": ratio, "--shoe-angle": `${horizontal?.angle ?? 0}deg` } as CSSProperties}>
+    <div className="catalogShoeFrame" style={{ "--shoe-ratio": ratio } as CSSProperties}>
       <div className={`catalogShoeCrop${measured ? "" : " catalogShoeUnmeasured"}`}>
         <Image src={src} alt={alt} width={760} height={760} loading={priority ? undefined : "lazy"} priority={priority}
           unoptimized={unoptimized}

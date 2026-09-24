@@ -13,5 +13,5 @@ export const keneddyCatalog = {
     { name: "Caramelo", hex: "#a6622e", file: "caramelo" },
     { name: "Marrón oscuro", hex: "#4e3830", file: "marron-oscuro" },
     { name: "Habano", hex: "#b58a58", file: "habano" },
-  ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/keneddy/${file}.webp` })),
+  ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/keneddy-perfil/${file}.webp` })),
 };
