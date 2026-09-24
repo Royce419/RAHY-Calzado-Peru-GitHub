@@ -1390,7 +1390,10 @@ const productCode = (p: P) =>
 const normalizedTerm = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLocaleLowerCase("es-PE");
 // The two ROBOT 325 references have different prices and keep their own variants.
-const modelKey = (p: P) => p.published ? `published-${p.published.id}` : p.g + "|" + p.c + "|" + modelName(p) + "|" + productCode(p) + (productCode(p) === "325" ? `|${baseProductId(p.id)}` : "");
+const modelKey = (p: P) => p.published ? `published-${p.published.id}` :
+  // CAT codes identify individual color references, not separate models.
+  p.c === "Originales CAT" ? `${p.c}|${normalizedTerm(modelName(p))}` :
+  p.g + "|" + p.c + "|" + modelName(p) + "|" + productCode(p) + (productCode(p) === "325" ? `|${baseProductId(p.id)}` : "");
 const variantsByModel = new Map<string, P[]>();
 ps.forEach((p) => {
   const key = modelKey(p),
