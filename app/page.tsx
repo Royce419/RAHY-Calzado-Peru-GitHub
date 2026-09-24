@@ -2063,6 +2063,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     updateStoreUrl({ product: null });
   }
   function chooseCollection(gender: string, category: string) {
+    setSearch("");
     setVisibleCount(24);
     setG(gender);
     setCat(category);
@@ -2078,6 +2079,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     );
   }
   function showGenderCategories(gender: "Hombre" | "Dama") {
+    setSearch("");
     setVisibleCount(24);
     setG(gender);
     setCat("Todos");
@@ -2180,7 +2182,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         {[
           {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/raptor/beige.png"},
           {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/versage-525/amarillo.webp"},
-          {title:"Trekking dama", subtitle:"Para tus próximas aventuras", gender:"Dama", category:"Trekking dama", image:"/catalog/dama-white/p10-v2.webp"},
+          {title:"Industrial dama", subtitle:"RAPTOR PRO · Protección y estilo", gender:"Dama", category:"Industrial dama", image:"/catalog/raptor-pro-dama/lila.png"},
         ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={catalogDisplayImage(collection.image)} alt={`Calzado ${collection.title}`}/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
