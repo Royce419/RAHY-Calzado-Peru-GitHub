@@ -21,6 +21,7 @@ import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
 import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
 import CatalogShoeImage from "./CatalogShoeImage";
+import { catalogDisplayImage } from "../lib/catalog-display-image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
@@ -2821,7 +2822,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           {cart.map((x, i) => (
             <article className="item" key={`${x.id}-${x.s}-${x.co}-${i}`}>
               <div className="cartProductImage">
-                <Image unoptimized={Boolean(x.published)} src={x.im} alt={x.n} width={160} height={160} sizes="112px" />
+                <Image unoptimized={Boolean(x.published)} src={catalogDisplayImage(x.im)} alt={x.n} width={160} height={160} sizes="112px" />
                 <span>{x.q}</span>
               </div>
               <div className="cartProductInfo">
@@ -3035,7 +3036,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                   <div className="checkoutProductSummary">
                     {cart.map((x, i) => (
                       <article key={`${x.id}-${x.s}-${i}`}>
-                        <Image unoptimized={Boolean(x.published)} src={x.im} alt={x.n} width={160} height={160} sizes="72px" />
+                        <Image unoptimized={Boolean(x.published)} src={catalogDisplayImage(x.im)} alt={x.n} width={160} height={160} sizes="72px" />
                         <div>
                           <b>{x.n.toLocaleUpperCase("es-PE")}</b>
                           <span>

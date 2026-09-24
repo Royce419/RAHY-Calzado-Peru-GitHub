@@ -1,16 +1,15 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import imageBounds from "../lib/catalog-image-bounds.json";
-import profileImages from "../lib/catalog-profile-images.json";
+import { catalogDisplayImage } from "../lib/catalog-display-image";
 
 const bounds: Record<string, number[]> = imageBounds;
-const profiles: Record<string, string> = profileImages;
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
 export default function CatalogShoeImage({ src, alt, unoptimized = false, priority = false }: {
   src: string; alt: string; unoptimized?: boolean; priority?: boolean;
 }) {
-  src = profiles[src.split("?")[0]] ?? src;
+  src = catalogDisplayImage(src);
   const key = src.split("?")[0];
   const measured = bounds[key];
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
