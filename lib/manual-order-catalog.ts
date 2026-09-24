@@ -46,7 +46,7 @@ const catalog: ManualCatalogProduct[] = [
   item(8,"030","Raichu 18K Electric","Hombre",179,"/catalog/industrial/page-11.jpg",standard,"Dieléctricos"),
   item(9,"040","Renur 18K Electric","Hombre",179,"/catalog/industrial/page-12.jpg",standard,"Dieléctricos"),
   item(10,"325","Robot","Hombre",159,"/catalog/industrial/page-14.jpg",standard,"Construcción"),
-  item(11,"325","Ecot","Hombre",169,"/catalog/industrial/page-15.jpg",standard,"Construcción"),
+  item(11,"325","Robot","Hombre",169,"/catalog/industrial/page-15.jpg",standard,"Construcción"),
   item(12,"505","EQT","Hombre",169,"/catalog/industrial/page-16.jpg",standard,"Construcción"),
   item(13,"055","Holton","Hombre",179,"/catalog/industrial/page-17.jpg",standard,"Construcción"),
   item(14,"770","Expies","Hombre",159,"/catalog/industrial/page-18.jpg",standard,"Construcción"),

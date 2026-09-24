@@ -207,7 +207,7 @@ const baseProducts: P[] = [
   },
   {
     id: 11,
-    n: "Ecot",
+    n: "Robot",
     b: "RAHY",
     g: "Hombre",
     c: "Construcción",
@@ -1342,7 +1342,6 @@ const hombreCodes: Record<string, string> = {
   "Raichu 18K Electric": "030",
   "Renur 18K Electric": "040",
   "Robot": "325",
-  "Ecot": "325",
   "EQT": "505",
   "Holton": "055",
   "Expies": "770",
@@ -1389,7 +1388,8 @@ const productCode = (p: P) =>
       : hombreCodes[modelName(p)] || "";
 const normalizedTerm = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLocaleLowerCase("es-PE");
-const modelKey = (p: P) => p.published ? `published-${p.published.id}` : p.g + "|" + p.c + "|" + modelName(p) + "|" + productCode(p);
+// The two ROBOT 325 references have different prices and keep their own variants.
+const modelKey = (p: P) => p.published ? `published-${p.published.id}` : p.g + "|" + p.c + "|" + modelName(p) + "|" + productCode(p) + (productCode(p) === "325" ? `|${baseProductId(p.id)}` : "");
 const variantsByModel = new Map<string, P[]>();
 ps.forEach((p) => {
   const key = modelKey(p),
@@ -1558,7 +1558,6 @@ const uniformColorModels = new Set([
   "Raichu 18K Electric",
   "Renur 18K Electric",
   "Robot",
-  "Ecot",
   "EQT",
   "Holton",
   "Expies",
@@ -1661,7 +1660,6 @@ const cardVariantIndex: Record<string, number> = {
   "Raichu 18K Electric": 3,
   "Renur 18K Electric": 4,
   Robot: 1,
-  Ecot: 2,
   EQT: 3,
   Holton: 4,
   Expies: 1,
@@ -1674,7 +1672,7 @@ const cardVariantIndex: Record<string, number> = {
 const cardProduct = (p: P) => {
   if (p.g !== "Hombre" || p.c === "Originales CAT") return p;
   const variants = variantsFor(p);
-  const index = cardVariantIndex[modelName(p)] ?? 0;
+  const index = baseProductId(p.id) === 11 ? 2 : cardVariantIndex[modelName(p)] ?? 0;
   const preferred = baseProductId(p.id) === 6 ? variants[0] || p
     : variedMaleCategories.has(p.c) ? variants[index % variants.length] || p : p;
   // Keep the card's image and color together when choosing a reviewed side view.
@@ -2347,7 +2345,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           {visibleList.map((p) =>
             (p.g === "Hombre" || p.g === "Dama") && p.c !== "Originales CAT" ? (
               <article
-                className={`maleProductCard ${p.g === "Dama" && p.c === "Sport" ? "damaSportCard" : ""}`}
+                className="maleProductCard"
                 key={modelKey(p)}
               >
                 <div className="maleCardHead">
