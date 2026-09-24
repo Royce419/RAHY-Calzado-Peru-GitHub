@@ -5,6 +5,7 @@
 import { customerIdFromRequest } from "../../../lib/customer-auth";
 import { isAdminRequest } from "../../../lib/admin-auth";
 import { ensureOrdersTable, getDb, type OrderRow } from "../../../db";
+import { ensureOrderTrackingArchive } from "../../../lib/order-tracking-archive";
 
 export async function POST(request: Request) {
   const admin = await isAdminRequest(request);
@@ -19,11 +20,12 @@ export async function POST(request: Request) {
     const customers = await sql`SELECT dni FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{ dni: string }>;
     if (customers[0]?.dni !== dni) return Response.json({ error: "El DNI ingresado no corresponde a tu cuenta. Inicia sesión con la cuenta del comprador para consultar este pedido." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
   }
+  await ensureOrderTrackingArchive();
   const findOrders = async () => admin
     ? await sql`SELECT id, created_at, full_name, shalom_agency, items_json, total_cents, status, shipping_status, balance_cents, pickup_code, tracking_number, balance_proof_key, balance_status
-    FROM rahy_orders WHERE dni = ${dni} ORDER BY created_at DESC LIMIT 10` as OrderRow[]
+    FROM rahy_orders WHERE dni = ${dni} AND NOT EXISTS (SELECT 1 FROM rahy_order_tracking_archive a WHERE a.order_id=rahy_orders.id) ORDER BY created_at DESC LIMIT 10` as OrderRow[]
     : await sql`SELECT id, created_at, full_name, shalom_agency, items_json, total_cents, status, shipping_status, balance_cents, pickup_code, tracking_number, balance_proof_key, balance_status
-    FROM rahy_orders WHERE dni = ${dni} AND EXISTS (SELECT 1 FROM rahy_customers c WHERE c.id=${customerId} AND c.dni=rahy_orders.dni) ORDER BY created_at DESC LIMIT 10` as OrderRow[];
+    FROM rahy_orders WHERE dni = ${dni} AND NOT EXISTS (SELECT 1 FROM rahy_order_tracking_archive a WHERE a.order_id=rahy_orders.id) AND EXISTS (SELECT 1 FROM rahy_customers c WHERE c.id=${customerId} AND c.dni=rahy_orders.dni) ORDER BY created_at DESC LIMIT 10` as OrderRow[];
   let rows: OrderRow[];
   try {
     // Ruta rápida: la tabla ya existe en producción y la consulta usa el índice por DNI.
