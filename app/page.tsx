@@ -21,7 +21,7 @@ import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
 import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
 import CatalogShoeImage from "./CatalogShoeImage";
-import { catalogDisplayImage } from "../lib/catalog-display-image";
+import { catalogDisplayImage, catalogHasProfile } from "../lib/catalog-display-image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
@@ -1670,11 +1670,14 @@ const cardVariantIndex: Record<string, number> = {
   Tempest: 2,
 };
 const cardProduct = (p: P) => {
-  if (baseProductId(p.id) === 6) return variantsFor(p)[0] || p;
-  if (p.g !== "Hombre" || !variedMaleCategories.has(p.c)) return p;
-  const variants = variantsFor(p),
-    index = cardVariantIndex[modelName(p)] ?? 0;
-  return variants[index % variants.length] || p;
+  if (p.g !== "Hombre" || p.c === "Originales CAT") return p;
+  const variants = variantsFor(p);
+  const index = cardVariantIndex[modelName(p)] ?? 0;
+  const preferred = baseProductId(p.id) === 6 ? variants[0] || p
+    : variedMaleCategories.has(p.c) ? variants[index % variants.length] || p : p;
+  // Keep the card's image and color together when choosing a reviewed side view.
+  return catalogHasProfile(preferred.im) ? preferred
+    : variants.find(variant => catalogHasProfile(variant.im)) || preferred;
 };
 const productColor = (p: P) => {
   const variants = variantsFor(p),

@@ -1,0 +1,2058 @@
+[
+  {
+    "id": 186,
+    "model": "K3",
+    "category": "Sport",
+    "source": "/catalog/k3/habano.webp",
+    "display": "/catalog/k3/habano.webp",
+    "reviewed": true
+  },
+  {
+    "id": 185,
+    "model": "KENEDDY",
+    "category": "Sport",
+    "source": "/catalog/keneddy-perfil/negro.webp",
+    "display": "/catalog/keneddy-perfil/negro.webp",
+    "reviewed": true
+  },
+  {
+    "id": 184,
+    "model": "BOTIN VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/botin-versage-556/habano.webp",
+    "display": "/catalog/hombre-perfil/184.webp",
+    "reviewed": true
+  },
+  {
+    "id": 183,
+    "model": "VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/versage-525/amarillo.webp",
+    "display": "/catalog/hombre-perfil/183.webp",
+    "reviewed": true
+  },
+  {
+    "id": 182,
+    "model": "MAXUS",
+    "category": "Construcción",
+    "source": "/catalog/maxus-900/negro-malla.png",
+    "display": "/catalog/perfil/182.webp",
+    "reviewed": true
+  },
+  {
+    "id": 181,
+    "model": "ECOT",
+    "category": "Construcción",
+    "source": "/catalog/ecot-485/plomo-uniforme.png",
+    "display": "/catalog/perfil/181.webp",
+    "reviewed": true
+  },
+  {
+    "id": 178,
+    "model": "TUNDRA",
+    "category": "Construcción",
+    "source": "/catalog/tundra/olivo.png",
+    "display": "/catalog/perfil/178.webp",
+    "reviewed": true
+  },
+  {
+    "id": 1,
+    "model": "GP Anti Clavo",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/gp-white.png?v=47",
+    "display": "/catalog/hombre-perfil/1.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/rayker-white.png?v=50",
+    "display": "/catalog/hombre-perfil/2.webp",
+    "reviewed": true
+  },
+  {
+    "id": 3,
+    "model": "Tacoma",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/tacoma-white.png",
+    "display": "/catalog/hombre-perfil/3.webp",
+    "reviewed": true
+  },
+  {
+    "id": 4,
+    "model": "Jaguar",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/jaguar-white.png",
+    "display": "/catalog/hombre-perfil/4.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-white/chelse-white.png?v=50",
+    "display": "/catalog/hombre-perfil/5.webp",
+    "reviewed": true
+  },
+  {
+    "id": 6,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/chelse-084/negro.png",
+    "display": "/catalog/hombre-perfil/6.webp",
+    "reviewed": true
+  },
+  {
+    "id": 7,
+    "model": "Colorado",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-white/colorado-white.png?v=50",
+    "display": "/catalog/hombre-perfil/7.webp",
+    "reviewed": true
+  },
+  {
+    "id": 8,
+    "model": "Raichu 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-white/raichu-white.png?v=50",
+    "display": "/catalog/hombre-perfil/8.webp",
+    "reviewed": true
+  },
+  {
+    "id": 9,
+    "model": "Renur 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-white/renur-white.png?v=50",
+    "display": "/catalog/hombre-perfil/9.webp",
+    "reviewed": true
+  },
+  {
+    "id": 10,
+    "model": "Robot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/robot/arena.webp",
+    "display": "/catalog/hombre-perfil/10.webp",
+    "reviewed": true
+  },
+  {
+    "id": 11,
+    "model": "Ecot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/ecot/arena.webp",
+    "display": "/catalog/hombre-perfil/11.webp",
+    "reviewed": true
+  },
+  {
+    "id": 12,
+    "model": "EQT",
+    "category": "Construcción",
+    "source": "/catalog/hombre-white/eqt-white.png",
+    "display": "/catalog/hombre-perfil/12.webp",
+    "reviewed": true
+  },
+  {
+    "id": 13,
+    "model": "Holton",
+    "category": "Construcción",
+    "source": "/catalog/hombre-white/holton-white.png",
+    "display": "/catalog/hombre-perfil/13.webp",
+    "reviewed": true
+  },
+  {
+    "id": 14,
+    "model": "Expies",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/expies/arena.webp",
+    "display": "/catalog/hombre-perfil/14.webp",
+    "reviewed": true
+  },
+  {
+    "id": 15,
+    "model": "Ken",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/ken/arena.webp",
+    "display": "/catalog/hombre-perfil/15.webp",
+    "reviewed": true
+  },
+  {
+    "id": 16,
+    "model": "Wuldu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/wuldu/arena.webp",
+    "display": "/catalog/hombre-perfil/16.webp",
+    "reviewed": true
+  },
+  {
+    "id": 17,
+    "model": "Calu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/calu/arena.webp",
+    "display": "/catalog/hombre-perfil/17.webp",
+    "reviewed": true
+  },
+  {
+    "id": 18,
+    "model": "TNT Sander",
+    "category": "Templarios",
+    "source": "/catalog/hombre-white/templarios-white.png",
+    "display": "/catalog/hombre-perfil/18.webp",
+    "reviewed": true
+  },
+  {
+    "id": 19,
+    "model": "Tempest",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/tempest/arena.webp",
+    "display": "/catalog/hombre-perfil/19.webp",
+    "reviewed": true
+  },
+  {
+    "id": 20,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/blanco.png",
+    "display": "/catalog/hombre-perfil/20.webp",
+    "reviewed": true
+  },
+  {
+    "id": 25,
+    "model": "Oufusen",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p7-v1.webp",
+    "display": "/catalog/hombre-perfil/25.webp",
+    "reviewed": true
+  },
+  {
+    "id": 26,
+    "model": "Invader I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p8-v1.webp",
+    "display": "/catalog/hombre-perfil/26.webp",
+    "reviewed": true
+  },
+  {
+    "id": 27,
+    "model": "Invader II",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p9-v1.webp",
+    "display": "/catalog/hombre-perfil/27.webp",
+    "reviewed": true
+  },
+  {
+    "id": 28,
+    "model": "Invader III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p10-v1.webp",
+    "display": "/catalog/hombre-perfil/28.webp",
+    "reviewed": true
+  },
+  {
+    "id": 31,
+    "model": "Cross Hombre",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p13-v1.webp",
+    "display": "/catalog/hombre-perfil/31.webp",
+    "reviewed": true
+  },
+  {
+    "id": 32,
+    "model": "Crail Low",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p14-v1.webp",
+    "display": "/catalog/hombre-perfil/32.webp",
+    "reviewed": true
+  },
+  {
+    "id": 33,
+    "model": "Tim Aja I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p15-v1.webp",
+    "display": "/catalog/hombre-perfil/33.webp",
+    "reviewed": true
+  },
+  {
+    "id": 34,
+    "model": "Tim Aja II",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p16-v1.webp",
+    "display": "/catalog/hombre-perfil/34.webp",
+    "reviewed": true
+  },
+  {
+    "id": 35,
+    "model": "Tim Aja III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p17-v1.webp",
+    "display": "/catalog/hombre-perfil/35.webp",
+    "reviewed": true
+  },
+  {
+    "id": 36,
+    "model": "Tim TBR",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p18-v1.webp",
+    "display": "/catalog/hombre-perfil/36.webp",
+    "reviewed": true
+  },
+  {
+    "id": 176,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/download.png",
+    "display": "/catalog/hombre-perfil/176.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5720,
+    "model": "K3",
+    "category": "Sport",
+    "source": "/catalog/k3/marron-oscuro.webp",
+    "display": "/catalog/k3/marron-oscuro.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5721,
+    "model": "K3",
+    "category": "Sport",
+    "source": "/catalog/k3/caramelo.webp",
+    "display": "/catalog/k3/caramelo.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5722,
+    "model": "K3",
+    "category": "Sport",
+    "source": "/catalog/k3/marron.webp",
+    "display": "/catalog/k3/marron.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5723,
+    "model": "K3",
+    "category": "Sport",
+    "source": "/catalog/k3/negro.webp",
+    "display": "/catalog/k3/negro.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5700,
+    "model": "KENEDDY",
+    "category": "Sport",
+    "source": "/catalog/keneddy-perfil/marron.webp",
+    "display": "/catalog/keneddy-perfil/marron.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5701,
+    "model": "KENEDDY",
+    "category": "Sport",
+    "source": "/catalog/keneddy-perfil/olivo.webp",
+    "display": "/catalog/keneddy-perfil/olivo.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5702,
+    "model": "KENEDDY",
+    "category": "Sport",
+    "source": "/catalog/keneddy-perfil/amarillo.webp",
+    "display": "/catalog/keneddy-perfil/amarillo.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5703,
+    "model": "KENEDDY",
+    "category": "Sport",
+    "source": "/catalog/keneddy-perfil/caramelo.webp",
+    "display": "/catalog/keneddy-perfil/caramelo.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5704,
+    "model": "KENEDDY",
+    "category": "Sport",
+    "source": "/catalog/keneddy-perfil/marron-oscuro.webp",
+    "display": "/catalog/keneddy-perfil/marron-oscuro.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5705,
+    "model": "KENEDDY",
+    "category": "Sport",
+    "source": "/catalog/keneddy-perfil/habano.webp",
+    "display": "/catalog/keneddy-perfil/habano.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5680,
+    "model": "BOTIN VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/botin-versage-556/marron-oscuro.webp",
+    "display": "/catalog/hombre-perfil/5680.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5681,
+    "model": "BOTIN VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/botin-versage-556/amarillo.webp",
+    "display": "/catalog/hombre-perfil/5681.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5682,
+    "model": "BOTIN VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/botin-versage-556/plomo.webp",
+    "display": "/catalog/hombre-perfil/5682.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5683,
+    "model": "BOTIN VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/botin-versage-556/verde-olivo.webp",
+    "display": "/catalog/hombre-perfil/5683.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5684,
+    "model": "BOTIN VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/botin-versage-556/negro.webp",
+    "display": "/catalog/hombre-perfil/5684.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5685,
+    "model": "BOTIN VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/botin-versage-556/marron.webp",
+    "display": "/catalog/hombre-perfil/5685.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5660,
+    "model": "VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/versage-525/olivo-marron.webp",
+    "display": "/catalog/hombre-perfil/5660.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5661,
+    "model": "VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/versage-525/negro.webp",
+    "display": "/catalog/hombre-perfil/5661.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5662,
+    "model": "VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/versage-525/habano.webp",
+    "display": "/catalog/hombre-perfil/5662.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5663,
+    "model": "VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/versage-525/plomo.webp",
+    "display": "/catalog/hombre-perfil/5663.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5664,
+    "model": "VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/versage-525/arena.webp",
+    "display": "/catalog/hombre-perfil/5664.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5665,
+    "model": "VERSAGE",
+    "category": "Sport",
+    "source": "/catalog/versage-525/verde-olivo.webp",
+    "display": "/catalog/hombre-perfil/5665.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5640,
+    "model": "MAXUS",
+    "category": "Construcción",
+    "source": "/catalog/maxus-900/plomo-malla.png",
+    "display": "/catalog/hombre-perfil/5640.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5641,
+    "model": "MAXUS",
+    "category": "Construcción",
+    "source": "/catalog/maxus-900/plomo-liso.png",
+    "display": "/catalog/hombre-perfil/5641.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5642,
+    "model": "MAXUS",
+    "category": "Construcción",
+    "source": "/catalog/maxus-900/marron-liso.png",
+    "display": "/catalog/hombre-perfil/5642.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5643,
+    "model": "MAXUS",
+    "category": "Construcción",
+    "source": "/catalog/maxus-900/negro-liso.png",
+    "display": "/catalog/hombre-perfil/5643.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5644,
+    "model": "MAXUS",
+    "category": "Construcción",
+    "source": "/catalog/maxus-900/marron-malla.png",
+    "display": "/catalog/hombre-perfil/5644.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5620,
+    "model": "ECOT",
+    "category": "Construcción",
+    "source": "/catalog/ecot-485/amarillo-uniforme.png",
+    "display": "/catalog/hombre-perfil/5620.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5621,
+    "model": "ECOT",
+    "category": "Construcción",
+    "source": "/catalog/ecot-485/olivo-uniforme.png",
+    "display": "/catalog/hombre-perfil/5621.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5622,
+    "model": "ECOT",
+    "category": "Construcción",
+    "source": "/catalog/ecot-485/beige-uniforme.png",
+    "display": "/catalog/hombre-perfil/5622.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5623,
+    "model": "ECOT",
+    "category": "Construcción",
+    "source": "/catalog/ecot-485/habano.png",
+    "display": "/catalog/hombre-perfil/5623.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5624,
+    "model": "ECOT",
+    "category": "Construcción",
+    "source": "/catalog/ecot-485/marron-uniforme.png",
+    "display": "/catalog/hombre-perfil/5624.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5625,
+    "model": "ECOT",
+    "category": "Construcción",
+    "source": "/catalog/ecot-485/beige-claro-uniforme.png",
+    "display": "/catalog/hombre-perfil/5625.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5560,
+    "model": "TUNDRA",
+    "category": "Construcción",
+    "source": "/catalog/tundra/marron.png",
+    "display": "/catalog/hombre-perfil/5560.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5561,
+    "model": "TUNDRA",
+    "category": "Construcción",
+    "source": "/catalog/tundra/amarillo.png",
+    "display": "/catalog/hombre-perfil/5561.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5562,
+    "model": "TUNDRA",
+    "category": "Construcción",
+    "source": "/catalog/tundra/habano.png",
+    "display": "/catalog/hombre-perfil/5562.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5563,
+    "model": "TUNDRA",
+    "category": "Construcción",
+    "source": "/catalog/tundra/taupe.png",
+    "display": "/catalog/hombre-perfil/5563.webp",
+    "reviewed": true
+  },
+  {
+    "id": 5564,
+    "model": "TUNDRA",
+    "category": "Construcción",
+    "source": "/catalog/tundra/nuez.png",
+    "display": "/catalog/hombre-perfil/5564.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2020,
+    "model": "GP Anti Clavo",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/gp-negro.png?v=47",
+    "display": "/catalog/hombre-white/gp-negro.png?v=47",
+    "reviewed": false
+  },
+  {
+    "id": 2021,
+    "model": "GP Anti Clavo",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/gp-marron.png?v=47",
+    "display": "/catalog/hombre-perfil/2021.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2022,
+    "model": "GP Anti Clavo",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/gp-plomo.png?v=47",
+    "display": "/catalog/hombre-perfil/2022.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2023,
+    "model": "GP Anti Clavo",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/gp-gris-claro.png?v=47",
+    "display": "/catalog/hombre-perfil/2023.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2024,
+    "model": "GP Anti Clavo",
+    "category": "Industriales",
+    "source": "/catalog/hombre-white/gp-amarillo.png?v=47",
+    "display": "/catalog/hombre-perfil/2024.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2040,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/rayker/negro-completo.png?v=52",
+    "display": "/catalog/hombre-perfil/2040.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2041,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/rayker/marron.png?v=52",
+    "display": "/catalog/hombre-variants/rayker/marron.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2042,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/rayker/plomo-completo.png?v=52",
+    "display": "/catalog/hombre-perfil/2042.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2043,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/rayker/gris-claro.webp?v=52",
+    "display": "/catalog/hombre-perfil/2043.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2044,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/rayker/amarillo.webp?v=52",
+    "display": "/catalog/hombre-variants/rayker/amarillo.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2045,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/raptor/marron-claro.png?v=52",
+    "display": "/catalog/hombre-perfil/2045.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2046,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/raptor/beige.png?v=52",
+    "display": "/catalog/raptor/beige.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2047,
+    "model": "RAPTOR",
+    "category": "Industriales",
+    "source": "/catalog/raptor/verde-olivo.png?v=52",
+    "display": "/catalog/raptor/verde-olivo.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2060,
+    "model": "Tacoma",
+    "category": "Industriales",
+    "source": "/catalog/tacoma/negro.png",
+    "display": "/catalog/hombre-perfil/2060.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2061,
+    "model": "Tacoma",
+    "category": "Industriales",
+    "source": "/catalog/tacoma/marron-claro.png",
+    "display": "/catalog/tacoma/marron-claro.png",
+    "reviewed": false
+  },
+  {
+    "id": 2062,
+    "model": "Tacoma",
+    "category": "Industriales",
+    "source": "/catalog/tacoma/amarillo.png",
+    "display": "/catalog/tacoma/amarillo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2080,
+    "model": "Jaguar",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/jaguar/negro.webp",
+    "display": "/catalog/hombre-variants/jaguar/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2081,
+    "model": "Jaguar",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/jaguar/marron.webp",
+    "display": "/catalog/hombre-variants/jaguar/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2082,
+    "model": "Jaguar",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/jaguar/plomo.webp",
+    "display": "/catalog/hombre-variants/jaguar/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2083,
+    "model": "Jaguar",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/jaguar/gris-claro.webp",
+    "display": "/catalog/hombre-perfil/2083.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2084,
+    "model": "Jaguar",
+    "category": "Industriales",
+    "source": "/catalog/hombre-variants/jaguar/amarillo.webp",
+    "display": "/catalog/hombre-variants/jaguar/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2100,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/chelse/negro.png?v=52",
+    "display": "/catalog/hombre-variants/chelse/negro.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2101,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/chelse/marron.webp?v=52",
+    "display": "/catalog/hombre-variants/chelse/marron.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2102,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/chelse/plomo.webp?v=52",
+    "display": "/catalog/hombre-variants/chelse/plomo.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2103,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/chelse/gris-claro.webp?v=52",
+    "display": "/catalog/hombre-variants/chelse/gris-claro.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2104,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/chelse/amarillo.webp?v=52",
+    "display": "/catalog/hombre-variants/chelse/amarillo.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2105,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/chelse/habano.png?v=52",
+    "display": "/catalog/hombre-variants/chelse/habano.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2120,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/chelse-084/amarillo.png",
+    "display": "/catalog/chelse-084/amarillo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2121,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/chelse-084/azul-marino.png",
+    "display": "/catalog/chelse-084/azul-marino.png",
+    "reviewed": false
+  },
+  {
+    "id": 2122,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/chelse-084/marron-claro.png",
+    "display": "/catalog/chelse-084/marron-claro.png",
+    "reviewed": false
+  },
+  {
+    "id": 2123,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/chelse-084/beige.png",
+    "display": "/catalog/chelse-084/beige.png",
+    "reviewed": false
+  },
+  {
+    "id": 2124,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/chelse-084/habano.png",
+    "display": "/catalog/chelse-084/habano.png",
+    "reviewed": false
+  },
+  {
+    "id": 2125,
+    "model": "Chelse Boost",
+    "category": "Soldadores",
+    "source": "/catalog/chelse-084/marron.png",
+    "display": "/catalog/chelse-084/marron.png",
+    "reviewed": false
+  },
+  {
+    "id": 2140,
+    "model": "Colorado",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/colorado/negro-completo.png?v=52",
+    "display": "/catalog/hombre-variants/colorado/negro-completo.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2141,
+    "model": "Colorado",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/colorado/marron.png?v=52",
+    "display": "/catalog/hombre-variants/colorado/marron.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2142,
+    "model": "Colorado",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/colorado/plomo-completo.png?v=52",
+    "display": "/catalog/hombre-variants/colorado/plomo-completo.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2143,
+    "model": "Colorado",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/colorado/gris-claro.webp?v=52",
+    "display": "/catalog/hombre-variants/colorado/gris-claro.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2144,
+    "model": "Colorado",
+    "category": "Soldadores",
+    "source": "/catalog/hombre-variants/colorado/amarillo.webp?v=52",
+    "display": "/catalog/hombre-variants/colorado/amarillo.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2160,
+    "model": "Raichu 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/raichu/negro-completo.png?v=52",
+    "display": "/catalog/hombre-variants/raichu/negro-completo.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2161,
+    "model": "Raichu 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/raichu/marron.webp?v=52",
+    "display": "/catalog/hombre-variants/raichu/marron.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2162,
+    "model": "Raichu 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/raichu/plomo.webp?v=52",
+    "display": "/catalog/hombre-variants/raichu/plomo.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2163,
+    "model": "Raichu 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/raichu/gris-claro.webp?v=52",
+    "display": "/catalog/hombre-variants/raichu/gris-claro.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2164,
+    "model": "Raichu 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/raichu/amarillo.webp?v=52",
+    "display": "/catalog/hombre-variants/raichu/amarillo.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2165,
+    "model": "Raichu 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/raichu/habano.png?v=52",
+    "display": "/catalog/hombre-variants/raichu/habano.png?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2180,
+    "model": "Renur 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/renur/negro.webp?v=52",
+    "display": "/catalog/hombre-variants/renur/negro.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2181,
+    "model": "Renur 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/renur/marron.webp?v=52",
+    "display": "/catalog/hombre-variants/renur/marron.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2182,
+    "model": "Renur 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/renur/plomo.webp?v=52",
+    "display": "/catalog/hombre-variants/renur/plomo.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2183,
+    "model": "Renur 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/renur/gris-claro.webp?v=52",
+    "display": "/catalog/hombre-variants/renur/gris-claro.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2184,
+    "model": "Renur 18K Electric",
+    "category": "Dieléctricos",
+    "source": "/catalog/hombre-variants/renur/amarillo.webp?v=52",
+    "display": "/catalog/hombre-variants/renur/amarillo.webp?v=52",
+    "reviewed": false
+  },
+  {
+    "id": 2200,
+    "model": "Robot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/robot/negro.webp",
+    "display": "/catalog/perfil/2200.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2201,
+    "model": "Robot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/robot/marron.webp",
+    "display": "/catalog/hombre-variants/robot/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2202,
+    "model": "Robot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/robot/plomo.webp",
+    "display": "/catalog/hombre-variants/robot/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2203,
+    "model": "Robot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/robot/gris-claro.webp",
+    "display": "/catalog/hombre-variants/robot/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2204,
+    "model": "Robot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/robot/amarillo.webp",
+    "display": "/catalog/hombre-variants/robot/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2205,
+    "model": "Robot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/robot/azul-marino.png",
+    "display": "/catalog/hombre-variants/robot/azul-marino.png",
+    "reviewed": false
+  },
+  {
+    "id": 2220,
+    "model": "Ecot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/ecot/negro.webp",
+    "display": "/catalog/hombre-variants/ecot/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2221,
+    "model": "Ecot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/ecot/marron.webp",
+    "display": "/catalog/perfil/2221.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2222,
+    "model": "Ecot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/ecot/plomo.webp",
+    "display": "/catalog/hombre-variants/ecot/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2223,
+    "model": "Ecot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/ecot/gris-claro.webp",
+    "display": "/catalog/hombre-variants/ecot/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2224,
+    "model": "Ecot",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/ecot/amarillo.webp",
+    "display": "/catalog/hombre-variants/ecot/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2240,
+    "model": "EQT",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/eqt/negro.webp",
+    "display": "/catalog/hombre-variants/eqt/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2241,
+    "model": "EQT",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/eqt/marron.webp",
+    "display": "/catalog/hombre-variants/eqt/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2242,
+    "model": "EQT",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/eqt/plomo.webp",
+    "display": "/catalog/perfil/2242.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2243,
+    "model": "EQT",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/eqt/gris-claro.webp",
+    "display": "/catalog/hombre-variants/eqt/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2244,
+    "model": "EQT",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/eqt/amarillo.webp",
+    "display": "/catalog/hombre-variants/eqt/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2245,
+    "model": "EQT",
+    "category": "Construcción",
+    "source": "/catalog/eqt/beige.png",
+    "display": "/catalog/eqt/beige.png",
+    "reviewed": false
+  },
+  {
+    "id": 2246,
+    "model": "EQT",
+    "category": "Construcción",
+    "source": "/catalog/eqt/habano.png",
+    "display": "/catalog/eqt/habano.png",
+    "reviewed": false
+  },
+  {
+    "id": 2260,
+    "model": "Holton",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/holton/negro.webp",
+    "display": "/catalog/hombre-variants/holton/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2261,
+    "model": "Holton",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/holton/marron.webp",
+    "display": "/catalog/hombre-variants/holton/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2262,
+    "model": "Holton",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/holton/plomo.webp",
+    "display": "/catalog/hombre-variants/holton/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2263,
+    "model": "Holton",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/holton/gris-claro.webp",
+    "display": "/catalog/hombre-variants/holton/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2264,
+    "model": "Holton",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/holton/amarillo.webp",
+    "display": "/catalog/hombre-variants/holton/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2265,
+    "model": "Holton",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/holton/habano.png",
+    "display": "/catalog/hombre-variants/holton/habano.png",
+    "reviewed": false
+  },
+  {
+    "id": 2280,
+    "model": "Expies",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/expies/negro.webp",
+    "display": "/catalog/hombre-variants/expies/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2281,
+    "model": "Expies",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/expies/marron.webp",
+    "display": "/catalog/hombre-variants/expies/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2282,
+    "model": "Expies",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/expies/plomo.webp",
+    "display": "/catalog/hombre-variants/expies/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2283,
+    "model": "Expies",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/expies/gris-claro.webp",
+    "display": "/catalog/hombre-variants/expies/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2284,
+    "model": "Expies",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/expies/amarillo.webp",
+    "display": "/catalog/hombre-variants/expies/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2285,
+    "model": "Expies",
+    "category": "Construcción",
+    "source": "/catalog/hombre-variants/expies/habano.png",
+    "display": "/catalog/hombre-variants/expies/habano.png",
+    "reviewed": false
+  },
+  {
+    "id": 2300,
+    "model": "Ken",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/ken/negro.webp",
+    "display": "/catalog/hombre-variants/ken/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2301,
+    "model": "Ken",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/ken/marron.webp",
+    "display": "/catalog/hombre-variants/ken/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2302,
+    "model": "Ken",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/ken/plomo.webp",
+    "display": "/catalog/hombre-variants/ken/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2303,
+    "model": "Ken",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/ken/gris-claro.webp",
+    "display": "/catalog/hombre-variants/ken/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2304,
+    "model": "Ken",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/ken/amarillo.webp",
+    "display": "/catalog/hombre-variants/ken/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2320,
+    "model": "Wuldu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/wuldu/negro.webp",
+    "display": "/catalog/hombre-variants/wuldu/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2321,
+    "model": "Wuldu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/wuldu/marron.webp",
+    "display": "/catalog/hombre-variants/wuldu/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2322,
+    "model": "Wuldu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/wuldu/plomo.webp",
+    "display": "/catalog/hombre-variants/wuldu/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2323,
+    "model": "Wuldu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/wuldu/gris-claro.webp",
+    "display": "/catalog/hombre-variants/wuldu/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2324,
+    "model": "Wuldu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/wuldu/amarillo.webp",
+    "display": "/catalog/hombre-variants/wuldu/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2340,
+    "model": "Calu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/calu/negro.webp",
+    "display": "/catalog/hombre-variants/calu/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2341,
+    "model": "Calu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/calu/marron.webp",
+    "display": "/catalog/hombre-variants/calu/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2342,
+    "model": "Calu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/calu/plomo.webp",
+    "display": "/catalog/hombre-variants/calu/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2343,
+    "model": "Calu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/calu/gris-claro.webp",
+    "display": "/catalog/hombre-variants/calu/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2344,
+    "model": "Calu",
+    "category": "Zapatillas industriales",
+    "source": "/catalog/hombre-variants/calu/amarillo.webp",
+    "display": "/catalog/hombre-variants/calu/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2360,
+    "model": "TNT Sander",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/templarios/negro-completo.png",
+    "display": "/catalog/hombre-variants/templarios/negro-completo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2361,
+    "model": "TNT Sander",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/templarios/marron.webp",
+    "display": "/catalog/hombre-variants/templarios/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2362,
+    "model": "TNT Sander",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/templarios/plomo.webp",
+    "display": "/catalog/hombre-variants/templarios/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2363,
+    "model": "TNT Sander",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/templarios/gris-claro.webp",
+    "display": "/catalog/hombre-variants/templarios/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2364,
+    "model": "TNT Sander",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/templarios/amarillo.webp",
+    "display": "/catalog/hombre-variants/templarios/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2380,
+    "model": "Tempest",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/tempest/negro.webp",
+    "display": "/catalog/hombre-variants/tempest/negro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2381,
+    "model": "Tempest",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/tempest/marron.webp",
+    "display": "/catalog/hombre-variants/tempest/marron.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2382,
+    "model": "Tempest",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/tempest/plomo.webp",
+    "display": "/catalog/hombre-variants/tempest/plomo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2383,
+    "model": "Tempest",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/tempest/gris-claro.webp",
+    "display": "/catalog/hombre-variants/tempest/gris-claro.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2384,
+    "model": "Tempest",
+    "category": "Templarios",
+    "source": "/catalog/hombre-variants/tempest/amarillo.webp",
+    "display": "/catalog/hombre-variants/tempest/amarillo.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2400,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/blanco-gris-naranja.png",
+    "display": "/catalog/intruder-hombre-2026/blanco-gris-naranja.png",
+    "reviewed": false
+  },
+  {
+    "id": 2401,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/blanco-negro.png",
+    "display": "/catalog/intruder-hombre-2026/blanco-negro.png",
+    "reviewed": false
+  },
+  {
+    "id": 2402,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/negro-completo.png",
+    "display": "/catalog/intruder-hombre-2026/negro-completo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2403,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/negro-blanco-entresuela.png",
+    "display": "/catalog/intruder-hombre-2026/negro-blanco-entresuela.png",
+    "reviewed": false
+  },
+  {
+    "id": 2404,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/gris-olivo.png",
+    "display": "/catalog/intruder-hombre-2026/gris-olivo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2405,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/arena-amarillo.png",
+    "display": "/catalog/intruder-hombre-2026/arena-amarillo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2406,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/negro-blanco.png",
+    "display": "/catalog/intruder-hombre-2026/negro-blanco.png",
+    "reviewed": false
+  },
+  {
+    "id": 2407,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/negro-amarillo.png",
+    "display": "/catalog/intruder-hombre-2026/negro-amarillo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2408,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/amarillo-multicolor.png",
+    "display": "/catalog/intruder-hombre-2026/amarillo-multicolor.png",
+    "reviewed": false
+  },
+  {
+    "id": 2409,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/marron-olivo.png",
+    "display": "/catalog/intruder-hombre-2026/marron-olivo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2410,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/negro-rojo.png",
+    "display": "/catalog/intruder-hombre-2026/negro-rojo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2411,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/blanco-amarillo.png",
+    "display": "/catalog/intruder-hombre-2026/blanco-amarillo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2412,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/habano.png",
+    "display": "/catalog/intruder-hombre-2026/habano.png",
+    "reviewed": false
+  },
+  {
+    "id": 2413,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/azul.png",
+    "display": "/catalog/intruder-hombre-2026/azul.png",
+    "reviewed": false
+  },
+  {
+    "id": 2414,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/amarillo.png",
+    "display": "/catalog/intruder-hombre-2026/amarillo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2415,
+    "model": "Intruder",
+    "category": "Sport",
+    "source": "/catalog/intruder-hombre-2026/negro-entero.png",
+    "display": "/catalog/intruder-hombre-2026/negro-entero.png",
+    "reviewed": false
+  },
+  {
+    "id": 2500,
+    "model": "Oufusen",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p7-v2.webp",
+    "display": "/catalog/hombre-sport-white/p7-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2501,
+    "model": "Oufusen",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p7-v3.webp",
+    "display": "/catalog/hombre-sport-white/p7-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2502,
+    "model": "Oufusen",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p7-v4.webp",
+    "display": "/catalog/hombre-sport-white/p7-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2503,
+    "model": "Oufusen",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p7-v5.webp",
+    "display": "/catalog/hombre-sport-white/p7-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2504,
+    "model": "Oufusen",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p7-v6.webp",
+    "display": "/catalog/hombre-sport-white/p7-v6.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2520,
+    "model": "Invader I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p8-v2.webp",
+    "display": "/catalog/hombre-sport-white/p8-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2521,
+    "model": "Invader I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p8-v3.webp",
+    "display": "/catalog/hombre-sport-white/p8-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2522,
+    "model": "Invader I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p8-v4.webp",
+    "display": "/catalog/hombre-sport-white/p8-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2523,
+    "model": "Invader I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p8-v5.webp",
+    "display": "/catalog/hombre-sport-white/p8-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2524,
+    "model": "Invader I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p8-v6.webp",
+    "display": "/catalog/perfil/2524.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2540,
+    "model": "Invader II",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p9-v2.webp",
+    "display": "/catalog/perfil/2540.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2560,
+    "model": "Invader III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p10-v2.webp",
+    "display": "/catalog/hombre-sport-white/p10-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2561,
+    "model": "Invader III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p10-v3.webp",
+    "display": "/catalog/hombre-sport-white/p10-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2562,
+    "model": "Invader III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p10-v4.webp",
+    "display": "/catalog/hombre-sport-white/p10-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2563,
+    "model": "Invader III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p10-v5.webp",
+    "display": "/catalog/hombre-sport-white/p10-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2564,
+    "model": "Invader III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p10-v6.webp",
+    "display": "/catalog/perfil/2564.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2600,
+    "model": "CHELSE BOOST",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p12-v2.webp",
+    "display": "/catalog/hombre-sport-white/p12-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2601,
+    "model": "CHELSE BOOST",
+    "category": "Sport",
+    "source": "/catalog/invader-v/amarillo.png",
+    "display": "/catalog/invader-v/amarillo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2602,
+    "model": "CHELSE BOOST",
+    "category": "Sport",
+    "source": "/catalog/invader-v/habano-caramelo.png",
+    "display": "/catalog/invader-v/habano-caramelo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2603,
+    "model": "CHELSE BOOST",
+    "category": "Sport",
+    "source": "/catalog/invader-v/marron.png",
+    "display": "/catalog/invader-v/marron.png",
+    "reviewed": false
+  },
+  {
+    "id": 2604,
+    "model": "CHELSE BOOST",
+    "category": "Sport",
+    "source": "/catalog/invader-v/azul.png",
+    "display": "/catalog/invader-v/azul.png",
+    "reviewed": false
+  },
+  {
+    "id": 2605,
+    "model": "CHELSE BOOST",
+    "category": "Sport",
+    "source": "/catalog/invader-v/olivo.png",
+    "display": "/catalog/invader-v/olivo.png",
+    "reviewed": false
+  },
+  {
+    "id": 2606,
+    "model": "CHELSE BOOST",
+    "category": "Sport",
+    "source": "/catalog/invader-v/beige.png",
+    "display": "/catalog/invader-v/beige.png",
+    "reviewed": false
+  },
+  {
+    "id": 2607,
+    "model": "CHELSE BOOST",
+    "category": "Sport",
+    "source": "/catalog/invader-v/negro-blanco.webp",
+    "display": "/catalog/invader-v/negro-blanco.webp",
+    "reviewed": true
+  },
+  {
+    "id": 2620,
+    "model": "Cross Hombre",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p13-v2.webp",
+    "display": "/catalog/hombre-sport-white/p13-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2621,
+    "model": "Cross Hombre",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p13-v3.webp",
+    "display": "/catalog/hombre-sport-white/p13-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2622,
+    "model": "Cross Hombre",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p13-v4.webp",
+    "display": "/catalog/hombre-sport-white/p13-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2623,
+    "model": "Cross Hombre",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p13-v5.webp",
+    "display": "/catalog/hombre-sport-white/p13-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2640,
+    "model": "Crail Low",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p14-v2.webp",
+    "display": "/catalog/hombre-sport-white/p14-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2641,
+    "model": "Crail Low",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p14-v3.webp",
+    "display": "/catalog/hombre-sport-white/p14-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2642,
+    "model": "Crail Low",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p14-v4.webp",
+    "display": "/catalog/hombre-sport-white/p14-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2643,
+    "model": "Crail Low",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p14-v5.webp",
+    "display": "/catalog/hombre-sport-white/p14-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2644,
+    "model": "Crail Low",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p14-v6.webp",
+    "display": "/catalog/hombre-sport-white/p14-v6.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2660,
+    "model": "Tim Aja I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p15-v2.webp",
+    "display": "/catalog/hombre-sport-white/p15-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2661,
+    "model": "Tim Aja I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p15-v3.webp",
+    "display": "/catalog/hombre-sport-white/p15-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2662,
+    "model": "Tim Aja I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p15-v4.webp",
+    "display": "/catalog/hombre-sport-white/p15-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2663,
+    "model": "Tim Aja I",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p15-v5.webp",
+    "display": "/catalog/hombre-sport-white/p15-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2680,
+    "model": "Tim Aja II",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p16-v2.webp",
+    "display": "/catalog/hombre-sport-white/p16-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2681,
+    "model": "Tim Aja II",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p16-v3.webp",
+    "display": "/catalog/hombre-sport-white/p16-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2682,
+    "model": "Tim Aja II",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p16-v4.webp",
+    "display": "/catalog/hombre-sport-white/p16-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2683,
+    "model": "Tim Aja II",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p16-v5.webp",
+    "display": "/catalog/hombre-sport-white/p16-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2700,
+    "model": "Tim Aja III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p17-v2.webp",
+    "display": "/catalog/hombre-sport-white/p17-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2701,
+    "model": "Tim Aja III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p17-v3.webp",
+    "display": "/catalog/hombre-sport-white/p17-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2702,
+    "model": "Tim Aja III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p17-v4.webp",
+    "display": "/catalog/hombre-sport-white/p17-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2703,
+    "model": "Tim Aja III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p17-v5.webp",
+    "display": "/catalog/hombre-sport-white/p17-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2704,
+    "model": "Tim Aja III",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p17-v6.webp",
+    "display": "/catalog/hombre-sport-white/p17-v6.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2720,
+    "model": "Tim TBR",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p18-v2.webp",
+    "display": "/catalog/hombre-sport-white/p18-v2.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2721,
+    "model": "Tim TBR",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p18-v3.webp",
+    "display": "/catalog/hombre-sport-white/p18-v3.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2722,
+    "model": "Tim TBR",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p18-v4.webp",
+    "display": "/catalog/hombre-sport-white/p18-v4.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2723,
+    "model": "Tim TBR",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p18-v5.webp",
+    "display": "/catalog/hombre-sport-white/p18-v5.webp",
+    "reviewed": false
+  },
+  {
+    "id": 2724,
+    "model": "Tim TBR",
+    "category": "Sport",
+    "source": "/catalog/hombre-sport-white/p18-v6.webp",
+    "display": "/catalog/hombre-sport-white/p18-v6.webp",
+    "reviewed": false
+  },
+  {
+    "id": 5520,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/download-1.png",
+    "display": "/catalog/intruder-botin/download-1.png",
+    "reviewed": false
+  },
+  {
+    "id": 5521,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/download-2.png",
+    "display": "/catalog/intruder-botin/download-2.png",
+    "reviewed": false
+  },
+  {
+    "id": 5522,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/download-3.png",
+    "display": "/catalog/intruder-botin/download-3.png",
+    "reviewed": false
+  },
+  {
+    "id": 5523,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/download-4.png",
+    "display": "/catalog/intruder-botin/download-4.png",
+    "reviewed": false
+  },
+  {
+    "id": 5524,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/download-5.png",
+    "display": "/catalog/intruder-botin/download-5.png",
+    "reviewed": false
+  },
+  {
+    "id": 5525,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/blanco-negro.png",
+    "display": "/catalog/intruder-botin/blanco-negro.png",
+    "reviewed": false
+  },
+  {
+    "id": 5526,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/negro-amarillo.png",
+    "display": "/catalog/intruder-botin/negro-amarillo.png",
+    "reviewed": false
+  },
+  {
+    "id": 5527,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/negro-entero.png",
+    "display": "/catalog/intruder-botin/negro-entero.png",
+    "reviewed": false
+  },
+  {
+    "id": 5528,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/blanco-gris-naranja.png",
+    "display": "/catalog/intruder-botin/blanco-gris-naranja.png",
+    "reviewed": false
+  },
+  {
+    "id": 5529,
+    "model": "BOTIN INTRUDER",
+    "category": "Sport",
+    "source": "/catalog/intruder-botin/negro-rojo.png",
+    "display": "/catalog/intruder-botin/negro-rojo.png",
+    "reviewed": false
+  }
+]

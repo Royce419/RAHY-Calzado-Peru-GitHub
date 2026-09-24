@@ -1,5 +1,7 @@
 # Auditoría de orientación del catálogo — 24 septiembre 2026
 
+Esta auditoría describe el estado anterior. Ver [avance posterior de Hombre](hombre-horizontal.md) y su inventario de variantes.
+
 La corrección anterior no unificó el catálogo completo. Se revisaron visualmente todas las variantes estáticas activas, aplicando los encuadres y sustituciones actualmente utilizados por `CatalogShoeImage`. La clasificación es visual; no son ángulos calculados.
 
 | Grupo | Fichas agrupadas | Variantes revisadas | Resultado |

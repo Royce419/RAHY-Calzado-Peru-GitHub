@@ -1,5 +1,7 @@
 # Vistas laterales — 24 septiembre 2026
 
+Ver también [avance posterior de todos los modelos de Hombre](hombre-horizontal.md).
+
 Se eliminó la rotación CSS automática del catálogo completo. El encuadre conserva punta, talón y caña sin inclinar el lienzo blanco.
 
 KENEDDY: siete imágenes editadas con imagegen desde las referencias originales, guardadas en `public/catalog/keneddy-perfil/`. Las originales permanecen en `public/catalog/keneddy/`.

@@ -6,3 +6,7 @@ const profiles: Record<string, string> = profileImages;
 export function catalogDisplayImage(src: string): string {
   return profiles[src.split("?")[0]] ?? src;
 }
+
+export function catalogHasProfile(src: string): boolean {
+  return Boolean(profiles[src.split("?")[0]]) || /^\/catalog\/(k3|keneddy-perfil)\//.test(src);
+}

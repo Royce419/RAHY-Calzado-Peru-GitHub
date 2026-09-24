@@ -32,6 +32,8 @@
   object-fit: fill !important;
   background: #fff !important;
   filter: none !important;
+  /* Switching colors must not animate the source photo's crop dimensions. */
+  transition: none !important;
   transform-origin: top left;
   transform: none !important;
 }
