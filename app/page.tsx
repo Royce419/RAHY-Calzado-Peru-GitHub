@@ -1149,6 +1149,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/robot/gris-claro.webp",
     "/catalog/hombre-variants/robot/amarillo.webp",
     "/catalog/hombre-variants/robot/azul-marino.png",
+    "/catalog/hombre-perfil/robot-arena-claro.webp",
   ],
   11: [
     "/catalog/hombre-variants/ecot/arena.webp",
@@ -1598,6 +1599,7 @@ const intruder2026Colors = [
 const robotColors = [
   ...gpColors.slice(0, 6),
   { name: "Azul marino", hex: "#17243d" },
+  { name: "Arena claro", hex: "#d4bd96" },
 ];
 const raptorColors = [
   ...gpColors.slice(0, 6),

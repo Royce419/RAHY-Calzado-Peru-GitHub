@@ -1,0 +1,1266 @@
+{
+  "date": "2026-09-24",
+  "tool": "imagegen integrada",
+  "format": "WebP 1200 × 800",
+  "scope": "38 modelos RAHY de Hombre; 258 variantes revisadas en total",
+  "newImages": 165,
+  "prompts": {
+    "p1": "Use case: precise-object-edit. Edit target: the exact product photograph attached. Create a faithful ecommerce image of THIS SAME SHOE. Change only its viewpoint and presentation to the approved catalog pose: TRUE 90-degree outer lateral side profile, heel LEFT, toe RIGHT, camera perpendicular to the side at mid-shoe height, sole resting on a straight horizontal ground plane, ankle upright. No three-quarter view, no top-down view, no tilted shoe, no visible front face of toe, no planar rotation or mirrored text. Preserve its exact colors and finishes, materials, panel shapes, seams, proportions, heel and toe protection, laces, hardware count, logos/lettering and sole construction/tread colors. Do not substitute or redesign the product. One complete shoe centered at 80% of a landscape 3:2 canvas width, full toe/heel/shaft visible, pure white #FFFFFF background to all corners, only a faint contact shadow. No people, props, added captions, watermark or other shoes.",
+    "p2": "Edit ONLY the embossed word on the side panel in this image. Replace RAPTOR with the exact six letters RAFTER (R A F T E R), matching the same embossed leather lettering style and placement. Keep EVERYTHING ELSE identical: shoe, color, texture, panels, sole, laces, brand GOLDPIERS, lighting, size, horizontal profile pose, right-facing direction and pure white background. Do not render RAPTOR. Single same shoe, no captions.",
+    "p3": "Use case: precise-object-edit. Edit target: the exact product photograph attached. Create a faithful ecommerce image of THIS SAME SHOE. Change only its viewpoint and presentation to the approved catalog pose: TRUE 90-degree outer lateral side profile, heel LEFT, toe RIGHT, camera perpendicular to the side at mid-shoe height, sole resting on a straight horizontal ground plane, ankle upright. No three-quarter view, no top-down view, no tilted shoe, no visible front face of toe, no planar rotation or mirrored text. Preserve its exact colors and finishes, materials, panel shapes, seams, proportions, heel and toe protection, laces, hardware count, logos/lettering and sole construction/tread colors. Do not substitute or redesign the product. One complete shoe centered at 80% of a landscape 3:2 canvas width, full toe/heel/shaft visible, pure white #FFFFFF background to all corners, only a faint contact shadow. No people, props, added captions, watermark or other shoes.\n",
+    "p4": "Use case: precise-object-edit. Edit target: the attached exact shoe product photo. Change ONLY the camera viewpoint and background presentation. Produce a faithful ecommerce photo of THIS EXACT shoe in TRUE 90-degree lateral side profile, heel LEFT and toe RIGHT. Camera perpendicular to its visible side at mid-shoe height, no looking down, no front face of toe, no three-quarter view. The boot shaft stands upright and the heel-to-forefoot ground line is perfectly horizontal; do not just rotate a tilted photograph. Preserve exact color, material texture, panels, stitch paths, logos and text, sole structure/colors, laces and eyelet count, toe protection and pull tabs. Do not mix with other products or simplify design. White uniform background to every corner, minimal natural contact shadow. One whole shoe centered occupying 80% width of a landscape 3:2 canvas, uniform margins, no extra text or objects.",
+    "p5": "Precise localized branding correction. First image is the edit target. Second image is a REFERENCE ONLY for the correct embossed branding. On the first shoe, change ONLY the upper side-panel text to WHITE WOLF (WHITE on top, WOLF beneath) and heel mark to the same stylized W/wolf emblem as reference. Preserve the FIRST shoe's exact black color, materials, panels, stitching, laces, sole, size, horizontal right-facing side profile, lighting and white background. Do not recolor the shoe brown. No CAT, no WOLVERINE, no BUILT TO text. Same original image outside the two small branding areas.",
+    "p6": "Precise localized branding correction. First image is the edit target. Second image is a REFERENCE ONLY for the correct embossed branding. On the first shoe, change ONLY the upper side-panel text to WHITE WOLF (WHITE on top, WOLF beneath) and heel mark to the same stylized W/wolf emblem as reference. Preserve the FIRST shoe's exact dark gray color, materials, panels, stitching, laces, sole, size, horizontal right-facing side profile, lighting and white background. Do not recolor the shoe brown. No CAT, no WOLVERINE, no BUILT TO text. Same original image outside the two small branding areas.",
+    "p7": "Edit only the small printed inscriptions on this shoe. On the heel, replace the existing words with exactly TEMPLARIOS (T E M P L A R I O S), keeping the original tiny gray printed lettering and the emblem immediately below. On the side panel the two lines must read WATERPROOF / LEATHER. Do not change any other pixel intentionally. Keep same shoe color, surface, seams, panels, laces, logo shape, white strip, blue arch accent, tan sole, image size, lighting, horizontal right-facing profile and white background. No Terra, Terra Force, Rockfall, Steel Shank or other invented words. Single identical shoe.",
+    "p8": "Use case: precise-object-edit. Edit target: the exact product photograph attached. Create a faithful ecommerce image of THIS SAME SHOE. Change only its viewpoint and presentation to the approved catalog pose: TRUE 90-degree outer lateral side profile, heel LEFT, toe RIGHT, camera perpendicular to the side at mid-shoe height, sole resting on a straight horizontal ground plane, ankle upright. No three-quarter view, no top-down view, no tilted shoe, no visible front face of toe, no planar rotation or mirrored text. Preserve its exact colors and finishes, materials, panel shapes, seams, proportions, heel and toe protection, laces, hardware count, logos/lettering and sole construction/tread colors. Do not substitute or redesign the product. One complete shoe centered at 80% of a landscape 3:2 canvas width, full toe/heel/shaft visible, pure white #FFFFFF background to all corners, only a faint contact shadow. No people, props, added captions, watermark or other shoes. Preserve the small original yellow TNT branding; never substitute a different brand or add the catalog model name to the shoe.",
+    "p9": "Edit only the small yellow word printed above TNT on the black heel-side panel: it must read exactly TEMPOR (T E M P O R). Keep the yellow TNT underneath and preserve absolutely everything else: color, details, seams, surface textures, sole, laces, lighting, horizontal right-facing profile, scale and white background. No TERR… or TEMCOR spelling. This is a localized one-word correction, not a new product.",
+    "p10": "Use case: precise-object-edit. Edit target: the exact product photograph attached. Create a faithful ecommerce image of THIS SAME SHOE. Change only its viewpoint and presentation to the approved catalog pose: TRUE 90-degree outer lateral side profile, heel LEFT, toe RIGHT, camera perpendicular to the side at mid-shoe height, sole resting on a straight horizontal ground plane, ankle upright. No three-quarter view, no top-down view, no tilted shoe, no visible front face of toe, no planar rotation or mirrored text. Preserve its exact colors and finishes, materials, panel shapes, seams, proportions, heel and toe protection, laces, hardware count, logos/lettering and sole construction/tread colors. Do not substitute or redesign the product. One complete shoe centered at 80% of a landscape 3:2 canvas width, full toe/heel/shaft visible, pure white #FFFFFF background to all corners, only a faint contact shadow. No people, props, added captions, watermark or other shoes. Exact small yellow lettering on the heel-side black panel: TEMPOR over TNT. Copy these six letters precisely: T E M P O R. Preserve original shoe's saturated golden yellow and black upper, white midsole, brown tread, rubber panels and all seams.",
+    "p11": "Edit the attached image, which is the sole edit target and sole reference for this exact product. Create a catalog photograph of THE EXACT SAME SHOE, preserving its exact colors, materials, finish, toe shape, height, panels, seam paths, stitching, laces, eyelet/hook count, logos and text, outsole construction and tread colors. Change only camera viewpoint and presentation: true perpendicular OUTER SIDE PROFILE at shoe mid-height, heel LEFT and toe RIGHT. The ankle shaft must stand upright; heel and forefoot must rest on the same horizontal ground line. No top-down view, no three-quarter view, no visible front face of toe. This requires a lateral camera viewpoint, NOT simply rotating the original photo or mirroring its lettering. One shoe only, centered and entirely visible, 80% of landscape 3:2 canvas width, even margins, pure white background through all corners, minimal soft contact shadow. Preserve all actual product details; no generic replacement shoe, no added label, no caption or added brand. Remove any unrelated stray edge fragments. Product identifier for reference only, do not add caption: Intruder.",
+    "p12": "Edit the attached image, which is the sole edit target and sole reference for this exact product. Create a catalog photograph of THE EXACT SAME SHOE, preserving its exact colors, materials, finish, toe shape, height, panels, seam paths, stitching, laces, eyelet/hook count, logos and text, outsole construction and tread colors. Change only camera viewpoint and presentation: true perpendicular OUTER SIDE PROFILE at shoe mid-height, heel LEFT and toe RIGHT. The ankle shaft must stand upright; heel and forefoot must rest on the same horizontal ground line. No top-down view, no three-quarter view, no visible front face of toe. This requires a lateral camera viewpoint, NOT simply rotating the original photo or mirroring its lettering. One shoe only, centered and entirely visible, 80% of landscape 3:2 canvas width, even margins, pure white background through all corners, minimal soft contact shadow. Preserve all actual product details; no generic replacement shoe, no added label, no caption or added brand. Remove any unrelated stray edge fragments. Product identifier for reference only, do not add caption: Oufusen.",
+    "p13": "Edit the attached image, which is the sole edit target and sole reference for this exact product. Create a catalog photograph of THE EXACT SAME SHOE, preserving its exact colors, materials, finish, toe shape, height, panels, seam paths, stitching, laces, eyelet/hook count, logos and text, outsole construction and tread colors. Change only camera viewpoint and presentation: true perpendicular OUTER SIDE PROFILE at shoe mid-height, heel LEFT and toe RIGHT. The ankle shaft must stand upright; heel and forefoot must rest on the same horizontal ground line. No top-down view, no three-quarter view, no visible front face of toe. This requires a lateral camera viewpoint, NOT simply rotating the original photo or mirroring its lettering. One shoe only, centered and entirely visible, 80% of landscape 3:2 canvas width, even margins, pure white background through all corners, minimal soft contact shadow. Preserve all actual product details; no generic replacement shoe, no added label, no caption or added brand. Remove any unrelated stray edge fragments. Product identifier for reference only, do not add caption: Invader I.",
+    "p14": "Edit the attached image, which is the sole edit target and sole reference for this exact product. Create a catalog photograph of THE EXACT SAME SHOE, preserving its exact colors, materials, finish, toe shape, height, panels, seam paths, stitching, laces, eyelet/hook count, logos and text, outsole construction and tread colors. Change only camera viewpoint and presentation: true perpendicular OUTER SIDE PROFILE at shoe mid-height, heel LEFT and toe RIGHT. The ankle shaft must stand upright; heel and forefoot must rest on the same horizontal ground line. No top-down view, no three-quarter view, no visible front face of toe. This requires a lateral camera viewpoint, NOT simply rotating the original photo or mirroring its lettering. One shoe only, centered and entirely visible, 80% of landscape 3:2 canvas width, even margins, pure white background through all corners, minimal soft contact shadow. Preserve all actual product details; no generic replacement shoe, no added label, no caption or added brand. Remove any unrelated stray edge fragments. Product identifier for reference only, do not add caption: Invader III.",
+    "p15": "Edit the attached image, which is the sole edit target and sole reference for this exact product. Create a catalog photograph of THE EXACT SAME SHOE, preserving its exact colors, materials, finish, toe shape, height, panels, seam paths, stitching, laces, eyelet/hook count, logos and text, outsole construction and tread colors. Change only camera viewpoint and presentation: true perpendicular OUTER SIDE PROFILE at shoe mid-height, heel LEFT and toe RIGHT. The ankle shaft must stand upright; heel and forefoot must rest on the same horizontal ground line. No top-down view, no three-quarter view, no visible front face of toe. This requires a lateral camera viewpoint, NOT simply rotating the original photo or mirroring its lettering. One shoe only, centered and entirely visible, 80% of landscape 3:2 canvas width, even margins, pure white background through all corners, minimal soft contact shadow. Preserve all actual product details; no generic replacement shoe, no added label, no caption or added brand. Remove any unrelated stray edge fragments. Existing lettering is a visual invariant: do not invent, rename or add inscriptions, especially do NOT engrave the catalog model name onto the shoe. Copy only the existing brand text as shown in the input. The embossed word on the side panel is CATERPILLAR (C A T E R P I L L A R), preserve this exact source brand inscription. Do not introduce INVADER or model numbers into the image.",
+    "p16": "Edit the attached image, which is the sole edit target and sole reference for this exact product. Create a catalog photograph of THE EXACT SAME SHOE, preserving its exact colors, materials, finish, toe shape, height, panels, seam paths, stitching, laces, eyelet/hook count, logos and text, outsole construction and tread colors. Change only camera viewpoint and presentation: true perpendicular OUTER SIDE PROFILE at shoe mid-height, heel LEFT and toe RIGHT. The ankle shaft must stand upright; heel and forefoot must rest on the same horizontal ground line. No top-down view, no three-quarter view, no visible front face of toe. This requires a lateral camera viewpoint, NOT simply rotating the original photo or mirroring its lettering. One shoe only, centered and entirely visible, 80% of landscape 3:2 canvas width, even margins, pure white background through all corners, minimal soft contact shadow. Preserve all actual product details; no generic replacement shoe, no added label, no caption or added brand. Remove any unrelated stray edge fragments. Existing lettering is a visual invariant: do not invent, rename or add inscriptions, especially do NOT engrave the catalog model name onto the shoe. Copy only the existing brand text as shown in the input."
+  },
+  "images": [
+    {
+      "id": 2020,
+      "model": "GP Anti Clavo",
+      "category": "Industriales",
+      "source": "/catalog/hombre-white/gp-negro.png?v=47",
+      "target": "/catalog/hombre-perfil/2020.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2041,
+      "model": "RAPTOR",
+      "category": "Industriales",
+      "source": "/catalog/hombre-variants/rayker/marron.png?v=52",
+      "target": "/catalog/hombre-perfil/2041.webp",
+      "reviewed": true,
+      "prompt": "p1",
+      "correctionPrompt": "p2"
+    },
+    {
+      "id": 2044,
+      "model": "RAPTOR",
+      "category": "Industriales",
+      "source": "/catalog/hombre-variants/rayker/amarillo.webp?v=52",
+      "target": "/catalog/hombre-perfil/2044.webp",
+      "reviewed": true,
+      "prompt": "p1",
+      "correctionPrompt": "p2"
+    },
+    {
+      "id": 2046,
+      "model": "RAPTOR",
+      "category": "Industriales",
+      "source": "/catalog/raptor/beige.png?v=52",
+      "target": "/catalog/hombre-perfil/2046.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2047,
+      "model": "RAPTOR",
+      "category": "Industriales",
+      "source": "/catalog/raptor/verde-olivo.png?v=52",
+      "target": "/catalog/hombre-perfil/2047.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2061,
+      "model": "Tacoma",
+      "category": "Industriales",
+      "source": "/catalog/tacoma/marron-claro.png",
+      "target": "/catalog/hombre-perfil/2061.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2062,
+      "model": "Tacoma",
+      "category": "Industriales",
+      "source": "/catalog/tacoma/amarillo.png",
+      "target": "/catalog/hombre-perfil/2062.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2080,
+      "model": "Jaguar",
+      "category": "Industriales",
+      "source": "/catalog/hombre-variants/jaguar/negro.webp",
+      "target": "/catalog/hombre-perfil/2080.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2081,
+      "model": "Jaguar",
+      "category": "Industriales",
+      "source": "/catalog/hombre-variants/jaguar/marron.webp",
+      "target": "/catalog/hombre-perfil/2081.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2082,
+      "model": "Jaguar",
+      "category": "Industriales",
+      "source": "/catalog/hombre-variants/jaguar/plomo.webp",
+      "target": "/catalog/hombre-perfil/2082.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2084,
+      "model": "Jaguar",
+      "category": "Industriales",
+      "source": "/catalog/hombre-variants/jaguar/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2084.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2100,
+      "source": "/catalog/hombre-variants/chelse/negro.png?v=52",
+      "target": "/catalog/hombre-perfil/2100.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2101,
+      "source": "/catalog/hombre-variants/chelse/marron.webp?v=52",
+      "target": "/catalog/hombre-perfil/2101.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2102,
+      "source": "/catalog/hombre-variants/chelse/plomo.webp?v=52",
+      "target": "/catalog/hombre-perfil/2102.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2103,
+      "source": "/catalog/hombre-variants/chelse/gris-claro.webp?v=52",
+      "target": "/catalog/hombre-perfil/2103.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2104,
+      "source": "/catalog/hombre-variants/chelse/amarillo.webp?v=52",
+      "target": "/catalog/hombre-perfil/2104.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2105,
+      "source": "/catalog/hombre-variants/chelse/habano.png?v=52",
+      "target": "/catalog/hombre-perfil/2105.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2120,
+      "source": "/catalog/chelse-084/amarillo.png",
+      "target": "/catalog/hombre-perfil/2120.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2121,
+      "source": "/catalog/chelse-084/azul-marino.png",
+      "target": "/catalog/hombre-perfil/2121.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2122,
+      "source": "/catalog/chelse-084/marron-claro.png",
+      "target": "/catalog/hombre-perfil/2122.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2123,
+      "source": "/catalog/chelse-084/beige.png",
+      "target": "/catalog/hombre-perfil/2123.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2124,
+      "source": "/catalog/chelse-084/habano.png",
+      "target": "/catalog/hombre-perfil/2124.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2125,
+      "source": "/catalog/chelse-084/marron.png",
+      "target": "/catalog/hombre-perfil/2125.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2140,
+      "source": "/catalog/hombre-variants/colorado/negro-completo.png?v=52",
+      "target": "/catalog/hombre-perfil/2140.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2141,
+      "source": "/catalog/hombre-variants/colorado/marron.png?v=52",
+      "target": "/catalog/hombre-perfil/2141.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2142,
+      "source": "/catalog/hombre-variants/colorado/plomo-completo.png?v=52",
+      "target": "/catalog/hombre-perfil/2142.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2143,
+      "source": "/catalog/hombre-variants/colorado/gris-claro.webp?v=52",
+      "target": "/catalog/hombre-perfil/2143.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2144,
+      "source": "/catalog/hombre-variants/colorado/amarillo.webp?v=52",
+      "target": "/catalog/hombre-perfil/2144.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2160,
+      "source": "/catalog/hombre-variants/raichu/negro-completo.png?v=52",
+      "target": "/catalog/hombre-perfil/2160.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2161,
+      "source": "/catalog/hombre-variants/raichu/marron.webp?v=52",
+      "target": "/catalog/hombre-perfil/2161.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2162,
+      "source": "/catalog/hombre-variants/raichu/plomo.webp?v=52",
+      "target": "/catalog/hombre-perfil/2162.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2163,
+      "source": "/catalog/hombre-variants/raichu/gris-claro.webp?v=52",
+      "target": "/catalog/hombre-perfil/2163.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2164,
+      "source": "/catalog/hombre-variants/raichu/amarillo.webp?v=52",
+      "target": "/catalog/hombre-perfil/2164.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2165,
+      "source": "/catalog/hombre-variants/raichu/habano.png?v=52",
+      "target": "/catalog/hombre-perfil/2165.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2180,
+      "source": "/catalog/hombre-variants/renur/negro.webp?v=52",
+      "target": "/catalog/hombre-perfil/2180.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2181,
+      "source": "/catalog/hombre-variants/renur/marron.webp?v=52",
+      "target": "/catalog/hombre-perfil/2181.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2182,
+      "source": "/catalog/hombre-variants/renur/plomo.webp?v=52",
+      "target": "/catalog/hombre-perfil/2182.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2183,
+      "source": "/catalog/hombre-variants/renur/gris-claro.webp?v=52",
+      "target": "/catalog/hombre-perfil/2183.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2184,
+      "source": "/catalog/hombre-variants/renur/amarillo.webp?v=52",
+      "target": "/catalog/hombre-perfil/2184.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2201,
+      "source": "/catalog/hombre-variants/robot/marron.webp",
+      "target": "/catalog/hombre-perfil/2201.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2202,
+      "source": "/catalog/hombre-variants/robot/plomo.webp",
+      "target": "/catalog/hombre-perfil/2202.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2203,
+      "source": "/catalog/hombre-variants/robot/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2203.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2204,
+      "source": "/catalog/hombre-variants/robot/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2204.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2205,
+      "source": "/catalog/hombre-variants/robot/azul-marino.png",
+      "target": "/catalog/hombre-perfil/2205.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2220,
+      "source": "/catalog/hombre-variants/ecot/negro.webp",
+      "target": "/catalog/hombre-perfil/2220.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2222,
+      "source": "/catalog/hombre-variants/ecot/plomo.webp",
+      "target": "/catalog/hombre-perfil/2222.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2223,
+      "source": "/catalog/hombre-variants/ecot/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2223.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2224,
+      "source": "/catalog/hombre-variants/ecot/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2224.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2240,
+      "source": "/catalog/hombre-variants/eqt/negro.webp",
+      "target": "/catalog/hombre-perfil/2240.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2241,
+      "source": "/catalog/hombre-variants/eqt/marron.webp",
+      "target": "/catalog/hombre-perfil/2241.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2243,
+      "source": "/catalog/hombre-variants/eqt/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2243.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2244,
+      "source": "/catalog/hombre-variants/eqt/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2244.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2245,
+      "source": "/catalog/eqt/beige.png",
+      "target": "/catalog/hombre-perfil/2245.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2246,
+      "source": "/catalog/eqt/habano.png",
+      "target": "/catalog/hombre-perfil/2246.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2260,
+      "source": "/catalog/hombre-variants/holton/negro.webp",
+      "target": "/catalog/hombre-perfil/2260.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2261,
+      "source": "/catalog/hombre-variants/holton/marron.webp",
+      "target": "/catalog/hombre-perfil/2261.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2262,
+      "source": "/catalog/hombre-variants/holton/plomo.webp",
+      "target": "/catalog/hombre-perfil/2262.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2263,
+      "source": "/catalog/hombre-variants/holton/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2263.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2264,
+      "source": "/catalog/hombre-variants/holton/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2264.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2265,
+      "source": "/catalog/hombre-variants/holton/habano.png",
+      "target": "/catalog/hombre-perfil/2265.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2280,
+      "source": "/catalog/hombre-variants/expies/negro.webp",
+      "target": "/catalog/hombre-perfil/2280.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2281,
+      "source": "/catalog/hombre-variants/expies/marron.webp",
+      "target": "/catalog/hombre-perfil/2281.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2282,
+      "source": "/catalog/hombre-variants/expies/plomo.webp",
+      "target": "/catalog/hombre-perfil/2282.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2283,
+      "source": "/catalog/hombre-variants/expies/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2283.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2284,
+      "source": "/catalog/hombre-variants/expies/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2284.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2285,
+      "source": "/catalog/hombre-variants/expies/habano.png",
+      "target": "/catalog/hombre-perfil/2285.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2300,
+      "model": "Ken",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/ken/negro.webp",
+      "target": "/catalog/hombre-perfil/2300.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2301,
+      "model": "Ken",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/ken/marron.webp",
+      "target": "/catalog/hombre-perfil/2301.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2302,
+      "model": "Ken",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/ken/plomo.webp",
+      "target": "/catalog/hombre-perfil/2302.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2303,
+      "model": "Ken",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/ken/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2303.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2304,
+      "model": "Ken",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/ken/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2304.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2320,
+      "model": "Wuldu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/wuldu/negro.webp",
+      "target": "/catalog/hombre-perfil/2320.webp",
+      "reviewed": true,
+      "prompt": "p1",
+      "correctionPrompt": "p5"
+    },
+    {
+      "id": 2321,
+      "model": "Wuldu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/wuldu/marron.webp",
+      "target": "/catalog/hombre-perfil/2321.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2322,
+      "model": "Wuldu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/wuldu/plomo.webp",
+      "target": "/catalog/hombre-perfil/2322.webp",
+      "reviewed": true,
+      "prompt": "p1",
+      "correctionPrompt": "p6"
+    },
+    {
+      "id": 2323,
+      "model": "Wuldu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/wuldu/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2323.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2324,
+      "model": "Wuldu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/wuldu/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2324.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2340,
+      "model": "Calu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/calu/negro.webp",
+      "target": "/catalog/hombre-perfil/2340.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2341,
+      "model": "Calu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/calu/marron.webp",
+      "target": "/catalog/hombre-perfil/2341.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2342,
+      "model": "Calu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/calu/plomo.webp",
+      "target": "/catalog/hombre-perfil/2342.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2343,
+      "model": "Calu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/calu/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2343.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2344,
+      "model": "Calu",
+      "category": "Zapatillas industriales",
+      "source": "/catalog/hombre-variants/calu/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2344.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2360,
+      "model": "TNT Sander",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/templarios/negro-completo.png",
+      "target": "/catalog/hombre-perfil/2360.webp",
+      "reviewed": true,
+      "prompt": "p1"
+    },
+    {
+      "id": 2361,
+      "model": "TNT Sander",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/templarios/marron.webp",
+      "target": "/catalog/hombre-perfil/2361.webp",
+      "reviewed": true,
+      "prompt": "p1",
+      "correctionPrompt": "p7"
+    },
+    {
+      "id": 2362,
+      "model": "TNT Sander",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/templarios/plomo.webp",
+      "target": "/catalog/hombre-perfil/2362.webp",
+      "reviewed": true,
+      "prompt": "p1",
+      "correctionPrompt": "p7"
+    },
+    {
+      "id": 2363,
+      "model": "TNT Sander",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/templarios/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2363.webp",
+      "reviewed": true,
+      "prompt": "p1",
+      "correctionPrompt": "p7"
+    },
+    {
+      "id": 2364,
+      "model": "TNT Sander",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/templarios/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2364.webp",
+      "reviewed": true,
+      "prompt": "p1",
+      "correctionPrompt": "p7"
+    },
+    {
+      "id": 2380,
+      "model": "Tempest",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/tempest/negro.webp",
+      "target": "/catalog/hombre-perfil/2380.webp",
+      "reviewed": true,
+      "prompt": "p8"
+    },
+    {
+      "id": 2381,
+      "model": "Tempest",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/tempest/marron.webp",
+      "target": "/catalog/hombre-perfil/2381.webp",
+      "reviewed": true,
+      "prompt": "p8"
+    },
+    {
+      "id": 2382,
+      "model": "Tempest",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/tempest/plomo.webp",
+      "target": "/catalog/hombre-perfil/2382.webp",
+      "reviewed": true,
+      "prompt": "p8"
+    },
+    {
+      "id": 2383,
+      "model": "Tempest",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/tempest/gris-claro.webp",
+      "target": "/catalog/hombre-perfil/2383.webp",
+      "reviewed": true,
+      "prompt": "p8",
+      "correctionPrompt": "p9"
+    },
+    {
+      "id": 2384,
+      "model": "Tempest",
+      "category": "Templarios",
+      "source": "/catalog/hombre-variants/tempest/amarillo.webp",
+      "target": "/catalog/hombre-perfil/2384.webp",
+      "reviewed": true,
+      "prompt": "p8",
+      "correctionPrompt": "p10"
+    },
+    {
+      "id": 2400,
+      "source": "/catalog/intruder-hombre-2026/blanco-gris-naranja.png",
+      "target": "/catalog/hombre-perfil/2400.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2401,
+      "source": "/catalog/intruder-hombre-2026/blanco-negro.png",
+      "target": "/catalog/hombre-perfil/2401.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2402,
+      "source": "/catalog/intruder-hombre-2026/negro-completo.png",
+      "target": "/catalog/hombre-perfil/2402.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2403,
+      "source": "/catalog/intruder-hombre-2026/negro-blanco-entresuela.png",
+      "target": "/catalog/hombre-perfil/2403.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2404,
+      "source": "/catalog/intruder-hombre-2026/gris-olivo.png",
+      "target": "/catalog/hombre-perfil/2404.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2405,
+      "source": "/catalog/intruder-hombre-2026/arena-amarillo.png",
+      "target": "/catalog/hombre-perfil/2405.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2406,
+      "source": "/catalog/intruder-hombre-2026/negro-blanco.png",
+      "target": "/catalog/hombre-perfil/2406.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2407,
+      "source": "/catalog/intruder-hombre-2026/negro-amarillo.png",
+      "target": "/catalog/hombre-perfil/2407.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2408,
+      "source": "/catalog/intruder-hombre-2026/amarillo-multicolor.png",
+      "target": "/catalog/hombre-perfil/2408.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2409,
+      "source": "/catalog/intruder-hombre-2026/marron-olivo.png",
+      "target": "/catalog/hombre-perfil/2409.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2410,
+      "source": "/catalog/intruder-hombre-2026/negro-rojo.png",
+      "target": "/catalog/hombre-perfil/2410.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2411,
+      "source": "/catalog/intruder-hombre-2026/blanco-amarillo.png",
+      "target": "/catalog/hombre-perfil/2411.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2412,
+      "source": "/catalog/intruder-hombre-2026/habano.png",
+      "target": "/catalog/hombre-perfil/2412.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2413,
+      "source": "/catalog/intruder-hombre-2026/azul.png",
+      "target": "/catalog/hombre-perfil/2413.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2414,
+      "source": "/catalog/intruder-hombre-2026/amarillo.png",
+      "target": "/catalog/hombre-perfil/2414.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2415,
+      "source": "/catalog/intruder-hombre-2026/negro-entero.png",
+      "target": "/catalog/hombre-perfil/2415.webp",
+      "reviewed": true,
+      "prompt": "p11"
+    },
+    {
+      "id": 2500,
+      "source": "/catalog/hombre-sport-white/p7-v2.webp",
+      "target": "/catalog/hombre-perfil/2500.webp",
+      "reviewed": true,
+      "prompt": "p12"
+    },
+    {
+      "id": 2501,
+      "source": "/catalog/hombre-sport-white/p7-v3.webp",
+      "target": "/catalog/hombre-perfil/2501.webp",
+      "reviewed": true,
+      "prompt": "p12"
+    },
+    {
+      "id": 2502,
+      "source": "/catalog/hombre-sport-white/p7-v4.webp",
+      "target": "/catalog/hombre-perfil/2502.webp",
+      "reviewed": true,
+      "prompt": "p12"
+    },
+    {
+      "id": 2503,
+      "source": "/catalog/hombre-sport-white/p7-v5.webp",
+      "target": "/catalog/hombre-perfil/2503.webp",
+      "reviewed": true,
+      "prompt": "p12"
+    },
+    {
+      "id": 2504,
+      "source": "/catalog/hombre-sport-white/p7-v6.webp",
+      "target": "/catalog/hombre-perfil/2504.webp",
+      "reviewed": true,
+      "prompt": "p12"
+    },
+    {
+      "id": 2520,
+      "source": "/catalog/hombre-sport-white/p8-v2.webp",
+      "target": "/catalog/hombre-perfil/2520.webp",
+      "reviewed": true,
+      "prompt": "p13"
+    },
+    {
+      "id": 2521,
+      "source": "/catalog/hombre-sport-white/p8-v3.webp",
+      "target": "/catalog/hombre-perfil/2521.webp",
+      "reviewed": true,
+      "prompt": "p13"
+    },
+    {
+      "id": 2522,
+      "source": "/catalog/hombre-sport-white/p8-v4.webp",
+      "target": "/catalog/hombre-perfil/2522.webp",
+      "reviewed": true,
+      "prompt": "p13"
+    },
+    {
+      "id": 2523,
+      "source": "/catalog/hombre-sport-white/p8-v5.webp",
+      "target": "/catalog/hombre-perfil/2523.webp",
+      "reviewed": true,
+      "prompt": "p13"
+    },
+    {
+      "id": 2560,
+      "source": "/catalog/hombre-sport-white/p10-v2.webp",
+      "target": "/catalog/hombre-perfil/2560.webp",
+      "reviewed": true,
+      "prompt": "p14"
+    },
+    {
+      "id": 2561,
+      "source": "/catalog/hombre-sport-white/p10-v3.webp",
+      "target": "/catalog/hombre-perfil/2561.webp",
+      "reviewed": true,
+      "prompt": "p15"
+    },
+    {
+      "id": 2562,
+      "source": "/catalog/hombre-sport-white/p10-v4.webp",
+      "target": "/catalog/hombre-perfil/2562.webp",
+      "reviewed": true,
+      "prompt": "p15"
+    },
+    {
+      "id": 2563,
+      "source": "/catalog/hombre-sport-white/p10-v5.webp",
+      "target": "/catalog/hombre-perfil/2563.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2600,
+      "source": "/catalog/hombre-sport-white/p12-v2.webp",
+      "target": "/catalog/hombre-perfil/2600.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2601,
+      "source": "/catalog/invader-v/amarillo.png",
+      "target": "/catalog/hombre-perfil/2601.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2602,
+      "source": "/catalog/invader-v/habano-caramelo.png",
+      "target": "/catalog/hombre-perfil/2602.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2603,
+      "source": "/catalog/invader-v/marron.png",
+      "target": "/catalog/hombre-perfil/2603.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2604,
+      "source": "/catalog/invader-v/azul.png",
+      "target": "/catalog/hombre-perfil/2604.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2605,
+      "source": "/catalog/invader-v/olivo.png",
+      "target": "/catalog/hombre-perfil/2605.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2606,
+      "source": "/catalog/invader-v/beige.png",
+      "target": "/catalog/hombre-perfil/2606.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2620,
+      "source": "/catalog/hombre-sport-white/p13-v2.webp",
+      "target": "/catalog/hombre-perfil/2620.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2621,
+      "source": "/catalog/hombre-sport-white/p13-v3.webp",
+      "target": "/catalog/hombre-perfil/2621.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2622,
+      "source": "/catalog/hombre-sport-white/p13-v4.webp",
+      "target": "/catalog/hombre-perfil/2622.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2623,
+      "source": "/catalog/hombre-sport-white/p13-v5.webp",
+      "target": "/catalog/hombre-perfil/2623.webp",
+      "reviewed": true,
+      "prompt": "p16"
+    },
+    {
+      "id": 2640,
+      "source": "/catalog/hombre-sport-white/p14-v2.webp",
+      "target": "/catalog/hombre-perfil/2640.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2641,
+      "source": "/catalog/hombre-sport-white/p14-v3.webp",
+      "target": "/catalog/hombre-perfil/2641.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2642,
+      "source": "/catalog/hombre-sport-white/p14-v4.webp",
+      "target": "/catalog/hombre-perfil/2642.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2643,
+      "source": "/catalog/hombre-sport-white/p14-v5.webp",
+      "target": "/catalog/hombre-perfil/2643.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2644,
+      "source": "/catalog/hombre-sport-white/p14-v6.webp",
+      "target": "/catalog/hombre-perfil/2644.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2660,
+      "source": "/catalog/hombre-sport-white/p15-v2.webp",
+      "target": "/catalog/hombre-perfil/2660.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2661,
+      "source": "/catalog/hombre-sport-white/p15-v3.webp",
+      "target": "/catalog/hombre-perfil/2661.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2662,
+      "source": "/catalog/hombre-sport-white/p15-v4.webp",
+      "target": "/catalog/hombre-perfil/2662.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2663,
+      "source": "/catalog/hombre-sport-white/p15-v5.webp",
+      "target": "/catalog/hombre-perfil/2663.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2680,
+      "source": "/catalog/hombre-sport-white/p16-v2.webp",
+      "target": "/catalog/hombre-perfil/2680.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2681,
+      "source": "/catalog/hombre-sport-white/p16-v3.webp",
+      "target": "/catalog/hombre-perfil/2681.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2682,
+      "source": "/catalog/hombre-sport-white/p16-v4.webp",
+      "target": "/catalog/hombre-perfil/2682.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2683,
+      "source": "/catalog/hombre-sport-white/p16-v5.webp",
+      "target": "/catalog/hombre-perfil/2683.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2700,
+      "source": "/catalog/hombre-sport-white/p17-v2.webp",
+      "target": "/catalog/hombre-perfil/2700.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2701,
+      "source": "/catalog/hombre-sport-white/p17-v3.webp",
+      "target": "/catalog/hombre-perfil/2701.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2702,
+      "source": "/catalog/hombre-sport-white/p17-v4.webp",
+      "target": "/catalog/hombre-perfil/2702.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2703,
+      "source": "/catalog/hombre-sport-white/p17-v5.webp",
+      "target": "/catalog/hombre-perfil/2703.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2704,
+      "source": "/catalog/hombre-sport-white/p17-v6.webp",
+      "target": "/catalog/hombre-perfil/2704.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2720,
+      "source": "/catalog/hombre-sport-white/p18-v2.webp",
+      "target": "/catalog/hombre-perfil/2720.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2721,
+      "source": "/catalog/hombre-sport-white/p18-v3.webp",
+      "target": "/catalog/hombre-perfil/2721.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2722,
+      "source": "/catalog/hombre-sport-white/p18-v4.webp",
+      "target": "/catalog/hombre-perfil/2722.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2723,
+      "source": "/catalog/hombre-sport-white/p18-v5.webp",
+      "target": "/catalog/hombre-perfil/2723.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 2724,
+      "source": "/catalog/hombre-sport-white/p18-v6.webp",
+      "target": "/catalog/hombre-perfil/2724.webp",
+      "reviewed": true,
+      "prompt": "p4"
+    },
+    {
+      "id": 5520,
+      "source": "/catalog/intruder-botin/download-1.png",
+      "target": "/catalog/hombre-perfil/5520.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5521,
+      "source": "/catalog/intruder-botin/download-2.png",
+      "target": "/catalog/hombre-perfil/5521.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5522,
+      "source": "/catalog/intruder-botin/download-3.png",
+      "target": "/catalog/hombre-perfil/5522.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5523,
+      "source": "/catalog/intruder-botin/download-4.png",
+      "target": "/catalog/hombre-perfil/5523.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5524,
+      "source": "/catalog/intruder-botin/download-5.png",
+      "target": "/catalog/hombre-perfil/5524.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5525,
+      "source": "/catalog/intruder-botin/blanco-negro.png",
+      "target": "/catalog/hombre-perfil/5525.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5526,
+      "source": "/catalog/intruder-botin/negro-amarillo.png",
+      "target": "/catalog/hombre-perfil/5526.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5527,
+      "source": "/catalog/intruder-botin/negro-entero.png",
+      "target": "/catalog/hombre-perfil/5527.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5528,
+      "source": "/catalog/intruder-botin/blanco-gris-naranja.png",
+      "target": "/catalog/hombre-perfil/5528.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 5529,
+      "source": "/catalog/intruder-botin/negro-rojo.png",
+      "target": "/catalog/hombre-perfil/5529.webp",
+      "reviewed": true,
+      "prompt": "p3"
+    },
+    {
+      "id": 2206,
+      "model": "Robot",
+      "category": "Construcción",
+      "source": "Foto adjunta por el usuario: ROBOT arena claro",
+      "target": "/catalog/hombre-perfil/robot-arena-claro.webp",
+      "reviewed": true,
+      "editBrief": "Aislar un solo botín arena claro de la fotografía del usuario; quitar persona y escenario; fondo blanco; vista lateral horizontal, talón izquierda y punta derecha. Conservar color beige claro, paneles, cordones, herrajes, marcas, puntera negra y suela blanca y negra."
+    }
+  ]
+}

@@ -4,13 +4,13 @@ Referencia aprobada por el usuario: K3 y KENEDDY de su captura del catálogo. Ca
 
 ## Alcance de esta entrega
 
-- 38 tarjetas de modelos de la sección Hombre: cada una elige una variante con vista revisada, manteniendo juntos su foto y el nombre del color.
-- 71 imágenes nuevas guardadas en `public/catalog/hombre-perfil/`.
-- 93 de 257 variantes con presentación revisada: las 71 nuevas, 21 previamente preparadas y CHELSE BOOST negro/blanco, cuya foto original ya muestra la posición lateral solicitada.
-- 164 variantes conservan sus imágenes anteriores. La edición de los lotes restantes se detuvo al alcanzar el límite de uso. No se declara completada la totalidad de colores.
+- 38 modelos de la sección Hombre y sus 258 variantes con presentación revisada: tarjetas, miniaturas y vista ampliada usan la misma imagen por color.
+- Esta ampliación incorpora 165 imágenes en `public/catalog/hombre-perfil/`: las 164 variantes que estaban pendientes y el nuevo color de ROBOT. Se conservan las 93 vistas revisadas anteriormente.
+- ROBOT incorpora **Arena claro**, identificador 2206, como octavo color; la variante Arena anterior se conserva. Precio oferta S/ 159.00 y regular S/ 169.00, igual que los demás colores del modelo.
+- No quedan variantes pendientes de perspectiva dentro de estos 38 modelos de Hombre.
 - Dama y la sección separada CAT Originales quedan fuera de esta entrega.
 
-El inventario completo para continuar está en `hombre-perfiles.json`: `source` conserva la referencia original, `display` indica la imagen mostrada y `reviewed` identifica las vistas revisadas.
+El inventario completo está en `hombre-perfiles.json`: `source` conserva la referencia original, `display` indica la imagen mostrada y `reviewed` identifica las vistas revisadas. La trazabilidad de esta ampliación y los prompts se guardan en `hombre-colores-horizontal.json`.
 
 ## Integración
 
@@ -23,11 +23,8 @@ Se anuló también la transición heredada de dimensiones de la foto: durante un
 ## Verificación
 
 - Compilación Cloudflare y 20 pruebas del catálogo satisfactorias.
-- Verificadas las 38 tarjetas publicadas: todas utilizan una vista revisada.
-- Recorridos los 257 colores a través de sus selectores; carga, proporciones y encuadre comprobados, sin errores de JavaScript.
-- Comprobada la vista móvil sin desbordamiento horizontal.
-
-La prueba de carga de los 257 colores no implica que los 164 pendientes estén corregidos de perspectiva.
+- Inventario actualizado: 258/258 variantes revisadas, todas con archivo presente y referencia de imagen corregida.
+- Pendiente registrar el resultado de los recorridos de navegador y del despliegue de esta ampliación.
 
 ## Edición de imágenes
 
