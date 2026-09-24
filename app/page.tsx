@@ -26,6 +26,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
 import PhotoSearchButton from "./components/PhotoSearchButton";
+import TextSearchButton from "./components/TextSearchButton";
 type P = {
   published?: PublishedProduct;
   id: number;
@@ -1747,7 +1748,6 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     [size, setSize] = useState(38),
     [color, setColor] = useState(co[0]),
     [search, setSearch] = useState(""),
-    [searchExpanded, setSearchExpanded] = useState(false),
     [priceRange, setPriceRange] = useState("Todos"),
     [sortOrder, setSortOrder] = useState("Destacados"),
     [sending, setSending] = useState(false),
@@ -2142,9 +2142,14 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           </button>
           <a className="trackingNav" href="/seguimiento-pedido"><span aria-hidden="true">⌖</span><b>SEGUIR PEDIDO</b><i aria-hidden="true">→</i></a>
           <div className="navSearchActions">
-            <button type="button" className="textSearchToggle" aria-label="Buscar por texto" title="Buscar por texto" aria-expanded={searchExpanded} aria-controls="store-text-search" onClick={() => { setSearchExpanded(!searchExpanded); if (!searchExpanded) window.scrollTo({top:0,behavior:"smooth"}); }}>
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-            </button>
+            <TextSearchButton query={search} onSearch={(query) => {
+              setSearch(query);
+              setVisibleCount(24);
+              setPriceRange("Todos");
+              setHasCatalogSelection(true);
+              if (!query) { setG("Todos"); setCat("Todos"); }
+              window.requestAnimationFrame(() => window.requestAnimationFrame(() => document.querySelector("#productos")?.scrollIntoView({ behavior: "smooth" })));
+            }}/>
             <PhotoSearchButton label="Buscar por foto"/>
           </div>
         </nav>
@@ -2155,25 +2160,6 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           </button>
         </div>
       </header>
-      {searchExpanded && <div id="store-text-search" className="storeSearch" role="search" aria-label="Buscar calzado">
-        <span aria-hidden="true">⌕</span>
-        <input
-          autoFocus
-          onKeyDown={(event) => { if (event.key === "Escape") { setSearchExpanded(false); document.querySelector<HTMLButtonElement>(".textSearchToggle")?.focus(); } }}
-          aria-label="Buscar modelo, código o color"
-          placeholder="Buscar modelo, código o color"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setVisibleCount(24);
-          }}
-        />
-        {search && (
-          <button type="button" aria-label="Limpiar búsqueda" onClick={() => setSearch("")}>
-            ×
-          </button>
-        )}
-      </div>}
       <section className="campaignCover" aria-labelledby="cover-title">
         <div className="campaignHeading">
           <small>CIUDAD · TRABAJO · AVENTURA</small>
@@ -2189,10 +2175,10 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
       </section>
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
         {[
-          {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/hombre-white/gp-white.png"},
-          {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/intruder-botin/download.png"},
-          {title:"Trekking dama", subtitle:"Para tus próximas aventuras", gender:"Dama", category:"Trekking dama", image:"/catalog/dama-white/p10-v1.webp"},
-        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={collection.image} alt={`Calzado ${collection.title}`}/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
+          {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/raptor/beige.png"},
+          {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/versage-525/amarillo.webp"},
+          {title:"Trekking dama", subtitle:"Para tus próximas aventuras", gender:"Dama", category:"Trekking dama", image:"/catalog/dama-white/p10-v2.webp"},
+        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={catalogDisplayImage(collection.image)} alt={`Calzado ${collection.title}`}/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[
