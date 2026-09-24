@@ -5,6 +5,8 @@ import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
 import { maxusCatalog } from "../lib/maxus-catalog";
 import { versage525Catalog } from "../lib/versage-525-catalog";
 import { botinVersage556Catalog } from "../lib/botin-versage-556-catalog";
+import { k3Catalog } from "../lib/k3-catalog";
+import { keneddyCatalog } from "../lib/keneddy-catalog";
 /**
  * FUNCIÓN PRINCIPAL: Tienda pública: portada, catálogo por categorías, variantes, carrito y formulario de compra.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -41,6 +43,16 @@ type PublicStock = { product_id: number; color: string; size: number; stock: num
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 // CATÁLOGO BASE: productos de la tienda y sus datos comerciales.
 const baseProducts: P[] = [
+  {
+    id: k3Catalog.id, n: k3Catalog.model, b: "RAHY", g: "Hombre", c: "Sport",
+    p: k3Catalog.price, op: k3Catalog.originalPrice, r: 0, im: k3Catalog.colors[0].image,
+    d: "Calzado K3 de la colección Sport para hombre, de caña baja, con cordones, costura central en la punta y suela segmentada. Disponible en cinco colores y acabados.",
+  },
+  {
+    id: keneddyCatalog.id, n: keneddyCatalog.model, b: "RAHY", g: "Hombre", c: "Sport",
+    p: keneddyCatalog.price, op: keneddyCatalog.originalPrice, r: 0, im: keneddyCatalog.colors[0].image,
+    d: "Botín KENEDDY de la colección Sport para hombre, con cordones, costuras laterales y suela segmentada. Disponible en siete colores y acabados.",
+  },
   {
     id: botinVersage556Catalog.id, n: botinVersage556Catalog.model, b: "RAHY", g: "Hombre", c: "Sport",
     p: botinVersage556Catalog.price, op: botinVersage556Catalog.originalPrice, r: 0, im: botinVersage556Catalog.colors[0].image,
@@ -735,6 +747,8 @@ const damaIndustrial: P[] = [
 ];
 const catOriginal: P[] = catOriginalProducts;
 const maleVariantImages: Record<number, string[]> = {
+  [k3Catalog.id]: k3Catalog.colors.map(color => color.image),
+  [keneddyCatalog.id]: keneddyCatalog.colors.map(color => color.image),
   [botinVersage556Catalog.id]: botinVersage556Catalog.colors.map(color => color.image),
   [versage525Catalog.id]: versage525Catalog.colors.map(color => color.image),
   [maxusCatalog.id]: maxusCatalog.colors.map(color => color.image),
@@ -1356,6 +1370,8 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
+  baseProductId(p.id) === k3Catalog.id ? k3Catalog.code :
+  baseProductId(p.id) === keneddyCatalog.id ? keneddyCatalog.code :
   baseProductId(p.id) === botinVersage556Catalog.id ? botinVersage556Catalog.code :
   baseProductId(p.id) === versage525Catalog.id ? versage525Catalog.code :
   p.c === "Originales CAT" && !p.published ? originalCatalogCode(p.d) :
@@ -1589,6 +1605,8 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === k3Catalog.id) return k3Catalog.colors[i % k3Catalog.colors.length];
+  if (baseProductId(p.id) === keneddyCatalog.id) return keneddyCatalog.colors[i % keneddyCatalog.colors.length];
   if (baseProductId(p.id) === botinVersage556Catalog.id) return botinVersage556Catalog.colors[i % botinVersage556Catalog.colors.length];
   if (baseProductId(p.id) === versage525Catalog.id) return versage525Catalog.colors[i % versage525Catalog.colors.length];
   if (p.c === "Originales CAT" && !p.published) return {name:`Según ficha ${productCode(p)}`,hex:"#777777"};
@@ -1692,7 +1710,7 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
         {products.map((product) => (
           <article className="featuredCard" key={product.id}>
             <button type="button" onClick={() => onOpen(product)} aria-label={`Ver ${modelName(product)}`}>
-              <Image unoptimized={Boolean(product.published)} src={product.im} alt={modelName(product)} width={500} height={500} sizes="(max-width: 700px) 78vw, (max-width: 1000px) 44vw, 310px" />
+              <CatalogShoeImage unoptimized={Boolean(product.published)} src={product.im} alt={modelName(product)} />
               <span className="featuredCategory">{customerGender(product)} · {product.c}</span>
               <h3>{modelName(product).toLocaleLowerCase("es-PE").replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase("es-PE"))}</h3>
               <span className="featuredPrice">{product.p > 0 ? `S/ ${product.p.toFixed(2)}` : "Consultar"}</span>
@@ -2169,7 +2187,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/hombre-white/gp-white.png"},
           {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/intruder-botin/download.png"},
           {title:"Trekking dama", subtitle:"Para tus próximas aventuras", gender:"Dama", category:"Trekking dama", image:"/catalog/dama-white/p10-v1.webp"},
-        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><Image src={collection.image} alt={`Calzado ${collection.title}`} width={180} height={140} sizes="(max-width: 600px) 36vw, (max-width: 1000px) 30vw, (max-width: 1435px) 13vw, 165px" loading="lazy"/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
+        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={collection.image} alt={`Calzado ${collection.title}`}/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[
@@ -2538,36 +2556,12 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
             >
               ×
             </button>
-            <div
-              className={
-                sel.g === "Hombre" && sel.c !== "Originales CAT"
-                  ? "zoom interactive360"
-                  : `zoom ${sel.g === "Dama" && sel.c === "Sport" ? "damaSportZoom" : ""}`
-              }
-              onPointerMove={(e) => {
-                if (sel.g !== "Hombre" || sel.c === "Originales CAT") return;
-                const r = e.currentTarget.getBoundingClientRect(),
-                  px = (e.clientX - r.left) / r.width,
-                  py = (e.clientY - r.top) / r.height;
-                e.currentTarget.style.setProperty(
-                  "--turn",
-                  `${(px - 0.5) * 44}deg`,
-                );
-                e.currentTarget.style.setProperty(
-                  "--lift",
-                  `${(0.5 - py) * 10}deg`,
-                );
-              }}
-              onPointerLeave={(e) => {
-                e.currentTarget.style.setProperty("--turn", "0deg");
-                e.currentTarget.style.setProperty("--lift", "0deg");
-              }}
-            >
+            <div className="zoom">
               <div className="imageBadge">
                 <span>NUEVO</span>
                 <b>{customerGender(sel)}</b>
               </div>
-              <Image unoptimized={Boolean(sel.published)} src={sel.im} alt={modelName(sel)} width={1000} height={1000} sizes="(max-width: 900px) 100vw, 55vw" priority />
+              <CatalogShoeImage unoptimized={Boolean(sel.published)} src={sel.im} alt={modelName(sel)} priority />
               <div className="imageAssurance">
                 <span>✓</span>
                 <p>
@@ -2642,11 +2636,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                           title={`${modelName(v)} · ${tone.name}`}
                           aria-label={`Ver ${modelName(v)} color ${tone.name}`}
                         >
-                          <Image unoptimized={Boolean(v.published)}
+                          <CatalogShoeImage unoptimized={Boolean(v.published)}
                             src={v.im}
-                            width={160}
-                            height={160}
-                            sizes="80px"
                             alt={`${modelName(v)} color ${tone.name}`}
                           />
                           <i style={{ background: tone.hex }} />

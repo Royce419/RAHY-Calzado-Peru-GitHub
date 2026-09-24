@@ -1,6 +1,8 @@
 import { maxusCatalog } from "./maxus-catalog";
 import { versage525Catalog } from "./versage-525-catalog";
 import { botinVersage556Catalog } from "./botin-versage-556-catalog";
+import { k3Catalog } from "./k3-catalog";
+import { keneddyCatalog } from "./keneddy-catalog";
 /**
  * FUNCIÓN PRINCIPAL: Resolución de precios e identificadores del catálogo para validar compras.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -11,6 +13,8 @@ import { raptorDamaCatalog } from "./raptor-dama-catalog";
 import { raptorProDamaCatalog } from "./raptor-pro-dama-catalog";
 
 const prices = new Map<number, number>([
+  [k3Catalog.id, k3Catalog.price],
+  [keneddyCatalog.id, keneddyCatalog.price],
   [botinVersage556Catalog.id, botinVersage556Catalog.price],
   [versage525Catalog.id, versage525Catalog.price],
   [maxusCatalog.id, maxusCatalog.price],
@@ -39,6 +43,8 @@ const prices = new Map<number, number>([
 ]);
 
 export function baseProductId(id: number) {
+  if (id >= 2000 + k3Catalog.id * 20 && id < 2000 + (k3Catalog.id + 1) * 20) return k3Catalog.id;
+  if (id >= 2000 + keneddyCatalog.id * 20 && id < 2000 + (keneddyCatalog.id + 1) * 20) return keneddyCatalog.id;
   if (id >= 2000 + botinVersage556Catalog.id * 20 && id < 2000 + (botinVersage556Catalog.id + 1) * 20) return botinVersage556Catalog.id;
   if (id >= 2000 + versage525Catalog.id * 20 && id < 2000 + (versage525Catalog.id + 1) * 20) return versage525Catalog.id;
   if (id >= 2000 + maxusCatalog.id * 20 && id < 2000 + (maxusCatalog.id + 1) * 20) return maxusCatalog.id;

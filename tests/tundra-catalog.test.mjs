@@ -15,7 +15,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load("../lib/tundra-catalog.ts");
-const dependencies = { "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
+const dependencies = { "./k3-catalog": load("../lib/k3-catalog.ts"), "./keneddy-catalog": load("../lib/keneddy-catalog.ts"), "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
 const { catalogPrice, baseProductId } = load("../lib/catalog-prices.ts", dependencies);
 const { manualOrderCatalog } = load("../lib/manual-order-catalog.ts", dependencies);
 
@@ -123,12 +123,12 @@ test("storefront colors, codes and images agree with registration for the correc
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
   const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
-  const context = {...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
+  const context = {...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
   vm.runInNewContext(code, context);
   const {ps, productCode, customerColor, variantsFor} = context.result;
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
   assert.equal(new Set(ps.map(p=>p.id)).size, ps.length, "Storefront variant IDs must be unique");
-  for (const id of [3,5,8,30,181,183,184,53,111,172]) {
+  for (const id of [3,5,8,30,181,183,184,185,186,53,111,172]) {
     const product = manualOrderCatalog.find(p=>p.id === id);
     const variants = variantsFor(ps.find(p=>baseProductId(p.id) === id));
     assert.equal(variants.length,product.colors.length);
@@ -201,10 +201,12 @@ test("all CAT originals share store IDs, codes and prices and have precomputed v
 });
 
 
-for (const [moduleName, exportName, code, model, price, originalPrice] of [
+for (const [moduleName, exportName, code, model, price, originalPrice, count = 7] of [
   ["versage-525-catalog", "versage525Catalog", "525", "VERSAGE", 159, 179],
+  ["k3-catalog", "k3Catalog", "K3", "K3", 169, 189, 5],
+  ["keneddy-catalog", "keneddyCatalog", "KENEDDY", "KENEDDY", 179, 199],
   ["botin-versage-556-catalog", "botinVersage556Catalog", "556", "BOTIN VERSAGE", 169, 189],
-]) test(`${model} ${code} has seven sellable Sport variants at the discounted price and indexed photos`, () => {
+]) test(`${model} ${code} has ${count} sellable Sport variants at the discounted price and indexed photos`, () => {
   const source = dependencies[`./${moduleName}`][exportName];
   const product = manualOrderCatalog.find(p => p.code === code);
   assert.equal(product.model, model);
@@ -212,8 +214,8 @@ for (const [moduleName, exportName, code, model, price, originalPrice] of [
   assert.equal(product.gender, "Hombre");
   assert.equal(product.price, price);
   assert.equal(source.originalPrice, originalPrice);
-  assert.equal(product.colors.length, 7);
-  assert.equal(new Set(product.colors.map(c => c.image)).size, 7);
+  assert.equal(product.colors.length, count);
+  assert.equal(new Set(product.colors.map(c => c.image)).size, count);
   const entries = JSON.parse(readFileSync(new URL("../public/visual-search/catalog-v2.json", import.meta.url))).entries;
   const details = JSON.parse(readFileSync(new URL("../public/visual-search/details-v1.json", import.meta.url)));
   const colors = JSON.parse(readFileSync(new URL("../public/visual-search/colors-v1.json", import.meta.url)));

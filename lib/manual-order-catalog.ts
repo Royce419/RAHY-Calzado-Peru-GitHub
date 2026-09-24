@@ -2,6 +2,8 @@ import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
 import { versage525Catalog } from "./versage-525-catalog";
 import { botinVersage556Catalog } from "./botin-versage-556-catalog";
+import { k3Catalog } from "./k3-catalog";
+import { keneddyCatalog } from "./keneddy-catalog";
 /**
  * FUNCIÓN PRINCIPAL: Catálogo base que utiliza el registro administrativo: códigos, modelos, precios y colores.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -26,6 +28,8 @@ const item = (id: number, code: string, model: string, gender: "Hombre" | "Dama"
 
 const catalog: ManualCatalogProduct[] = [
   item(versage525Catalog.id,versage525Catalog.code,versage525Catalog.model,"Hombre",versage525Catalog.price,versage525Catalog.colors[0].image,versage525Catalog.colors,"Sport"),
+  item(k3Catalog.id,k3Catalog.code,k3Catalog.model,"Hombre",k3Catalog.price,k3Catalog.colors[0].image,k3Catalog.colors,"Sport"),
+  item(keneddyCatalog.id,keneddyCatalog.code,keneddyCatalog.model,"Hombre",keneddyCatalog.price,keneddyCatalog.colors[0].image,keneddyCatalog.colors,"Sport"),
   item(botinVersage556Catalog.id,botinVersage556Catalog.code,botinVersage556Catalog.model,"Hombre",botinVersage556Catalog.price,botinVersage556Catalog.colors[0].image,botinVersage556Catalog.colors,"Sport"),
   item(maxusCatalog.id,maxusCatalog.code,maxusCatalog.model,"Hombre",maxusCatalog.price,maxusCatalog.colors[0].image,maxusCatalog.colors,"Construcción"),
   item(ecot485Catalog.id,ecot485Catalog.code,ecot485Catalog.model,"Hombre",ecot485Catalog.price,ecot485Catalog.colors[0].image,ecot485Catalog.colors,"Construcción"),
@@ -90,6 +94,8 @@ const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7]
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
   [versage525Catalog.id]: versage525Catalog.colors.map(color => color.image),
+  [k3Catalog.id]: k3Catalog.colors.map(color => color.image),
+  [keneddyCatalog.id]: keneddyCatalog.colors.map(color => color.image),
   [botinVersage556Catalog.id]: botinVersage556Catalog.colors.map(color => color.image),
   [maxusCatalog.id]: maxusCatalog.colors.map(color => color.image),
   13: [...["arena", "negro", "marron", "plomo", "gris-claro", "amarillo"].map(name => `/catalog/hombre-variants/holton/${name}.webp`), "/catalog/hombre-variants/holton/habano.png"],
