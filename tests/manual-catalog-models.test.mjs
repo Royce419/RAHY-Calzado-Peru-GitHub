@@ -16,7 +16,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load('../lib/tundra-catalog.ts');
-const {manualOrderCatalog: catalog} = load('../lib/manual-order-catalog.ts', {'./cat-original-catalog': load('../lib/cat-original-catalog.ts'), './maxus-catalog': load('../lib/maxus-catalog.ts'), './ecot-485-catalog': load('../lib/ecot-485-catalog.ts'), './tundra-catalog': tundra, './raptor-dama-catalog': load('../lib/raptor-dama-catalog.ts'), './raptor-pro-dama-catalog': load('../lib/raptor-pro-dama-catalog.ts')});
+const {manualOrderCatalog: catalog} = load('../lib/manual-order-catalog.ts', {'./botin-versage-556-catalog': load('../lib/botin-versage-556-catalog.ts'), './versage-525-catalog': load('../lib/versage-525-catalog.ts'), './cat-original-catalog': load('../lib/cat-original-catalog.ts'), './maxus-catalog': load('../lib/maxus-catalog.ts'), './ecot-485-catalog': load('../lib/ecot-485-catalog.ts'), './tundra-catalog': tundra, './raptor-dama-catalog': load('../lib/raptor-dama-catalog.ts'), './raptor-pro-dama-catalog': load('../lib/raptor-pro-dama-catalog.ts')});
 
 test('255 D is one model with every original variant available for registration', () => {
   const before = JSON.stringify(catalog);

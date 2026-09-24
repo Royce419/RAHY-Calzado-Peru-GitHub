@@ -3,6 +3,8 @@ import { catOriginalProducts, originalCatalogCode } from "../lib/cat-original-ca
 import { catalogSearchScore } from "../lib/catalog-search";
 import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
 import { maxusCatalog } from "../lib/maxus-catalog";
+import { versage525Catalog } from "../lib/versage-525-catalog";
+import { botinVersage556Catalog } from "../lib/botin-versage-556-catalog";
 /**
  * FUNCIÓN PRINCIPAL: Tienda pública: portada, catálogo por categorías, variantes, carrito y formulario de compra.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -39,6 +41,16 @@ type PublicStock = { product_id: number; color: string; size: number; stock: num
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 // CATÁLOGO BASE: productos de la tienda y sus datos comerciales.
 const baseProducts: P[] = [
+  {
+    id: botinVersage556Catalog.id, n: botinVersage556Catalog.model, b: "RAHY", g: "Hombre", c: "Sport",
+    p: botinVersage556Catalog.price, op: botinVersage556Catalog.originalPrice, r: 0, im: botinVersage556Catalog.colors[0].image,
+    d: "Botín VERSAGE código 556 de la colección Sport para hombre, con cordones, caña acolchada y suela segmentada. Disponible en siete combinaciones de color.",
+  },
+  {
+    id: versage525Catalog.id, n: versage525Catalog.model, b: "RAHY", g: "Hombre", c: "Sport",
+    p: versage525Catalog.price, op: versage525Catalog.originalPrice, r: 0, im: versage525Catalog.colors[0].image,
+    d: "Calzado VERSAGE código 525 de la colección Sport para hombre, con cordones, cuello acolchado y detalles laterales. Disponible en siete combinaciones de color.",
+  },
   {
     id: maxusCatalog.id, n: maxusCatalog.model, b: "CARUBI PRO", g: "Hombre", c: "Construcción",
     p: maxusCatalog.price, op: maxusCatalog.originalPrice, r: 0, im: maxusCatalog.colors[0].image,
@@ -723,6 +735,8 @@ const damaIndustrial: P[] = [
 ];
 const catOriginal: P[] = catOriginalProducts;
 const maleVariantImages: Record<number, string[]> = {
+  [botinVersage556Catalog.id]: botinVersage556Catalog.colors.map(color => color.image),
+  [versage525Catalog.id]: versage525Catalog.colors.map(color => color.image),
   [maxusCatalog.id]: maxusCatalog.colors.map(color => color.image),
   [ecot485Catalog.id]: ecot485Catalog.colors.map(color => color.image),
   [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
@@ -1342,6 +1356,8 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
+  baseProductId(p.id) === botinVersage556Catalog.id ? botinVersage556Catalog.code :
+  baseProductId(p.id) === versage525Catalog.id ? versage525Catalog.code :
   p.c === "Originales CAT" && !p.published ? originalCatalogCode(p.d) :
   p.published ? p.published.code : baseProductId(p.id) === maxusCatalog.id ? maxusCatalog.code : baseProductId(p.id) === ecot485Catalog.id ? ecot485Catalog.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
   baseProductId(p.id) === raptorProDamaCatalog.id ? raptorProDamaCatalog.code :
@@ -1573,6 +1589,8 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === botinVersage556Catalog.id) return botinVersage556Catalog.colors[i % botinVersage556Catalog.colors.length];
+  if (baseProductId(p.id) === versage525Catalog.id) return versage525Catalog.colors[i % versage525Catalog.colors.length];
   if (p.c === "Originales CAT" && !p.published) return {name:`Según ficha ${productCode(p)}`,hex:"#777777"};
   if (baseProductId(p.id) === maxusCatalog.id) return maxusCatalog.colors[i % maxusCatalog.colors.length];
   if (baseProductId(p.id) === ecot485Catalog.id) return ecot485Catalog.colors[i % ecot485Catalog.colors.length];
