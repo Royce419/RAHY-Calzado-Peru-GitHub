@@ -1,5 +1,7 @@
+"use client";
+
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import imageBounds from "../lib/catalog-image-bounds.json";
 import { catalogDisplayImage } from "../lib/catalog-display-image";
 
@@ -10,16 +12,39 @@ export default function CatalogShoeImage({ src, alt, unoptimized = false, priori
   src: string; alt: string; unoptimized?: boolean; priority?: boolean;
 }) {
   src = catalogDisplayImage(src);
+  // A new source needs a new image element: browsers retain the old bitmap
+  // while downloading a replacement, which would receive the new crop.
+  return <ShoeImage key={src} src={src} alt={alt} unoptimized={unoptimized} priority={priority} />;
+}
+
+function ShoeImage({ src, alt, unoptimized, priority }: {
+  src: string; alt: string; unoptimized: boolean; priority: boolean;
+}) {
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+  const [useOriginal, setUseOriginal] = useState(unoptimized);
+  const [attempt, setAttempt] = useState(0);
   const key = src.split("?")[0];
   const measured = bounds[key];
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
   return (
-    <div className="catalogShoeFrame" style={{ "--shoe-ratio": ratio } as CSSProperties}>
+    <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": ratio } as CSSProperties}>
+      {status === "loading" && priority && <span className="catalogImageStatus" role="status">Cargando imagen…</span>}
+      {status === "error" && !priority && <span className="catalogImageStatus">Imagen no disponible</span>}
+      {status === "error" && priority && <button className="catalogImageStatus" type="button" onClick={(event) => {
+        event.stopPropagation();
+        setStatus("loading");
+        setAttempt(value => value + 1);
+      }}>Reintentar imagen</button>}
       <div className={`catalogShoeCrop${measured ? "" : " catalogShoeUnmeasured"}`}>
-        <Image src={src} alt={alt} width={760} height={760} loading={priority ? undefined : "lazy"} priority={priority}
-          unoptimized={unoptimized}
+        <Image key={`${useOriginal}-${attempt}`} src={src} alt={alt} width={760} height={760} loading={priority ? undefined : "lazy"} priority={priority}
+          unoptimized={useOriginal}
+          onLoad={() => setStatus("loaded")}
+          onError={() => {
+            if (!useOriginal) setUseOriginal(true);
+            else setStatus("error");
+          }}
           sizes={priority ? "(max-width: 900px) 100vw, 55vw" : "(max-width: 540px) 90vw, (max-width: 900px) 50vw, 25vw"}
-          style={{ "--source-width": `${100 / width}%`, "--source-height": `${100 / height}%`,
+          style={{ visibility: status === "loaded" ? "visible" : "hidden", "--source-width": `${100 / width}%`, "--source-height": `${100 / height}%`,
             "--source-left": `${-100 * x / width}%`, "--source-top": `${-100 * y / height}%` } as CSSProperties} />
       </div>
     </div>

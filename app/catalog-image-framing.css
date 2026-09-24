@@ -17,6 +17,16 @@
   overflow: hidden;
   transition: transform .22s ease;
 }
+.catalogImageStatus {
+  position: absolute;
+  z-index: 2;
+  max-width: 90%;
+  padding: 8px;
+  color: #555;
+  background: #fff;
+  font-size: 12px;
+  text-align: center;
+}
 .productModal .catalogShoeFrame .catalogShoeCrop > img,
 .catalogShoeFrame .catalogShoeCrop > img {
   position: absolute;
