@@ -2573,7 +2573,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                 <span>{sel.c}</span>
               </div>
               <h2 id="product-title">{modelName(sel).toLocaleUpperCase("es-PE")}</h2>
-              <p className="detailSubtitle">Colección oficial RAHY 2025</p>
+              <p className="detailSubtitle">Colección oficial Rahy 2027</p>
               <div className="detailPrices">
                 {sel.p > 0 ? (
                   <>
