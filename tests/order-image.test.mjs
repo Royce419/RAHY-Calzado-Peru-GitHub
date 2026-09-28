@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { copyOrderImage, renderOrderImage } from '../lib/order-image.ts';
+import { EXCHANGE_POLICY, SHIPPING_POLICY } from '../lib/store-policies.ts';
 const order = { id: '123', createdAt: '2026-09-20T12:00:00Z', fullName: 'Cliente de prueba', dni: '12345678', phone: '900000000', shalomAgency: 'Agencia de prueba', total: 159, balance: 109, items: [{ image: '/shoe.jpg', model: 'Botín', color: 'Negro', size: 40, quantity: 1, price: 159 }], adminNotes: 'PRIVATE-NOTE', pickupCode: 'PRIVATE-CODE' };
 function globals(t, values) {
  for (const [key, value] of Object.entries(values)) {
@@ -10,10 +11,11 @@ function globals(t, values) {
  }
 }
 function canvas(t) {
- const text = [], photos = [];
- const ctx = { measureText: s => ({ width: s.length * 13 }), fillRect() {}, fillText(s) { text.push(s); }, drawImage(...args) { photos.push(args); } };
- globals(t, { document: { createElement: () => ({ getContext: () => ctx, toBlob: cb => cb(new Blob(['png'], {type:'image/png'})) }) }, Image: class { naturalWidth = 360; naturalHeight = 200; async decode() {} } });
- return { text, photos };
+ const text = [], photos = [], positions = [];
+ const ctx = { measureText: s => ({ width: s.length * 13 }), fillRect() {}, fillText(s, x, y) { text.push(s); positions.push({ x, y }); }, drawImage(...args) { photos.push(args); } };
+ const surface = { getContext: () => ctx, toBlob: cb => cb(new Blob(['png'], {type:'image/png'})) };
+ globals(t, { document: { createElement: () => surface }, Image: class { naturalWidth = 360; naturalHeight = 200; async decode() {} } });
+ return { text, photos, positions, surface };
 }
 const photos = new Map([['/shoe.jpg', { hex: 'ffd8ffd9', width: 360, height: 200 }]]);
 test('copies PNG immediately within click activation, before photos finish', async t => {
@@ -32,7 +34,11 @@ test('image includes customer totals and photos but excludes internal data', asy
  assert.equal(drawn.photos.length, 1);
  const content = drawn.text.join('\n');
  for (const value of ['Cliente de prueba','S/ 159.00','S/ 50.00','S/ 109.00','Negro','Talla: 40']) assert.ok(content.includes(value));
- assert.ok(!content.includes('PRIVATE'));
+  assert.ok(!content.includes('PRIVATE'));
+  for (const value of ['POLÍTICA DE CAMBIOS', EXCHANGE_POLICY, 'POLÍTICA DE ENVÍOS', SHIPPING_POLICY]) {
+    assert.ok(drawn.text.join(' ').includes(value), `Missing image policy: ${value}`);
+  }
+  assert.ok(drawn.positions.every(({ y }) => y > 0 && y < drawn.surface.height), 'Both policies and the footer must fit inside the image');
 });
 test('missing photos abort instead of copying an incomplete order', async t => {
  canvas(t);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { shareOrderPdf } from '../lib/order-pdf.ts';
+import { EXCHANGE_POLICY, SHIPPING_POLICY } from '../lib/store-policies.ts';
 
 const order = {
   id: 'RAHY-TEST', createdAt: '2026-09-07T01:45:00Z',
@@ -46,6 +47,10 @@ test('shares the actual PDF within the click, without uploads or a download', as
   const pdf = Buffer.from(await shared.files[0].arrayBuffer()).toString('latin1');
   assert.ok(pdf.startsWith('%PDF-1.4'));
   assert.ok(pdf.includes('RAHY PERÚ'));
+  const text = [...pdf.matchAll(/\((.*?)\) Tj ET/g)].map(match => match[1].replace(/\\([\\()])/g, '$1')).join(' ');
+  for (const value of ['POLÍTICA DE CAMBIOS', EXCHANGE_POLICY, 'POLÍTICA DE ENVÍOS', SHIPPING_POLICY]) {
+    assert.ok(text.includes(value), `Missing shared PDF policy: ${value}`);
+  }
   assert.ok(!pdf.includes(order.pickupCode));
   assert.ok(!pdf.includes(order.adminNotes));
   assert.equal(await pending, 'shared');
@@ -65,6 +70,8 @@ test('desktop fallback opens the customer chat and downloads a document', async 
   const url = new URL(events.find(([kind]) => kind === 'chat')[1]);
   assert.equal(url.pathname, '/51900000000');
   assert.match(url.searchParams.get('text'), /María.*RAHY-TEST/);
+  assert.ok(url.searchParams.get('text').includes(EXCHANGE_POLICY));
+  assert.ok(url.searchParams.get('text').includes(SHIPPING_POLICY));
   assert.deepEqual(events.at(-1), ['download', 'RAHY-TEST.pdf']);
 });
 
