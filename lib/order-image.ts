@@ -1,4 +1,5 @@
 import type { OrderPdfData, PdfProductImage } from "./order-pdf";
+import { EXCHANGE_POLICY } from "./store-policies";
 
 type PhotoMap = ReadonlyMap<string, PdfProductImage | null>;
 
@@ -46,7 +47,9 @@ export async function renderOrderImage(order: OrderPdfData, photos: PhotoMap): P
     return { item, lines, height: Math.max(190, lines.length * lineHeight + 40) };
   });
   const headerHeight = 190 + customer.length * lineHeight + 150;
-  const height = headerHeight + rows.reduce((sum, row) => sum + row.height, 0) + 90;
+  const policyLines = wrap(EXCHANGE_POLICY, width - margin * 2);
+  const policyHeight = 80 + policyLines.length * lineHeight;
+  const height = headerHeight + rows.reduce((sum, row) => sum + row.height, 0) + policyHeight + 90;
   if (height > 16000) throw new Error("Este pedido es demasiado largo para copiarlo en una imagen. Usa Descargar PDF con fotos.");
   canvas.width = width; canvas.height = height;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
@@ -82,6 +85,9 @@ export async function renderOrderImage(order: OrderPdfData, photos: PhotoMap): P
     } finally { URL.revokeObjectURL(url); }
     y += row.height;
   }
+  text("POLÍTICA DE CAMBIOS", margin, y + 45, 24, "#0064cc", true);
+  policyLines.forEach((line, index) => text(line, margin, y + 85 + index * lineHeight));
+  y += policyHeight;
   text("Gracias por tu compra · RAHY PERÚ", margin, y + 55, 24, "#0064cc");
   return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("No se pudo crear la imagen.")), "image/png"));
 }

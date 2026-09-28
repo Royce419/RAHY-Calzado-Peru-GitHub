@@ -2,6 +2,8 @@
  * FUNCIÓN PRINCIPAL: Preparación de fotos, creación de PDF de pedido y almacén, descarga y opciones para compartir.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
+import { EXCHANGE_POLICY } from "./store-policies";
+
 export type OrderPdfItem = {
   model: string;
   image?: string;
@@ -339,6 +341,11 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     y += rowH + 2;
   });
 
+  const policyLines = wrap(EXCHANGE_POLICY, 82);
+  // The final page fits its content, keeping the policy with the last products.
+  text(MARGIN, y + 20, 9, "POLÍTICA DE CAMBIOS", "F2", BRAND);
+  policyLines.forEach((line, index) => text(MARGIN, y + 36 + index * 11, 8, line, "F1", DARK));
+  y += 32 + policyLines.length * 11;
   footer();
 
   // Translate top-based drawing coordinates into a page fitted to its content.
@@ -506,7 +513,7 @@ export function orderPdfWhatsAppUrl(order: OrderPdfData): string {
   const digits = order.phone.replace(/\D/g, "");
   const phone = digits.length === 9 ? `51${digits}` : digits;
   const firstName = order.fullName.trim().split(/\s+/)[0] || "cliente";
-  const message = `Hola ${firstName}, te compartimos el detalle de tu pedido ${order.id} en PDF. Gracias por comprar en RAHY PERÚ.`;
+  const message = `Hola ${firstName}, te compartimos el detalle de tu pedido ${order.id} en PDF. Gracias por comprar en RAHY PERÚ.\n\nPolítica de cambios:\n${EXCHANGE_POLICY}`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
