@@ -1,5 +1,5 @@
 import type { OrderPdfData, PdfProductImage } from "./order-pdf";
-import { EXCHANGE_POLICY, SHIPPING_POLICY } from "./store-policies";
+import { EXCHANGE_POLICY_SUMMARY, SHIPPING_POLICY_SUMMARY } from "./store-policies";
 
 type PhotoMap = ReadonlyMap<string, PdfProductImage | null>;
 
@@ -47,12 +47,14 @@ export async function renderOrderImage(order: OrderPdfData, photos: PhotoMap): P
     return { item, lines, height: Math.max(190, lines.length * lineHeight + 40) };
   });
   const headerHeight = 190 + customer.length * lineHeight + 150;
+  const policyFontSize = 20, policyLineHeight = 26;
+  ctx.font = `${policyFontSize}px Arial`;
   const policies = [
-    ["POLÍTICA DE CAMBIOS", EXCHANGE_POLICY],
-    ["POLÍTICA DE ENVÍOS", SHIPPING_POLICY],
+    ["POLÍTICA DE CAMBIOS", EXCHANGE_POLICY_SUMMARY],
+    ["POLÍTICA DE ENVÍOS", SHIPPING_POLICY_SUMMARY],
   ].map(([title, policy]) => ({ title, lines: wrap(policy, width - margin * 2) }));
-  const policyHeight = policies.reduce((sum, policy) => sum + 80 + policy.lines.length * lineHeight, 0);
-  const height = headerHeight + rows.reduce((sum, row) => sum + row.height, 0) + policyHeight + 90;
+  const policyHeight = policies.reduce((sum, policy) => sum + 40 + policy.lines.length * policyLineHeight, 0);
+  const height = headerHeight + rows.reduce((sum, row) => sum + row.height, 0) + policyHeight + 70;
   if (height > 16000) throw new Error("Este pedido es demasiado largo para copiarlo en una imagen. Usa Descargar PDF con fotos.");
   canvas.width = width; canvas.height = height;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
@@ -89,10 +91,10 @@ export async function renderOrderImage(order: OrderPdfData, photos: PhotoMap): P
     y += row.height;
   }
   for (const policy of policies) {
-    text(policy.title, margin, y + 45, 24, "#0064cc", true);
-    policy.lines.forEach((line, index) => text(line, margin, y + 85 + index * lineHeight));
-    y += 80 + policy.lines.length * lineHeight;
+    text(policy.title, margin, y + 26, policyFontSize, "#0064cc", true);
+    policy.lines.forEach((line, index) => text(line, margin, y + 50 + index * policyLineHeight, policyFontSize));
+    y += 40 + policy.lines.length * policyLineHeight;
   }
-  text("Gracias por tu compra · RAHY PERÚ", margin, y + 55, 24, "#0064cc");
+  text("Gracias por tu compra · RAHY PERÚ", margin, y + 40, 24, "#0064cc");
   return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("No se pudo crear la imagen.")), "image/png"));
 }

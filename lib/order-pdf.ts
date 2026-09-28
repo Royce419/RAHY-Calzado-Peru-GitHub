@@ -2,7 +2,7 @@
  * FUNCIÓN PRINCIPAL: Preparación de fotos, creación de PDF de pedido y almacén, descarga y opciones para compartir.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
-import { EXCHANGE_POLICY, SHIPPING_POLICY } from "./store-policies";
+import { EXCHANGE_POLICY_SUMMARY, SHIPPING_POLICY_SUMMARY } from "./store-policies";
 
 export type OrderPdfItem = {
   model: string;
@@ -343,13 +343,13 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 
   // The final page fits its content, keeping both policies with the last products.
   for (const [title, policy] of [
-    ["POLÍTICA DE CAMBIOS", EXCHANGE_POLICY],
-    ["POLÍTICA DE ENVÍOS", SHIPPING_POLICY],
+    ["POLÍTICA DE CAMBIOS", EXCHANGE_POLICY_SUMMARY],
+    ["POLÍTICA DE ENVÍOS", SHIPPING_POLICY_SUMMARY],
   ]) {
-    const policyLines = wrap(policy, 82);
-    text(MARGIN, y + 20, 9, title, "F2", BRAND);
-    policyLines.forEach((line, index) => text(MARGIN, y + 36 + index * 11, 8, line, "F1", DARK));
-    y += 32 + policyLines.length * 11;
+    const policyLines = wrap(policy, 88);
+    text(MARGIN, y + 14, 8, title, "F2", BRAND);
+    policyLines.forEach((line, index) => text(MARGIN, y + 27 + index * 9.5, 7.5, line, "F1", DARK));
+    y += 24 + policyLines.length * 9.5;
   }
   footer();
 
@@ -518,7 +518,7 @@ export function orderPdfWhatsAppUrl(order: OrderPdfData): string {
   const digits = order.phone.replace(/\D/g, "");
   const phone = digits.length === 9 ? `51${digits}` : digits;
   const firstName = order.fullName.trim().split(/\s+/)[0] || "cliente";
-  const message = `Hola ${firstName}, te compartimos el detalle de tu pedido ${order.id} en PDF. Gracias por comprar en RAHY PERÚ.\n\nPolítica de cambios:\n${EXCHANGE_POLICY}\n\nPolítica de envíos:\n${SHIPPING_POLICY}`;
+  const message = `Hola ${firstName}, te compartimos el detalle de tu pedido ${order.id} en PDF. Gracias por comprar en RAHY PERÚ.\n\nPolítica de cambios:\n${EXCHANGE_POLICY_SUMMARY}\n\nPolítica de envíos:\n${SHIPPING_POLICY_SUMMARY}`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 

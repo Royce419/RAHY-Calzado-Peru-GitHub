@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { copyOrderImage, renderOrderImage } from '../lib/order-image.ts';
-import { EXCHANGE_POLICY, SHIPPING_POLICY } from '../lib/store-policies.ts';
+import { EXCHANGE_POLICY_SUMMARY, SHIPPING_POLICY_SUMMARY } from '../lib/store-policies.ts';
 const order = { id: '123', createdAt: '2026-09-20T12:00:00Z', fullName: 'Cliente de prueba', dni: '12345678', phone: '900000000', shalomAgency: 'Agencia de prueba', total: 159, balance: 109, items: [{ image: '/shoe.jpg', model: 'Botín', color: 'Negro', size: 40, quantity: 1, price: 159 }], adminNotes: 'PRIVATE-NOTE', pickupCode: 'PRIVATE-CODE' };
 function globals(t, values) {
  for (const [key, value] of Object.entries(values)) {
@@ -35,7 +35,7 @@ test('image includes customer totals and photos but excludes internal data', asy
  const content = drawn.text.join('\n');
  for (const value of ['Cliente de prueba','S/ 159.00','S/ 50.00','S/ 109.00','Negro','Talla: 40']) assert.ok(content.includes(value));
   assert.ok(!content.includes('PRIVATE'));
-  for (const value of ['POLÍTICA DE CAMBIOS', EXCHANGE_POLICY, 'POLÍTICA DE ENVÍOS', SHIPPING_POLICY]) {
+  for (const value of ['POLÍTICA DE CAMBIOS', EXCHANGE_POLICY_SUMMARY, 'POLÍTICA DE ENVÍOS', SHIPPING_POLICY_SUMMARY]) {
     assert.ok(drawn.text.join(' ').includes(value), `Missing image policy: ${value}`);
   }
   assert.ok(drawn.positions.every(({ y }) => y > 0 && y < drawn.surface.height), 'Both policies and the footer must fit inside the image');
