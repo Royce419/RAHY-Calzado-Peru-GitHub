@@ -346,10 +346,10 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     ["POLÍTICA DE CAMBIOS", EXCHANGE_POLICY_SUMMARY],
     ["POLÍTICA DE ENVÍOS", SHIPPING_POLICY_SUMMARY],
   ]) {
-    const policyLines = wrap(policy, 96);
-    text(MARGIN, y + 12, 7.5, title, "F2", BRAND);
-    policyLines.forEach((line, index) => text(MARGIN, y + 23 + index * 9, 7, line, "F1", DARK));
-    y += 20 + policyLines.length * 9;
+    const policyLines = wrap(policy, 112);
+    text(MARGIN, y + 9, 6.5, title, "F2", BRAND);
+    policyLines.forEach((line, index) => text(MARGIN, y + 17 + index * 7, 6, line, "F1", DARK));
+    y += 15 + policyLines.length * 7;
   }
   footer();
 
