@@ -29,8 +29,8 @@ const intruderDamaGroups: Record<number, { page: number; colors: [string, string
     ["Negro y blanco", "Negro hueso", "#242424"],
     ["Blanco, negro y naranja", "Blanco, negro y naranja", "#f2744d"],
     ["Blanco, gris y rosado", "Blanco y palo rosa", "#c38492"],
-    ["Negro y amarillo multicolor", "Negro y amarillo multicolor", "#e5ae21"],
-    ["Blanco y negro", "Blanco y negro", "#e7e4df"],
+    ["Negro y amarillo multicolor", "Negro Transformer", "#e5ae21"],
+    ["Blanco y negro", "Blanco Transformer", "#e7e4df"],
   ] },
   43: { page: 26, colors: [
     ["Marrón y verde olivo", "Marrón y verde olivo", "#776446"],
