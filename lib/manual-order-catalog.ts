@@ -1,3 +1,4 @@
+import { intruderDamaPhotoColor } from "./catalog-color";
 import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
 import { versage525Catalog } from "./versage-525-catalog";
@@ -194,7 +195,7 @@ function productImages(product: ManualCatalogProduct) {
 export const manualOrderCatalog = [...catalog.map((product) => {
   const images = productImages(product);
   const productColors = productColorOverrides[product.id] || product.colors;
-  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: productColors[index]?.name || `Color ${index + 1}`, hex: productColors[index]?.hex || "#777777", image })) };
+  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: productColors[index]?.name || `Color ${index + 1}`, hex: productColors[index]?.hex || "#777777", ...intruderDamaPhotoColor(image), image })) };
 }), ...catOriginalCatalog];
 
 export function normalizeCatalogSearch(value: string) {

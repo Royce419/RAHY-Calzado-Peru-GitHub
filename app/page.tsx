@@ -1,4 +1,5 @@
 "use client";
+import { intruderDamaPhotoColor } from "../lib/catalog-color";
 import { catOriginalProducts, originalCatalogCode } from "../lib/cat-original-catalog";
 import { catalogSearchScore } from "../lib/catalog-search";
 import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
@@ -1611,6 +1612,8 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  const intruderDamaColor = !p.published && p.n === "Intruder Dama" ? intruderDamaPhotoColor(p.im) : undefined;
+  if (intruderDamaColor) return intruderDamaColor;
   if (baseProductId(p.id) === k3Catalog.id) return k3Catalog.colors[i % k3Catalog.colors.length];
   if (baseProductId(p.id) === keneddyCatalog.id) return keneddyCatalog.colors[i % keneddyCatalog.colors.length];
   if (baseProductId(p.id) === botinVersage556Catalog.id) return botinVersage556Catalog.colors[i % botinVersage556Catalog.colors.length];
@@ -2617,7 +2620,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                   >
                     ‹
                   </button>
-                  <div className="modelColors">
+                  <div className={`modelColors${sel.n === "Intruder Dama" && !sel.published ? " intruderDamaColors" : ""}`}>
                     {variants.map((v, i) => {
                       const tone = variantColor(v, i);
                       return (

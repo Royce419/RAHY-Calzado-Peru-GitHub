@@ -35,3 +35,7 @@
 @media(max-width:540px){
  .productModal .zoom{height:34svh;min-height:260px;max-height:340px;padding:28px 18px!important}.productModal .zoom img{left:50%!important;top:50%!important;width:82%!important;height:76%!important;max-width:82%!important;max-height:76%!important;transform:translate(-50%,-50%) scale(.9)!important}.productModal .zoom:before{left:12px;bottom:15px;font-size:75px}.imageBadge{left:15px;top:14px}.productModal .data{padding:27px 16px 40px}.productModal .data h2{font-size:33px;letter-spacing:-1.4px}.productModal .detailPrices{margin:19px 0;padding:15px 0}.productModal .detailPrices .salePrice{font-size:27px!important}.stockBadge{font-size:7px}.selectionBlock{padding:13px 10px}.selectionTitle{align-items:flex-start;flex-direction:column;gap:4px}.productModal .modelColors button{flex:0 0 70px;min-width:70px;width:70px;height:89px}.detailBenefits{font-size:7px}.sizeHead{align-items:flex-start}.detailClose{width:42px;height:42px}
 }
+
+/* Keep the complete Intruder Dama color name readable below each photo. */
+.productModal .modelColors.intruderDamaColors button{height:auto!important}
+.productModal .modelColors.intruderDamaColors button small{white-space:normal;text-overflow:clip;overflow:visible;min-height:3.6em;line-height:1.2;overflow-wrap:break-word}

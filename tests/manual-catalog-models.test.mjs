@@ -16,7 +16,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load('../lib/tundra-catalog.ts');
-const {manualOrderCatalog: catalog} = load('../lib/manual-order-catalog.ts', {'./k3-catalog': load('../lib/k3-catalog.ts'), './keneddy-catalog': load('../lib/keneddy-catalog.ts'), './botin-versage-556-catalog': load('../lib/botin-versage-556-catalog.ts'), './versage-525-catalog': load('../lib/versage-525-catalog.ts'), './cat-original-catalog': load('../lib/cat-original-catalog.ts'), './maxus-catalog': load('../lib/maxus-catalog.ts'), './ecot-485-catalog': load('../lib/ecot-485-catalog.ts'), './tundra-catalog': tundra, './raptor-dama-catalog': load('../lib/raptor-dama-catalog.ts'), './raptor-pro-dama-catalog': load('../lib/raptor-pro-dama-catalog.ts')});
+const {manualOrderCatalog: catalog} = load('../lib/manual-order-catalog.ts', {'./catalog-color': load('../lib/catalog-color.ts'), './k3-catalog': load('../lib/k3-catalog.ts'), './keneddy-catalog': load('../lib/keneddy-catalog.ts'), './botin-versage-556-catalog': load('../lib/botin-versage-556-catalog.ts'), './versage-525-catalog': load('../lib/versage-525-catalog.ts'), './cat-original-catalog': load('../lib/cat-original-catalog.ts'), './maxus-catalog': load('../lib/maxus-catalog.ts'), './ecot-485-catalog': load('../lib/ecot-485-catalog.ts'), './tundra-catalog': tundra, './raptor-dama-catalog': load('../lib/raptor-dama-catalog.ts'), './raptor-pro-dama-catalog': load('../lib/raptor-pro-dama-catalog.ts')});
 
 test('255 D is one model with every original variant available for registration', () => {
   const before = JSON.stringify(catalog);
@@ -39,7 +39,7 @@ test('255 D is one model with every original variant available for registration'
 
 test('equal color names on distinct designs preserve distinct inventory identities', () => {
   const model = manualCatalogModels(catalog).find(p => p.code === '255 D');
-  const pinks = model.colors.filter(c => c.name === 'Rosado');
+  const pinks = model.colors.filter(c => ['Palo rosa', 'Rosado'].includes(c.name));
   assert.deepEqual(pinks.map(c => c.productId), [37,38]);
   assert.notEqual(pinks[0].image, pinks[1].image);
   assert.notEqual(pinks[0].label, pinks[1].label);
@@ -93,4 +93,24 @@ test('083 keeps existing identities, renames beige to Arena and adds black/white
   assert.equal(model.colors[0].name, "Negro y rojo");
   assert.equal(model.colors[0].image, "/catalog/hombre-sport-white/p12-v2.webp");
   assert.equal(catalog.filter(p => p.code === '083').length, 1);
+});
+
+test('Intruder Dama photo names preserve all 26 existing inventory keys', () => {
+  const { intruderDamaPhotoColor, catalogColorName, inventoryColorKey } = load('../lib/catalog-color.ts');
+  const ids = [37,39,40,41,43];
+  const variants = catalog.filter(p => ids.includes(p.id)).flatMap(p => p.colors.map(c => ({...c, productId:p.id})));
+  assert.equal(variants.length,26);
+  for (const color of variants) {
+    assert.equal(intruderDamaPhotoColor(color.image).name,color.name);
+    const original = inventoryColorKey(color.productId,color.name);
+    assert.equal(catalogColorName(color.productId,original),color.name);
+    assert.equal(catalogColorName(color.productId,color.name),color.name);
+    assert.equal(inventoryColorKey(color.productId,original),original);
+  }
+  for (const [id,oldName,newName] of [[37,'Rosado','Palo rosa'],[39,'Azul','Azulino'],[40,'Camuflado verde','Verde camuflado'],[41,'Negro y blanco','Negro hueso']]) {
+    assert.equal(inventoryColorKey(id,newName),oldName);
+    assert.equal(catalogColorName(id,oldName),newName);
+  }
+  assert.equal(intruderDamaPhotoColor('/catalog/dama-intruder-botin/pink.png'),undefined);
+  assert.equal(catalogColorName(177,'Rosado'),'Rosado');
 });
