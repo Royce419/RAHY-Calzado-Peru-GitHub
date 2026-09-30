@@ -80,7 +80,6 @@ export async function prepareOrderPdfImages(order: Pick<OrderPdfData, "items">):
 const PAGE_W = 420;
 const PAGE_H = 595;
 const MARGIN = 32;
-const BOTTOM = 535;
 // Match the blue palette of Administración → Pedidos (#0064cc).
 const BRAND_DARK = "0 0.329 0.702";
 const BRAND = "0 0.392 0.800";
@@ -156,7 +155,7 @@ export function orderPdfPricedItems(order: Pick<OrderPdfData,"total"|"items">): 
   });
 }
 
-// PDF DEL CLIENTE: compone encabezado, calzados, importes y páginas del pedido.
+// PDF DEL CLIENTE: ajusta encabezado, calzados, importes y políticas a una sola hoja.
 export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, PdfProductImage | null> = imageCache): Uint8Array<ArrayBuffer> {
   order={...order,items:orderPdfPricedItems(order)};
   const itemDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeStyle: "short", timeZone: "America/Lima" }).format(new Date(order.createdAt));
@@ -166,9 +165,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
   const bodyFont = compact?8:9;
 
   const embedded = [...new Set([...order.items.map((item) => item.image),ORDER_PDF_LOGO].filter((src): src is string => Boolean(src)))].filter((src) => images.get(src));
-  const pages: string[][] = [];
-  const heights: number[] = [];
-  let page: string[] = [];
+  const page: string[] = [];
   const emit = (value: string) => page.push(value);
   const yTop = (top: number) => PAGE_H - top;
 
@@ -245,66 +242,49 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     rule(y + 8, MARGIN, PAGE_W - MARGIN, 0.8);
     text(MARGIN, y + 25, 9, "Gracias por tu compra", "F2", BRAND);
     text(MARGIN, y + 39, 8, "Atención por WhatsApp: +51 912 512 980", "F1", GRAY);
-    textRight(PAGE_W - MARGIN, y + 39, 7, `Página ${pages.length}`, "F1", GRAY);
-    heights.push(y + 54);
+    textRight(PAGE_W - MARGIN, y + 39, 7, "Página 1", "F1", GRAY);
   }
 
-  function newPage(initial: boolean, products = true) {
-    pages.push([]);
-    page = pages[pages.length - 1];
-    box(0,PAGE_H,0,PAGE_W,WHITE);
-    if (initial) {
-      masthead();
-      text(MARGIN + 2, 88, 13, "DETALLE DE TU PEDIDO", "F2", BRAND);
-      text(MARGIN + 2, 105, 8, itemDate, "F1", GRAY);
-      const fields = [
-        ["CLIENTE", order.fullName],
-        ["DNI / TELÉFONO", `${order.dni} / ${order.phone}`],
-        ["AGENCIA SHALOM", order.shalomAgency],
-      ];
-      const rows = fields.map(([label, value]) => ({ label, lines: wrap(value, 58) }));
-      const fieldGap=compact?12:28,lineGap=compact?10:12;
-      const panelHeight = rows.reduce((height, row) => height + fieldGap + row.lines.length * lineGap, compact?8:12);
-      roundRect(117, panelHeight, MARGIN, PAGE_W - MARGIN * 2, 10, SOFT);
-      let fieldY = 134;
-      rows.forEach(({ label, lines }) => {
-        text(44, fieldY, 7, label, "F2", BRAND);
-        lines.forEach((line, index) => text(44, fieldY + (compact?11:15) + index * lineGap, compact?9:10, line, "F2"));
-        fieldY += fieldGap + lines.length * lineGap;
-      });
-      // Keep the payment summary on page one, even when products continue later.
-      const summaryTop=117+panelHeight+12;
-      const gap=8,cardWidth=(PAGE_W-MARGIN*2-gap*2)/3;
-      const amounts=[
-        {label:"TOTAL DEL PEDIDO",value:order.total},
-        {label:"MONTO RECIBIDO",value:advance},
-        {label:"SALDO PENDIENTE",value:order.balance},
-      ];
-      amounts.forEach((amount,index)=>{
-        const x=MARGIN+index*(cardWidth+gap),isBalance=index===2;
-        roundRect(summaryTop,50,x,cardWidth,8,isBalance?BRAND:SOFT);
-        text(x+8,summaryTop+15,6.5,amount.label,"F2",isBalance?WHITE:BRAND);
-        text(x+8,summaryTop+36,13,`S/ ${amount.value.toFixed(2)}`,"F2",isBalance?WHITE:DARK);
-      });
-      text(MARGIN+2,summaryTop+64,7,"Pago por Yape · Entrega: Agencia Shalom","F1",GRAY);
-      text(MARGIN + 2, summaryTop+80, 8, `PRODUCTOS DEL PEDIDO · ${pairs} ${pairs===1?"PAR":"PARES"}`, "F2", BRAND);
-      tableHeader(summaryTop+88);
-      y = summaryTop+114;
-    } else {
-      text(MARGIN + 2, 24, 8, products ? "PRODUCTOS DEL PEDIDO · CONTINUACIÓN" : "RESUMEN DEL PEDIDO", "F2", BRAND);
-      textRight(PAGE_W - MARGIN, 38, 8, `Pedido ${order.id}`, "F2", GRAY);
-      if (products) tableHeader(48);
-      y = products ? 74 : 52;
-    }
+  function header() {
+    masthead();
+    text(MARGIN + 2, 88, 13, "DETALLE DE TU PEDIDO", "F2", BRAND);
+    text(MARGIN + 2, 105, 8, itemDate, "F1", GRAY);
+    const fields = [
+      ["CLIENTE", order.fullName],
+      ["DNI / TELÉFONO", `${order.dni} / ${order.phone}`],
+      ["AGENCIA SHALOM", order.shalomAgency],
+    ];
+    const rows = fields.map(([label, value]) => ({ label, lines: wrap(value, 58) }));
+    const fieldGap=compact?12:28,lineGap=compact?10:12;
+    const panelHeight = rows.reduce((height, row) => height + fieldGap + row.lines.length * lineGap, compact?8:12);
+    roundRect(117, panelHeight, MARGIN, PAGE_W - MARGIN * 2, 10, SOFT);
+    let fieldY = 134;
+    rows.forEach(({ label, lines }) => {
+      text(44, fieldY, 7, label, "F2", BRAND);
+      lines.forEach((line, index) => text(44, fieldY + (compact?11:15) + index * lineGap, compact?9:10, line, "F2"));
+      fieldY += fieldGap + lines.length * lineGap;
+    });
+    // Payment summary precedes the products in the single-page document.
+    const summaryTop=117+panelHeight+12;
+    const gap=8,cardWidth=(PAGE_W-MARGIN*2-gap*2)/3;
+    const amounts=[
+      {label:"TOTAL DEL PEDIDO",value:order.total},
+      {label:"MONTO RECIBIDO",value:advance},
+      {label:"SALDO PENDIENTE",value:order.balance},
+    ];
+    amounts.forEach((amount,index)=>{
+      const x=MARGIN+index*(cardWidth+gap),isBalance=index===2;
+      roundRect(summaryTop,50,x,cardWidth,8,isBalance?BRAND:SOFT);
+      text(x+8,summaryTop+15,6.5,amount.label,"F2",isBalance?WHITE:BRAND);
+      text(x+8,summaryTop+36,13,`S/ ${amount.value.toFixed(2)}`,"F2",isBalance?WHITE:DARK);
+    });
+    text(MARGIN+2,summaryTop+64,7,"Pago por Yape · Entrega: Agencia Shalom","F1",GRAY);
+    text(MARGIN + 2, summaryTop+80, 8, `PRODUCTOS DEL PEDIDO · ${pairs} ${pairs===1?"PAR":"PARES"}`, "F2", BRAND);
+    tableHeader(summaryTop+88);
+    y = summaryTop+114;
   }
 
-  function ensureSpace(needed: number, products = true) {
-    if (y + needed + 8 <= BOTTOM) return;
-    footer();
-    newPage(false, products);
-  }
-
-  newPage(true);
+  header();
 
   order.items.forEach((item, index) => {
     const model = `${item.code ? `${item.code} ` : ""}${item.model}`;
@@ -316,7 +296,6 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     const photo = item.image ? images.get(item.image) : null;
     const photoHeight = !compact&&item.image ? 76 : 0;
     const rowH = compact?Math.max(44,26+maxLines*10):Math.max(32,16+maxLines*10+photoHeight);
-    ensureSpace(rowH + 2);
     if (index % 2 === 1) box(y, rowH, MARGIN, PAGE_W - MARGIN * 2, ZEBRA);
     if (photo && item.image) {
       const photoW=compact?42:130,photoH=compact?40:70;
@@ -341,21 +320,27 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     y += rowH + 2;
   });
 
-  // The final page fits its content, keeping both policies with the last products.
+  // Include both policies and the footer before calculating the final scale.
   for (const [title, policy] of [
     ["POLÍTICA DE CAMBIOS", EXCHANGE_POLICY_SUMMARY],
     ["POLÍTICA DE ENVÍOS", SHIPPING_POLICY_SUMMARY],
   ]) {
     const policyLines = wrap(policy, 112);
-    text(MARGIN, y + 9, 6.5, title, "F2", BRAND);
+    text(MARGIN, y + 9, 7, title, "F2", "0 0 0");
     policyLines.forEach((line, index) => text(MARGIN, y + 17 + index * 7, 6, line, "F1", DARK));
     y += 15 + policyLines.length * 7;
   }
   footer();
 
-  // Translate top-based drawing coordinates into a page fitted to its content.
-  const streams = pages.map((ops, index) => `q 1 0 0 1 0 ${heights[index] - PAGE_H} cm\n${ops.join("\n")}\nQ`);
-  return serializePdf(streams, heights, PAGE_W, embedded, images);
+  // Fit the complete drawing on one sheet, preserving image proportions.
+  // Short orders keep their content-sized page; longer orders shrink to A5.
+  const contentHeight = y + 54;
+  const height = Math.min(PAGE_H, contentHeight);
+  const scale = Math.min(1, height / contentHeight);
+  const offsetX = (PAGE_W - PAGE_W * scale) / 2;
+  const offsetY = height - PAGE_H * scale;
+  const stream = `q ${scale} 0 0 ${scale} ${offsetX} ${offsetY} cm\n${page.join("\n")}\nQ`;
+  return serializePdf([stream], [height], PAGE_W, embedded, images);
 }
 
 export function serializePdf(streams: string[], heights: number[], pageWidth: number, embedded: string[], images: ReadonlyMap<string, PdfProductImage | null>): Uint8Array<ArrayBuffer> {

@@ -91,7 +91,7 @@ export async function renderOrderImage(order: OrderPdfData, photos: PhotoMap): P
     y += row.height;
   }
   for (const policy of policies) {
-    text(policy.title, margin, y + 16, policyFontSize, "#0064cc", true);
+    text(policy.title, margin, y + 16, policyFontSize + 2, "#000000", true);
     policy.lines.forEach((line, index) => text(line, margin, y + 33 + index * policyLineHeight, policyFontSize));
     y += 24 + policy.lines.length * policyLineHeight;
   }

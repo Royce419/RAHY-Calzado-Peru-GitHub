@@ -16,13 +16,13 @@ test('warehouse PDF includes every order and photo across A4 pages with valid cr
  const entries=pdf.slice(xref).split('\n'), count=Number(entries[1].split(' ')[1]);
  for(let i=1;i<count;i++)assert.ok(pdf.slice(Number(entries[2+i].slice(0,10))).startsWith(`${i} 0 obj `));
 });
-test('PDF embeds one reusable image and valid cross references across multiple pages',()=>{
+test('PDF embeds all twelve photos on one page with valid cross references',()=>{
  const image={width:360,height:240,hex:'ffd8ffd9'};
  const bytes=buildOrderPdf({...order,items:Array.from({length:12},()=>item)},new Map([[item.image,image]]));
  const pdf=Buffer.from(bytes).toString('latin1');
  assert.equal((pdf.match(/\/Subtype\/Image/g)||[]).length,1);
  assert.equal((pdf.match(/\/Im0 Do/g)||[]).length,12);
- assert.ok((pdf.match(/\/Type\/Page\//g)||[]).length>1);
+ assert.equal((pdf.match(/\/Type\/Page\//g)||[]).length,1);
  assert.match(pdf,/\/Filter\[\/ASCIIHexDecode \/DCTDecode\]/);
  assert.match(pdf,/ffd8ffd9>/);
  const xref=Number(pdf.match(/startxref\n(\d+)/)[1]);assert.equal(pdf.slice(xref,xref+4),'xref');
@@ -56,7 +56,7 @@ test('three and four pairs fit compactly with the brand and every product detail
  assert.match(pdf,/PRODUCTOS DEL PEDIDO · 3 PARES/);assert.match(pdf,/S\/ 567.00/);assert.match(pdf,/\/F1 8 Tf/);
 });
 
-test('payment amounts stay on the first page with wrapped details and multi-page orders',()=>{
+test('payment amounts precede products with wrapped details and large orders',()=>{
  for(const count of [1,12])for(const balance of [89,0]){
   const items=Array.from({length:count},()=>({...item,model:'Botín Intruder',color:'Blanco, gris y naranja'}));
   const pdf=Buffer.from(buildOrderPdf({...order,total:139,balance,items},new Map())).toString('latin1');
@@ -65,5 +65,34 @@ test('payment amounts stay on the first page with wrapped details and multi-page
   assert.ok(first.includes(`(S/ ${balance.toFixed(2)})`));assert.ok(first.includes(`(S/ ${(139-balance).toFixed(2)})`));
   assert.ok(first.indexOf('SALDO PENDIENTE')<first.indexOf('PRODUCTOS DEL PEDIDO'));
   if(count===1)assert.equal((pdf.match(/\/Type\/Page\//g)||[]).length,1);
+ }
+});
+
+test('all products, policies and footer fit within a single sheet as the order grows',()=>{
+ const images=new Map([[item.image,{width:360,height:240,hex:'ffd8ffd9'}]]);
+ let previousScale=1;
+ for(const count of [0,1,2,3,4,8,12,30,60]){
+  const items=Array.from({length:count},(_,i)=>({...item,code:`ITEM-${i+1}`,model:'Botín Intruder',color:'Blanco, gris y naranja'}));
+  const pdf=Buffer.from(buildOrderPdf({...order,items,total:189*count,shalomAgency:'CACHIMAYO - SAN SEBASTIAN Cusco / Cusco / San Sebastian / Cachimayo - San Sebastian'},images)).toString('latin1');
+  assert.equal((pdf.match(/\/Type\/Page\//g)||[]).length,1);
+  const height=Number(pdf.match(/\/MediaBox\[0 0 420 ([\d.]+)\]/)[1]);
+  assert.ok(height<=595);
+  const stream=pdf.match(/stream\n([\s\S]*?)\nendstream/)[1];
+  const matrix=stream.match(/^q ([\d.e+-]+) 0 0 ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+) cm/);
+  const scale=Number(matrix[1]),dy=Number(matrix[4]);
+  assert.ok(scale>0&&scale<=1);
+  assert.equal(scale,Number(matrix[2]),'Photos retain their proportions');
+  if(count>=8)assert.ok(scale<previousScale,'Longer orders shrink further');
+  previousScale=scale;
+  for(const row of items)assert.ok(stream.includes(row.code),`Missing ${row.code}`);
+  assert.equal((stream.match(/\/Im0 Do/g)||[]).length,count);
+  for(const match of stream.matchAll(/1 0 0 1 [\d.-]+ ([\d.-]+) Tm/g)){
+   const baseline=Number(match[1])*scale+dy;
+   assert.ok(baseline>0&&baseline<height,'Text is inside the page');
+  }
+  for(const title of ['POLÍTICA DE CAMBIOS','POLÍTICA DE ENVÍOS']){
+   assert.ok(stream.split('\n').some(line=>line.includes(`(${title})`)&&line.includes('/F2 7 Tf 0 0 0 rg')));
+  }
+  assert.match(stream,/Gracias por tu compra/);
  }
 });
