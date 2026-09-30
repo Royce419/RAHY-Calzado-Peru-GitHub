@@ -39,7 +39,7 @@ const intruderDamaGroups: Record<number, { page: number; colors: [string, string
   ] },
 };
 
-const intruderDamaPhotos = new Map(Object.values(intruderDamaGroups).flatMap(({ page, colors }) =>
+const intruderDamaPhotos = new Map<string, { name: string; hex: string }>(Object.values(intruderDamaGroups).flatMap(({ page, colors }) =>
   colors.map(([, name, hex], index) => [`/catalog/dama-sport-white/p${page}-v${index + 1}.webp`, { name, hex }] as const)));
 
 export function intruderDamaPhotoColor(image: string) {
