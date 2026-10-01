@@ -2,7 +2,7 @@
  * FUNCIÓN PRINCIPAL: Registra y modifica pedidos administrativos; valida importes, variantes, stock, estados y reintentos.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
-import { catalogColorName, inventoryColorKey } from "../../../../lib/catalog-color";
+import { orderColorName, catalogInputColorName, inventoryColorKey } from "../../../../lib/catalog-color";
 import { registrationItemsKey } from "../../../../lib/order-registration";
 import { ownerRequest } from "../../../../lib/owner-request";
 import { findQuote } from "../../../../db/quotes";
@@ -31,11 +31,11 @@ function formText(form: FormData, name: string, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
-type StockItem = { productId: number; color: string; size: number; quantity: number };
+type StockItem = { image?: string; productId: number; color: string; size: number; quantity: number };
 function stockItems(value: string): StockItem[] {
   try {
     const parsed = JSON.parse(value) as Array<Partial<StockItem>>;
-    return Array.isArray(parsed) ? parsed.map((item)=>({productId:Number(item.productId),color:String(item.color||""),size:Number(item.size),quantity:Number(item.quantity)||1})).filter((item)=>Number.isInteger(item.productId)&&item.color&&isValidShoeSize(item.size)&&item.quantity>0) : [];
+    return Array.isArray(parsed) ? parsed.map((item)=>({productId:Number(item.productId),color:orderColorName(Number(item.productId),String(item.color||""),item.image),size:Number(item.size),quantity:Number(item.quantity)||1})).filter((item)=>Number.isInteger(item.productId)&&item.color&&isValidShoeSize(item.size)&&item.quantity>0) : [];
   } catch { return []; }
 }
 function stockTotals(items: StockItem[]) {
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     const items = [];
     for (const [index,submitted] of submittedItems.entries()) {
       const product = catalog.find((entry) => entry.id === Number(submitted.productId));
-      const color = product?.colors.find((entry) => entry.name === catalogColorName(Number(submitted.productId),String(submitted.color)));
+      const color = product?.colors.find((entry) => entry.name === catalogInputColorName(Number(submitted.productId),String(submitted.color)));
       const itemSize = Number(submitted.size); const itemQuantity = Number(submitted.quantity);
       if (!product || !color || !isValidShoeSize(itemSize) || !Number.isInteger(itemQuantity) || itemQuantity < 1 || itemQuantity > 100)
         return Response.json({ error:"Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status:400 });
@@ -216,7 +216,7 @@ async function patchOrder(request: Request) {
     const items = [];
     for (const submitted of body.edit.items as Array<{productId?:unknown;color?:unknown;size?:unknown;quantity?:unknown;price?:unknown}>) {
       const product = catalog.find((entry) => entry.id === Number(submitted.productId));
-      const color = product?.colors.find((entry) => entry.name === catalogColorName(Number(submitted.productId),String(submitted.color)));
+      const color = product?.colors.find((entry) => entry.name === catalogInputColorName(Number(submitted.productId),String(submitted.color)));
       const size = Number(submitted.size); const quantity = Number(submitted.quantity);
       if (!product || !color || !isValidShoeSize(size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 100)
         return Response.json({ error: "Revisa el modelo, color, talla y cantidad de todos los calzados." }, { status: 400 });
@@ -231,9 +231,9 @@ async function patchOrder(request: Request) {
     const previousRows = await sql`SELECT items_json,total_cents,balance_cents FROM rahy_orders WHERE id=${id} LIMIT 1` as Array<{items_json:string;total_cents:number;balance_cents:number}>;
     if (!previousRows.length) return Response.json({ error:"Pedido no encontrado" }, { status:404 });
     // Customer-only corrections retain the agreed prices saved on each unchanged row.
-    let savedItems:Array<{productId?:number;color?:string;size?:number;quantity?:number;price?:number}>=[];
+    let savedItems:Array<{image?:string;productId?:number;color?:string;size?:number;quantity?:number;price?:number}>=[];
     try{const parsed=JSON.parse(previousRows[0].items_json);if(Array.isArray(parsed))savedItems=parsed;}catch{}
-    items.forEach((item,index)=>{const saved=savedItems[index];if((body.edit!.items as Array<{price?:unknown}>)[index].price===undefined&&saved&&Number(saved.productId)===item.productId&&catalogColorName(item.productId,String(saved.color))===item.color&&Number(saved.size)===item.size&&Number(saved.quantity)===item.quantity&&typeof saved.price==="number"&&Number.isFinite(saved.price)&&saved.price>0)item.price=saved.price;});
+    items.forEach((item,index)=>{const saved=savedItems[index];if((body.edit!.items as Array<{price?:unknown}>)[index].price===undefined&&saved&&Number(saved.productId)===item.productId&&orderColorName(item.productId,String(saved.color),saved.image)===item.color&&Number(saved.size)===item.size&&Number(saved.quantity)===item.quantity&&typeof saved.price==="number"&&Number.isFinite(saved.price)&&saved.price>0)item.price=saved.price;});
     totalCents=items.reduce((sum,item)=>sum+Math.round(item.price*100)*item.quantity,0);
     if (!Number.isSafeInteger(totalCents) || totalCents > 2147483647) return Response.json({error:"El total del pedido supera el importe permitido."},{status:400});
     if (totalCents < previousRows[0].total_cents - previousRows[0].balance_cents) return Response.json({error:"El total no puede ser menor que los pagos ya recibidos."},{status:400});
@@ -321,7 +321,7 @@ async function patchOrder(request: Request) {
     const recolor = body.recolor as { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown };
     const product = catalog.find((entry) => entry.id === Number(recolor.productId));
     const toColorName = typeof recolor.toColor === "string" ? recolor.toColor.trim() : "";
-    const targetColor = product?.colors.find((entry) => entry.name === catalogColorName(Number(recolor.productId),toColorName));
+    const targetColor = product?.colors.find((entry) => entry.name === catalogInputColorName(Number(recolor.productId),toColorName));
     const fromColor = typeof recolor.color === "string" ? recolor.color : "";
     const recolorSize = Number(recolor.size);
     if (!product || !targetColor || !fromColor || !Number.isFinite(recolorSize) || recolorSize < 30 || recolorSize > 50)

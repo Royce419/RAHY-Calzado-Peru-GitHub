@@ -9,7 +9,7 @@ export const keneddyCatalog = {
     { name: "Negro", hex: "#252525", file: "negro" },
     { name: "Marrón", hex: "#77513b", file: "marron" },
     { name: "Olivo", hex: "#655b43", file: "olivo" },
-    { name: "Amarillo", hex: "#c18433", file: "amarillo" },
+    { name: "Habano Cerato", hex: "#c18433", file: "amarillo" },
     { name: "Caramelo", hex: "#a6622e", file: "caramelo" },
     { name: "Marrón oscuro", hex: "#4e3830", file: "marron-oscuro" },
     { name: "Habano", hex: "#b58a58", file: "habano" },

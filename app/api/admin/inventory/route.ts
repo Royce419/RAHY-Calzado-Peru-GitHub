@@ -6,7 +6,7 @@ import { ensureInventoryTable, getDb } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
 import { fullCatalog } from "../../../../db/catalog";
 import { isValidShoeSize } from "../../../../lib/shoe-size";
-import { catalogColorName, inventoryColorKey } from "../../../../lib/catalog-color";
+import { catalogColorName, catalogInputColorName, inventoryColorKey } from "../../../../lib/catalog-color";
 
 export async function GET(request: Request) {
   if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
@@ -27,7 +27,7 @@ export async function PUT(request: Request) {
   if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   const body = await request.json().catch(() => null) as { productId?: unknown; color?: unknown; size?: unknown; stock?: unknown } | null;
   const product = (await fullCatalog()).find((item) => item.id === Number(body?.productId));
-  const requestedColor = catalogColorName(Number(body?.productId),typeof body?.color === "string" ? body.color : "");
+  const requestedColor = catalogInputColorName(Number(body?.productId),typeof body?.color === "string" ? body.color : "");
   const color = product?.colors.some((item) => item.name === requestedColor) ? inventoryColorKey(product.id,requestedColor) : "";
   const size = Number(body?.size), stock = Number(body?.stock);
   if (!product || !color || !isValidShoeSize(size) || !Number.isInteger(stock) || stock < 0 || stock > 10000)

@@ -1,5 +1,5 @@
 "use client";
-import { intruderDamaPhotoColor } from "../lib/catalog-color";
+import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages } from "../lib/catalog-color";
 import { catOriginalProducts, originalCatalogCode } from "../lib/cat-original-catalog";
 import { catalogSearchScore } from "../lib/catalog-search";
 import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
@@ -616,7 +616,7 @@ const baseProducts: P[] = [
   },
   {
     id: 45,
-    n: "Cross Dama II",
+    n: "TIM AJA D",
     b: "RAHY SPORT",
     g: "Dama",
     c: "Sport",
@@ -624,7 +624,7 @@ const baseProducts: P[] = [
     op: 159,
     r: 0,
     im: "/catalog/sport/page-28.jpg",
-    d: "Variantes Cross para dama en tonos rosados y neutros.",
+    d: "Botín TIM AJA D para dama en ocho combinaciones de color.",
   },
   {
     id: 177,
@@ -1241,7 +1241,7 @@ const damaSportVariantImages: Record<number, string[]> = {
   42: damaSportPaths(25, 7),
   43: damaSportPaths(26, 3),
   44: damaSportPaths(27, 5),
-  45: damaSportPaths(28, 3),
+  45: timAjaDImages,
   177: [
     "/catalog/dama-intruder-botin/pink.png",
     "/catalog/dama-intruder-botin/brown.png",
@@ -1325,7 +1325,7 @@ const modelName = (p: P) =>
 const damaCodes: Record<string, string> = {
   "Flex Dama": "405",
   "Cross Dama I": "CROSS D",
-  "Cross Dama II": "AJÁ D",
+  "TIM AJA D": "AJÁ D",
   "Strong Dama": "154 D",
   "Chelse Boost Dama": "050D",
   "RBT Dama": "326D",
@@ -1505,7 +1505,7 @@ const sportPalette: Record<string, string[]> = {
     "#c38492",
   ],
   "Cross Dama I": ["#cb8d33", "#262626", "#864d31", "#695950", "#715e47"],
-  "Cross Dama II": ["#cb8480", "#95847c", "#b69e8a"],
+  "TIM AJA D": ["#cb8480", "#95847c", "#b69e8a"],
   "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
@@ -1614,6 +1614,12 @@ const raptorColors = [
 const variantColor = (p: P, i: number) => {
   const intruderDamaColor = !p.published && p.n === "Intruder Dama" ? intruderDamaPhotoColor(p.im) : undefined;
   if (intruderDamaColor) return intruderDamaColor;
+  const flexDamaColor = !p.published && p.n === "Flex Dama" ? flexDamaPhotoColor(p.im) : undefined;
+  if (flexDamaColor) return flexDamaColor;
+  const crossDamaColor = !p.published && p.n === "Cross Dama I" ? crossDamaPhotoColor(p.im) : undefined;
+  if (crossDamaColor) return crossDamaColor;
+  const timAjaDColor = !p.published && p.n === "TIM AJA D" ? timAjaDPhotoColor(p.im) : undefined;
+  if (timAjaDColor) return timAjaDColor;
   if (baseProductId(p.id) === k3Catalog.id) return k3Catalog.colors[i % k3Catalog.colors.length];
   if (baseProductId(p.id) === keneddyCatalog.id) return keneddyCatalog.colors[i % keneddyCatalog.colors.length];
   if (baseProductId(p.id) === botinVersage556Catalog.id) return botinVersage556Catalog.colors[i % botinVersage556Catalog.colors.length];
@@ -2620,7 +2626,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                   >
                     ‹
                   </button>
-                  <div className={`modelColors${sel.n === "Intruder Dama" && !sel.published ? " intruderDamaColors" : ""}`}>
+                  <div className={`modelColors${["Intruder Dama", "Flex Dama", "TIM AJA D"].includes(sel.n) && !sel.published ? " intruderDamaColors" : ""}`}>
                     {variants.map((v, i) => {
                       const tone = variantColor(v, i);
                       return (

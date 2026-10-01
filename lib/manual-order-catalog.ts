@@ -1,4 +1,4 @@
-import { intruderDamaPhotoColor } from "./catalog-color";
+import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages } from "./catalog-color";
 import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
 import { versage525Catalog } from "./versage-525-catalog";
@@ -84,7 +84,7 @@ const catalog: ManualCatalogProduct[] = [
   item(42,"405","Flex Dama","Dama",149,"/catalog/dama-sport-white/p25-v1.webp",dama),
   item(43,"255 D","Intruder Dama","Dama",149,"/catalog/intruder-dama-2026/amarillo blanco.jpeg",dama),
   item(44,"CROSS D","Cross Dama I","Dama",149,"/catalog/dama-sport-white/p27-v1.webp",dama),
-  item(45,"AJÁ D","Cross Dama II","Dama",149,"/catalog/dama-sport-white/p28-v1.webp",dama),
+  item(45,"AJÁ D","TIM AJA D","Dama",149,"/catalog/dama-sport-white/p28-v1.webp",dama),
   item(177,"250 D","Botín Intruder Dama","Dama",159,"/catalog/dama-intruder-botin/pink.png",dama),
 ];
 
@@ -94,6 +94,7 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
+  45: timAjaDImages,
   [versage525Catalog.id]: versage525Catalog.colors.map(color => color.image),
   [k3Catalog.id]: k3Catalog.colors.map(color => color.image),
   [keneddyCatalog.id]: keneddyCatalog.colors.map(color => color.image),
@@ -195,7 +196,7 @@ function productImages(product: ManualCatalogProduct) {
 export const manualOrderCatalog = [...catalog.map((product) => {
   const images = productImages(product);
   const productColors = productColorOverrides[product.id] || product.colors;
-  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: productColors[index]?.name || `Color ${index + 1}`, hex: productColors[index]?.hex || "#777777", ...intruderDamaPhotoColor(image), image })) };
+  return { ...product, image: images[0] || product.image, colors: images.map((image,index)=>({ name: productColors[index]?.name || `Color ${index + 1}`, hex: productColors[index]?.hex || "#777777", ...intruderDamaPhotoColor(image), ...flexDamaPhotoColor(image), ...crossDamaPhotoColor(image), ...timAjaDPhotoColor(image), image })) };
 }), ...catOriginalCatalog];
 
 export function normalizeCatalogSearch(value: string) {

@@ -8,7 +8,7 @@ type CatalogItem = {id:number;code:string;model:string;gender:string};
 export type ReplenishmentRow = {productId:number;code:string;model:string;gender:string;color:string;size:number;sold:number;stock:number|null;target:number;suggested:number|null};
 
 const peruDay = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Lima",year:"numeric",month:"2-digit",day:"2-digit"});
-export function replenishmentReport(orders:Sale[],stock:Stock[],catalog:CatalogItem[],now:number,days:number,coverage:number,canonicalId:(id:number)=>number, colorName:(id:number,color:string)=>string=(_id,color)=>color) {
+export function replenishmentReport(orders:Sale[],stock:Stock[],catalog:CatalogItem[],now:number,days:number,coverage:number,canonicalId:(id:number)=>number, colorName:(id:number,color:string,image?:string)=>string=(_id,color)=>color) {
   const through = peruDay.format(new Date(now));
   const since = new Date(Date.parse(through)-(days-1)*86400000).toISOString().slice(0,10);
   const catalogById = new Map(catalog.map(item=>[item.id,item]));
@@ -24,7 +24,7 @@ export function replenishmentReport(orders:Sale[],stock:Stock[],catalog:CatalogI
     if (!Array.isArray(items)) { incomplete++; continue; }
     for (const item of items) {
       const productId=canonicalId(Number(item?.productId)), product=catalogById.get(productId);
-      const quantity=Number(item?.quantity),size=Number(item?.size),color=typeof item?.color === "string" ? colorName(productId,item.color.trim()) : "";
+      const quantity=Number(item?.quantity),size=Number(item?.size),color=typeof item?.color === "string" ? colorName(productId,item.color.trim(),typeof item.image === "string" ? item.image : undefined) : "";
       if (!product || !color || color === "No especificado" || !Number.isInteger(quantity) || quantity<=0 || !Number.isInteger(size*2) || size<30 || size>50) { incomplete++; continue; }
       const rowKey=key(productId,color,size),existing=rows.get(rowKey);
       if (existing) existing.sold+=quantity;

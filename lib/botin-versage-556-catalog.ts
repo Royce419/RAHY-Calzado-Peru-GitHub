@@ -7,7 +7,7 @@ export const botinVersage556Catalog = {
   originalPrice: 189,
   colors: [
     { name: "Habano", hex: "#a77542", file: "habano" },
-    { name: "Marrón oscuro", hex: "#513b2f", file: "marron-oscuro" },
+    { name: "Marrón Liso", hex: "#513b2f", file: "marron-oscuro" },
     { name: "Amarillo", hex: "#d5a02d", file: "amarillo" },
     { name: "Plomo", hex: "#69655c", file: "plomo" },
     { name: "Verde olivo", hex: "#736447", file: "verde-olivo" },

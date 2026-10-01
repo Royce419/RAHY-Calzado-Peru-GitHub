@@ -35,3 +35,14 @@ test('083 renamed Arena combines old Beige sales and stock without duplicating a
  const result=replenishmentReport(rows,[{product_id:30,color:'Beige',size:40,stock:4}],[product],now,7,14,id=>id,catalogColorName);
  assert.equal(result.rows.length,1);assert.equal(result.rows[0].color,'Arena');assert.equal(result.rows[0].sold,3);assert.equal(result.rows[0].stock,4);
 });
+
+test('TIM AJA D keeps historic grey crepe sales separate from the new grey sole',()=>{
+ const product={id:45,code:'AJÁ D',model:'TIM AJA D',gender:'Dama'};
+ const orders=[sale([{productId:45,color:'Plomo',size:37,quantity:2}]),sale([{productId:45,color:'Plomo',image:'/catalog/tim-aja-d/plomo.webp',size:37,quantity:3}])];
+ const result=replenishmentReport(orders,[{product_id:45,color:'Plomo',size:37,stock:4},{product_id:45,color:'Plomo suela negra',size:37,stock:1}],[product],now,7,14,id=>id,catalogColorName);
+ assert.equal(result.rows.length,2);
+ assert.equal(result.rows.find(r=>r.color==='Plomo crepé').sold,2);
+ assert.equal(result.rows.find(r=>r.color==='Plomo crepé').stock,4);
+ assert.equal(result.rows.find(r=>r.color==='Plomo').sold,3);
+ assert.equal(result.rows.find(r=>r.color==='Plomo').stock,1);
+});

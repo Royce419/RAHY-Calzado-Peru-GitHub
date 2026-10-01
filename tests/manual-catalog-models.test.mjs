@@ -114,3 +114,24 @@ test('Intruder Dama photo names preserve all 26 existing inventory keys', () => 
   assert.equal(intruderDamaPhotoColor('/catalog/dama-intruder-botin/pink.png'),undefined);
   assert.equal(catalogColorName(177,'Rosado'),'Rosado');
 });
+
+test('TIM AJA D has eight photo variants and distinct stock for both grey soles', () => {
+  const {timAjaDImages,timAjaDPhotoColor,catalogColorName,catalogInputColorName,inventoryColorKey,orderColorName} = load('../lib/catalog-color.ts');
+  const product = catalog.find(p => p.id === 45);
+  assert.equal(product.model,'TIM AJA D');
+  assert.equal(product.code,'AJÁ D');
+  assert.deepEqual(Array.from(product.colors,c => c.name),['Rosado','Plomo crepé','Hueso rosa','Negro naranja','Plomo','Plomo lila','Negro hade','Negro rosa']);
+  for (const [index,color] of product.colors.entries()) {
+    assert.equal(color.image,timAjaDImages[index]);
+    assert.equal(timAjaDPhotoColor(color.image).name,color.name);
+    assert.ok(readFileSync(new URL('../public'+color.image,import.meta.url)).length);
+    assert.equal(catalogInputColorName(45,color.name),color.name);
+    assert.equal(catalogColorName(45,inventoryColorKey(45,color.name)),color.name);
+    assert.equal(orderColorName(45,color.name,color.image),color.name);
+  }
+  assert.equal(inventoryColorKey(45,'Plomo crepé'),'Plomo');
+  assert.equal(inventoryColorKey(45,'Plomo'),'Plomo suela negra');
+  assert.equal(orderColorName(45,'Plomo'), 'Plomo crepé');
+  assert.equal(orderColorName(45,'Plomo',timAjaDImages[1]), 'Plomo crepé');
+  assert.equal(orderColorName(45,'Plomo',timAjaDImages[4]), 'Plomo');
+});

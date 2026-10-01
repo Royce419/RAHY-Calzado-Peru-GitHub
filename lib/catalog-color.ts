@@ -46,20 +46,95 @@ export function intruderDamaPhotoColor(image: string) {
   return intruderDamaPhotos.get(image);
 }
 
-function intruderDamaGroup(productId: number) {
+const flexDamaColors: [string, string, string][] = [
+  ["Amarillo", "Amarillo", "#d99e3b"],
+  ["Azul marino", "Azul", "#292d3d"],
+  ["Marrón y verde olivo", "Verde", "#584936"],
+  ["Gris claro", "Hueso", "#d8d2c7"],
+  ["Negro", "Negro", "#2a2b2d"],
+  ["Habano", "Habano", "#88572f"],
+  ["Rosado", "Palo rosa", "#c38492"],
+];
+const flexDamaPhotos = new Map<string, { name: string; hex: string }>(flexDamaColors.map(([, name, hex], index) =>
+  [`/catalog/dama-sport-white/p25-v${index + 1}.webp`, { name, hex }]));
+
+export function flexDamaPhotoColor(image: string) {
+  return flexDamaPhotos.get(image);
+}
+
+const crossDamaColors: [string, string, string][] = [
+  ["Amarillo", "Amarillo", "#cb8d33"],
+  ["Negro", "Negro", "#262626"],
+  ["Marrón", "Castaño", "#864d31"],
+  ["Plomo", "Plomo", "#695950"],
+  ["Verde olivo", "Verde", "#715e47"],
+];
+const crossDamaPhotos = new Map<string, { name: string; hex: string }>(crossDamaColors.map(([, name, hex], index) =>
+  [`/catalog/dama-sport-white/p27-v${index + 1}.webp`, { name, hex }]));
+
+export function crossDamaPhotoColor(image: string) {
+  return crossDamaPhotos.get(image);
+}
+
+const timAjaDColors: [string, string, string][] = [
+  ["Rosado", "Rosado", "#cb8480"],
+  ["Plomo", "Plomo crepé", "#95847c"],
+  ["Beige y rosado", "Hueso rosa", "#b69e8a"],
+  ["Negro naranja", "Negro naranja", "#ed6525"],
+  ["Plomo suela negra", "Plomo", "#81796f"],
+  ["Plomo lila", "Plomo lila", "#aa8ab8"],
+  ["Negro hade", "Negro hade", "#55cec1"],
+  ["Negro rosa", "Negro rosa", "#cf2472"],
+];
+export const timAjaDImages = [
+  ...Array.from({length:3}, (_,index) => `/catalog/dama-sport-white/p28-v${index+1}.webp`),
+  ...["negro-naranja", "plomo", "plomo-lila", "negro-hade", "negro-rosa"].map(name => `/catalog/tim-aja-d/${name}.webp`),
+];
+const timAjaDPhotos = new Map<string, { name: string; hex: string }>(timAjaDColors.map(([, name, hex], index) =>
+  [timAjaDImages[index], { name, hex }]));
+
+export function timAjaDPhotoColor(image: string) {
+  return timAjaDPhotos.get(image);
+}
+
+// Preserve stock and historical order keys when changing the visible labels.
+const hombreColorRenames: Record<number, { colors: [string, string, string][] }> = {
+  185: { colors: [["Amarillo", "Habano Cerato", "#c18433"]] },
+  184: { colors: [["Marrón oscuro", "Marrón Liso", "#513b2f"]] },
+  183: { colors: [["Olivo y marrón", "Verde", "#786a48"]] },
+};
+
+function renamedColorGroup(productId: number) {
+  const hombreId = productId >= 5660 && productId < 5720 ? Math.floor((productId - 2000) / 20) : productId;
+  if (hombreColorRenames[hombreId]) return hombreColorRenames[hombreId];
   const baseId = productId >= 3000 && productId < 4000 ? Math.floor((productId - 3000) / 20) : productId;
-  return intruderDamaGroups[baseId];
+  if (baseId === 45) return { colors: timAjaDColors };
+  if (baseId === 44) return { colors: crossDamaColors };
+  return baseId === 42 ? { colors: flexDamaColors } : intruderDamaGroups[baseId];
 }
 
 // Model 083 was labelled Beige. Keep its inventory identity stable when renaming it Arena.
 const is083 = (id: number) => id === 30 || (id >= 2600 && id < 2620);
 
-export function catalogColorName(productId: number, color: string): string {
-  const renamed = intruderDamaGroup(productId)?.colors.find(([original]) => original === color);
+export function catalogColorName(productId: number, color: string, image?: string): string {
+  const photoColor = image && timAjaDPhotoColor(image);
+  if (photoColor) return photoColor.name;
+  const renamed = renamedColorGroup(productId)?.colors.find(([original]) => original === color);
   return renamed?.[1] ?? (is083(productId) && color === "Beige" ? "Arena" : color);
 }
 
 export function inventoryColorKey(productId: number, color: string): string {
-  const renamed = intruderDamaGroup(productId)?.colors.find(([, name]) => name === color);
+  const renamed = renamedColorGroup(productId)?.colors.find(([, name]) => name === color);
   return renamed?.[0] ?? (is083(productId) && color === "Arena" ? "Beige" : color);
+}
+
+// Form values use current labels; stored inventory still uses historical keys.
+// In TIM AJA D the old stock key "Plomo" belongs to "Plomo crepé".
+export function catalogInputColorName(productId: number, color: string): string {
+  return renamedColorGroup(productId)?.colors.some(([,name]) => name === color)
+    ? color : catalogColorName(productId, color);
+}
+
+export function orderColorName(productId: number, color: string, image?: string): string {
+  return (image && timAjaDPhotoColor(image)?.name) || catalogColorName(productId, color);
 }

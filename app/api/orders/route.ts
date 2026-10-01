@@ -10,7 +10,7 @@ import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } 
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
 import { customerIdFromRequest } from "../../../lib/customer-auth";
 import { isValidShoeSize } from "../../../lib/shoe-size";
-import { catalogColorName, inventoryColorKey } from "../../../lib/catalog-color";
+import { catalogInputColorName, inventoryColorKey } from "../../../lib/catalog-color";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -56,7 +56,7 @@ function validatedItems(value: string, published: PublishedProduct[]) {
     if (!isValidShoeSize(size))
       throw new Error("La talla de un producto no es válida.");
     return {
-      productId: dynamic?.id ?? productId, code: dynamic?.code, model: dynamic?.model ?? text(item.model, 120), size, color: variant?.name ?? catalogColorName(productId,text(item.color, 60)),
+      productId: dynamic?.id ?? productId, code: dynamic?.code, model: dynamic?.model ?? text(item.model, 120), size, color: variant?.name ?? catalogInputColorName(productId,text(item.color, 60)),
       colorHex: variant?.hex ?? (/^#[0-9a-f]{3,8}$/i.test(text(item.colorHex, 9)) ? text(item.colorHex, 9) : "#111111"),
       gender: dynamic?.gender ?? text(item.gender, 30), category: dynamic?.category ?? text(item.category, 80),
       image: variant?.image ?? text(item.image, 300), quantity, price,

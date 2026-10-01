@@ -1,0 +1,41 @@
+{
+  "tool": "builtin image_gen",
+  "prompt": "Edit the first reference into a faithful ecommerce product photograph of exactly that boot. Second reference is COMPOSITION ONLY: one boot, full outer side profile, heel LEFT toe RIGHT, sole horizontal, centered, fills 85% of landscape 3:2 frame, plain white background and subtle contact shadow. Remove hands, people, other shoes, floor, boxes and props. Preserve precisely the first boot's material panels, stitch seams, perforations, laces, hardware, original branding and all color placements; do not copy the pink colors of the composition reference. Photorealistic, no added text, no collage. ",
+  "images": [
+    {
+      "name": "negro-naranja",
+      "source": "3bcfd493-1690-42ce-9424-b4fae43ed8a6.jpg",
+      "generated": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-0f3aae0c-6ac3-430a-bfc2-78eb4c1ca5f8.png",
+      "prompt": "Edit the first reference into a faithful ecommerce product photograph of exactly that boot. Second reference is COMPOSITION ONLY: one boot, full outer side profile, heel LEFT toe RIGHT, sole horizontal, centered, fills 85% of landscape 3:2 frame, plain white background and subtle contact shadow. Remove hands, people, other shoes, floor, boxes and props. Preserve precisely the first boot's material panels, stitch seams, perforations, laces, hardware, original branding and all color placements; do not copy the pink colors of the composition reference. Photorealistic, no added text, no collage. Black upper and outsole, bright orange midsole.",
+      "output": "public/catalog/tim-aja-d/negro-naranja.webp"
+    },
+    {
+      "name": "plomo",
+      "source": "425515ec-e8b2-4235-9f1d-a6479e30bb67.jpg",
+      "generated": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-c0ed6763-676a-4ffc-b208-46df544fe65a.png",
+      "prompt": "Edit the first reference into a faithful ecommerce product photograph of exactly that boot. Second reference is COMPOSITION ONLY: one boot, full outer side profile, heel LEFT toe RIGHT, sole horizontal, centered, fills 85% of landscape 3:2 frame, plain white background and subtle contact shadow. Remove hands, people, other shoes, floor, boxes and props. Preserve precisely the first boot's material panels, stitch seams, perforations, laces, hardware, original branding and all color placements; do not copy the pink colors of the composition reference. Photorealistic, no added text, no collage. Grey taupe upper, grey midsole, black outsole.",
+      "output": "public/catalog/tim-aja-d/plomo.webp"
+    },
+    {
+      "name": "plomo-lila",
+      "source": "23e56636-bc04-4b26-aba3-1c65e846d0dc.jpg",
+      "generated": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-116b3075-bbbb-4cf8-bce7-c966cbebb17c.png",
+      "prompt": "Edit the first reference into a faithful ecommerce product photograph of exactly that boot. Second reference is COMPOSITION ONLY: one boot, full outer side profile, heel LEFT toe RIGHT, sole horizontal, centered, fills 85% of landscape 3:2 frame, plain white background and subtle contact shadow. Remove hands, people, other shoes, floor, boxes and props. Preserve precisely the first boot's material panels, stitch seams, perforations, laces, hardware, original branding and all color placements; do not copy the pink colors of the composition reference. Photorealistic, no added text, no collage. Grey taupe upper, lilac padded collar and hardware and laces, off-white midsole, black outsole. Select the boot whose OUTER side is visible.",
+      "output": "public/catalog/tim-aja-d/plomo-lila.webp"
+    },
+    {
+      "name": "negro-hade",
+      "source": "091bb047-0ad7-4c83-93d7-c7888f27f06b.jpg",
+      "generated": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-8ee11dd3-0299-4c02-b9ad-feeaa6073b9f.png",
+      "prompt": "Edit the first reference into a faithful ecommerce product photograph of exactly that boot. Second reference is COMPOSITION ONLY: one boot, full outer side profile, heel LEFT toe RIGHT, sole horizontal, centered, fills 85% of landscape 3:2 frame, plain white background and subtle contact shadow. Remove hands, people, other shoes, floor, boxes and props. Preserve precisely the first boot's material panels, stitch seams, perforations, laces, hardware, original branding and all color placements; do not copy the pink colors of the composition reference. Photorealistic, no added text, no collage. Black upper/outsole, turquoise jade trim and midsole.",
+      "output": "public/catalog/tim-aja-d/negro-hade.webp"
+    },
+    {
+      "name": "negro-rosa",
+      "source": "c1b02306-f526-419e-bfd8-d050059c9251.jpg",
+      "generated": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-fd159d4f-9dc4-41d0-8edc-83b9528bc7fa.png",
+      "prompt": "Edit the first reference into a faithful ecommerce product photograph of exactly that boot. Second reference is COMPOSITION ONLY: one boot, full outer side profile, heel LEFT toe RIGHT, sole horizontal, centered, fills 85% of landscape 3:2 frame, plain white background and subtle contact shadow. Remove hands, people, other shoes, floor, boxes and props. Preserve precisely the first boot's material panels, stitch seams, perforations, laces, hardware, original branding and all color placements; do not copy the pink colors of the composition reference. Photorealistic, no added text, no collage. Black upper/outsole, pink fuchsia hardware and collar edging, off-white midsole.",
+      "output": "public/catalog/tim-aja-d/negro-rosa.webp"
+    }
+  ]
+}
