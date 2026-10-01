@@ -10,6 +10,10 @@ const bounds: Record<string, number[]> = imageBounds;
 const holtonProfiles = new Set([13, 2260, 2261, 2262, 2263, 2264, 2265]
   .map(id => `/catalog/holton-perfil-v2/${id}.webp`));
 const holtonReferenceRatio = bounds["/catalog/holton-perfil-v2/2262.webp"][4];
+// Only Expies variants share Arena's display proportions.
+const expiesProfiles = new Set([14, 2280, 2281, 2282, 2283, 2284, 2285]
+  .map(id => `/catalog/hombre-perfil/${id}.webp`));
+const expiesReferenceRatio = bounds["/catalog/hombre-perfil/14.webp"][4];
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
 export default function CatalogShoeImage({ src, alt, unoptimized = false, priority = false }: {
@@ -30,9 +34,11 @@ function ShoeImage({ src, alt, unoptimized, priority }: {
   const key = src.split("?")[0];
   const measured = bounds[key];
   const uniformHolton = holtonProfiles.has(key);
+  const uniformExpies = expiesProfiles.has(key);
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
+  const displayRatio = uniformHolton ? holtonReferenceRatio : uniformExpies ? expiesReferenceRatio : ratio;
   return (
-    <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": uniformHolton ? holtonReferenceRatio : ratio } as CSSProperties}>
+    <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": displayRatio } as CSSProperties}>
       {status === "loading" && priority && <span className="catalogImageStatus" role="status">Cargando imagen…</span>}
       {status === "error" && !priority && <span className="catalogImageStatus">Imagen no disponible</span>}
       {status === "error" && priority && <button className="catalogImageStatus" type="button" onClick={(event) => {
