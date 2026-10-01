@@ -8,7 +8,7 @@ import { catalogDisplayImage } from "../lib/catalog-display-image";
 const bounds: Record<string, number[]> = imageBounds;
 // Holton photos share a fixed presentation box and sole baseline across colors.
 const holtonProfiles = new Set([13, 2260, 2261, 2262, 2263, 2264, 2265]
-  .map(id => `/catalog/hombre-perfil/${id}.webp`));
+  .map(id => `/catalog/holton-perfil-v2/${id}.webp`));
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
 export default function CatalogShoeImage({ src, alt, unoptimized = false, priority = false }: {

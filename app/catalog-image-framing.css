@@ -82,8 +82,8 @@
 .catalogShoeContents { display: contents; }
 .catalogHoltonBox {
   position: relative;
-  width: min(92%, calc(var(--shoe-height) * 1.5 * .92));
-  aspect-ratio: 1.5;
+  width: min(92%, calc(var(--shoe-height) * 1.25 * .92));
+  aspect-ratio: 1.25;
 }
 .catalogHoltonBox .catalogShoeCrop {
   position: absolute;

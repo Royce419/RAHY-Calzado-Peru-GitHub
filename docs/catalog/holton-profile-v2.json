@@ -1,0 +1,41 @@
+{
+  "tool": "builtin image_gen",
+  "prompt": "Edit this exact Holton men's work boot photograph into an upright, faithful ecommerce side-view photograph. Heel LEFT, toe RIGHT, sole horizontal, full boot visible, white background with small contact shadow. Correct the pose only, preserving the original boot's tall shaft and generous toe height, leather panels, stitching, original colors, hardware, logos, hanging tags when present, and laces. This is a tall work boot, not a flat low shoe: avoid a stretched-long toe or compressed shaft. Natural substantial vertical proportions. Aim for visible boot total length to total height around 1.35 to 1.4, not 1.7. One boot only, remove any stray image fragments. Canvas landscape 3:2; boot centered horizontally, heel-to-toe fills 80% width, outsole bottom at 90% canvas height. Same camera height as boot midshaft, true lateral view with slight view of toe volume. No added text or graphics.",
+  "images": [
+    {
+      "id": 13,
+      "path": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-ccfeab96-6bd0-4e64-9484-260792266c90.png",
+      "output": "public/catalog/holton-perfil-v2/13.webp"
+    },
+    {
+      "id": 2260,
+      "path": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-d580777d-4eb3-4c00-8f12-2864631edcaf.png",
+      "output": "public/catalog/holton-perfil-v2/2260.webp"
+    },
+    {
+      "id": 2261,
+      "path": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-b9ff056d-55dd-4845-a685-15729e0a2e34.png",
+      "output": "public/catalog/holton-perfil-v2/2261.webp"
+    },
+    {
+      "id": 2262,
+      "path": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-41b6d1cb-6969-467b-8599-8798c9f1dcde.png",
+      "output": "public/catalog/holton-perfil-v2/2262.webp"
+    },
+    {
+      "id": 2263,
+      "path": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-8a4ef68d-1e11-455a-bbdb-fcfec107805b.png",
+      "output": "public/catalog/holton-perfil-v2/2263.webp"
+    },
+    {
+      "id": 2264,
+      "path": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-f72460f4-c347-497d-ac57-6b8216e92a65.png",
+      "output": "public/catalog/holton-perfil-v2/2264.webp"
+    },
+    {
+      "id": 2265,
+      "path": "/Users/rk/.codex/generated_images/01a0f3f3-da71-7e40-a0ab-c73745f69d79/exec-965bedf8-ba84-4996-8d7b-f39c873c13f1.png",
+      "output": "public/catalog/holton-perfil-v2/2265.webp"
+    }
+  ]
+}
