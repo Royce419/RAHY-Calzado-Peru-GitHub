@@ -6,6 +6,9 @@ import imageBounds from "../lib/catalog-image-bounds.json";
 import { catalogDisplayImage } from "../lib/catalog-display-image";
 
 const bounds: Record<string, number[]> = imageBounds;
+// Holton photos share a fixed presentation box and sole baseline across colors.
+const holtonProfiles = new Set([13, 2260, 2261, 2262, 2263, 2264, 2265]
+  .map(id => `/catalog/hombre-perfil/${id}.webp`));
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
 export default function CatalogShoeImage({ src, alt, unoptimized = false, priority = false }: {
@@ -25,6 +28,7 @@ function ShoeImage({ src, alt, unoptimized, priority }: {
   const [attempt, setAttempt] = useState(0);
   const key = src.split("?")[0];
   const measured = bounds[key];
+  const uniformHolton = holtonProfiles.has(key);
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
   return (
     <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": ratio } as CSSProperties}>
@@ -35,17 +39,19 @@ function ShoeImage({ src, alt, unoptimized, priority }: {
         setStatus("loading");
         setAttempt(value => value + 1);
       }}>Reintentar imagen</button>}
-      <div className={`catalogShoeCrop${measured ? "" : " catalogShoeUnmeasured"}`}>
-        <Image key={`${useOriginal}-${attempt}`} src={src} alt={alt} width={760} height={760} loading={priority ? undefined : "lazy"} priority={priority}
-          unoptimized={useOriginal}
-          onLoad={() => setStatus("loaded")}
-          onError={() => {
-            if (!useOriginal) setUseOriginal(true);
-            else setStatus("error");
-          }}
-          sizes={priority ? "(max-width: 900px) 100vw, 55vw" : "(max-width: 540px) 90vw, (max-width: 900px) 50vw, 25vw"}
-          style={{ visibility: status === "loaded" ? "visible" : "hidden", "--source-width": `${100 / width}%`, "--source-height": `${100 / height}%`,
-            "--source-left": `${-100 * x / width}%`, "--source-top": `${-100 * y / height}%` } as CSSProperties} />
+      <div className={uniformHolton ? "catalogHoltonBox" : "catalogShoeContents"}>
+        <div className={`catalogShoeCrop${measured ? "" : " catalogShoeUnmeasured"}`}>
+          <Image key={`${useOriginal}-${attempt}`} src={src} alt={alt} width={760} height={760} loading={priority ? undefined : "lazy"} priority={priority}
+            unoptimized={useOriginal}
+            onLoad={() => setStatus("loaded")}
+            onError={() => {
+              if (!useOriginal) setUseOriginal(true);
+              else setStatus("error");
+            }}
+            sizes={priority ? "(max-width: 900px) 100vw, 55vw" : "(max-width: 540px) 90vw, (max-width: 900px) 50vw, 25vw"}
+            style={{ visibility: status === "loaded" ? "visible" : "hidden", "--source-width": `${100 / width}%`, "--source-height": `${100 / height}%`,
+              "--source-left": `${-100 * x / width}%`, "--source-top": `${-100 * y / height}%` } as CSSProperties} />
+        </div>
       </div>
     </div>
   );

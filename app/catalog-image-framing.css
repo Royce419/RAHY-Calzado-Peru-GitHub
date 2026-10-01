@@ -77,3 +77,17 @@
 @media (prefers-reduced-motion: reduce) {
   .catalogShoeCrop { transition: none; }
 }
+
+/* Holton: equal visible width and a shared sole baseline without stretching photos. */
+.catalogShoeContents { display: contents; }
+.catalogHoltonBox {
+  position: relative;
+  width: min(92%, calc(var(--shoe-height) * 1.5 * .92));
+  aspect-ratio: 1.5;
+}
+.catalogHoltonBox .catalogShoeCrop {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
