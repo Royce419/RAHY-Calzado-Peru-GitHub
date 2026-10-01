@@ -78,7 +78,7 @@
   .catalogShoeCrop { transition: none; }
 }
 
-/* Holton: equal visible width and a shared sole baseline without stretching photos. */
+/* Holton: Plomo's display proportions and a shared sole baseline for every color. */
 .catalogShoeContents { display: contents; }
 .catalogHoltonBox {
   position: relative;

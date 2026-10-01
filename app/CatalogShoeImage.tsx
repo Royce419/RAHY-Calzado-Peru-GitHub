@@ -6,9 +6,10 @@ import imageBounds from "../lib/catalog-image-bounds.json";
 import { catalogDisplayImage } from "../lib/catalog-display-image";
 
 const bounds: Record<string, number[]> = imageBounds;
-// Holton photos share a fixed presentation box and sole baseline across colors.
+// All Holton colors use Plomo's visible width, height and sole baseline.
 const holtonProfiles = new Set([13, 2260, 2261, 2262, 2263, 2264, 2265]
   .map(id => `/catalog/holton-perfil-v2/${id}.webp`));
+const holtonReferenceRatio = bounds["/catalog/holton-perfil-v2/2262.webp"][4];
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
 export default function CatalogShoeImage({ src, alt, unoptimized = false, priority = false }: {
@@ -31,7 +32,7 @@ function ShoeImage({ src, alt, unoptimized, priority }: {
   const uniformHolton = holtonProfiles.has(key);
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
   return (
-    <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": ratio } as CSSProperties}>
+    <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": uniformHolton ? holtonReferenceRatio : ratio } as CSSProperties}>
       {status === "loading" && priority && <span className="catalogImageStatus" role="status">Cargando imagen…</span>}
       {status === "error" && !priority && <span className="catalogImageStatus">Imagen no disponible</span>}
       {status === "error" && priority && <button className="catalogImageStatus" type="button" onClick={(event) => {
