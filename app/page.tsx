@@ -2705,7 +2705,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
               )}
               <a
                 className="shareProduct"
-                href={`https://wa.me/?text=${encodeURIComponent(`Mira el modelo ${modelName(sel)} de RAHY Perú${sel.p > 0 ? ` a S/ ${sel.p.toFixed(2)}` : ""}: https://rahy-calzado-peru.vercel.app/?producto=${sel.id}`)}`}
+                href={`https://wa.me/?text=${encodeURIComponent(`Mira el modelo ${modelName(sel)} de RAHY Perú${sel.p > 0 ? ` a S/ ${sel.p.toFixed(2)}` : ""}: https://rahy-peru.com/?producto=${sel.id}`)}`}
                 target="_blank"
                 rel="noreferrer"
               >
