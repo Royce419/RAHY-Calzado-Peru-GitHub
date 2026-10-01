@@ -46,3 +46,22 @@
 }
 
 @media(max-width:360px){.orderFiltersMain>label{grid-column:1/-1}}
+
+.monthlySummaryFilter{display:flex;align-items:end;flex-wrap:wrap;gap:16px;padding:20px;background:#fff;border:1px solid #bfdcff;border-radius:12px}
+.monthlySummaryHeading{flex:1 1 300px;min-width:0}
+.ordersWorkspace .monthlySummaryHeading h2{margin:0 0 8px;font-size:20px;color:#173650}
+.ordersWorkspace .monthlySummaryHeading p{margin:0;font-size:13px;line-height:1.5;color:#506783}
+.monthlySummaryFilter label{display:block;font-size:12px;font-weight:700;color:#506783}
+.ordersWorkspace .monthlySummaryFilter input{display:block;box-sizing:border-box;min-height:44px;max-width:100%;margin-top:6px;padding:10px 12px;border:1px solid #bfd3e9;border-radius:7px;background:#fff;color:#173650;font:inherit;font-size:16px}
+.ordersWorkspace .monthlySummaryFilter button{min-height:44px;padding:10px 16px;border:1px solid #bfd3e9;border-radius:7px;background:#fff;color:#0064cc;font-size:13px;font-weight:700;cursor:pointer}
+.ordersWorkspace .monthlySummaryFilter button[aria-pressed=true]{background:#e5f1ff;border-color:#80baff}
+.monthlySummaryFilter :is(input,button):focus-visible{outline:3px solid #007fff;outline-offset:2px}
+.ordersWorkspace .monthlySummaryPeriod{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:16px 0 0;color:#506783;font-size:13px}
+.monthlySummaryPeriod strong{color:#173650;font-size:17px}
+.ordersWorkspace .monthlyOrdersSummary .adminDashboard{margin-top:14px}
+@media(max-width:600px){
+ .monthlySummaryFilter{padding:16px;gap:12px}
+ .monthlySummaryHeading{flex-basis:100%}
+ .monthlySummaryFilter label{flex:1 1 150px;min-width:0}
+ .ordersWorkspace .monthlySummaryFilter input{width:100%;min-width:0}
+}

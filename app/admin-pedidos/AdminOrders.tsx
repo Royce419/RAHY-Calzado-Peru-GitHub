@@ -11,6 +11,7 @@ import OrderManagementTabs from "./OrderManagementTabs";
 import { paymentFilters, shippingFilters, matchesOrderSelection, matchesShoeCode } from "../../lib/admin-order-view";
 import CancelOrder from "./CancelOrder";
 import DailyCash from "./DailyCash";
+import MonthlyOrderSummary from "./MonthlyOrderSummary";
 import Replenishment from "./Replenishment";
 import DispatchChecklist from "./DispatchChecklist";
 import { downloadBoxLabels } from "../../lib/box-labels";
@@ -65,7 +66,6 @@ const paymentStatuses: PaymentStatus[] = ["Debe", "Pago concluido"];
 const shippingStatuses: ShippingStatus[] = ["Empacado", "Enviado", "En destino", "Entregado", "Retornado"];
 const balanceStatuses: BalanceStatus[] = ["Pendiente", "En revisión", "Confirmado"];
 const orderDate = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" });
-const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" });
 const preparedProofs = new Set<string>();
 
 function orderProductLabel(product?: OrderProduct) {
@@ -111,7 +111,6 @@ function prepareProof(id: string) {
 
 export default function AdminOrders({ orders, canManage=true, initialOrderId="" }: { orders: AdminOrder[]; canManage?:boolean; initialOrderId?:string }) {
   const {hidden:amountsHidden,toggle:toggleAmounts}=useAmountVisibility();
-  const summaryAmount=(amount:number)=>amountsHidden!==false?<span aria-label="Importe oculto">S/ ••••</span>:`S/ ${amount.toFixed(2)}`;
   const {catalog: manualOrderCatalog, error: catalogError} = useCatalog();
   const catalogModels = useMemo(() => manualCatalogModels(manualOrderCatalog), [manualOrderCatalog]);
   // ESTADO DEL PANEL: pedidos cargados, filtros, formularios abiertos y operaciones en curso.
@@ -123,7 +122,15 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const [warehouseDays,setWarehouseDays]=useState(2),[transitDays,setTransitDays]=useState(5);
   useEffect(()=>{
     try {const saved=JSON.parse(localStorage.getItem("rahy-delay-days")||"null");if(saved&&Number.isInteger(saved.warehouse)&&saved.warehouse>=1&&saved.warehouse<=90&&Number.isInteger(saved.transit)&&saved.transit>=1&&saved.transit<=90){setWarehouseDays(saved.warehouse);setTransitDays(saved.transit);}}catch{}
-    const timer=window.setInterval(()=>setNow(Date.now()),60000);return()=>window.clearInterval(timer);
+    const updateNow = () => setNow(Date.now());
+    const timer = window.setInterval(updateNow, 60000);
+    window.addEventListener("focus", updateNow);
+    document.addEventListener("visibilitychange", updateNow);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", updateNow);
+      document.removeEventListener("visibilitychange", updateNow);
+    };
   },[]);
   function changeDelay(stage:"warehouse"|"transit",value:number){
     const days=Math.max(1,Math.min(90,Math.round(value)||1));
@@ -324,25 +331,6 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     void prepareOrderPdfImages({ items }).then(() => { if (active) setPdfImageRevision((revision) => revision + 1); });
     return () => { active = false; };
   }, [pdfImageSources]);
-  const stats = useMemo(() => {
-    const result = { today: 0, sales: 0, paid: 0, balance: 0, counts: {} as Record<string, number> };
-    const today = localDay.format(new Date());
-    for (const order of dateOrders) {
-      if (localDay.format(new Date(order.createdAt)) === today) result.today++;
-      result.sales += order.total;
-      result.paid += Math.max(0, order.total - order.balance);
-      result.balance += order.balance;
-      for (const status of [order.paymentStatus, order.shippingStatus]) result.counts[status] = (result.counts[status] || 0) + 1;
-      if (order.shippingStatus === "Empacado") {
-        const preparation = order.preparation?.separated ? "Separado" : "Por separar";
-        result.counts[preparation] = (result.counts[preparation] || 0) + 1;
-      }
-      if (orderDelay(order,now,warehouseDays,transitDays)?.overdue) result.counts["Demorados"] = (result.counts["Demorados"] || 0) + 1;
-      if (orderMissingData(order).length) result.counts["Datos pendientes"] = (result.counts["Datos pendientes"] || 0) + 1;
-    }
-    return result;
-  }, [dateOrders,now,warehouseDays,transitDays]);
-
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("unlocked") === "1") {
@@ -723,8 +711,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     {cancelId&&<CancelOrder id={cancelId} onClose={()=>setCancelId(null)} onDone={()=>{setOrderList(current=>current.filter(order=>order.id!==cancelId));setCancelId(null);setExpandedOrder(null);}}/>}
     {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><AdminBrand /><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
     <AmountVisibilityToggle hidden={amountsHidden} onToggle={toggleAmounts}/>
-    {!saleDate && <p className="periodNotice">Resumen desde el 1 de septiembre de 2026. Para consultar pedidos hasta el 31 de agosto, elige su fecha de venta o búscalos.</p>}
-    <section className="adminDashboard"><article><div className="metricLabel"><PanelIcon name="orders"/><span>{saleDate ? "PEDIDOS DEL DÍA ELEGIDO" : "PEDIDOS DE HOY"}</span></div><strong>{saleDate ? dateOrders.length : stats.today}</strong></article><article><div className="metricLabel"><PanelIcon name="sales"/><span>VENTAS REGISTRADAS</span></div><strong>{summaryAmount(stats.sales)}</strong></article><article><div className="metricLabel"><PanelIcon name="paid"/><span>ADELANTOS / PAGOS</span></div><strong>{summaryAmount(stats.paid)}</strong></article><article><div className="metricLabel"><PanelIcon name="balance"/><span>SALDO PENDIENTE</span></div><strong>{summaryAmount(stats.balance)}</strong></article><article><div className="metricLabel"><PanelIcon name="delivery"/><span>EN DESTINO</span></div><strong>{stats.counts["En destino"] || 0}</strong></article></section>
+    <MonthlyOrderSummary orders={orderList} now={now} amountsHidden={amountsHidden} />
     {canManage && <><DailyCash selectedDate={saleDate} refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/><Replenishment refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/></>}
     <section className="ordersAttention" aria-label="Pendientes de atender">
       <div className="ordersAttentionHeading"><div><h2>Pendientes de atender <span>{attentionCounts.any}</span></h2><p>{attentionCounts.any ? "Elige una tarea para ver los pedidos que necesitan atención." : "Todo al día. No tienes pedidos pendientes de atender."}</p></div><button type="button" aria-pressed={statusFilter === "Pendientes"} onClick={() => selectAttention("Pendientes")}>Ver pendientes</button></div>
