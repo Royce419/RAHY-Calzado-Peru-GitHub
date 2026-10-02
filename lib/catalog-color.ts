@@ -99,13 +99,38 @@ export function timAjaDPhotoColor(image: string) {
 
 // Preserve stock and historical order keys when changing the visible labels.
 const hombreColorRenames: Record<number, { colors: [string, string, string][] }> = {
+  33: { colors: [
+    ["Verde olivo", "Olivo", "#5e543b"],
+    ["Habano", "Habano", "#7d5230"],
+    ["Amarillo", "Jamaica", "#e6a920"],
+    ["Negro", "Negro plomo", "#292a2a"],
+    ["Marrón oscuro", "Marrón", "#3c2e25"],
+  ] },
+  34: { colors: [
+    ["Plomo, azul y naranja", "Plomo crepe", "#65605c"],
+    ["Marrón y negro", "Vizcacha", "#695a51"],
+    ["Negro", "Negro entero", "#2e2f2f"],
+    ["Amarillo y negro", "Habano y negro", "#9d6635"],
+    ["Negro y naranja", "Negro naranja", "#343333"],
+  ] },
   185: { colors: [["Amarillo", "Habano Cerato", "#c18433"]] },
   184: { colors: [["Marrón oscuro", "Marrón Liso", "#513b2f"]] },
   183: { colors: [["Olivo y marrón", "Verde", "#786a48"]] },
 };
 
+export const timAjaIColors = hombreColorRenames[33].colors.map(([, name, hex]) => ({ name, hex }));
+export const timAjaIIColors = hombreColorRenames[34].colors.map(([, name, hex]) => ({ name, hex }));
+export const timAjaIIIColors = [
+  { name: "Negro plomo", hex: "#3d3d3d" },
+  { name: "Hueso", hex: "#d1c2b1" },
+  { name: "Habano Cerato", hex: "#745342" },
+  { name: "Verde", hex: "#49442e" },
+  { name: "Amarillo", hex: "#c08a3a" },
+  { name: "Habano Cerato", hex: "#875737" },
+];
+
 function renamedColorGroup(productId: number) {
-  const hombreId = productId >= 5660 && productId < 5720 ? Math.floor((productId - 2000) / 20) : productId;
+  const hombreId = (productId >= 2660 && productId < 2700) || (productId >= 5660 && productId < 5720) ? Math.floor((productId - 2000) / 20) : productId;
   if (hombreColorRenames[hombreId]) return hombreColorRenames[hombreId];
   const baseId = productId >= 3000 && productId < 4000 ? Math.floor((productId - 3000) / 20) : productId;
   if (baseId === 45) return { colors: timAjaDColors };

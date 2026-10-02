@@ -1,4 +1,4 @@
-import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages } from "./catalog-color";
+import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "./catalog-color";
 import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
 import { versage525Catalog } from "./versage-525-catalog";
@@ -150,9 +150,9 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   30: [...namedColors("Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo"), {name:"Arena",hex:"#cbb994"}, {name:"Negro y blanco",hex:"#242424"}],
   31: namedColors("Amarillo", "Negro", "Marrón", "Plomo", "Verde olivo"),
   32: namedColors("Amarillo", "Arena y marrón", "Negro y amarillo", "Plomo y azul", "Verde olivo", "Marrón y rojo"),
-  33: namedColors("Verde olivo", "Habano", "Amarillo", "Negro", "Marrón oscuro"),
-  34: namedColors("Plomo, azul y naranja", "Marrón y negro", "Negro", "Amarillo y negro", "Negro y naranja"),
-  35: namedColors("Negro", "Beige y marrón", "Marrón", "Verde olivo", "Amarillo", "Habano"),
+  33: timAjaIColors,
+  34: timAjaIIColors,
+  35: timAjaIIIColors,
   36: namedColors("Amarillo", "Plomo oscuro", "Marrón", "Habano", "Negro", "Beige"),
   37: namedColors("Rosado", "Blanco, gris y naranja", "Negro", "Negro y amarillo", "Blanco y lila", "Amarillo y negro"),
   38: namedColors("Rosado", "Blanco, gris y naranja", "Negro", "Negro y amarillo", "Blanco y lila", "Amarillo y negro"),

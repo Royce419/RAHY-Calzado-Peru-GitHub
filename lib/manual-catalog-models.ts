@@ -17,7 +17,8 @@ export function manualCatalogModels(catalog: readonly ManualCatalogProduct[]): M
   const normalized = (value: string) => value.trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
   for (const product of catalog) {
     const displayName = product.gender === "Hombre" && product.category === "Sport" && product.code === "500" && /^Invader (I|II)$/.test(product.model)
-      ? "Invader" : product.model;
+      ? "Invader" : product.gender === "Hombre" && product.category === "Sport" && product.code === "AJÁ" && /^Tim Aja (I|II|III)$/.test(product.model)
+        ? "TIM AJA" : product.model;
     const key = JSON.stringify([product.code, displayName, product.gender, product.category].map(normalized).concat(String(product.price)));
     let model = models.get(key);
     if (!model) {

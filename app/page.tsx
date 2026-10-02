@@ -1,5 +1,5 @@
 "use client";
-import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages } from "../lib/catalog-color";
+import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "../lib/catalog-color";
 import { catOriginalProducts, originalCatalogCode } from "../lib/cat-original-catalog";
 import { catalogSearchScore } from "../lib/catalog-search";
 import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
@@ -1320,8 +1320,10 @@ const isMaleIntruderCollection = (p: P) =>
   p.g === "Hombre" && /^Zapatillas Intruder (I|II|III|IV|V)$/.test(p.n);
 const isMaleInvaderCollection = (p: P) =>
   p.g === "Hombre" && p.c === "Sport" && /^Invader (I|II)$/.test(p.n);
+const isMaleTimAjaCollection = (p: P) =>
+  p.g === "Hombre" && p.c === "Sport" && /^Tim Aja (I|II|III)$/.test(p.n);
 const modelName = (p: P) =>
-  p.published ? p.n : isMaleInvaderCollection(p) ? "Invader" : isMaleIntruderCollection(p) ? "Intruder" : p.c === "Sport" ? p.n : cleanModelName(p);
+  p.published ? p.n : isMaleTimAjaCollection(p) ? "TIM AJA" : isMaleInvaderCollection(p) ? "Invader" : isMaleIntruderCollection(p) ? "Intruder" : p.c === "Sport" ? p.n : cleanModelName(p);
 const damaCodes: Record<string, string> = {
   "Flex Dama": "405",
   "Cross Dama I": "CROSS D",
@@ -1366,6 +1368,7 @@ const hombreCodes: Record<string, string> = {
   "CHELSE BOOST": "083",
   "Cross Hombre": "CROSS",
   "Crail Low": "CRAIL",
+  "TIM AJA": "AJÁ",
   "Tim Aja I": "AJÁ",
   "Tim Aja II": "AJÁ",
   "Tim Aja III": "AJÁ",
@@ -1509,6 +1512,9 @@ const sportPalette: Record<string, string[]> = {
   "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
+  "Tim Aja I": timAjaIColors.map(({ name }) => name),
+  "Tim Aja II": timAjaIIColors.map(({ name }) => name),
+  "Tim Aja III": timAjaIIIColors.map(({ name }) => name),
   "CHELSE BOOST": ["Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Arena", "Negro y blanco"],
   "BOTIN INTRUDER": [
     "Blanco y amarillo",
