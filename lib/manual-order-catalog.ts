@@ -1,9 +1,11 @@
+import { intruderBlancoRojo } from "./intruder-blanco-rojo";
 import { oufusenCatalog } from "./oufusen-catalog";
 import { invaderColors } from "./invader-colors";
 import { flexHombreColors } from "./flex-hombre-colors";
 import { crailLowColors } from "./crail-low-colors";
 import { timTbrColors, timTbrImages } from "./tim-tbr-colors";
 import { botinIntruderColors, botinIntruderImages } from "./botin-intruder-colors";
+import { chelse083Colors, chelse083Images } from "./chelse-083-colors";
 import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "./catalog-color";
 import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
@@ -100,6 +102,7 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
+  37: [...Array.from({length:6},(_,i)=>`/catalog/dama-sport-white/p20-v${i + 1}.webp`), intruderBlancoRojo.image],
   36: timTbrImages,
   25: oufusenCatalog.colors.map(color => color.image),
   45: timAjaDImages,
@@ -114,11 +117,11 @@ const specialImages: Record<number, string[]> = {
   [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
   [raptorDamaCatalog.id]: raptorDamaCatalog.colors.map(color => color.image),
   [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
-  30:["/catalog/hombre-sport-white/p12-v2.webp", ...["amarillo", "habano-caramelo", "marron", "azul", "olivo", "beige"].map((color)=>`/catalog/invader-v/${color}.png`), "/catalog/invader-v/negro-blanco.webp"],
+  30: chelse083Images,
   6:["negro","amarillo","azul-marino","marron-claro","beige","habano","marron"].map((color)=>`/catalog/chelse-084/${color}.png`),
   10:[...["arena.webp","negro.webp","marron.webp","plomo.webp","gris-claro.webp","amarillo.webp","azul-marino.png"].map((name)=>`/catalog/hombre-variants/robot/${name}`), "/catalog/hombre-perfil/robot-arena-claro.webp"],
   14:["arena.webp","negro.webp","marron.webp","plomo.webp","gris-claro.webp","amarillo.webp","habano.png"].map((name)=>`/catalog/hombre-variants/expies/${name}`),
-  20:["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name)=>`/catalog/intruder-hombre-2026/${name}.png`),
+  20: [...["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name)=>`/catalog/intruder-hombre-2026/${name}.png`), intruderBlancoRojo.image],
   1:["/catalog/hombre-white/gp-white.png?v=47","/catalog/hombre-white/gp-negro.png?v=47","/catalog/hombre-white/gp-marron.png?v=47","/catalog/hombre-white/gp-plomo.png?v=47","/catalog/hombre-white/gp-gris-claro.png?v=47","/catalog/hombre-white/gp-amarillo.png?v=47"],
   2:["/catalog/hombre-white/rayker-white.png","/catalog/hombre-variants/rayker/negro-completo.png","/catalog/hombre-variants/rayker/marron.png","/catalog/hombre-variants/rayker/plomo-completo.png","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp","/catalog/raptor/marron-claro.png","/catalog/raptor/beige.png","/catalog/raptor/verde-olivo.png"],
   3:["/catalog/hombre-white/tacoma-white.png", ...["negro","marron-claro","amarillo"].map(color=>`/catalog/tacoma/${color}.png`)],
@@ -150,12 +153,12 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   6: colors(["Negro", "#242424"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"], ["Marrón claro", "#9a8063"], ["Beige", "#cbb994"], ["Habano", "#b7753c"], ["Marrón", "#704e3d"]),
   10: colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"], ["Arena claro", "#d4bd96"]),
   14: colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"], ["Habano", "#b7753c"]),
-  20: namedColors("Blanco", "Blanco, gris y naranja", "Blanco y negro I", "Negro", "Negro y blanco", "Gris y olivo", "Arena y amarillo", "Blanco y negro II", "Negro y amarillo", "Amarillo multicolor", "Marrón y olivo", "Negro y rojo", "Blanco y amarillo", "Habano", "Azul", "Amarillo", "Negro entero"),
+  20: [...namedColors("Blanco", "Blanco, gris y naranja", "Blanco y negro I", "Negro", "Negro y blanco", "Gris y olivo", "Arena y amarillo", "Blanco y negro II", "Negro y amarillo", "Amarillo multicolor", "Marrón y olivo", "Negro y rojo", "Blanco y amarillo", "Habano", "Azul", "Amarillo", "Negro entero"), intruderBlancoRojo],
   25: oufusenCatalog.colors,
   26: invaderColors[26],
   27: invaderColors[27],
   28: flexHombreColors,
-  30: [...namedColors("Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo"), {name:"Arena",hex:"#cbb994"}, {name:"Negro y blanco",hex:"#242424"}],
+  30: chelse083Colors,
   31: namedColors("Amarillo", "Negro", "Marrón", "Plomo", "Verde olivo"),
   32: crailLowColors,
   33: timAjaIColors,

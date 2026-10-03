@@ -1,3 +1,4 @@
+import { intruderBlancoRojo } from "./intruder-blanco-rojo";
 // Intruder Dama: names belong to source photos, not carousel positions.
 // Keep the original stock keys so existing quantities and orders still match.
 const intruderDamaGroups: Record<number, { page: number; colors: [string, string, string][] }> = {
@@ -43,6 +44,7 @@ const intruderDamaPhotos = new Map<string, { name: string; hex: string }>(Object
   colors.map(([, name, hex], index) => [`/catalog/dama-sport-white/p${page}-v${index + 1}.webp`, { name, hex }] as const)));
 
 export function intruderDamaPhotoColor(image: string) {
+  if (image === intruderBlancoRojo.image) return intruderBlancoRojo;
   return intruderDamaPhotos.get(image);
 }
 

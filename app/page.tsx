@@ -12,6 +12,8 @@ import { flexHombreColors } from "../lib/flex-hombre-colors";
 import { crailLowColors } from "../lib/crail-low-colors";
 import { timTbrColors, timTbrImages } from "../lib/tim-tbr-colors";
 import { botinIntruderColors, botinIntruderImages } from "../lib/botin-intruder-colors";
+import { chelse083Colors, chelse083Images } from "../lib/chelse-083-colors";
+import { intruderBlancoRojo } from "../lib/intruder-blanco-rojo";
 import { k3Catalog } from "../lib/k3-catalog";
 import { keneddyCatalog } from "../lib/keneddy-catalog";
 /**
@@ -1048,12 +1050,12 @@ Object.assign(maleVariantImages, {
   13: shoePaths("industrial", 17, [3, 5, 6, 7, 8]),
   17: shoePaths("industrial", 22, [5, 6, 7, 8]),
   18: shoePaths("industrial", 23, [1, 3]),
-  20: ["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name) => `/catalog/intruder-hombre-2026/${name}.png`),
+  20: [...["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name) => `/catalog/intruder-hombre-2026/${name}.png`), intruderBlancoRojo.image],
   25: oufusenCatalog.colors.map(color => color.image),
   26: sportPaths(8, [1, 2, 3, 4, 5, 6]),
   27: sportPaths(9, [1, 2]),
   28: sportPaths(10, [1, 2, 3, 4, 5, 6]),
-  30: [...sportPaths(12, [1, 2]), ...["amarillo", "habano-caramelo", "marron", "azul", "olivo", "beige"].map((color) => `/catalog/invader-v/${color}.png`), "/catalog/invader-v/negro-blanco.webp"],
+  30: chelse083Images,
   31: sportPaths(13, [1, 2, 3, 4, 5]),
   32: sportPaths(14, [1, 2, 3, 4, 5, 6]),
   33: sportPaths(15, [1, 2, 3, 4, 5]),
@@ -1227,7 +1229,7 @@ const damaSportPaths = (page: number, count: number) =>
     (_, i) => `/catalog/dama-sport-white/p${page}-v${i + 1}.webp`,
   );
 const damaSportVariantImages: Record<number, string[]> = {
-  37: damaSportPaths(20, 6),
+  37: [...damaSportPaths(20, 6), intruderBlancoRojo.image],
   38: damaSportPaths(21, 6),
   39: damaSportPaths(22, 6),
   40: damaSportPaths(23, 6),
@@ -1582,6 +1584,7 @@ const intruder2026Colors = [
   { name: "AZULINO", hex: "#315b86" },
   { name: "AMARILLO", hex: "#e5ae21" },
   { name: "Negro entero", hex: "#242424" },
+  intruderBlancoRojo,
 ];
 const robotColors = [
   ...gpColors.slice(0, 6),
@@ -1595,6 +1598,7 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (p.im === intruderBlancoRojo.image) return intruderBlancoRojo;
   const intruderDamaColor = !p.published && p.n === "Intruder Dama" ? intruderDamaPhotoColor(p.im) : undefined;
   if (intruderDamaColor) return intruderDamaColor;
   const flexDamaColor = !p.published && p.n === "Flex Dama" ? flexDamaPhotoColor(p.im) : undefined;
@@ -1624,6 +1628,7 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === 28) return flexHombreColors[i % flexHombreColors.length];
   if (baseProductId(p.id) === 32) return crailLowColors[i % crailLowColors.length];
   if (baseProductId(p.id) === 36) return timTbrColors[i % timTbrColors.length];
+  if (baseProductId(p.id) === 30) return chelse083Colors[i % chelse083Colors.length];
   if (baseProductId(p.id) === 176) return botinIntruderColors[i % botinIntruderColors.length];
   if (baseProductId(p.id) === oufusenCatalog.id) return oufusenCatalog.colors[i % oufusenCatalog.colors.length];
   if (baseProductId(p.id) === 20) return intruder2026Colors[i % intruder2026Colors.length];
