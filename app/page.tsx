@@ -9,6 +9,8 @@ import { botinVersage556Catalog } from "../lib/botin-versage-556-catalog";
 import { oufusenCatalog } from "../lib/oufusen-catalog";
 import { invaderColors } from "../lib/invader-colors";
 import { flexHombreColors } from "../lib/flex-hombre-colors";
+import { crailLowColors } from "../lib/crail-low-colors";
+import { timTbrColors } from "../lib/tim-tbr-colors";
 import { k3Catalog } from "../lib/k3-catalog";
 import { keneddyCatalog } from "../lib/keneddy-catalog";
 /**
@@ -1484,7 +1486,7 @@ const sportPalette: Record<string, string[]> = {
     "#c08a3a",
     "#875737",
   ],
-  "Tim TBR": ["#be8534", "#3f3c37", "#6f5134", "#7c4829", "#303030", "#d0b79c"],
+  "Tim TBR": timTbrColors.map(color => color.hex),
   "BOTIN INTRUDER": ["#f4f0df", "#f0c719", "#242424", "#776446", "#17489f", "#292929", "#f3f3f1", "#e5ae21", "#242424", "#f2744d", "#d62828"],
   "Intruder Dama": [
     "#f4b7b0",
@@ -1643,6 +1645,8 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];
   if (baseProductId(p.id) === 10) return robotColors[i % robotColors.length];
   if (baseProductId(p.id) === 28) return flexHombreColors[i % flexHombreColors.length];
+  if (baseProductId(p.id) === 32) return crailLowColors[i % crailLowColors.length];
+  if (baseProductId(p.id) === 36) return timTbrColors[i % timTbrColors.length];
   if (baseProductId(p.id) === oufusenCatalog.id) return oufusenCatalog.colors[i % oufusenCatalog.colors.length];
   if (baseProductId(p.id) === 20) return intruder2026Colors[i % intruder2026Colors.length];
   const sportColors = sportPalette[p.n];
