@@ -1,3 +1,4 @@
+import { oufusenCatalog } from "./oufusen-catalog";
 import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "./catalog-color";
 import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
@@ -64,7 +65,7 @@ const catalog: ManualCatalogProduct[] = [
   item(51,"084D","Chelse Boost CAT Dama","Dama",169,"/catalog/dama-industrial/page-08.jpg",dama,"Industrial dama"),
   item(52,"ATUK D","Wolfi Trekking Dama","Dama",169,"/catalog/dama-industrial/page-10.jpg",dama,"Trekking dama"),
   item(20,"255","Intruder","Hombre",159,"/catalog/intruder-hombre-2026/blanco.png"),
-  item(25,"430","Oufusen","Hombre",159.9,"/catalog/hombre-sport-white/p7-v1.webp"),
+  item(25,"430","Oufusen","Hombre",159.9,oufusenCatalog.colors[0].image),
   item(26,"500","Invader I","Hombre",159,"/catalog/hombre-sport-white/p8-v1.webp"),
   item(27,"500","Invader II","Hombre",159,"/catalog/hombre-sport-white/p9-v1.webp"),
   item(28,"405","Invader III","Hombre",159,"/catalog/hombre-sport-white/p10-v1.webp"),
@@ -94,6 +95,7 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
+  25: oufusenCatalog.colors.map(color => color.image),
   45: timAjaDImages,
   [versage525Catalog.id]: versage525Catalog.colors.map(color => color.image),
   [k3Catalog.id]: k3Catalog.colors.map(color => color.image),
@@ -143,7 +145,7 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   10: colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"], ["Azul marino", "#17243d"], ["Arena claro", "#d4bd96"]),
   14: colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"], ["Habano", "#b7753c"]),
   20: namedColors("Blanco", "Blanco, gris y naranja", "Blanco y negro I", "Negro", "Negro y blanco", "Gris y olivo", "Arena y amarillo", "Blanco y negro II", "Negro y amarillo", "Amarillo multicolor", "Marrón y olivo", "Negro y rojo", "Blanco y amarillo", "Habano", "Azul", "Amarillo", "Negro entero"),
-  25: namedColors("Amarillo", "Marrón", "Beige y marrón", "Azul acero", "Azul marino", "Verde olivo"),
+  25: oufusenCatalog.colors,
   26: namedColors("Marrón", "Azul marino", "Beige", "Plomo", "Marrón oscuro", "Amarillo"),
   27: namedColors("Negro", "Verde olivo"),
   28: namedColors("Azul marino", "Marrón", "Beige", "Marrón oscuro", "Negro", "Amarillo"),

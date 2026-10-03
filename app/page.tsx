@@ -6,6 +6,7 @@ import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
 import { maxusCatalog } from "../lib/maxus-catalog";
 import { versage525Catalog } from "../lib/versage-525-catalog";
 import { botinVersage556Catalog } from "../lib/botin-versage-556-catalog";
+import { oufusenCatalog } from "../lib/oufusen-catalog";
 import { k3Catalog } from "../lib/k3-catalog";
 import { keneddyCatalog } from "../lib/keneddy-catalog";
 /**
@@ -384,7 +385,7 @@ const baseProducts: P[] = [
     p: 159.9,
     op: 169,
     r: 0,
-    im: "/catalog/sport/page-07.jpg",
+    im: oufusenCatalog.colors[0].image,
     d: "Botines sport Oufusen en varias tonalidades.",
   },
   {
@@ -1043,7 +1044,7 @@ Object.assign(maleVariantImages, {
   17: shoePaths("industrial", 22, [5, 6, 7, 8]),
   18: shoePaths("industrial", 23, [1, 3]),
   20: ["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name) => `/catalog/intruder-hombre-2026/${name}.png`),
-  25: sportPaths(7, [1, 2, 3, 4, 5, 6]),
+  25: oufusenCatalog.colors.map(color => color.image),
   26: sportPaths(8, [1, 2, 3, 4, 5, 6]),
   27: sportPaths(9, [1, 2]),
   28: sportPaths(10, [1, 2, 3, 4, 5, 6]),
@@ -1450,7 +1451,7 @@ const sportPalette: Record<string, string[]> = {
     "#363633",
     "#7f6348",
   ],
-  Oufusen: ["#a8772a", "#5c3e26", "#3e312d", "#42434e", "#24262c", "#574b35"],
+  Oufusen: oufusenCatalog.colors.map(color => color.hex),
   "Invader I": [
     "#603c25",
     "#323641",
@@ -1512,6 +1513,7 @@ const sportPalette: Record<string, string[]> = {
   "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
+  Oufusen: oufusenCatalog.colors.map(color => color.name),
   "Tim Aja I": timAjaIColors.map(({ name }) => name),
   "Tim Aja II": timAjaIIColors.map(({ name }) => name),
   "Tim Aja III": timAjaIIIColors.map(({ name }) => name),
@@ -1644,6 +1646,7 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === tundraCatalog.id) return tundraCatalog.colors[i % tundraCatalog.colors.length];
   if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];
   if (baseProductId(p.id) === 10) return robotColors[i % robotColors.length];
+  if (baseProductId(p.id) === oufusenCatalog.id) return oufusenCatalog.colors[i % oufusenCatalog.colors.length];
   if (baseProductId(p.id) === 20) return intruder2026Colors[i % intruder2026Colors.length];
   const sportColors = sportPalette[p.n];
   if (sportColors) {

@@ -1,0 +1,5 @@
+Herramienta: image_gen.imagegen. Una edición por fotografía original.
+Colores, en orden: CASTAÑO, AZUL, HABANO, HUESO, AMARILLO, NEGRO ROJO, NEGRO HUESO, VERDE.
+Prompt aplicado a cada foto (sustituyendo COLOR):
+Use case: precise-object-edit. Edit target: the supplied photograph of an Oufusen boot, color COLOR. Produce ONE square catalog product photograph on a pure white #FFFFFF background. Remove all shelves, boxes, platform, reflections, people and hand. Preserve the exact boot, its actual colors, panels, stitching, laces, metal hooks, CAT and CATERPILLAR markings, sole tread and proportions. Show the entire single boot centered with comfortable margins at 85% width, upright with sole horizontal, toe pointing right, lateral view closely matching original. For the hand-held boot rotate it upright; do not redesign it. Very subtle contact shadow, pure white everywhere else. No added text or objects.
+Entrega: archivos WebP de calidad 92. Originales conservados en originales/.
