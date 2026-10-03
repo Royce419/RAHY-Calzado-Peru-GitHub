@@ -1,4 +1,6 @@
 import { oufusenCatalog } from "./oufusen-catalog";
+import { invaderColors } from "./invader-colors";
+import { flexHombreColors } from "./flex-hombre-colors";
 import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "./catalog-color";
 import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
@@ -68,7 +70,7 @@ const catalog: ManualCatalogProduct[] = [
   item(25,"430","Oufusen","Hombre",159.9,oufusenCatalog.colors[0].image),
   item(26,"500","Invader I","Hombre",159,"/catalog/hombre-sport-white/p8-v1.webp"),
   item(27,"500","Invader II","Hombre",159,"/catalog/hombre-sport-white/p9-v1.webp"),
-  item(28,"405","Invader III","Hombre",159,"/catalog/hombre-sport-white/p10-v1.webp"),
+  item(28,"405","FLEX","Hombre",159,"/catalog/hombre-sport-white/p10-v1.webp"),
   item(30,"083","CHELSE BOOST","Hombre",159,"/catalog/hombre-sport-white/p12-v2.webp"),
   item(31,"CROSS","Cross Hombre","Hombre",169,"/catalog/hombre-sport-white/p13-v1.webp"),
   item(32,"CRAIL","Crail Low","Hombre",149,"/catalog/hombre-sport-white/p14-v1.webp"),
@@ -146,9 +148,9 @@ const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   14: colors(["Arena", "#b58a54"], ["Negro", "#242424"], ["Marrón", "#704e3d"], ["Plomo", "#55595d"], ["Gris claro", "#d8d8d6"], ["Amarillo", "#e5ae21"], ["Habano", "#b7753c"]),
   20: namedColors("Blanco", "Blanco, gris y naranja", "Blanco y negro I", "Negro", "Negro y blanco", "Gris y olivo", "Arena y amarillo", "Blanco y negro II", "Negro y amarillo", "Amarillo multicolor", "Marrón y olivo", "Negro y rojo", "Blanco y amarillo", "Habano", "Azul", "Amarillo", "Negro entero"),
   25: oufusenCatalog.colors,
-  26: namedColors("Marrón", "Azul marino", "Beige", "Plomo", "Marrón oscuro", "Amarillo"),
-  27: namedColors("Negro", "Verde olivo"),
-  28: namedColors("Azul marino", "Marrón", "Beige", "Marrón oscuro", "Negro", "Amarillo"),
+  26: invaderColors[26],
+  27: invaderColors[27],
+  28: flexHombreColors,
   30: [...namedColors("Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo"), {name:"Arena",hex:"#cbb994"}, {name:"Negro y blanco",hex:"#242424"}],
   31: namedColors("Amarillo", "Negro", "Marrón", "Plomo", "Verde olivo"),
   32: namedColors("Amarillo", "Arena y marrón", "Negro y amarillo", "Plomo y azul", "Verde olivo", "Marrón y rojo"),

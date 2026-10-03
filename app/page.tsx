@@ -7,6 +7,8 @@ import { maxusCatalog } from "../lib/maxus-catalog";
 import { versage525Catalog } from "../lib/versage-525-catalog";
 import { botinVersage556Catalog } from "../lib/botin-versage-556-catalog";
 import { oufusenCatalog } from "../lib/oufusen-catalog";
+import { invaderColors } from "../lib/invader-colors";
+import { flexHombreColors } from "../lib/flex-hombre-colors";
 import { k3Catalog } from "../lib/k3-catalog";
 import { keneddyCatalog } from "../lib/keneddy-catalog";
 /**
@@ -414,7 +416,7 @@ const baseProducts: P[] = [
   },
   {
     id: 28,
-    n: "Invader III",
+    n: "FLEX",
     b: "RAHY SPORT",
     g: "Hombre",
     c: "Sport",
@@ -422,7 +424,7 @@ const baseProducts: P[] = [
     op: 169,
     r: 0,
     im: "/catalog/sport/page-10.jpg",
-    d: "Variedad de botines Invader para uso urbano.",
+    d: "Botines FLEX para hombre en seis colores.",
   },
   {
     id: 30,
@@ -1365,7 +1367,7 @@ const hombreCodes: Record<string, string> = {
   "Invader": "500",
   "Invader I": "500",
   "Invader II": "500",
-  "Invader III": "405",
+  "FLEX": "405",
   "CHELSE BOOST": "083",
   "Cross Hombre": "CROSS",
   "Crail Low": "CRAIL",
@@ -1461,14 +1463,7 @@ const sportPalette: Record<string, string[]> = {
     "#be8c41",
   ],
   "Invader II": ["#2b2b2b", "#34302a"],
-  "Invader III": [
-    "#353c55",
-    "#4c341e",
-    "#a68f78",
-    "#2f2523",
-    "#2e2e2e",
-    "#aa783f",
-  ],
+  "FLEX": flexHombreColors.map(color => color.hex),
   "CHELSE BOOST": ["#313030", "#dfb335", "#ae783c", "#734b42", "#294777", "#686044", "#cbb994", "#242424"],
   "Cross Hombre": ["#d9942a", "#333334", "#874c2e", "#67584e", "#796242"],
   "Crait Low": [
@@ -1513,6 +1508,7 @@ const sportPalette: Record<string, string[]> = {
   "Botín Intruder Dama": ["#d76f83", "#86512e", "#f4f2ed", "#e5a417", "#171719", "#171719", "#f4f2ed", "#6f5735", "#f5f3e9"],
 };
 const sportColorNames: Record<string, string[]> = {
+  FLEX: flexHombreColors.map(color => color.name),
   Oufusen: oufusenCatalog.colors.map(color => color.name),
   "Tim Aja I": timAjaIColors.map(({ name }) => name),
   "Tim Aja II": timAjaIIColors.map(({ name }) => name),
@@ -1646,12 +1642,15 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === tundraCatalog.id) return tundraCatalog.colors[i % tundraCatalog.colors.length];
   if (baseProductId(p.id) === 6) return chelse084Colors[i % chelse084Colors.length];
   if (baseProductId(p.id) === 10) return robotColors[i % robotColors.length];
+  if (baseProductId(p.id) === 28) return flexHombreColors[i % flexHombreColors.length];
   if (baseProductId(p.id) === oufusenCatalog.id) return oufusenCatalog.colors[i % oufusenCatalog.colors.length];
   if (baseProductId(p.id) === 20) return intruder2026Colors[i % intruder2026Colors.length];
   const sportColors = sportPalette[p.n];
   if (sportColors) {
     const ownVariants = ps.filter((item) => item.g === p.g && item.c === p.c && item.n === p.n);
     const ownIndex = Math.max(0, ownVariants.findIndex((item) => item.id === p.id));
+    const invaderId = baseProductId(p.id);
+    if (invaderId === 26 || invaderId === 27) return invaderColors[invaderId][ownIndex];
     return { name: sportColorNames[p.n]?.[ownIndex] || `Color ${ownIndex + 1}`, hex: sportColors[ownIndex % sportColors.length] };
   }
   if (damaPalette[modelName(p)]?.[i]) return { name: `Color ${i + 1}`, hex: damaPalette[modelName(p)][i] };
@@ -1673,6 +1672,7 @@ const variedMaleCategories = new Set([
   "Templarios",
 ]);
 const cardVariantIndex: Record<string, number> = {
+  Oufusen: 4,
   "GP Anti Clavo": 1,
   RAPTOR: 2,
   Tacoma: 0,
@@ -1696,7 +1696,7 @@ const cardProduct = (p: P) => {
   const variants = variantsFor(p);
   const index = baseProductId(p.id) === 11 ? 2 : cardVariantIndex[modelName(p)] ?? 0;
   const preferred = baseProductId(p.id) === 6 ? variants[0] || p
-    : variedMaleCategories.has(p.c) ? variants[index % variants.length] || p : p;
+    : baseProductId(p.id) === oufusenCatalog.id || variedMaleCategories.has(p.c) ? variants[index % variants.length] || p : p;
   // Keep the card's image and color together when choosing a reviewed side view.
   return catalogHasProfile(preferred.im) ? preferred
     : variants.find(variant => catalogHasProfile(variant.im)) || preferred;
