@@ -1,0 +1,4 @@
+Herramienta: image_gen.imagegen, edición individual de las tres fotos adjuntas.
+Prompt común: precise-object-edit. Foto de catálogo cuadrada del mismo botín sobre fondo blanco #FFFFFF. Retirar mano y entorno; conservar colores, materiales, costuras, cordones, ojales, logos, etiqueta y suela. Botín completo y centrado, erguido, suela horizontal, márgenes cómodos y sombra de contacto sutil. Sin objetos ni texto añadido.
+Variantes: amarillo-negro (punta izquierda, cuero amarillo y caña negra); negro-clasico (punta derecha, todo negro, etiqueta negra); amarillo-clasico (punta derecha, cuero amarillo trigo, cuello negro y etiqueta amarilla).
+Integración: WebP calidad 92, añadidos después de las seis variantes existentes.

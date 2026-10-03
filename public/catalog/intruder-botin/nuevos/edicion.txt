@@ -1,0 +1,5 @@
+Herramienta: image_gen.imagegen, una edición por foto original.
+Orden: BLANCO CAMUFLADO, AMARILLO, HABANO, VERDE, NEGRO HUESO, AZUL, BLANCO ENTERO, MARRON.
+Prompt aplicado por color: Use case: precise-object-edit. Edit ONLY supplied Botin Intruder men's shoe photo, color COLOR. ONE square catalog photograph on pure white #FFFFFF. Remove boxes, shelves, platform and background. Keep the exact shoe unchanged: actual colors, leather/fabric panels, stitching, laces, metal hooks, CAT/CATERPILLAR logos and text, sole geometry/tread and proportions. Upright horizontal sole, toe RIGHT, lateral view matching source, entire shoe centered with comfortable margins and subtle contact shadow. No new objects or text.
+En las dos fotos sostenidas se pidió retirar la mano y rotar el calzado erguido, conservando el camuflado cuando está presente.
+Entrega: WebP calidad 92, lienzo blanco cuadrado de 1254 x 1254. Originales conservados en originales/.

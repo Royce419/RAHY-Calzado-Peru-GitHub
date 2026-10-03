@@ -10,7 +10,8 @@ import { oufusenCatalog } from "../lib/oufusen-catalog";
 import { invaderColors } from "../lib/invader-colors";
 import { flexHombreColors } from "../lib/flex-hombre-colors";
 import { crailLowColors } from "../lib/crail-low-colors";
-import { timTbrColors } from "../lib/tim-tbr-colors";
+import { timTbrColors, timTbrImages } from "../lib/tim-tbr-colors";
+import { botinIntruderColors, botinIntruderImages } from "../lib/botin-intruder-colors";
 import { k3Catalog } from "../lib/k3-catalog";
 import { keneddyCatalog } from "../lib/keneddy-catalog";
 /**
@@ -1058,20 +1059,8 @@ Object.assign(maleVariantImages, {
   33: sportPaths(15, [1, 2, 3, 4, 5]),
   34: sportPaths(16, [1, 2, 3, 4, 5]),
   35: sportPaths(17, [1, 2, 3, 4, 5, 6]),
-  36: sportPaths(18, [1, 2, 3, 4, 5, 6]),
-  176: [
-    "/catalog/intruder-botin/download.png",
-    "/catalog/intruder-botin/download-1.png",
-    "/catalog/intruder-botin/download-2.png",
-    "/catalog/intruder-botin/download-3.png",
-    "/catalog/intruder-botin/download-4.png",
-    "/catalog/intruder-botin/download-5.png",
-    "/catalog/intruder-botin/blanco-negro.png",
-    "/catalog/intruder-botin/negro-amarillo.png",
-    "/catalog/intruder-botin/negro-entero.png",
-    "/catalog/intruder-botin/blanco-gris-naranja.png",
-    "/catalog/intruder-botin/negro-rojo.png",
-  ],
+  36: timTbrImages,
+  176: botinIntruderImages,
 });
 Object.assign(maleVariantImages, {
   2: [
@@ -1516,19 +1505,7 @@ const sportColorNames: Record<string, string[]> = {
   "Tim Aja II": timAjaIIColors.map(({ name }) => name),
   "Tim Aja III": timAjaIIIColors.map(({ name }) => name),
   "CHELSE BOOST": ["Negro y rojo", "Amarillo", "Habano", "Marrón", "Azul marino", "Verde olivo", "Arena", "Negro y blanco"],
-  "BOTIN INTRUDER": [
-    "Blanco y amarillo",
-    "Amarillo y negro",
-    "Negro y gris",
-    "Marrón",
-    "Azul",
-    "Negro y amarillo",
-    "Blanco y negro",
-    "Negro y amarillo II",
-    "Negro entero",
-    "Blanco, gris y naranja",
-    "Negro y rojo",
-  ],
+  "BOTIN INTRUDER": botinIntruderColors.map(color => color.name),
 };
 const damaPalette: Record<string, string[]> = {
   "Strong Dama": ["#242424", "#de8c28", "#a95e33", "#25272f"],
@@ -1647,6 +1624,7 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === 28) return flexHombreColors[i % flexHombreColors.length];
   if (baseProductId(p.id) === 32) return crailLowColors[i % crailLowColors.length];
   if (baseProductId(p.id) === 36) return timTbrColors[i % timTbrColors.length];
+  if (baseProductId(p.id) === 176) return botinIntruderColors[i % botinIntruderColors.length];
   if (baseProductId(p.id) === oufusenCatalog.id) return oufusenCatalog.colors[i % oufusenCatalog.colors.length];
   if (baseProductId(p.id) === 20) return intruder2026Colors[i % intruder2026Colors.length];
   const sportColors = sportPalette[p.n];
