@@ -1,0 +1,8 @@
+Herramienta integrada imagegen. ECOT 485, seis fotos del usuario.\nEdit the target photograph into a faithful ecommerce product photograph. Isolate the single boot (if two boots are shown, use ONLY the upper boot facing right). Remove boxes, wall and all background. Pure white #FFFFFF square background, one complete boot centered, toe RIGHT heel LEFT, outer side view, sole horizontal, boot fills about 85% width with comfortable margins and subtle floor shadow. Preserve the EXACT original boot color, material, shaft height, seams, gold hooks and eyelets, laces, black rubber CAT toe cap, beige midsole, original outsole, yellow CATERPILLAR collar lettering and WATERPROOF tag. Text must remain readable and never mirrored. Do not redesign, recolor or add objects.
+
+azul: originales/download-5.png
+negro: originales/download-4.png
+madera: originales/download-3.png
+habano: originales/download.png
+amarillo: originales/download-1.png
+marron: originales/download-2.png

@@ -1,6 +1,6 @@
 # ECOT 485
 
-Modelo adicional al ECOT 325, con precio S/ 169. Código 485, ID interno 181. Siete variantes compartidas por tienda y registro. Nombres de colores interpretados de la lámina proporcionada; se distingue Beige caña baja por su diseño.
+Modelo con precio S/ 169. Código 485, ID interno 181. Actualizado el 3 de octubre de 2026 con seis fotos del usuario: AZUL, NEGRO, MADERA, HABANO, AMARILLO y MARRÓN, compartidas por tienda y registro. Las imágenes actuales están en `public/catalog/ecot/*.webp`, con fondo blanco y punta a la derecha. Originales conservados en `public/catalog/ecot/originales`; herramienta y prompt en `public/catalog/ecot/edicion.txt`. Las siete imágenes anteriores de `ecot-485` se conservan como historial, sin usarse en el producto.
 
 Imágenes preparadas con la herramienta integrada imagegen a partir de la lámina del usuario. Fondo blanco, un calzado por imagen. Son reconstrucciones generadas con IA. Archivos originales de generación conservados.
 

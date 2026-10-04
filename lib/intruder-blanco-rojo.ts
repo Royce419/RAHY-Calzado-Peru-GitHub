@@ -2,5 +2,5 @@
 export const intruderBlancoRojo = {
   name: "BLANCO ROJO",
   hex: "#c72c44",
-  image: "/catalog/intruder-unisex/blanco-rojo.webp",
+  image: "/catalog/intruder-unisex/blanco-rojo-derecha.webp",
 };

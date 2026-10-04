@@ -13,5 +13,5 @@ export const timTbrColors = [
 
 export const timTbrImages = [
   ...Array.from({ length: 6 }, (_, i) => `/catalog/hombre-sport-white/p18-v${i + 1}.webp`),
-  ...["amarillo-negro", "negro-clasico", "amarillo-clasico"].map(name => `/catalog/tim-tbr/${name}.webp`),
+  ...["habano-negro-derecha", "negro-clasico", "amarillo-clasico"].map(name => `/catalog/tim-tbr/${name}.webp`),
 ];
