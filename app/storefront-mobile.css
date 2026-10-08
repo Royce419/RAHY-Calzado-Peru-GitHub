@@ -39,6 +39,31 @@
  #inicio .productModal .sizes button,#inicio .productModal .colorNav{min-width:44px;min-height:44px}
  #inicio .productModal .sizes{flex-wrap:wrap;gap:8px}
  #inicio .productModal .data>.black{min-height:52px}
+ /* Show model colors as a two-column gallery on phones. */
+ #inicio .productModal .colorRail{display:block;overflow:visible}
+ #inicio .productModal .colorRail>.colorNav{display:none}
+ #inicio .productModal .modelColors{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px 8px!important;padding:4px 0!important;margin:0;
+  overflow:visible;scroll-snap-type:none;touch-action:pan-y!important;
+ }
+ #inicio .productModal .modelColors button{
+  width:100%!important;min-width:0!important;height:auto!important;
+  grid-template-rows:auto 1fr!important;gap:8px;padding:6px!important;
+  border-radius:6px;align-content:start;text-align:left;
+  touch-action:pan-y!important;
+ }
+ #inicio .productModal .modelColors .catalogShoeFrame{
+  --shoe-height:clamp(110px,35vw,190px);border-radius:3px;
+ }
+ #inicio .productModal .modelColors button small{
+  max-width:none!important;width:100%;min-height:2.6em;
+  padding:0 3px 4px;font-size:12px!important;line-height:1.3;
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+  color:#333;
+ }
+ #inicio .productModal .modelColors button.pick{border-color:#111}
+ #inicio .productModal .modelColors button:focus-visible{outline:2px solid #111;outline-offset:3px}
  #inicio .cart{height:100dvh;max-height:100dvh}
  #inicio .cart .qty{height:44px;grid-template-columns:44px 35px 44px}
  #inicio .cart .qty button{width:44px;min-height:44px}
@@ -49,4 +74,73 @@
  .photoSearchDialog{width:calc(100% - 24px);max-height:calc(100dvh - 24px);overscroll-behavior:contain}
  .photoSearchBody{padding:18px}
  .photoSearchResults{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* A compact storefront entrance, with room for the campaign and products. */
+.mobileMenuToggle{display:none}
+@media(max-width:700px){
+ #inicio>.promo{display:none!important}
+ #inicio>.promo+header{display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px auto!important;grid-template-rows:auto!important;gap:4px!important;padding:10px 12px!important;top:0!important;box-shadow:none;min-height:64px!important}
+ #inicio .mobileMenuToggle{display:grid;place-items:center;grid-column:1;grid-row:1;width:40px;height:44px;padding:0;border:0;background:transparent;color:var(--store-ink);cursor:pointer}
+ #inicio header .storefrontLogo{grid-column:2!important;grid-row:1!important;min-width:0}
+ #inicio header .storefrontLogo img{width:clamp(80px,24vw,120px)!important;height:40px!important}
+ #inicio>header nav:has(.navSearchActions){display:contents!important}
+ #inicio header nav>a,#inicio header nav>button{display:none!important}
+ #inicio header.mobileMenuOpen nav>a,#inicio header.mobileMenuOpen nav>button{display:flex!important;align-items:center;justify-content:flex-start;grid-column:1/-1!important;grid-row:auto!important;padding:12px!important;border-bottom:1px solid var(--store-border);font-size:13px!important}
+ #inicio header nav .navSearchActions{grid-column:3!important;grid-row:1!important;width:40px;gap:0}
+ #inicio header nav .navSearchActions>.textSearchToggle{width:40px;min-width:40px;flex:none;padding:0;justify-content:center;background:transparent;border:0}
+ #inicio header nav .textSearchLabel,#inicio header nav .navSearchActions>.photoSearchButton{display:none}
+ #inicio header.mobileMenuOpen nav .navSearchActions{grid-column:1/-1!important;grid-row:auto!important;width:100%;gap:10px}
+ #inicio header.mobileMenuOpen nav .navSearchActions>.textSearchToggle{flex:1;width:auto;justify-content:flex-start;padding-inline:12px;background:var(--store-sky)}
+ #inicio header.mobileMenuOpen nav .textSearchLabel,#inicio header.mobileMenuOpen nav .navSearchActions>.photoSearchButton{display:inline-flex}
+ #inicio header .tools{grid-column:4!important;grid-row:1!important;gap:2px!important}
+ #inicio header .tools>button:last-child{min-width:48px!important;padding:4px!important;font-size:8px!important}
+ #inicio header .accountButton{width:40px!important;min-width:40px!important;flex-basis:40px!important}
+ #inicio .campaignCover{margin:4px 14px 0;padding:24px 18px;min-height:300px;height:auto;grid-template-columns:minmax(0,1fr) minmax(0,.65fr);grid-template-rows:auto auto;border-radius:22px;align-items:center}
+ #inicio .campaignHeading{grid-column:1;grid-row:1;align-self:center}
+ #inicio .campaignHeading>small{font-size:8px;letter-spacing:.8px}
+ #inicio .campaignHeading h1{font-size:clamp(30px,8vw,48px);margin:14px 0;line-height:1.04;letter-spacing:-1.5px}
+ #inicio .campaignHeading p{font-size:12px;line-height:1.5;max-width:180px;margin:0}
+ #inicio .campaignAction{grid-column:1;grid-row:2;margin-top:18px}
+ #inicio .campaignAction button{width:auto;min-height:44px;padding:12px;font-size:10px;min-width:0}
+ #inicio .campaignVisual{position:absolute;inset:0 0 0 auto;grid-column:auto;grid-row:auto;width:55%;height:100%;margin:0;mask-image:linear-gradient(90deg,transparent,#000 20%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%)}
+ #inicio .campaignPoster{height:100%;width:100%;object-fit:cover;object-position:65% center}
+ #inicio .collectionShortcuts,#inicio .campaignCover+.collectionShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:20px 14px;gap:10px;background:#fff}
+ #inicio .collectionShortcuts button{flex-direction:column;justify-content:flex-start;text-align:center;align-items:center;padding:8px 2px;border:0;background:var(--store-sky);border-radius:16px;gap:8px;min-width:0}
+ #inicio .collectionShortcuts .catalogShoeFrame{--shoe-height:64px;width:100%;border-radius:12px}
+ #inicio .collectionShortcuts b{font-size:12px;letter-spacing:0;line-height:1.3}
+ #inicio .collectionShortcuts small,#inicio .collectionShortcuts strong{display:none}
+ #inicio{display:flex;flex-direction:column}
+ #inicio>.trustStrip{order:1;margin-top:20px}
+ #inicio>footer{order:2}
+ #inicio .featuredProducts{padding:8px 14px 24px}
+ #inicio .featuredHeading{margin-bottom:16px}
+ #inicio .featuredHeading h2{font-size:24px;letter-spacing:-.7px;margin-top:6px}
+ #inicio .featuredHeading p{font-size:13px;line-height:1.5;margin-top:8px}
+ #inicio .featuredGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible;padding:0;scroll-snap-type:none}
+ #inicio .featuredCard>button{padding:10px}
+ #inicio .featuredCard .catalogShoeFrame{--shoe-height:clamp(110px,34vw,180px);margin-bottom:10px}
+ #inicio .featuredCard h3{font-size:14px;min-height:36px;margin:6px 0 10px}
+ #inicio .featuredCategory{font-size:10px}
+ #inicio .featuredPrice{font-size:18px}
+ #inicio .featuredLink{margin-top:10px;padding-top:10px;font-size:10px}
+ #inicio .grid,#inicio .maleCatalog{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+ #inicio .maleProductCard{padding:10px;min-height:0;min-width:0;border-radius:10px}
+ #inicio .maleCardHead{gap:4px;flex-wrap:wrap}
+ #inicio .maleCardHead span,#inicio .maleCardHead small{font-size:8px;letter-spacing:0}
+ #inicio .maleProductCard>h3{font-size:15px;max-width:100%;line-height:1.2}
+ #inicio .maleCardBody{height:auto;display:flex;flex-direction:column;padding-top:6px}
+ #inicio .maleShoe{width:100%;padding:0}
+ #inicio .maleShoe .catalogShoeFrame{--shoe-height:clamp(110px,34vw,180px)}
+ #inicio .maleFeatures{border:0;padding:10px 0 28px}
+ #inicio .maleFeatures>b,#inicio .maleFeatures>p{display:none}
+ #inicio .maleFeatures small{font-size:9px}
+ #inicio .maleShoe .salePrice{font-size:17px!important}
+ #inicio .maleShoe .regularPrice{font-size:11px}
+ #inicio .maleShoe .consultPrice{font-size:12px!important}
+ #inicio .photo{height:clamp(130px,40vw,220px)}
+ #inicio .info{padding:10px}
+ #inicio .info h3{font-size:14px;overflow-wrap:anywhere}
+ #inicio .info p{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
+ #inicio #catalogo,#inicio #productos{scroll-margin-top:76px}
 }

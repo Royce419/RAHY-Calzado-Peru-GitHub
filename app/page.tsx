@@ -1719,7 +1719,7 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
         <div><small>SELECCIÓN RAHY</small><h2 id="featured-title">Destacados RAHY</h2></div>
         <p>Descubre los nuevos modelos en colores que destacan, para hombre y dama.</p>
       </div>
-      <div className="featuredGrid" tabIndex={0} role="region" aria-label="Modelos destacados; desliza para ver más">
+      <div className="featuredGrid" tabIndex={0} role="region" aria-label="Modelos destacados">
         {products.map((product) => (
           <article className="featuredCard" key={product.id}>
             <button type="button" onClick={() => onOpen(product)} aria-label={`Ver ${modelName(product)}`}>
@@ -1744,6 +1744,7 @@ export default function Home() {
 }
 // INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
 function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: string}) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [g, setG] = useState("Todos"),
     [cat, setCat] = useState("Todos"),
     [hasCatalogSelection, setHasCatalogSelection] = useState(false),
@@ -2118,7 +2119,10 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     <main id="inicio">
       {catalogError && <p role="alert">{catalogError}</p>}
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
-      <header>
+      <header className={mobileMenuOpen ? "mobileMenuOpen" : ""}>
+        <button className="mobileMenuToggle" type="button" aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileMenuOpen} aria-controls="storefront-navigation" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={mobileMenuOpen ? "M6 6l12 12M6 18 18 6" : "M4 6h16M4 12h16M4 18h10"}/></svg>
+        </button>
         <a
           className="logo storefrontLogo"
           href="#inicio"
@@ -2127,7 +2131,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         >
           <img src="/rahy-navbar-logo.webp" alt="RAHY" width={180} height={60}/>
         </a>
-        <nav>
+        <nav id="storefront-navigation" onClick={(event) => { if ((event.target as HTMLElement).closest("a, button")) setMobileMenuOpen(false); }}>
           <a
             className={`homeNav ${g === "Todos" ? "active" : ""}`}
             href="#inicio"
@@ -2629,6 +2633,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                         <button
                           key={v.id}
                           className={v.id === sel.id ? "pick" : ""}
+                          aria-pressed={v.id === sel.id}
                           onClick={() => {
                             setSel(v);
                             setColor(tone.hex);
