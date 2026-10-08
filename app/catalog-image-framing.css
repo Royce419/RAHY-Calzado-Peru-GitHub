@@ -1,4 +1,7 @@
 /* Size the visible shoe rather than the source photo's white canvas. */
+.catalogShoeSwap { display: grid; width: 100%; }
+.catalogShoeSwap > * { grid-area: 1 / 1; min-width: 0; }
+.catalogShoePrevious { pointer-events: none; }
 .catalogShoeFrame {
   --shoe-height: 185px;
   height: var(--shoe-height);

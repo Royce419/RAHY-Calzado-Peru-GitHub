@@ -2,6 +2,7 @@
 import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "../lib/catalog-color";
 import { catOriginalProducts, originalCatalogCode } from "../lib/cat-original-catalog";
 import { catalogSearchScore } from "../lib/catalog-search";
+import { scheduleStoreScroll } from "../lib/store-navigation";
 import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
 import { maxusCatalog } from "../lib/maxus-catalog";
 import { versage525Catalog } from "../lib/versage-525-catalog";
@@ -1746,6 +1747,11 @@ export default function Home() {
 // INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
 function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: string}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navigation, setNavigation] = useState<{target: "catalogo" | "productos" | "inicio"} | null>(null);
+  useEffect(() => {
+    if (!navigation) return;
+    return scheduleStoreScroll(navigation.target);
+  }, [navigation]);
   const [g, setG] = useState("Todos"),
     [cat, setCat] = useState("Todos"),
     [hasCatalogSelection, setHasCatalogSelection] = useState(false),
@@ -2070,7 +2076,9 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     updateStoreUrl({ product: null });
   }
   function chooseCollection(gender: string, category: string) {
+    setMobileMenuOpen(false);
     setSearch("");
+    setPriceRange("Todos");
     setVisibleCount(24);
     setG(gender);
     setCat(category);
@@ -2080,21 +2088,21 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
       category,
       product: null,
     });
-    window.setTimeout(
-      () => document.querySelector("#productos")?.scrollIntoView({ behavior: "smooth" }),
-      0,
-    );
+    setNavigation({target: "productos"});
   }
   function showGenderCategories(gender: "Hombre" | "Dama") {
+    setMobileMenuOpen(false);
     setSearch("");
+    setPriceRange("Todos");
     setVisibleCount(24);
     setG(gender);
     setCat("Todos");
     setHasCatalogSelection(false);
     updateStoreUrl({ gender, category: null, product: null });
-    document.querySelector("#catalogo")?.scrollIntoView({ behavior: "smooth" });
+    setNavigation({target: "catalogo"});
   }
   function goHome() {
+    setMobileMenuOpen(false);
     setVisibleCount(24);
     setG("Todos");
     setCat("Todos");
@@ -2102,10 +2110,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     setSearch("");
     setSel(null);
     updateStoreUrl({ gender: null, category: null, product: null });
-    window.requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-      document.documentElement.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-    });
+    setNavigation({target: "inicio"});
   }
   function openCategory(category: string) {
     if (category === "Originales CAT") {
@@ -2158,12 +2163,13 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           <a className="trackingNav" href="/seguimiento-pedido"><span aria-hidden="true">⌖</span><b>SEGUIR PEDIDO</b><i aria-hidden="true">→</i></a>
           <div className="navSearchActions">
             <TextSearchButton query={search} onSearch={(query) => {
+              setMobileMenuOpen(false);
               setSearch(query);
               setVisibleCount(24);
               setPriceRange("Todos");
               setHasCatalogSelection(true);
               if (!query) { setG("Todos"); setCat("Todos"); }
-              window.requestAnimationFrame(() => window.requestAnimationFrame(() => document.querySelector("#productos")?.scrollIntoView({ behavior: "smooth" })));
+              setNavigation({target: "productos"});
             }}/>
             <PhotoSearchButton label="Buscar por foto"/>
           </div>
@@ -2183,7 +2189,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           <p>Calzado industrial, sport y trekking. Envíos a todo el Perú.</p>
         </div>
         <div className="campaignAction">
-          <button type="button" onClick={() => document.querySelector("#catalogo")?.scrollIntoView()}>VER MODELOS <span aria-hidden="true">→</span></button>
+          <button type="button" onClick={() => {setMobileMenuOpen(false); setNavigation({target: "catalogo"});}}>VER MODELOS <span aria-hidden="true">→</span></button>
         </div>
         <div className="campaignVisual">
           <Image className="campaignPoster" src="/portada-rahy-rocas.png" alt="Calzado sport, industrial y trekking sobre rocas: zapatilla negra y amarilla, bota marrón y botín gris." width={1536} height={1024} sizes="(max-width: 700px) 100vw, 60vw" priority />
@@ -2530,8 +2536,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         </a>
         <div>
           <h4>PRODUCTOS</h4>
-          <button type="button" onClick={() => chooseCollection("Dama", "Todos")}>Mujer</button>
-          <button type="button" onClick={() => chooseCollection("Hombre", "Todos")}>Caballero</button>
+          <button type="button" onClick={() => showGenderCategories("Dama")}>Mujer</button>
+          <button type="button" onClick={() => showGenderCategories("Hombre")}>Caballero</button>
           <button type="button" onClick={() => chooseCollection("Hombre", "Industriales")}>Industriales</button>
           <button type="button" onClick={() => chooseCollection("CAT", "Originales CAT")}>CAT originales</button>
         </div>

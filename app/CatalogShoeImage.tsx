@@ -20,15 +20,28 @@ export default function CatalogShoeImage({ src, alt, unoptimized = false, priori
   src: string; alt: string; unoptimized?: boolean; priority?: boolean;
 }) {
   src = catalogDisplayImage(src);
+  const [lastLoaded, setLastLoaded] = useState<{src: string; alt: string; unoptimized: boolean} | null>(null);
+  if (priority) {
+    const retainPrevious = lastLoaded !== null && lastLoaded.src !== src;
+    return <div className="catalogShoeSwap">
+      {retainPrevious && <div className="catalogShoePrevious" aria-hidden="true">
+        <ShoeImage {...lastLoaded} priority initialLoaded />
+      </div>}
+      <ShoeImage key={src} src={src} alt={alt} unoptimized={unoptimized} priority
+        retainPrevious={retainPrevious}
+        onReady={() => setLastLoaded({src, alt, unoptimized})} />
+    </div>;
+  }
   // A new source needs a new image element: browsers retain the old bitmap
   // while downloading a replacement, which would receive the new crop.
   return <ShoeImage key={src} src={src} alt={alt} unoptimized={unoptimized} priority={priority} />;
 }
 
-function ShoeImage({ src, alt, unoptimized, priority }: {
+function ShoeImage({ src, alt, unoptimized, priority, retainPrevious = false, initialLoaded = false, onReady }: {
   src: string; alt: string; unoptimized: boolean; priority: boolean;
+  retainPrevious?: boolean; initialLoaded?: boolean; onReady?: () => void;
 }) {
-  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">(initialLoaded ? "loaded" : "loading");
   const [useOriginal, setUseOriginal] = useState(unoptimized);
   const [attempt, setAttempt] = useState(0);
   const key = src.split("?")[0];
@@ -38,8 +51,9 @@ function ShoeImage({ src, alt, unoptimized, priority }: {
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
   const displayRatio = uniformHolton ? holtonReferenceRatio : uniformExpies ? expiesReferenceRatio : ratio;
   return (
-    <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": displayRatio } as CSSProperties}>
-      {status === "loading" && priority && <span className="catalogImageStatus" role="status">Cargando imagen…</span>}
+    <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": displayRatio,
+      ...(retainPrevious && status !== "loaded" ? {background: "transparent"} : {}),
+    } as CSSProperties}>
       {status === "error" && !priority && <span className="catalogImageStatus">Imagen no disponible</span>}
       {status === "error" && priority && <button className="catalogImageStatus" type="button" onClick={(event) => {
         event.stopPropagation();
@@ -50,7 +64,7 @@ function ShoeImage({ src, alt, unoptimized, priority }: {
         <div className={`catalogShoeCrop${measured ? "" : " catalogShoeUnmeasured"}`}>
           <Image key={`${useOriginal}-${attempt}`} src={src} alt={alt} width={760} height={760} loading={priority ? undefined : "lazy"} priority={priority}
             unoptimized={useOriginal}
-            onLoad={() => setStatus("loaded")}
+            onLoad={() => { setStatus("loaded"); onReady?.(); }}
             onError={() => {
               if (!useOriginal) setUseOriginal(true);
               else setStatus("error");
