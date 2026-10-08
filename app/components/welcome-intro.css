@@ -1,32 +1,74 @@
-.rahyWelcome{position:fixed;inset:0;z-index:200;display:grid;place-items:center;min-height:100dvh;padding:72px 24px calc(40px + env(safe-area-inset-bottom));background:#f8faf7;color:#173e49;isolation:isolate}
-.rahyWelcomeSkip{position:absolute;top:calc(20px + env(safe-area-inset-top));right:20px;display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 16px;border:1px solid #dce7e2;border-radius:24px;background:white;color:#173e49;font-size:13px;cursor:pointer}
-.rahyWelcomeSkip:focus-visible{outline:3px solid #16778b;outline-offset:4px}
-.rahyWelcomeContent{width:min(100%,420px);text-align:center}
-.rahyWelcomeEyebrow{display:block;font-size:10px;font-weight:700;letter-spacing:1.8px;line-height:1.6;color:#588078}
-.rahyWelcomeScene{display:block;width:100%;height:auto;margin:24px auto 20px;overflow:visible}
-.rahyWelcomeMessage{animation:rahyWelcomeReveal .6s ease both;animation-delay:3.25s}
-.rahyWelcomeMessage h1{margin:0;font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.15;letter-spacing:-1px}
-.rahyWelcomeMessage h1 span{display:block;color:#16778b;margin-top:5px}
-.rahyWelcomeMessage p{font-size:14px;line-height:1.6;margin:16px 0 0;color:#637970}
-.rahyWelcomeProgress{display:block;width:64px;height:3px;margin:30px auto 0;border-radius:4px;overflow:hidden;background:#dce7e2}
-.rahyWelcomeProgress>span{display:block;width:100%;height:100%;background:#16778b;transform-origin:left;animation:rahyWelcomeProgress 4.5s linear both}
+/* A short, responsive night-time arrival at the RAHY storefront. */
+.rahyWelcome{position:fixed;inset:0;z-index:200;display:grid;place-items:center;min-height:100dvh;padding:64px 24px calc(32px + env(safe-area-inset-bottom));overflow:auto;outline:none;background:radial-gradient(ellipse at 50% 30%,#214b55 0%,#122f3a 48%,#091e2a 100%);color:#f7f3e9;isolation:isolate}
+.rahyWelcome:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 70% 45%,#edbd6120,transparent 42%);animation:rahyWelcomeAmbient 5s ease both}
+.rahyWelcomeSkip{position:absolute;top:calc(20px + env(safe-area-inset-top));right:24px;display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 16px;border:1px solid #a8c2c530;border-radius:24px;background:#ffffff08;color:#dceae8;font-size:13px;cursor:pointer}
+.rahyWelcomeSkip:focus-visible{outline:3px solid #e4bf78;outline-offset:4px}
+.rahyWelcomeContent{width:min(100%,440px);text-align:center;animation:rahyWelcomeSceneIn .75s cubic-bezier(.22,1,.36,1) both}
+.rahyWelcomeScene{display:block;width:100%;height:auto;margin:0 auto 12px;overflow:visible;filter:drop-shadow(0 18px 22px #04151c50);transform-origin:72% 66%;animation:rahyWelcomeCamera 5s cubic-bezier(.25,.65,.3,1) both}
+.rahyWelcomeSkyline{opacity:.65}
+.rahyWelcomeCloud{animation:rahyWelcomeCloudDrift 5s ease-in-out both}
+.rahyWelcomeStars{animation:rahyWelcomeStarLight 2.4s ease-in-out 2 alternate}
 .rahyWelcomeWalker{animation:rahyWelcomeWalk 3.6s linear both}
-.rahyWelcomeLegFront,.rahyWelcomeArmBack{transform-origin:0 0;animation:rahyWelcomeStride .44s ease-in-out 6 alternate}
-.rahyWelcomeLegBack,.rahyWelcomeArmFront{transform-origin:0 0;animation:rahyWelcomeStride .44s ease-in-out 6 alternate-reverse}
-.rahyWelcomeDoor{transform-box:fill-box;transform-origin:right center;animation:rahyWelcomeDoor 3.8s ease both}
-@keyframes rahyWelcomeWalk{0%{transform:translateX(0);opacity:0}6%{opacity:1}65%{transform:translateX(218px);opacity:1}76%{transform:translateX(235px);opacity:1}91%{transform:translateX(241px);opacity:0}100%{transform:translateX(241px);opacity:0}}
-@keyframes rahyWelcomeStride{from{transform:rotate(-23deg)}to{transform:rotate(23deg)}}
-@keyframes rahyWelcomeDoor{0%,60%{transform:scaleX(1)}72%,87%{transform:scaleX(.16)}100%{transform:scaleX(1)}}
-@keyframes rahyWelcomeReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes rahyWelcomeProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:reduce){.rahyWelcome *{animation:none!important}.rahyWelcomeWalker{transform:translateX(215px)}.rahyWelcomeProgress{display:none}}
-@media(max-height:600px){.rahyWelcome{padding-top:64px;padding-bottom:20px}.rahyWelcomeScene{max-height:200px;margin-block:8px}.rahyWelcomeMessage h1{font-size:28px}.rahyWelcomeProgress{margin-top:16px}}
-
-/* Enter through the doorway, reveal the brand, then dissolve into the storefront. */
+.rahyWelcomeLegFront,.rahyWelcomeArmBack{transform-origin:0 0;animation:rahyWelcomeStride .32s ease-in-out 8 alternate}
+.rahyWelcomeLegBack,.rahyWelcomeArmFront{transform-origin:0 0;animation:rahyWelcomeStride .32s ease-in-out 8 alternate-reverse}
+.rahyWelcomeBounce{animation:rahyWelcomeBob .32s ease-in-out 8}
 .rahyWelcomePerson{transform-origin:0 100px;animation:rahyWelcomeEnter 3.6s linear both}
-.rahyWelcomeLeaving{animation:rahyWelcomeDissolve .65s cubic-bezier(.22,1,.36,1) both}
-.rahyWelcomeMessage h1{margin-top:12px}
+.rahyWelcomeDoor{transform-box:fill-box;transform-origin:right center;animation:rahyWelcomeDoor 3.8s ease both}
+.rahyWelcomeDoorLight{opacity:0;animation:rahyWelcomeWarmLight 3.8s ease both}
+.rahyWelcomePavementGlow{animation:rahyWelcomeGroundLight 3.8s ease both}
+.rahyWelcomeSign{animation:rahyWelcomeSignGlow 1.15s ease 3s both}
+.rahyWelcomeSparkles{transform-origin:248px 110px;animation:rahyWelcomeSparkle 1.1s cubic-bezier(.22,1,.36,1) 3.05s both}
+.rahyWelcomeMessage{position:relative;animation:rahyWelcomeBrandIn .85s cubic-bezier(.16,1,.3,1) 3.25s both}
+.rahyWelcomeBrandMark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 16px;border:1px solid #e3bf782b;border-radius:16px;background:linear-gradient(140deg,#e3bf781c,#e3bf7804);color:#ebc785;box-shadow:0 0 38px #e3bf7812}
+.rahyWelcomeBrandMark svg{width:34px;height:24px}
+.rahyWelcomeEyebrow{display:block;font-size:10px;font-weight:600;letter-spacing:4px;line-height:1.6;color:#b8cccb}
+.rahyWelcomeMessage h1{margin:12px 0 0;font-size:clamp(34px,10vw,48px);font-weight:900;line-height:1.12;letter-spacing:-1.4px}
+.rahyWelcomeMessage h1 span{display:block;background:linear-gradient(110deg,#fff7e5 10%,#ebc785 46%,#fff7e5 85%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.rahyWelcomeMessage h1 em{font-style:normal;font-weight:500;letter-spacing:-1px}
+.rahyWelcomeMessage p{font-size:13px;line-height:1.6;margin:15px 0 0;color:#aac0c2}
+.rahyWelcomeProgress{display:block;width:80px;height:2px;margin:28px auto 0;border-radius:4px;overflow:hidden;background:#a6c4c51a}
+.rahyWelcomeProgress>span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#68a8b1,#ebc785);transform-origin:left;animation:rahyWelcomeProgress 5s linear both}
+.rahyWelcomeLeaving{animation:rahyWelcomeDissolve .75s cubic-bezier(.22,1,.36,1) both}
+@keyframes rahyWelcomeSceneIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rahyWelcomeAmbient{0%{opacity:0}50%,100%{opacity:1}}
+@keyframes rahyWelcomeCamera{0%{transform:scale(.96)}62%{transform:scale(1.035)}80%,100%{transform:scale(1.035);opacity:.8}}
+@keyframes rahyWelcomeCloudDrift{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+@keyframes rahyWelcomeStarLight{from{opacity:.45}to{opacity:1}}
+@keyframes rahyWelcomeWalk{0%{transform:translateX(0);opacity:0}6%{opacity:1}65%{transform:translateX(218px);opacity:1}76%{transform:translateX(235px);opacity:1}91%,100%{transform:translateX(241px);opacity:0}}
+@keyframes rahyWelcomeStride{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes rahyWelcomeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 @keyframes rahyWelcomeEnter{0%,65%{transform:scale(1)}80%,100%{transform:scale(.6)}}
+@keyframes rahyWelcomeDoor{0%,60%{transform:scaleX(1)}72%,87%{transform:scaleX(.12)}100%{transform:scaleX(1)}}
+@keyframes rahyWelcomeWarmLight{0%,60%{opacity:0}73%,87%{opacity:1}100%{opacity:0}}
+@keyframes rahyWelcomeGroundLight{0%,60%{opacity:.13}73%,87%{opacity:.4}100%{opacity:.13}}
+@keyframes rahyWelcomeSignGlow{0%,100%{filter:drop-shadow(0 0 1px #ebc78520)}45%{filter:drop-shadow(0 0 9px #ebc78590)}}
+@keyframes rahyWelcomeSparkle{0%{opacity:0;transform:scale(.7)}35%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}
+@keyframes rahyWelcomeBrandIn{from{opacity:0;transform:translateY(16px) scale(.96);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes rahyWelcomeProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes rahyWelcomeDissolve{from{opacity:1}to{opacity:0}}
-@media(min-width:701px) and (min-height:601px){.rahyWelcomeContent{width:min(100%,480px)}.rahyWelcomeScene{max-height:min(36dvh,320px)}.rahyWelcomeEyebrow{font-size:12px}.rahyWelcomeMessage h1{font-size:44px}.rahyWelcomeMessage p{font-size:16px}}
-@media(prefers-reduced-motion:reduce){.rahyWelcomeLeaving,.rahyWelcomePerson{animation:none!important}.rahyWelcomeMessage{opacity:1}.rahyWelcomePerson{transform:scale(.6)}}
+@media(min-width:701px) and (min-height:601px){.rahyWelcomeContent{width:min(100%,510px)}.rahyWelcomeScene{max-height:min(38dvh,350px)}.rahyWelcomeMessage h1{font-size:52px}.rahyWelcomeMessage p{font-size:15px}}
+@media(max-width:700px){.rahyWelcomeSkip{display:none}.rahyWelcome{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+@media(max-height:600px){.rahyWelcome{padding-block:16px}.rahyWelcomeScene{max-height:190px;margin-bottom:8px}.rahyWelcomeBrandMark{width:40px;height:40px;margin-bottom:8px}.rahyWelcomeMessage h1{font-size:32px;margin-top:8px}.rahyWelcomeMessage p{margin-top:8px}.rahyWelcomeProgress{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.rahyWelcome,.rahyWelcome *,.rahyWelcome:before{animation:none!important}.rahyWelcomeContent,.rahyWelcomeMessage{opacity:1;transform:none;filter:none}.rahyWelcomeScene{transform:none;opacity:1}.rahyWelcomeWalker{transform:translateX(235px);opacity:0}.rahyWelcomePerson{transform:scale(.6)}.rahyWelcomeProgress,.rahyWelcomeSparkles{display:none}.rahyWelcomeDoorLight{opacity:0}.rahyWelcomePavementGlow{opacity:.13}}
+
+/* Local time in Peru chooses the scene; no location permission is needed. */
+.rahyWelcome{--welcome-halo:#31737d;--welcome-wall-start:#35616a;--welcome-wall-end:#183d47;--welcome-window-start:#f6d395;--welcome-window-end:#a16f3b;--welcome-pavement:#21404a;--welcome-paving-lines:#37545b;--welcome-backpack:#d3aa66}
+.rahyWelcomeSunRays{display:none}
+.rahyWelcomeDay{--welcome-halo:#a6d9da;--welcome-wall-start:#fffcf0;--welcome-wall-end:#e1d7bb;--welcome-window-start:#d4edef;--welcome-window-end:#8cbac1;--welcome-pavement:#d9e3db;--welcome-paving-lines:#b7cbc1;--welcome-backpack:#c69150;background:radial-gradient(ellipse at 50% 28%,#fffdf4 0%,#eaf5ef 52%,#dbece5 100%);color:#173e49}
+.rahyWelcomeDay:before{background:radial-gradient(ellipse at 75% 25%,#e8be5b20,transparent 48%)}
+.rahyWelcomeDay .rahyWelcomeMoonMask,.rahyWelcomeDay .rahyWelcomeStars{display:none}
+.rahyWelcomeDay .rahyWelcomeSun{fill:#efc367}
+.rahyWelcomeDay .rahyWelcomeSunRays{display:block}
+.rahyWelcomeDay .rahyWelcomeSkyline{opacity:.5}
+.rahyWelcomeDay .rahyWelcomeSkyline>path:first-child{fill:#aacac4}
+.rahyWelcomeDay .rahyWelcomeSkyline>path:nth-child(2){fill:#95bdb7}
+.rahyWelcomeDay .rahyWelcomeCloud path{fill:#fff;opacity:.9}
+.rahyWelcomeDay .rahyWelcomeStreetLamp circle{opacity:0}
+.rahyWelcomeDay .rahyWelcomePavementGlow{display:none}
+.rahyWelcomeDay .rahyWelcomeScene{filter:drop-shadow(0 14px 20px #173e4910)}
+.rahyWelcomeDay .rahyWelcomeBrandMark{color:#16778b;background:linear-gradient(140deg,#16778b12,#16778b04);border-color:#16778b22;box-shadow:0 0 32px #16778b0a}
+.rahyWelcomeDay .rahyWelcomeEyebrow{color:#638780}
+.rahyWelcomeDay .rahyWelcomeMessage h1 span{background-image:linear-gradient(110deg,#173e49 10%,#16848f 46%,#173e49 85%)}
+.rahyWelcomeDay .rahyWelcomeMessage p{color:#637c76}
+.rahyWelcomeDay .rahyWelcomeSkip{background:#ffffff90;color:#173e49;border-color:#173e4920}
+.rahyWelcomeDay .rahyWelcomeProgress{background:#16778b15}
