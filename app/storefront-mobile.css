@@ -78,6 +78,7 @@
 
 /* A compact storefront entrance, with room for the campaign and products. */
 .mobileMenuToggle{display:none}
+.storefrontBagIcon{display:none}
 @media(max-width:700px){
  #inicio>.promo{display:none!important}
  #inicio>.promo+header{display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px auto!important;grid-template-rows:auto!important;gap:4px!important;padding:10px 12px!important;top:0!important;box-shadow:none;min-height:64px!important}
@@ -110,9 +111,6 @@
  #inicio .collectionShortcuts .catalogShoeFrame{--shoe-height:64px;width:100%;border-radius:12px}
  #inicio .collectionShortcuts b{font-size:12px;letter-spacing:0;line-height:1.3}
  #inicio .collectionShortcuts small,#inicio .collectionShortcuts strong{display:none}
- #inicio{display:flex;flex-direction:column}
- #inicio>.trustStrip{order:1;margin-top:20px}
- #inicio>footer{order:2}
  #inicio .featuredProducts{padding:8px 14px 24px}
  #inicio .featuredHeading{margin-bottom:16px}
  #inicio .featuredHeading h2{font-size:24px;letter-spacing:-.7px;margin-top:6px}
@@ -143,4 +141,95 @@
  #inicio .info h3{font-size:14px;overflow-wrap:anywhere}
  #inicio .info p{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
  #inicio #catalogo,#inicio #productos{scroll-margin-top:76px}
+}
+
+/* Final phone proportions and touch targets. */
+@media(max-width:700px){
+ #inicio{--store-gutter:16px;min-width:0}
+ #inicio>.promo+header{padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))!important;grid-template-columns:44px minmax(0,1fr) 44px 88px!important;gap:2px!important;border-bottom:1px solid #e8eeed;z-index:41}
+ #inicio .mobileMenuToggle,#inicio header nav .navSearchActions,#inicio header nav .navSearchActions>.textSearchToggle{width:44px;min-width:44px;min-height:44px}
+ #inicio header .storefrontLogo img{width:min(100%,120px)!important;height:42px!important}
+ #inicio header .tools{gap:0!important}
+ #inicio header .accountButton{width:44px!important;min-width:44px!important;flex-basis:44px!important;height:44px!important}
+ #inicio header .tools>.storefrontBag{position:relative;display:grid;place-items:center;width:44px;min-width:44px!important;height:44px;padding:0!important;background:transparent;color:var(--store-ink)}
+ #inicio .storefrontBagIcon{display:block}
+ #inicio .storefrontBagLabel{display:none}
+ #inicio .storefrontBag .cartCount{position:absolute;top:0;right:0;display:grid;place-items:center;min-width:18px;height:18px;padding:2px 4px;border-radius:12px;font-size:10px;line-height:1;background:#16778b;color:#fff}
+ #inicio header.mobileMenuOpen{max-height:calc(100dvh - env(safe-area-inset-top));overflow-y:auto;box-shadow:0 14px 24px #173e4914}
+ #inicio header.mobileMenuOpen nav>a,#inicio header.mobileMenuOpen nav>button{border-radius:8px!important;min-height:48px!important}
+ #inicio header.mobileMenuOpen nav .navSearchActions{width:100%;min-width:0}
+ #inicio header.mobileMenuOpen nav .navSearchActions>.textSearchToggle{width:auto;min-width:0}
+ #inicio .campaignCover{margin:10px 16px 0;padding:26px 20px;min-height:320px;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;box-shadow:0 8px 24px #173e490c;background:#151b19}
+ #inicio .campaignHeading{width:60%;align-self:center}
+ #inicio .campaignHeading>small{font-size:9px;line-height:1.6;letter-spacing:1px}
+ #inicio .campaignHeading h1{font-size:clamp(32px,8.8vw,50px);line-height:1.02;margin:14px 0 16px}
+ #inicio .campaignHeading p{font-size:13px;line-height:1.5;color:#f0f4f3;max-width:190px}
+ #inicio .campaignAction{margin-top:20px}
+ #inicio .campaignAction button{font-size:11px;padding:13px 16px;border-radius:12px;min-height:46px}
+ #inicio .campaignVisual{width:100%;height:100%;mask-image:none;-webkit-mask-image:none}
+ #inicio .campaignVisual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101b1af5 0%,#101b1ae6 25%,#101b1a9c 48%,transparent 78%);pointer-events:none}
+ #inicio .campaignPoster{object-fit:cover;object-position:60% center}
+ #inicio .collectionShortcuts,#inicio .campaignCover+.collectionShortcuts{padding:20px 16px 24px;gap:12px}
+ #inicio .collectionShortcuts button{background:transparent;padding:0;gap:10px}
+ #inicio .collectionShortcuts .catalogShoeFrame{--shoe-height:76px;background:#fff;border:1px solid #e7eeed;border-radius:18px}
+ #inicio .collectionShortcuts b{font-size:13px;line-height:1.35;display:block;min-height:2.7em}
+ #inicio .featuredProducts{padding:0 16px 24px}
+ #inicio .featuredHeading>div>small{font-size:10px;letter-spacing:1.3px}
+ #inicio .featuredHeading h2{font-size:26px;line-height:1.2}
+ #inicio .featuredHeading p{font-size:14px;line-height:1.5;max-width:100%}
+ #inicio .featuredGrid{gap:12px}
+ #inicio .featuredCard{border-radius:16px;border-color:#e4eae8;box-shadow:0 4px 16px #173e4905}
+ #inicio .featuredCard>button{padding:12px;min-width:0}
+ #inicio .featuredCard .catalogShoeFrame{--shoe-height:clamp(112px,32vw,185px);margin-bottom:12px}
+ #inicio .featuredCategory{font-size:11px;line-height:1.4;letter-spacing:0}
+ #inicio .featuredCard h3{font-size:15px;min-height:2.6em;line-height:1.3;overflow-wrap:anywhere}
+ #inicio .featuredPrice{font-size:20px}
+ #inicio .featuredLink{font-size:11px;min-height:44px;margin-top:8px;padding-top:8px}
+ #inicio .trustStrip{margin:0 16px 24px;padding:0;border:1px solid var(--store-border);border-radius:16px;overflow:hidden}
+ #inicio .trustStrip>div{padding:14px 10px}
+ #inicio .trustStrip>div>span{display:none}
+ #inicio .trustStrip b{font-size:10px;letter-spacing:.2px}
+ #inicio .trustStrip small{font-size:12px;line-height:1.5}
+ #inicio .catalog{padding:28px 16px}
+ #inicio .catalogIntro{padding:0;margin-bottom:24px}
+ #inicio .catalogTitle h2,#inicio .resultsHead h2{font-size:28px;max-width:100%;line-height:1.12;letter-spacing:-1px;overflow-wrap:anywhere}
+ #inicio .catalogMeta{gap:8px;font-size:11px;line-height:1.5}
+ #inicio .categoryArea .chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #inicio .categoryArea .chips button{min-height:90px;border-radius:12px}
+ #inicio .maleProductCard{padding:12px;border-radius:14px}
+ #inicio .maleCardHead span,#inicio .maleCardHead small{font-size:10px;line-height:1.4}
+ #inicio .maleProductCard>h3{font-size:15px;min-height:2.4em;line-height:1.2;overflow-wrap:anywhere}
+ #inicio .maleFeatures small{font-size:11px;line-height:1.4}
+ #inicio .maleCardBody>i{font-size:11px;bottom:4px}
+ #inicio .maleShoe .salePrice{font-size:18px!important}
+ #inicio .info small,#inicio .variantNote{font-size:11px;line-height:1.4}
+ #inicio .productModal .detail{height:100dvh!important;max-height:100dvh!important;overscroll-behavior:contain}
+ #inicio .productModal .data{padding:24px 16px calc(28px + env(safe-area-inset-bottom))}
+ #inicio .productModal .selectionTitle label,#inicio .productModal .sizeHead label{font-size:12px;letter-spacing:.4px}
+ #inicio .productModal .selectionTitle>span,#inicio .productModal .sizeHead span{font-size:12px;line-height:1.4}
+ #inicio .productModal .selectionBlock{padding:14px 10px;border-radius:14px}
+ #inicio .productModal .modelColors{gap:14px 10px!important}
+ #inicio .productModal .modelColors button{border-radius:12px;padding:8px!important}
+ #inicio .productModal .modelColors button small{font-size:13px!important;text-transform:none}
+ #inicio .productModal .modelColors button.pick{background:#edf5f4;box-shadow:0 0 0 1px #16778b;border-color:#16778b}
+ #inicio .productModal .sizes button{min-height:48px;font-size:16px}
+ #inicio .productModal .detailAdd{min-height:52px;border-radius:12px}
+ #inicio .whatsappFloat{bottom:calc(16px + env(safe-area-inset-bottom));right:16px;box-shadow:0 4px 16px #173e4924}
+ #inicio :is(.mobileMenuToggle,.storefrontBag,.collectionShortcuts button):focus-visible{outline:3px solid #16778b;outline-offset:3px}
+}
+@media(max-width:360px){
+ #inicio>.promo+header{padding-inline:8px!important;grid-template-columns:44px minmax(0,1fr) 44px 88px!important}
+ #inicio .campaignCover{margin-inline:12px;padding:22px 16px;min-height:300px}
+ #inicio .campaignHeading{width:65%}
+ #inicio .campaignHeading h1{font-size:32px}
+ #inicio .featuredProducts,#inicio .catalog{padding-inline:12px}
+ #inicio .featuredGrid,#inicio .grid{gap:8px}
+ #inicio .featuredCard>button,#inicio .maleProductCard{padding:9px}
+ #inicio .featuredCard h3{font-size:14px}
+}
+@media(max-width:700px){
+ #inicio header .tools>.storefrontBag:before{display:none!important}
+ #inicio header .tools>.storefrontBag{border:0!important;border-radius:10px;background:transparent!important;gap:0}
+ #inicio .storefrontBag .cartCount{min-width:18px;height:18px;border:0;background:#16778b!important;box-shadow:none}
+ #inicio .campaignVisual:after{z-index:2}
 }

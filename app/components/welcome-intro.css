@@ -1,0 +1,23 @@
+.rahyWelcome{position:fixed;inset:0;z-index:200;display:grid;place-items:center;min-height:100dvh;padding:72px 24px calc(40px + env(safe-area-inset-bottom));background:#f8faf7;color:#173e49;isolation:isolate}
+.rahyWelcomeSkip{position:absolute;top:calc(20px + env(safe-area-inset-top));right:20px;display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 16px;border:1px solid #dce7e2;border-radius:24px;background:white;color:#173e49;font-size:13px;cursor:pointer}
+.rahyWelcomeSkip:focus-visible{outline:3px solid #16778b;outline-offset:4px}
+.rahyWelcomeContent{width:min(100%,420px);text-align:center}
+.rahyWelcomeEyebrow{display:block;font-size:10px;font-weight:700;letter-spacing:1.8px;line-height:1.6;color:#588078}
+.rahyWelcomeScene{display:block;width:100%;height:auto;margin:24px auto 20px;overflow:visible}
+.rahyWelcomeMessage{animation:rahyWelcomeReveal .6s ease both;animation-delay:1.7s}
+.rahyWelcomeMessage h1{margin:0;font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.15;letter-spacing:-1px}
+.rahyWelcomeMessage h1 span{display:block;color:#16778b;margin-top:5px}
+.rahyWelcomeMessage p{font-size:14px;line-height:1.6;margin:16px 0 0;color:#637970}
+.rahyWelcomeProgress{display:block;width:64px;height:3px;margin:30px auto 0;border-radius:4px;overflow:hidden;background:#dce7e2}
+.rahyWelcomeProgress>span{display:block;width:100%;height:100%;background:#16778b;transform-origin:left;animation:rahyWelcomeProgress 4.2s linear both}
+.rahyWelcomeWalker{animation:rahyWelcomeWalk 3.2s ease-in-out both}
+.rahyWelcomeLegFront,.rahyWelcomeArmBack{transform-origin:0 0;animation:rahyWelcomeStride .44s ease-in-out 6 alternate}
+.rahyWelcomeLegBack,.rahyWelcomeArmFront{transform-origin:0 0;animation:rahyWelcomeStride .44s ease-in-out 6 alternate-reverse}
+.rahyWelcomeDoor{transform-box:fill-box;transform-origin:right center;animation:rahyWelcomeDoor 3.4s ease both}
+@keyframes rahyWelcomeWalk{0%{transform:translateX(0);opacity:0}8%{opacity:1}80%{transform:translateX(231px);opacity:1}100%{transform:translateX(241px);opacity:0}}
+@keyframes rahyWelcomeStride{from{transform:rotate(-23deg)}to{transform:rotate(23deg)}}
+@keyframes rahyWelcomeDoor{0%,65%{transform:scaleX(1)}80%,92%{transform:scaleX(.22)}100%{transform:scaleX(1)}}
+@keyframes rahyWelcomeReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rahyWelcomeProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.rahyWelcome *{animation:none!important}.rahyWelcomeWalker{transform:translateX(215px)}.rahyWelcomeProgress{display:none}}
+@media(max-height:600px){.rahyWelcome{padding-top:64px;padding-bottom:20px}.rahyWelcomeScene{max-height:200px;margin-block:8px}.rahyWelcomeMessage h1{font-size:28px}.rahyWelcomeProgress{margin-top:16px}}

@@ -36,6 +36,7 @@ import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
 import PhotoSearchButton from "./components/PhotoSearchButton";
 import TextSearchButton from "./components/TextSearchButton";
+import WelcomeIntro from "./components/WelcomeIntro";
 type P = {
   published?: PublishedProduct;
   id: number;
@@ -1740,7 +1741,7 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
 export default function Home() {
   const {products: published, error: catalogError} = usePublishedCatalog();
   const products = useMemo(() => [...ps, ...published.flatMap(publishedVariants)], [published]);
-  return <StoreHome products={products} catalogError={catalogError}/>;
+  return <><WelcomeIntro /><StoreHome products={products} catalogError={catalogError}/></>;
 }
 // INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
 function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: string}) {
@@ -2169,8 +2170,9 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         </nav>
         <div className="tools">
           <CustomerAccount />
-          <button onClick={() => setOpen(true)}>
-            BOLSA <b className="cartCount" key={count}>{count}</b>
+          <button className="storefrontBag" aria-label={`Abrir bolsa, ${count} ${count === 1 ? "producto" : "productos"}`} onClick={() => setOpen(true)}>
+            <svg className="storefrontBagIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>
+            <span className="storefrontBagLabel">BOLSA</span> <b className="cartCount" key={count}>{count}</b>
           </button>
         </div>
       </header>
@@ -2194,6 +2196,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           {title:"Industrial dama", subtitle:"RAPTOR PRO · Protección y estilo", gender:"Dama", category:"Industrial dama", image:"/catalog/raptor-pro-dama/lila.png"},
         ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={catalogDisplayImage(collection.image)} alt={`Calzado ${collection.title}`}/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
+      <FeaturedProducts products={featuredProducts} onOpen={showProduct} />
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[
           ["01", "ENVÍOS NACIONALES", "Coordinamos entregas a todo el Perú."],
@@ -2207,7 +2210,6 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           </div>
         ))}
       </section>
-      <FeaturedProducts products={featuredProducts} onOpen={showProduct} />
       <section className="catalog" id="catalogo">
         <div className="catalogIntro revealOnScroll">
           <div className="catalogTitle">
