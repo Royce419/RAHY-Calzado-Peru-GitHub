@@ -12,7 +12,7 @@
 .rahyWelcomeLegFront,.rahyWelcomeArmBack{transform-origin:0 0;animation:rahyWelcomeStride .32s ease-in-out 8 alternate}
 .rahyWelcomeLegBack,.rahyWelcomeArmFront{transform-origin:0 0;animation:rahyWelcomeStride .32s ease-in-out 8 alternate-reverse}
 .rahyWelcomeBounce{animation:rahyWelcomeBob .32s ease-in-out 8}
-.rahyWelcomePerson{transform-origin:0 100px;animation:rahyWelcomeEnter 3.6s linear both}
+.rahyWelcomePerson{transform-origin:0 104px;animation:rahyWelcomeEnter 3.6s linear both}
 .rahyWelcomeDoor{transform-box:fill-box;transform-origin:right center;animation:rahyWelcomeDoor 3.8s ease both}
 .rahyWelcomeDoorLight{opacity:0;animation:rahyWelcomeWarmLight 3.8s ease both}
 .rahyWelcomePavementGlow{animation:rahyWelcomeGroundLight 3.8s ease both}
@@ -35,8 +35,8 @@
 @keyframes rahyWelcomeCloudDrift{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
 @keyframes rahyWelcomeStarLight{from{opacity:.45}to{opacity:1}}
 @keyframes rahyWelcomeWalk{0%{transform:translateX(0);opacity:0}6%{opacity:1}65%{transform:translateX(218px);opacity:1}76%{transform:translateX(235px);opacity:1}91%,100%{transform:translateX(241px);opacity:0}}
-@keyframes rahyWelcomeStride{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
-@keyframes rahyWelcomeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes rahyWelcomeStride{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes rahyWelcomeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
 @keyframes rahyWelcomeEnter{0%,65%{transform:scale(1)}80%,100%{transform:scale(.6)}}
 @keyframes rahyWelcomeDoor{0%,60%{transform:scaleX(1)}72%,87%{transform:scaleX(.12)}100%{transform:scaleX(1)}}
 @keyframes rahyWelcomeWarmLight{0%,60%{opacity:0}73%,87%{opacity:1}100%{opacity:0}}
@@ -72,3 +72,6 @@
 .rahyWelcomeDay .rahyWelcomeMessage p{color:#637c76}
 .rahyWelcomeDay .rahyWelcomeSkip{background:#ffffff90;color:#173e49;border-color:#173e4920}
 .rahyWelcomeDay .rahyWelcomeProgress{background:#16778b15}
+
+.rahyWelcomeArmFront,.rahyWelcomeArmBack{animation-name:rahyWelcomeArmSwing}
+@keyframes rahyWelcomeArmSwing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}

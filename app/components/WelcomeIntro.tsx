@@ -68,6 +68,9 @@ export default function WelcomeIntro() {
             <linearGradient id="rahy-store-sign" x1="183" y1="79" x2="313" y2="112" gradientUnits="userSpaceOnUse"><stop stopColor="#2e6671" /><stop offset="1" stopColor="#102b35" /></linearGradient>
             <linearGradient id="rahy-window-glow" x1="188" y1="150" x2="249" y2="197" gradientUnits="userSpaceOnUse"><stop stopColor="var(--welcome-window-start)" /><stop offset="1" stopColor="var(--welcome-window-end)" /></linearGradient>
             <radialGradient id="rahy-lamp-glow"><stop stopColor="#f7d783" stopOpacity=".5" /><stop offset="1" stopColor="#f7d783" stopOpacity="0" /></radialGradient>
+            <linearGradient id="rahy-person-shirt" x1="-8" y1="27" x2="11" y2="57" gradientUnits="userSpaceOnUse"><stop stopColor="#85bdc0" /><stop offset="1" stopColor="#3e7c89" /></linearGradient>
+            <linearGradient id="rahy-person-denim" x1="-4" y1="0" x2="5" y2="40" gradientUnits="userSpaceOnUse"><stop stopColor="#3a6378" /><stop offset="1" stopColor="#193748" /></linearGradient>
+            <linearGradient id="rahy-person-skin" x1="-4" y1="4" x2="9" y2="20" gradientUnits="userSpaceOnUse"><stop stopColor="#e4b38e" /><stop offset="1" stopColor="#bd815d" /></linearGradient>
           </defs>
           <circle cx="185" cy="126" r="111" fill="url(#rahy-scene-halo)" />
           <circle cx="286" cy="40" r="35" fill="url(#rahy-lamp-glow)" />
@@ -108,21 +111,49 @@ export default function WelcomeIntro() {
           <path d="M329 211v-29m0 14c-13 0-16-12-10-16 8-4 10 8 10 16Zm0-8c0-14 12-18 16-12 4 7-8 12-16 12Z" stroke="#548a73" strokeWidth="3" fill="#80ad8d" />
           <path d="M318 198h22l-4 14h-14l-4-14Z" fill="#d8a578" />
           <g className="rahyWelcomeWalker">
-            <g transform="translate(43 112)">
+            <g transform="translate(43 108)">
               <g className="rahyWelcomePerson">
-              <g className="rahyWelcomeBounce">
-              <ellipse cx="0" cy="101" rx="19" ry="4" fill="#173e49" opacity=".12" />
-              <g transform="translate(0 57)"><g className="rahyWelcomeLegBack"><path d="M0 0 5 22 0 39" stroke="#183c51" strokeWidth="9" strokeLinecap="round" /><path d="M-3 40h14" stroke="#173e49" strokeWidth="7" strokeLinecap="round" /></g></g>
-              <g transform="translate(-1 30)"><g className="rahyWelcomeArmBack"><path d="M0 0-6 17 0 26" stroke="#cc946f" strokeWidth="7" strokeLinecap="round" /></g></g>
-              <path d="M-9 31c-15-4-17 6-13 24l12 3 1-27Z" fill="var(--welcome-backpack)" />
-              <path d="M-17 34v17" stroke="#b08848" strokeWidth="2" strokeLinecap="round" />
-              <path d="M-6 24h14l4 33H-8l2-33Z" fill="#66a9b1" />
-              <path d="M0 17v9" stroke="#dda784" strokeWidth="8" strokeLinecap="round" />
-              <circle cx="2" cy="10" r="11" fill="#e5b28e" />
-              <path d="M-9 9c-2-15 23-16 23-1L2 4-4 11l-5-2Z" fill="#173e49" />
-              <circle cx="9" cy="11" r="1.3" fill="#173e49" />
-              <g transform="translate(4 31)"><g className="rahyWelcomeArmFront"><path d="M0 0 8 15 18 17" stroke="#e5b28e" strokeWidth="7" strokeLinecap="round" /><path d="M0 0 4 7" stroke="#66a9b1" strokeWidth="10" strokeLinecap="round" /></g></g>
-              <g transform="translate(0 57)"><g className="rahyWelcomeLegFront"><path d="M0 0-5 22 0 39" stroke="#244b63" strokeWidth="9" strokeLinecap="round" /><path d="M-3 40h14" stroke="#f4cc60" strokeWidth="7" strokeLinecap="round" /></g></g>
+                <g className="rahyWelcomeBounce">
+                  <ellipse cx="1" cy="105" rx="16" ry="2.5" fill="#061c26" opacity=".22" />
+                  <g transform="translate(0 57)"><g className="rahyWelcomeLegBack">
+                    <path d="M-4 0h8l3 20-4 20h-5l2-20-4-20Z" fill="#203f50" />
+                    <path d="M-2 38h6l2 2 7 2c3 1 3 4 0 4H-3l1-8Z" fill="#283a3f" />
+                    <path d="M-3 45h16" stroke="#b9c4bc" strokeWidth="1.5" strokeLinecap="round" />
+                  </g></g>
+                  <g transform="translate(-3 31)"><g className="rahyWelcomeArmBack">
+                    <path d="M-2 0h4l-4 15 5 10-3 2-7-11 5-16Z" fill="#bb835f" />
+                    <path d="M-4-3h7v9l-8-1 1-8Z" fill="#3d7d88" />
+                  </g></g>
+                  <path d="M-9 29c-10-3-14 3-13 12l2 14 11 2V29Z" fill="var(--welcome-backpack)" />
+                  <path d="M-20 37h7v12h-6l-1-12Z" fill="#a87941" opacity=".5" />
+                  <path d="M-16 31c-3-9 8-11 8-2" stroke="#916835" strokeWidth="1.5" />
+                  <path d="M-6 27c3-3 10-3 14 0l3 13-2 17H-8l1-15 1-15Z" fill="url(#rahy-person-shirt)" />
+                  <path d="M-7 56h16v3H-7z" fill="#173948" />
+                  <path d="M-3 22v5c2 3 7 3 8 0l-1-7-7 2Z" fill="#c78d68" />
+                  <path d="M-4 25c1 5 9 5 10 0" stroke="#c1dadd" strokeWidth="1.2" />
+                  <path d="M-6 31c4 8 5 16 3 25" stroke="#234f5d" strokeWidth="2" opacity=".55" />
+                  <path d="M4 39 6 50m-7-5 7 3" stroke="#b6d3d5" strokeWidth=".8" opacity=".45" />
+                  <path d="M-6 10c0-6 5-10 11-8 5 1 6 5 5 10l3 3-3 1-1 5c-2 3-7 4-10 1l-4-6-1-6Z" fill="url(#rahy-person-skin)" />
+                  <path d="M-6 14c-5-6-2-15 5-15 6-2 12 2 12 7L6 5 1 3l-5 5v7l-2-1Z" fill="#263032" />
+                  <path d="M-5 3c3-4 10-3 13 0" stroke="#55574c" strokeWidth="1.1" opacity=".7" />
+                  <ellipse cx="-3" cy="13" rx="2" ry="2.6" fill="#d09b76" />
+                  <path d="M-3 12v2m9-4 3 1" stroke="#795441" strokeWidth=".8" strokeLinecap="round" />
+                  <circle cx="8" cy="12" r=".7" fill="#293132" />
+                  <path d="m8 19 2-.4" stroke="#845a46" strokeWidth=".7" strokeLinecap="round" />
+                  <path d="M1 21c2 2 5 2 7 0" stroke="#765d4a" strokeWidth="1" opacity=".35" />
+                  <g transform="translate(6 31)"><g className="rahyWelcomeArmFront">
+                    <path d="M-2 3 4 16l8 6 3-1 2 2-1 3-4 1-12-9-6-13 4-2Z" fill="#d39b75" />
+                    <path d="M-4-5c5-1 8 3 9 11L-2 9-6 0l2-5Z" fill="#72acb3" />
+                    <path d="m3 17 9 6" stroke="#b47e59" strokeWidth=".8" />
+                  </g></g>
+                  <g transform="translate(0 57)"><g className="rahyWelcomeLegFront">
+                    <path d="M-4 0h9l-5 22 3 19h-6l-5-20 4-21Z" fill="url(#rahy-person-denim)" />
+                    <path d="M0 3-4 21 0 36" stroke="#6d8893" strokeWidth=".8" opacity=".6" />
+                    <path d="M-3 39h7l2 2 7 2c3 1 3 4 0 4H-4l1-8Z" fill="#d6b677" />
+                    <path d="M-1 41 5 42m-4 1 5 1" stroke="#fff0cb" strokeWidth="1" strokeLinecap="round" />
+                    <path d="M-4 47h17" stroke="#e2e0cf" strokeWidth="1.8" strokeLinecap="round" />
+                    <path d="M-2 40v4" stroke="#8d744c" strokeWidth="1.5" />
+                  </g></g>
               </g>
               </g>
             </g>
