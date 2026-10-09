@@ -1,3 +1,4 @@
+import { checkMutationRequest, readJsonBody } from "../../../../../lib/request-security";
 /**
  * FUNCIÓN PRINCIPAL: Guarda la separación y revisión de pares, comprobando la versión del pedido.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -12,9 +13,10 @@ import { validReviewQuantities } from "../../../../../lib/order-operations";
 import { isValidShoeSize } from "../../../../../lib/shoe-size";
 
 export async function PATCH(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   if (!await isAdminRequest(request)) return Response.json({error:"No autorizado"},{status:403});
   try {
-    const body = await request.json();
+    const body = await readJsonBody(request);
     if (typeof body?.id !== "string" || typeof body.separated !== "boolean" || !Number.isInteger(body.version) || body.version < 0)
       return Response.json({error:"Revisa el pedido y actualiza la lista."},{status:400});
     const order = await findOrder(body.id.slice(0,80));

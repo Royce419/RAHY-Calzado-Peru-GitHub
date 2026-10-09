@@ -44,3 +44,10 @@ next-env.d.ts
 # Cloudflare generated output and local secrets
 /.open-next/
 .dev.vars*
+
+/.venv/
+
+*.tsbuildinfo
+
+# Encrypted local backups, encryption keys and PostgreSQL tools
+/.local-security/

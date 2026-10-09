@@ -1,3 +1,4 @@
+import { checkMutationRequest, readJsonBody } from "../../../../lib/request-security";
 /**
  * FUNCIÓN PRINCIPAL: Proceso de recuperación de contraseña del cliente.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -6,18 +7,22 @@ import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { ensureCustomersTable, getDb } from "../../../../db";
 import { recoveryEmailConfigured, sendRecoveryEmail } from "../../../../lib/customer-email";
 import { hashCustomerPassword } from "../../../../lib/customer-auth";
+import { reserveLoginAttempt } from "../../../../lib/login-rate-limit";
 
 export const runtime="nodejs";
 
 const clean=(value:unknown,max:number)=>typeof value==="string"?value.trim().slice(0,max):"";
-function codeHash(email:string,code:string){const secret=process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_PASSWORD||"";return createHmac("sha256",secret).update(`${email}:${code}`).digest("hex");}
+function codeHash(email:string,code:string){const secret=process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_PASSWORD;if(!secret?.trim())throw new Error("Recovery secret unavailable");return createHmac("sha256",secret).update(`${email}:${code}`).digest("hex");}
 function sameHash(a:string,b:string){try{const x=Buffer.from(a,"hex"),y=Buffer.from(b,"hex");return x.length===y.length&&timingSafeEqual(x,y)}catch{return false}}
 function safe(value:string){return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]!));}
 
 async function handlePassword(request:Request){
- const body=await request.json().catch(()=>null) as Record<string,unknown>|null;const action=clean(body?.action,10),email=clean(body?.email,160).toLowerCase();
+ const body=await readJsonBody(request).catch(()=>null) as Record<string,unknown>|null;const action=clean(body?.action,10),email=clean(body?.email,160).toLowerCase();
  if(action!=="request"&&action!=="reset")return Response.json({error:"Solicitud inválida."},{status:400});
- if(!/^\S+@\S+\.\S+$/.test(email))return Response.json({error:"Ingresa un correo válido."},{status:400});await ensureCustomersTable();const sql=getDb();
+ if(!/^\S+@\S+\.\S+$/.test(email))return Response.json({error:"Ingresa un correo válido."},{status:400});
+ const rate=await reserveLoginAttempt(request,"password-recovery");
+ if(rate.blocked)return Response.json({error:"Demasiados intentos. Espera cinco minutos antes de volver a intentar."},{status:429,headers:{"Retry-After":String(rate.retryAfter),"Cache-Control":"no-store"}});
+ await ensureCustomersTable();const sql=getDb();
  if(action==="request"){
   if(!recoveryEmailConfigured()){console.error("Recuperación: falta configurar el servicio de correo.");return Response.json({error:"El envío de códigos no está disponible por el momento. Inténtalo más tarde."},{status:503});}
   const rows=await sql`SELECT id,full_name FROM rahy_customers WHERE LOWER(email)=${email} LIMIT 1` as Array<{id:string;full_name:string}>;
@@ -47,6 +52,7 @@ async function handlePassword(request:Request){
 }
 
 export async function POST(request:Request){
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
  try{return await handlePassword(request);}catch{
   console.error("Recuperación: error al procesar la solicitud.");
   return Response.json({error:"No se pudo procesar la recuperación. Inténtalo más tarde."},{status:503});

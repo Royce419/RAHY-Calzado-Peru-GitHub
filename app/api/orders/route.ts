@@ -1,3 +1,5 @@
+import { checkMutationRequest, readFormBody } from "../../../lib/request-security";
+import { validReceiptImage } from "../../../lib/receipt-validation";
 /**
  * FUNCIÓN PRINCIPAL: Registra compras desde la tienda: valida cliente, productos, comprobante, importe y existencias.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -5,7 +7,7 @@
 import { publishedCatalog } from "../../../db/catalog";
 import type { PublishedProduct } from "../../../lib/dynamic-catalog";
 import { uploadErrorCode } from "../../../lib/upload-error";
-import { del, put } from "@vercel/blob";
+import { deleteReceipt, putReceipt } from "../../../lib/receipt-storage";
 import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
 import { customerIdFromRequest } from "../../../lib/customer-auth";
@@ -65,11 +67,12 @@ function validatedItems(value: string, published: PublishedProduct[]) {
 }
 
 export async function POST(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   let proofKey = "";
   let stage = "form";
   const reference = crypto.randomUUID().slice(0, 8);
   try {
-    const form = await request.formData();
+    const form = await readFormBody(request);
     let fullName = field(form, "fullName", 120);
     let dni = field(form, "dni", 8);
     let phone = field(form, "phone", 15);
@@ -78,10 +81,10 @@ export async function POST(request: Request) {
     const requestKey = field(form, "requestKey", 80);
     const proof = form.get("yapeProof");
 
-    const customerId = customerIdFromRequest(request);
+    const customerId = await customerIdFromRequest(request);
     if (!customerId) return error("Tu sesión venció. Inicia sesión nuevamente antes de guardar el pedido.", 401);
     stage = "database";
-    if (!process.env.BLOB_PUBLIC_READ_WRITE_TOKEN?.trim()) return error("No está disponible la subida del comprobante. Comunícate con la tienda.", 503);
+    if (!process.env.BLOB_PRIVATE_READ_WRITE_TOKEN?.trim()) return error("No está disponible la subida del comprobante. Comunícate con la tienda.", 503);
     await Promise.all([ensureCustomersTable(), ensureOrdersTable(), ensureInventoryTable()]);
     const customerRows = await getDb()`SELECT full_name,dni,phone FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string;phone:string}>;
     if (!customerRows[0]) return error("No encontramos tu cuenta. Inicia sesión nuevamente.", 401);
@@ -98,6 +101,7 @@ export async function POST(request: Request) {
     if (!(proof instanceof File) || proof.size === 0) return error("Adjunta la foto del pago por Yape.");
     if (!ACCEPTED_PROOF_TYPES.has(proof.type)) return error("La foto debe ser JPG, PNG o WEBP.");
     if (proof.size > MAX_PROOF_BYTES) return error("La foto no debe superar 5 MB.");
+    if (!await validReceiptImage(proof)) return error("El comprobante no contiene una imagen válida. Adjunta JPG, PNG o WEBP.");
 
     const extension = proof.type === "image/png" ? "png" : proof.type === "image/webp" ? "webp" : "jpg";
     const id = crypto.randomUUID();
@@ -109,12 +113,7 @@ export async function POST(request: Request) {
     if (previous.length) return Response.json({ orderCode:previous[0].id, duplicate:true }, { status:200 });
 
     stage = "receipt";
-   const blob = await put(proofKey, proof, { 
-  access: "public",
-  addRandomSuffix: false,
-  abortSignal: AbortSignal.timeout(20000),
-  token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
-});
+   const blob = await putReceipt(proofKey, proof);
     stage = "database";
     const proofName = proof.name.slice(0, 180) || `yape-${orderCode}.${extension}`;
     const verifiedItemsJson = JSON.stringify(items);
@@ -128,7 +127,7 @@ export async function POST(request: Request) {
       stockMap.set(key,existing?{...existing,quantity:existing.quantity+item.quantity}:{productId,color,size:item.size,quantity:item.quantity,model:item.model});
     }
     const stockRecords: Array<{ productId: number; color: string; size: number; quantity: number; tracked: boolean }> = [];
-    for (const item of stockMap.values()) { const stockRows=await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>; if(stockRows.length&&stockRows[0].stock<item.quantity){await del(proofKey,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined);proofKey="";return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`);} stockRecords.push({...item,tracked:Boolean(stockRows.length)}); }
+    for (const item of stockMap.values()) { const stockRows=await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>; if(stockRows.length&&stockRows[0].stock<item.quantity){await deleteReceipt(proofKey).catch(()=>undefined);proofKey="";return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`);} stockRecords.push({...item,tracked:Boolean(stockRows.length)}); }
     const initialPayments = JSON.stringify([{id:crypto.randomUUID(),kind:"Adelanto",amount:(totalCents-balanceCents)/100,at:new Date().toISOString(),proofKey,proofUrl:blob.url,proofType:proof.type}]);
     const initialHistory = JSON.stringify([{ status: "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
     const queries=[sql`INSERT INTO rahy_orders
@@ -137,13 +136,13 @@ export async function POST(request: Request) {
       ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(item=>item.tracked).map(item=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${item.quantity} THEN stock-${item.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
     const results=await sql.transaction(queries);
     const inserted = results[0] as Array<{id:string}>;
-    if (!inserted.length) { await del(proofKey, { token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN }).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>; return Response.json({orderCode:existing[0]?.id||orderCode,duplicate:true}); }
+    if (!inserted.length) { await deleteReceipt(proofKey).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>; return Response.json({orderCode:existing[0]?.id||orderCode,duplicate:true}); }
     return Response.json({ orderCode: inserted[0].id }, { status: 201 });
   } catch (cause) {
     const rawCode = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
     const code = stage === "receipt" ? uploadErrorCode(cause) : /^[A-Z0-9_]{2,40}$/.test(rawCode) ? rawCode : "UNKNOWN";
     console.error("order_save_failed", { reference, stage, code });
-    if (proofKey) await del(proofKey, {token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN, abortSignal: AbortSignal.timeout(3000)}).catch(() => undefined);
+    if (proofKey) await deleteReceipt(proofKey).catch(() => undefined);
     const message = stage === "receipt"
       ? "No se pudo subir el comprobante."
       : stage === "database" ? "No se pudo confirmar el pedido en la base de datos. Revisa Mis pedidos antes de reintentar."

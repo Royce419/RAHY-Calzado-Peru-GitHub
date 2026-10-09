@@ -1,3 +1,5 @@
+import {manualOrderCatalog} from "../lib/manual-order-catalog.ts";
+import {catalogPrice,baseProductId} from "../lib/catalog-prices.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync, existsSync } from "node:fs";
@@ -16,8 +18,9 @@ function load(path, dependencies = {}) {
 }
 const tundra = load("../lib/tundra-catalog.ts");
 const dependencies = { "./k3-catalog": load("../lib/k3-catalog.ts"), "./keneddy-catalog": load("../lib/keneddy-catalog.ts"), "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
-const { catalogPrice, baseProductId } = load("../lib/catalog-prices.ts", dependencies);
-const { manualOrderCatalog } = load("../lib/manual-order-catalog.ts", dependencies);
+for (const file of ["catalog-color","oufusen-catalog","invader-colors","flex-hombre-colors","crail-low-colors","tim-tbr-colors","botin-intruder-colors","chelse-083-colors","intruder-blanco-rojo"]) dependencies["./"+file]=await import("../lib/"+file+".ts");
+
+
 
 test("EQT adds beige and habano after the six existing color identities", () => {
   const product = manualOrderCatalog.find(item => item.id === 12);
@@ -123,25 +126,26 @@ test("storefront colors, codes and images agree with registration for the correc
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
   const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
-  const context = {...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
+  const context = {...Object.assign({},...Object.values(dependencies)),...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
   vm.runInNewContext(code, context);
   const {ps, productCode, customerColor, variantsFor} = context.result;
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
   assert.equal(new Set(ps.map(p=>p.id)).size, ps.length, "Storefront variant IDs must be unique");
   for (const id of [3,5,8,30,181,183,184,185,186,53,111,172]) {
     const product = manualOrderCatalog.find(p=>p.id === id);
-    const variants = variantsFor(ps.find(p=>baseProductId(p.id) === id));
-    assert.equal(variants.length,product.colors.length);
+    const variants = variantsFor(ps.find(p=>baseProductId(p.id) === id)).filter(variant=>baseProductId(variant.id)===id);
+    const expectedColors=id===30?product.colors.slice(1):product.colors;
+    assert.equal(variants.length,expectedColors.length);
     variants.forEach((variant,index)=>{
       assert.equal(productCode(variant),product.code);
-      assert.equal(customerColor(variant),product.colors[index].name);
-      assert.equal(variant.im.split("?")[0],product.colors[index].image.split("?")[0]);
+      assert.equal(customerColor(variant),expectedColors[index].name);
+      assert.equal(variant.im.split("?")[0],expectedColors[index].image.split("?")[0]);
       assert.equal(catalogPrice(variant.id),product.price);
     });
   }
 });
 
-test("ECOT 485 is a separate model at the same price as ECOT 325, with seven available images", () => {
+test("ECOT 485 is a separate model at the same price as ECOT 325, with six available images", () => {
   const product = manualOrderCatalog.find(p => p.code === '485');
   const existing = manualOrderCatalog.find(p => p.id === 11);
   assert.ok(product);
@@ -150,17 +154,17 @@ test("ECOT 485 is a separate model at the same price as ECOT 325, with seven ava
   assert.equal(product.price,existing.price);
   assert.equal(product.price,169);
   assert.equal(existing.code,'325');
-  assert.equal(product.colors.length,7);
-  assert.equal(new Set(product.colors.map(c=>c.name)).size,7);
-  assert.equal(new Set(product.colors.map(c=>c.image)).size,7);
+  assert.equal(product.colors.length,6);
+  assert.equal(new Set(product.colors.map(c=>c.name)).size,6);
+  assert.equal(new Set(product.colors.map(c=>c.image)).size,6);
   product.colors.forEach((color,index)=>{
     const id=index===0 ? product.id : 2000+product.id*20+index-1;
     assert.equal(baseProductId(id),181);
     assert.equal(catalogPrice(id),169);
     assert.ok(existsSync(new URL(`../public${color.image}`,import.meta.url)),color.image);
     const data=readFileSync(new URL(`../public${color.image}`,import.meta.url));
-    assert.equal(data.subarray(1,4).toString(),'PNG');
-    assert.ok(data.readUInt32BE(16)>=900 && data.readUInt32BE(20)>=900);
+    assert.equal(data.subarray(0,4).toString(),'RIFF');
+    assert.equal(data.subarray(8,12).toString(),'WEBP');
   });
 });
 

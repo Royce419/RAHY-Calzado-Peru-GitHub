@@ -1,3 +1,4 @@
+import { checkMutationRequest, readJsonBody } from "../../../../../lib/request-security";
 import { findOrder, type OrderRow } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { auditedOrderDb } from "../../../../../lib/order-audit";
@@ -9,10 +10,11 @@ const reply = (data: unknown, status = 200) => Response.json(data, { status, hea
 
 // Concluir el pago liquida el saldo; los cambios de envío conservan los importes.
 export async function PATCH(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   try {
     if (!await isAdminRequest(request)) return reply({ error: "Tu sesión terminó. Vuelve a iniciar sesión." }, 403);
     const id = new URL(request.url).searchParams.get("id")?.trim() || "";
-    const body: unknown = await request.json().catch(() => null);
+    const body: unknown = await readJsonBody(request).catch(() => null);
     if (!/^[A-Za-z0-9-]{1,80}$/.test(id) || !validMobileStatusChange(body)) return reply({ error: "Selecciona un estado válido." }, 400);
     const previous = await findOrder(id);
     if (!previous) return reply({ error: "Pedido no encontrado." }, 404);

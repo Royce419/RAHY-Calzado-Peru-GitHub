@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -23,7 +28,11 @@ function endpoint({blocked=false,fail=false}={}){
  const source=readFileSync(new URL('../app/api/reclamaciones/route.ts',import.meta.url),'utf8');
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  const dependencies={'../../../db':{getDb:()=>sql},'../../../lib/complaints':{parseComplaint},'../../../lib/complaints-server':{complaintProvider:()=>({name:'RAHY'}),ensureComplaintsTable:async()=>{}},'../../../lib/login-rate-limit':{loginRateStatus:async()=>({blocked,key:'key',retryAfter:60}),recordLoginFailure:async()=>{}}};
- const exports={};vm.runInNewContext(code,{exports,Response,URL,require:name=>{assert.ok(dependencies[name]);return dependencies[name];}});
+ const exports={};vm.runInNewContext(code,{exports,Response,URL,require:name=>{
+ if(name.endsWith('/request-security'))return securityRequestMocks;
+ if(name.endsWith('/security-log'))return securityLogMocks;
+ if(name.endsWith('/receipt-validation'))return securityReceiptMocks;
+ if(name.endsWith('/receipt-download'))return securityDownloadMocks;assert.ok(dependencies[name]);return dependencies[name];}});
  return {post:(body=valid,origin='https://rahy.test')=>exports.POST(new Request('https://rahy.test/api/reclamaciones',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)})),writes:()=>writes};
 }
 test('API returns a numbered receipt only after persistence',async()=>{

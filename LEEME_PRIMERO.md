@@ -6,6 +6,8 @@ Este paquete contiene el código fuente completo de la tienda RAHY y está prepa
 
 Consulta [docs/GUIA_DEL_CODIGO.md](docs/GUIA_DEL_CODIGO.md) para conocer la función de cada módulo y cómo se conectan.
 
+La documentación por tema está en [docs/README.md](docs/README.md).
+
 ## Contenido principal
 
 - `app/page.tsx`: tienda, catálogo, carrito y formulario de pago.

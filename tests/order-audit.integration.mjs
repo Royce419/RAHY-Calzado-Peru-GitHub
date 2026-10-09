@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import assert from "node:assert/strict";
 import test from "node:test";
 import {readFile} from "node:fs/promises";
@@ -17,7 +22,7 @@ let permitted=true;
 globalThis.auditMocks={getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},staffFromRequest:async()=>({id:"worker-1",name:"Ana",role:"manager"}),ownerRequest:async()=>false,customerIdFromRequest:()=>null,isAdminRequest:async()=>permitted};
 async function moduleAt(path){
  const source=await readFile(new URL(path,import.meta.url),"utf8");
- const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.auditMocks;`);
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}={...globalThis.auditMocks,...globalThis.securityRequestMocks,...globalThis.securityReceiptMocks,...globalThis.securityDownloadMocks};`);
  return import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
 }
 const audit=await moduleAt("../lib/order-audit.ts");

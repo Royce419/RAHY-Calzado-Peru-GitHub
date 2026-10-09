@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 import imageBounds from "../lib/catalog-image-bounds.json";
 import { catalogDisplayImage } from "../lib/catalog-display-image";
+import { chelse050Colors } from "../lib/chelse-050-colors";
 
 const bounds: Record<string, number[]> = imageBounds;
 // All Holton colors use Plomo's visible width, height and sole baseline.
@@ -14,6 +15,9 @@ const holtonReferenceRatio = bounds["/catalog/holton-perfil-v2/2262.webp"][4];
 const expiesProfiles = new Set([14, 2280, 2281, 2282, 2283, 2284, 2285]
   .map(id => `/catalog/hombre-perfil/${id}.webp`));
 const expiesReferenceRatio = bounds["/catalog/hombre-perfil/14.webp"][4];
+const chelse084Profiles = new Set([6, 2120, 2121, 2122, 2123, 2124, 2125]
+  .map(id => `/catalog/hombre-perfil/${id}.webp`));
+const compactChelseProfiles = new Set([...chelse084Profiles, ...chelse050Colors.map(color => catalogDisplayImage(color.image))]);
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
 export default function CatalogShoeImage({ src, alt, unoptimized = false, priority = false }: {
@@ -51,7 +55,7 @@ function ShoeImage({ src, alt, unoptimized, priority, retainPrevious = false, in
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
   const displayRatio = uniformHolton ? holtonReferenceRatio : uniformExpies ? expiesReferenceRatio : ratio;
   return (
-    <div className="catalogShoeFrame" aria-busy={status === "loading"} style={{ "--shoe-ratio": displayRatio,
+    <div className={`catalogShoeFrame${compactChelseProfiles.has(key) ? " catalogChelseCompact" : ""}`} aria-busy={status === "loading"} style={{ "--shoe-ratio": displayRatio,
       ...(retainPrevious && status !== "loaded" ? {background: "transparent"} : {}),
     } as CSSProperties}>
       {status === "error" && !priority && <span className="catalogImageStatus">Imagen no disponible</span>}

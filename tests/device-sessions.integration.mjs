@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {randomUUID,createHash} from 'node:crypto';
+import {tsLoader} from './helpers/load-ts.mjs';
+const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglite');
+async function fixture(t){
+ const db=new PGlite();t.after(()=>db.close());
+ await db.exec('CREATE TABLE rahy_customers(id UUID PRIMARY KEY,password_hash TEXT NOT NULL); CREATE TABLE rahy_staff(id UUID PRIMARY KEY,password_hash TEXT NOT NULL,active BOOLEAN NOT NULL DEFAULT TRUE)');
+ const sql=async(parts,...values)=>(await db.query(parts.reduce((s,p,i)=>s+(i?'$'+i:'')+p,''),values)).rows;
+ const load=tsLoader({db:{getDb:()=>sql}}),api=load('lib/device-sessions.ts');
+ const ids=[randomUUID(),randomUUID()];
+ for(const id of ids)await db.query('INSERT INTO rahy_customers VALUES($1,$2)',[id,'verified-hash']);
+ const request=(token,kind='customer')=>new Request('https://example.test',{headers:{cookie:api.SESSION_COOKIES[kind]+'='+token,'user-agent':'Mozilla/5.0 (iPhone) Safari/1'}});
+ return {db,sql,load,api,ids,request};
+}
+test('PostgreSQL creates session schema, stores hashes and enforces expiry and revocation by account',async t=>{
+ const {db,api,ids,request}=await fixture(t);
+ assert.equal(await api.deviceSessionFromRequest(request('f'.repeat(64)),'customer'),null);
+ const tokens=[];for(const id of [ids[0],ids[0],ids[1]])tokens.push(await api.createDeviceSession('customer',id,2592000,request('')));
+ const rows=(await db.query('SELECT * FROM rahy_device_sessions')).rows;
+ assert.equal(rows.length,3);assert.ok(rows.every(r=>!tokens.includes(r.token_hash)));
+ assert.equal(rows[0].token_hash,createHash('sha256').update(tokens[0]).digest('hex'));
+ assert.ok(new Date(rows[0].expires_at).getTime()-Date.now()>29*86400000);
+ const current=await api.deviceSessionFromRequest(request(tokens[0]),'customer'),foreign=await api.deviceSessionFromRequest(request(tokens[2]),'customer');
+ assert.equal((await api.listDeviceSessions(current)).length,2);
+ assert.equal((await api.revokeDeviceSessions(current,foreign.id)).length,0);
+ await api.revokeDeviceSessions(current,'others');
+ assert.ok(await api.deviceSessionFromRequest(request(tokens[0]),'customer'));
+ assert.equal(await api.deviceSessionFromRequest(request(tokens[1]),'customer'),null);
+ assert.ok(await api.deviceSessionFromRequest(request(tokens[2]),'customer'));
+ await db.query("UPDATE rahy_device_sessions SET expires_at=NOW()-INTERVAL '1 second' WHERE id=$1",[current.id]);
+ assert.equal(await api.deviceSessionFromRequest(request(tokens[0]),'customer'),null);
+ await api.revokeSubjectSessions('customer',ids[1]);
+ assert.equal(await api.deviceSessionFromRequest(request(tokens[2]),'customer'),null);
+});
+test('PostgreSQL rejects sessions after password change, account deletion and staff deactivation',async t=>{
+ const {db,api,ids,request}=await fixture(t);
+ const customer=await api.createDeviceSession('customer',ids[0],60);
+ await db.query('UPDATE rahy_customers SET password_hash=$1 WHERE id=$2',['changed-hash',ids[0]]);
+ assert.equal(await api.deviceSessionFromRequest(request(customer),'customer'),null);
+ await assert.rejects(api.createDeviceSession('customer',ids[0],60,undefined,'verified-hash'),/credenciales cambiaron/);
+ const another=await api.createDeviceSession('customer',ids[1],60);
+ await db.query('DELETE FROM rahy_customers WHERE id=$1',[ids[1]]);
+ assert.equal(await api.deviceSessionFromRequest(request(another),'customer'),null);
+ const staffId=randomUUID();await db.query('INSERT INTO rahy_staff VALUES($1,$2,TRUE)',[staffId,'staff-hash']);
+ const staff=await api.createDeviceSession('staff',staffId,60);
+ assert.ok(await api.deviceSessionFromRequest(request(staff,'staff'),'staff'));
+ assert.equal(await api.deviceSessionFromRequest(request(staff,'admin'),'admin'),null);
+ await db.query('UPDATE rahy_staff SET active=FALSE WHERE id=$1',[staffId]);
+ assert.equal(await api.deviceSessionFromRequest(request(staff,'staff'),'staff'),null);
+});
+test('PostgreSQL atomically admits only five concurrent login attempts, then resets after the block',async t=>{
+ const {db,load}=await fixture(t),rate=load('lib/login-rate-limit.ts');
+ const request=()=>new Request('https://example.test/api/admin/login',{headers:{'cf-connecting-ip':'192.0.2.1'}});
+ const results=await Promise.all(Array.from({length:20},()=>rate.reserveLoginAttempt(request())));
+ assert.equal(results.filter(r=>!r.blocked).length,5);assert.equal(results.filter(r=>r.blocked).length,15);
+ const row=(await db.query('SELECT * FROM rahy_login_attempts')).rows[0];
+ assert.equal(row.failures,5);assert.ok(row.blocked_until);assert.doesNotMatch(row.fingerprint,/192\.0\.2\.1/);
+ await db.exec("UPDATE rahy_login_attempts SET blocked_until=NOW()-INTERVAL '1 second',window_started=NOW()-INTERVAL '10 minutes'");
+ assert.equal((await rate.reserveLoginAttempt(request())).blocked,false);
+ await rate.clearLoginFailures(results[0].key);
+ assert.equal((await db.query('SELECT * FROM rahy_login_attempts')).rows.length,0);
+});

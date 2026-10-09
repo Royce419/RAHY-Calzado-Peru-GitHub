@@ -1,0 +1,63 @@
+/* Mobile registration and monthly reporting, after the shared panel styles. */
+.ordersWorkspace .ordersSession form{margin:0}
+.ordersWorkspace .ordersSession form button{min-height:44px;padding:10px 12px;border:1px solid #ffffff55;border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.ordersWorkspace .ordersSession form button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:700px){
+ .ordersWorkspace .manualOrderTitle{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:20px 16px}
+ .ordersWorkspace .manualOrderTitle h2{font-size:24px;line-height:1.2}
+ .ordersWorkspace .manualOrderTitle p{font-size:13px;line-height:1.5}
+ .ordersWorkspace .manualProgress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .ordersWorkspace .manualProgress button{justify-content:center;padding:8px 4px;font-size:11px;border-radius:10px}
+ .ordersWorkspace .manualProgress b{flex-shrink:0}
+ .ordersWorkspace .manualBalance{min-width:0;width:100%;text-align:left;padding:12px 14px;box-sizing:border-box}
+ .ordersWorkspace .manualBalance strong{font-size:22px}
+ .ordersWorkspace .manualOrderGrid{padding:12px 10px;gap:12px}
+ .ordersWorkspace .manualStep{padding:16px 12px;border-radius:12px}
+ .ordersWorkspace .manualStep>header{flex-wrap:nowrap;align-items:flex-start;gap:10px;margin-bottom:16px}
+ .ordersWorkspace .manualStep>header>div{min-width:0}
+ .ordersWorkspace .manualStep>header h3{font-size:17px}
+ .ordersWorkspace .manualStep>header p{line-height:1.5}
+ .ordersWorkspace :is(.manualCustomerFields,.manualPaymentFields){grid-template-columns:minmax(0,1fr);gap:16px}
+ .ordersWorkspace .manualCustomerFields .knownCustomer{grid-column:1/-1}
+ .ordersWorkspace .manualProductControls{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+ .ordersWorkspace .manualProductControls>:is(.catalogPicker,.visualColorPicker,.manualSizeChoices,.manualPriceInput,.addManualItem){grid-column:1/-1}
+ .ordersWorkspace .manualPaymentFields .adminDropPhoto{grid-column:1/-1;grid-row:auto}
+ .ordersWorkspace .manualStep label{font-size:11px;line-height:1.5}
+ .ordersWorkspace .manualStep label>small{font-size:12px}
+ .ordersWorkspace .manualStep :is(input,select){box-sizing:border-box;padding:12px 10px}
+ .ordersWorkspace .manualProductControls .visualColorPicker>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible;padding:4px 0}
+ .ordersWorkspace .manualProductControls .visualColorPicker{padding:8px;min-inline-size:0}
+ .ordersWorkspace .manualProductControls .visualColorPicker legend{max-width:100%;font-size:11px;line-height:1.5}
+ .ordersWorkspace .manualProductControls .visualColorPicker button{min-width:0;padding:6px}
+ .ordersWorkspace .manualProductControls .visualColorPicker img{height:140px}
+ .ordersWorkspace .manualProductControls .visualColorPicker span{font-size:12px;padding:8px 2px 4px}
+ .ordersWorkspace .manualItems{padding:8px;grid-template-columns:minmax(0,1fr)}
+ .ordersWorkspace .manualItems article{grid-template-columns:64px minmax(0,1fr) 44px;gap:8px}
+ .ordersWorkspace .manualItems img{width:64px;height:72px}
+ .ordersWorkspace .manualItems article>button{width:44px;height:44px}
+ .ordersWorkspace .manualItems strong{overflow-wrap:anywhere}
+ .ordersWorkspace .manualOrderForm{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+ .ordersWorkspace .monthlySummaryFilter{display:grid;grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}
+ .ordersWorkspace .monthlySummaryFilter label{width:100%;min-width:0}
+ .ordersWorkspace .monthlySummaryFilter input{width:100%;min-width:0}
+ .ordersWorkspace .monthlySummaryFilter button{width:100%}
+ .ordersWorkspace .monthlySummaryPeriod{display:grid;gap:5px;padding:0 4px}
+ .ordersWorkspace .monthlyOrdersSummary .adminDashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+ .ordersWorkspace .monthlyOrdersSummary .adminDashboard article:last-child{grid-column:1/-1}
+ .ordersWorkspace .monthlyOrdersSummary .adminDashboard article{padding:14px 10px}
+ .ordersWorkspace .monthlyOrdersSummary .metricLabel{gap:7px}
+ .ordersWorkspace .monthlyOrdersSummary .adminDashboard strong{font-size:clamp(18px,5vw,26px);letter-spacing:-.4px}
+ .ordersWorkspace .monthlyOrdersSummary .adminDashboard strong>span{font:inherit;color:inherit;letter-spacing:inherit}
+ .ordersWorkspace .sellerReport{padding:16px 12px;min-width:0}
+ .ordersWorkspace .sellerReport h2{font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+ .ordersWorkspace .sellerMonth{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%}
+ .ordersWorkspace .sellerMonth input{width:100%;min-width:0;box-sizing:border-box;min-height:48px}
+ .ordersWorkspace .sellerReport .adminTable :is(td,th){padding:10px 6px!important;font-size:11px!important;overflow-wrap:anywhere}
+ .ordersWorkspace .sellerReport .adminTable{table-layout:fixed}
+ .ordersWorkspace .sellerReport .adminTable :is(td,th):first-child{width:32%}
+}
+@media(max-width:360px){
+ .ordersWorkspace .monthlyOrdersSummary .adminDashboard{grid-template-columns:minmax(0,1fr)}
+ .ordersWorkspace .monthlyOrdersSummary .metricLabel{flex-direction:row;align-items:center}
+ .ordersWorkspace .manualProductControls .visualColorPicker img{height:110px}
+}

@@ -1,16 +1,17 @@
+import { checkMutationRequest } from "../../../../lib/request-security";
 /**
  * FUNCIÓN PRINCIPAL: Cierra la sesión administrativa.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
 import {CUSTOMER_COOKIE} from "../../../../lib/customer-auth";
-import {STAFF_COOKIE,tokenHash} from "../../../../lib/staff-auth";
-import {getDb} from "../../../../db";
+import {STAFF_COOKIE} from "../../../../lib/staff-auth";
+import { revokeRequestSessions } from "../../../../lib/device-sessions";
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE } from "../../../../lib/admin-auth";
 
-export async function GET(request: Request) {
-  const token=(request.headers.get("cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith(STAFF_COOKIE+"="))?.slice(STAFF_COOKIE.length+1);
-  if(token){const sql=getDb();await sql`DELETE FROM rahy_staff_sessions WHERE token_hash=${tokenHash(token)}`;}
+export async function POST(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
+  await revokeRequestSessions(request);
   const response = NextResponse.redirect(new URL("/admin-login", request.url));
   response.cookies.set(ADMIN_COOKIE, "", { path: "/", maxAge: 0 });
   response.cookies.set("rahy_admin", "", { path: "/", maxAge: 0 });

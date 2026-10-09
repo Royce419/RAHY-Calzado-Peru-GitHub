@@ -1,10 +1,15 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
 let customer=null, admin=false, queries=[], accountDni='12345678', orders=[];
 globalThis.trackingMocks={isAdminRequest:async()=>admin,customerIdFromRequest:()=>customer,ensureOrdersTable:async()=>{},ensureOrderTrackingArchive:async()=>{},getDb:()=>async(parts,...values)=>{const sql=parts.join('?');queries.push({sql,values});return sql.startsWith('SELECT dni FROM rahy_customers')?[{dni:accountDni}]:orders;}};
-async function load(path){let code=ts.transpileModule(await readFile(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;code=code.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.trackingMocks;`);return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));}
+async function load(path){let code=ts.transpileModule(await readFile(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;code=code.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}={...globalThis.trackingMocks,...globalThis.securityRequestMocks,...globalThis.securityReceiptMocks,...globalThis.securityDownloadMocks};`);return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));}
 const tracking=await load('../app/api/seguimiento/route.ts');
 const upload=await load('../app/api/seguimiento/comprobante/route.ts');
 const request=(dni='12345678')=>new Request('https://example.com/api/seguimiento',{method:'POST',body:JSON.stringify({dni})});

@@ -12,32 +12,39 @@
     "lint": "eslint . --ignore-pattern .next",
     "build:cloudflare": "opennextjs-cloudflare build",
     "preview:cloudflare": "opennextjs-cloudflare preview",
-    "deploy:cloudflare": "opennextjs-cloudflare deploy --keep-vars"
+    "deploy:cloudflare": "opennextjs-cloudflare deploy --keep-vars",
+    "test": "node --import ./tests/helpers/register-ts.mjs --test --test-concurrency=4",
+    "test:integration": "node --import ./tests/helpers/register-ts.mjs --test --test-concurrency=2 tests/*.integration.mjs",
+    "typecheck": "tsc --noEmit --incremental false",
+    "prebuild:cloudflare": "node scripts/patch-opennext-preview.mjs",
+    "backup:database": "node scripts/backup-database.mjs",
+    "backup:verify": "node scripts/backup-database.mjs --verify"
   },
   "dependencies": {
-    "@huggingface/transformers": "^3.8.1",
+    "@huggingface/transformers": "4.3.1",
     "@neondatabase/serverless": "^1.0.2",
     "@types/qrcode": "^1.5.6",
     "@vercel/blob": "^2.0.0",
-    "fflate": "0.7.4",
-    "next": "16.2.6",
-    "nodemailer": "^10.0.3",
+    "fflate": "0.7.5",
+    "next": "16.4.0",
+    "nodemailer": "10.0.16",
     "qrcode": "^1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "1.19.0",
+    "@electric-sql/pglite": "0.5.8",
+    "@opennextjs/cloudflare": "1.20.9",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/nodemailer": "^8.0.1",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.4.0",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "wrangler": "4.65.0"
+    "wrangler": "4.149.0"
   },
   "type": "module",
   "displayName": "RAHY Calzado Perú"

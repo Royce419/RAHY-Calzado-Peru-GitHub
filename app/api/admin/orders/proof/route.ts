@@ -2,9 +2,10 @@
  * FUNCIÓN PRINCIPAL: Entrega comprobantes de pedidos a usuarios administrativos autorizados.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
-import { get } from "@vercel/blob";
+
 import { findOrder } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
+import { readReceipt } from "../../../../../lib/receipt-storage";
 
 export async function GET(request: Request) {
   if (!await isAdminRequest(request)) return new Response("No autorizado", { status: 403 });
@@ -30,24 +31,18 @@ export async function GET(request: Request) {
   const proofUrl = attachment?.proofUrl || payment?.proofUrl || (isBalance ? order.balance_proof_url : order.proof_url);
   let contentType = attachment?.proofType || payment?.proofType || (isBalance ? order.balance_proof_type : order.proof_type);
   if (!proofKey) return new Response("Comprobante no encontrado", { status: 404 });
-  try {
-    const object = await get(proofKey, { access: "private", token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
-    stream = object?.stream || null;
-    contentType = object?.headers.get("content-type") || contentType;
-  } catch {
-    const legacy = await fetch(proofUrl, { next: { revalidate: 300 } });
-    if (legacy.ok) {
-      stream = legacy.body;
-      contentType = legacy.headers.get("content-type") || contentType;
-    }
-  }
+  const object = await readReceipt(proofKey, proofUrl).catch(() => null);
+  stream = object?.body || null;
+  contentType = object?.headers.get("content-type") || contentType;
   if (!stream) return new Response("Comprobante no encontrado", { status: 404 });
 
   return new Response(stream, {
     headers: {
-      "Content-Type": contentType,
+      "Content-Type": ["image/jpeg","image/png","image/webp"].includes(contentType) ? contentType : "application/octet-stream",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
       "Content-Disposition": `inline; filename="${payment ? `abono-${order.id}.jpg` : isBalance ? `saldo-${order.id}.jpg` : order.proof_name.replace(/["\r\n]/g, "")}"`,
-      "Cache-Control": "private, max-age=300, stale-while-revalidate=600",
+      "Cache-Control": "private, no-store",
     },
   });
 }

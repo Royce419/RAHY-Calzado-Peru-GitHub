@@ -15,7 +15,7 @@ test('production layout renders Spanish content and uses a lightweight favicon',
   if(name.endsWith('/PhotoSearch'))return {default:()=>null};
   throw new Error(name);
  }});
- const html=renderToStaticMarkup(React.createElement(exports.default,{children:'Catálogo'}));
+ const html=renderToStaticMarkup(React.createElement(exports.default,null,'Catálogo'));
  assert.match(html,/<html lang="es">/);assert.match(html,/Catálogo/);
  assert.equal(exports.metadata.metadataBase.origin,'https://rahy-peru.com');
  assert.equal(exports.metadata.icons.icon[0].url,'/favicon.svg');

@@ -23,7 +23,6 @@ import {useProofImages} from "../../lib/use-proof-images";
 import OrderAmountsEditor, {type OrderAmounts} from "./OrderAmountsEditor";
 import PaymentReceipts from "./PaymentReceipts";
 import ProofPreviews from "./ProofPreviews";
-import AdminBrand from "../components/AdminBrand";
 import AmountVisibilityToggle from "../components/AmountVisibilityToggle";
 import { useAmountVisibility } from "../../lib/use-amount-visibility";
 
@@ -211,16 +210,13 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     setCustomerAgency(customer.shalomAgency);
   }
   const [inventorySearch, setInventorySearch] = useState("");
-  const [tabLocked, setTabLocked] = useState(true);
-  const [tabPassword, setTabPassword] = useState("");
-  const [unlockError, setUnlockError] = useState("");
   const [paymentOrder, setPaymentOrder] = useState<AdminOrder | null>(null);
   const paymentProofs = useProofImages();
   const {files:paymentProof,loading:paymentProofLoading,error:paymentProofError,setError:setPaymentProofError}=paymentProofs;
   const [paymentDragging, setPaymentDragging] = useState(false);
   const [sellerReport, setSellerReport] = useState(false);
   const [sellerMonth, setSellerMonth] = useState(() => new Date().toISOString().slice(0, 7));
-  const refreshPaused = tabLocked || Boolean(cancelId || working || editing || paymentOrder || showCreate || expandedOrder || detailOrder || photoViewer || recolorTarget || showInventory);
+  const refreshPaused = Boolean(cancelId || working || editing || paymentOrder || showCreate || expandedOrder || detailOrder || photoViewer || recolorTarget || showInventory);
   const { refresh, refreshing, refreshError, lastUpdated } = useOrdersRefresh(setOrderList, refreshPaused);
   const attentionCounts = useMemo(() => dateOrders.reduce((counts, order) => {
     const attention = orderAttention(order);
@@ -336,20 +332,8 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
     if (url.searchParams.get("unlocked") === "1") {
       url.searchParams.delete("unlocked");
       window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
-      setTabLocked(false);
     }
   }, []);
-
-  async function unlockTab(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setWorking("unlock"); setUnlockError("");
-    try {
-      const response = await fetch("/api/admin/unlock", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password:tabPassword}) });
-      const result = await responseData<{error?:string}>(response);
-      if (!response.ok) throw new Error(result.error || "Contraseña incorrecta.");
-      setTabPassword(""); setTabLocked(false);
-    } catch (cause) { setUnlockError(cause instanceof Error ? cause.message : "No se pudo desbloquear el panel."); }
-    finally { setWorking(""); }
-  }
 
   useEffect(() => {
     if (!photoViewer) return;
@@ -709,7 +693,6 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   return <>
     {catalogError && <p role="alert">{catalogError}</p>}
     {cancelId&&<CancelOrder id={cancelId} onClose={()=>setCancelId(null)} onDone={()=>{setOrderList(current=>current.filter(order=>order.id!==cancelId));setCancelId(null);setExpandedOrder(null);}}/>}
-    {tabLocked && <div className="tabLock" role="dialog" aria-modal="true" aria-labelledby="tabLockTitle"><form onSubmit={unlockTab}><AdminBrand /><small>RAHY PERÚ · ACCESO PRIVADO</small><h2 id="tabLockTitle">Desbloquear esta pestaña</h2><p>Por seguridad, cada pestaña nueva requiere la contraseña administrativa.</p>{unlockError && <p className="tabLockError" role="alert">{unlockError}</p>}<label>CONTRASEÑA<input type="password" value={tabPassword} onChange={(event)=>setTabPassword(event.target.value)} autoFocus autoComplete="current-password" required/></label><button disabled={working==="unlock"}>{working==="unlock"?"VERIFICANDO…":"INGRESAR AL PANEL"}</button><a href="/">Volver a la tienda</a></form></div>}
     <AmountVisibilityToggle hidden={amountsHidden} onToggle={toggleAmounts}/>
     <MonthlyOrderSummary orders={orderList} now={now} amountsHidden={amountsHidden} />
     {canManage && <><DailyCash selectedDate={saleDate} refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/><Replenishment refreshToken={(lastUpdated?.getTime()||0)+cashRevision}/></>}

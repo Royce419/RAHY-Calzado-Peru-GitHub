@@ -1,3 +1,5 @@
+import * as requestSecurity from "../lib/request-security.ts";
+import * as securityLog from "../lib/security-log.ts";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -8,7 +10,7 @@ const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglit
 const db=new PGlite();
 await db.exec(`CREATE TABLE rahy_inventory(product_id INTEGER,color TEXT,size NUMERIC,stock INTEGER,updated_at TIMESTAMPTZ DEFAULT NOW(),PRIMARY KEY(product_id,color,size));INSERT INTO rahy_inventory VALUES(30,'Beige',40,3,NOW()),(6,'Beige',40,8,NOW());`);
 const sql=async(parts,...values)=>(await db.query(parts.reduce((text,part,i)=>text+(i?'$'+i:'')+part,''),values)).rows;
-const deps={...colors,ensureInventoryTable:async()=>{},getDb:()=>sql,isAdminRequest:async()=>true,isValidShoeSize:s=>s>=30&&s<=50&&s*2%1===0,fullCatalog:async()=>[{id:30,colors:[{name:'Arena'},{name:'Negro y blanco'}]},{id:6,colors:[{name:'Beige'}]}]};
+const deps={...requestSecurity,...securityLog,...colors,ensureInventoryTable:async()=>{},getDb:()=>sql,isAdminRequest:async()=>true,isValidShoeSize:s=>s>=30&&s<=50&&s*2%1===0,fullCatalog:async()=>[{id:30,colors:[{name:'Arena'},{name:'Negro y blanco'}]},{id:6,colors:[{name:'Beige'}]}]};
 function endpoint(path){const exports={};const code=ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(code,{exports,require:()=>deps,Response,URL,console});return exports;}
 const admin=endpoint('../app/api/admin/inventory/route.ts'),publicApi=endpoint('../app/api/inventory/route.ts');
 const url='https://example.test/api/admin/inventory';

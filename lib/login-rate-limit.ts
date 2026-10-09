@@ -56,4 +56,25 @@ export async function clearLoginFailures(key: string) {
   await sql`DELETE FROM rahy_login_attempts WHERE fingerprint=${key}`;
 }
 
+// Reserve an attempt atomically before expensive password checking. Concurrent
+// requests cannot all pass a separate read of the remaining attempts.
+export async function reserveLoginAttempt(request: Request, scope = "admin") {
+  const key = fingerprint(request, scope), sql = getDb();
+  const reserve = () => sql`INSERT INTO rahy_login_attempts(fingerprint,failures,window_started,blocked_until)
+    VALUES(${key},1,NOW(),NULL)
+    ON CONFLICT(fingerprint) DO UPDATE SET
+      failures=CASE WHEN rahy_login_attempts.window_started<NOW()-INTERVAL '5 minutes' THEN 1 ELSE rahy_login_attempts.failures+1 END,
+      window_started=CASE WHEN rahy_login_attempts.window_started<NOW()-INTERVAL '5 minutes' THEN NOW() ELSE rahy_login_attempts.window_started END,
+      blocked_until=CASE WHEN rahy_login_attempts.window_started>=NOW()-INTERVAL '5 minutes' AND rahy_login_attempts.failures+1>=${LIMIT} THEN NOW()+INTERVAL '5 minutes' ELSE NULL END
+    WHERE rahy_login_attempts.blocked_until IS NULL OR rahy_login_attempts.blocked_until<=NOW()
+    RETURNING fingerprint`;
+  const rows = await reserve().catch(async (error: {code?: string}) => {
+    if (error.code !== "42P01") throw error;
+    await ensureTable(); return reserve();
+  });
+  if (rows.length) return { key, blocked: false, retryAfter: 0 };
+  const status = await loginRateStatus(request, scope);
+  return { key, blocked: true, retryAfter: Math.max(1, status.retryAfter) };
+}
+
 export const LOGIN_WINDOW_MINUTES = WINDOW_MINUTES;

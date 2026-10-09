@@ -1,0 +1,2650 @@
+{
+  "date": "2026-10-09",
+  "backup": "/private/tmp/rahy-respaldo-limpieza-2026-10-09.zip",
+  "database": "Solo lectura: rutas de imágenes de pedidos y cotizaciones; sin datos personales ni cambios de datos.",
+  "checks": {
+    "unit_tests": 230,
+    "typecheck": "passed",
+    "cloudflare_build": "passed",
+    "deployed": false
+  },
+  "removed_files": [
+    {
+      "path": ".DS_Store",
+      "bytes": 14340,
+      "sha256": "8c6c0372deda3e427de80fbb0576b04a2f7562bcc64e3658623c04a2fe850316"
+    },
+    {
+      "path": "public/.DS_Store",
+      "bytes": 10244,
+      "sha256": "f4a4d8f386adaeab2dd2cbb0269e72fd2ac5a6a40b8683201dc0b525d6d257ef"
+    },
+    {
+      "path": "public/catalog/.DS_Store",
+      "bytes": 14340,
+      "sha256": "167e3fa3a322097a6fd0db1cb22f6de4a3e33eeb179012034fdd43ca9b84a825"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/all-v2.png",
+      "bytes": 2106452,
+      "sha256": "8b5a453d91f4e288502314eab4133e2c92c075efb1cf8f14ad036bff6cb440fb"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/all.png",
+      "bytes": 2149611,
+      "sha256": "ca5836c8a94d404f868f2c84f1848e165a17ec4792721d0c5ba3383f8018e192"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/master-clean.png",
+      "bytes": 1725306,
+      "sha256": "3fac667e68fdc927852d318ad1ccfca854928e8287248f98ef1cb72d9b147bc7"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/black-yellow.png",
+      "bytes": 190252,
+      "sha256": "f23351fcddfae11d6ecd437d63c0f06c5dae1361d5ab85d5ee1749e3996dfacf"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/black.png",
+      "bytes": 189220,
+      "sha256": "9ff69b58abee25aac439d7f84f29eb9ee648d2dac3a4c5f952de6b557b470609"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/brown.png",
+      "bytes": 201166,
+      "sha256": "a7e7c4a9120124b8e8c54f7c708934b9cf59b4aa1b9d8f1741aab5c9f0e3f42d"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/olive.png",
+      "bytes": 218329,
+      "sha256": "25045284e7946135608be54f33dc7a037740d468992cc8ac0d41f58cdb2804dc"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/pink.png",
+      "bytes": 259938,
+      "sha256": "8e1f1c01f2a055f9fcc7632bc530e580ef6a203ce95ada0b0e01fb51fd23d913"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/white-black.png",
+      "bytes": 189206,
+      "sha256": "1656221ef7416293e808590579532e559d0815be3574dbe800a7f6ab0c01feda"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/white-orange.png",
+      "bytes": 181371,
+      "sha256": "b0a1bc84c812858b2835944bc7bd946dc89627142df8e30cdcb84c6411bf01d3"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/white-yellow.png",
+      "bytes": 190770,
+      "sha256": "536f11a00de189224fccfdabcaf46c08c267fc16928c847bdee7141ba84d2762"
+    },
+    {
+      "path": "public/catalog/dama-intruder-botin/source/yellow.png",
+      "bytes": 188693,
+      "sha256": "a05b9097ea355b070072085af00b528f6ee9b70aa85be939fef6f180efc1480b"
+    },
+    {
+      "path": "public/catalog/ecot-485/amarillo.png",
+      "bytes": 1791464,
+      "sha256": "8efd5cbdbabe4e0b44f1b633e95bfc4b6aaace3d94f705d2f052c72a4156592d"
+    },
+    {
+      "path": "public/catalog/ecot-485/beige-cana-baja.png",
+      "bytes": 1744089,
+      "sha256": "2ceab23a2d5ae7fb694fe171776613243e78fb1fd1f096f33258803d386fdcba"
+    },
+    {
+      "path": "public/catalog/ecot-485/beige.png",
+      "bytes": 1626770,
+      "sha256": "83d1061b6284da18b0c779cd81d274b16d7b17c5e2ab035e2a7084da608251d2"
+    },
+    {
+      "path": "public/catalog/ecot-485/marron.png",
+      "bytes": 1650639,
+      "sha256": "ecf3b9709087bcbfc6166687f27614885e0ea6dbd7a6abc0d6702f09a0fd53c2"
+    },
+    {
+      "path": "public/catalog/ecot-485/olivo.png",
+      "bytes": 1742414,
+      "sha256": "14a089b10cb3490094bd0765884f5375a30c5ab07dfc97d00bf3468821538b37"
+    },
+    {
+      "path": "public/catalog/ecot-485/plomo.png",
+      "bytes": 1653710,
+      "sha256": "d8b6e0809551da8a11ca4464faa499fb73040a044b03466e581f01b73dafc8ed"
+    },
+    {
+      "path": "public/catalog/ecot/.DS_Store",
+      "bytes": 6148,
+      "sha256": "a89adffaa16260ff8d76ca3a9982f53b53c042004bd7c000e989725c8178c2ce"
+    },
+    {
+      "path": "public/catalog/ecot/originales/.DS_Store",
+      "bytes": 6148,
+      "sha256": "cb3d61206af5bc57579f6e8cee2033d4f923c8496be4a81df2b259d31ec813bd"
+    },
+    {
+      "path": "public/catalog/ecot/originales/download-1.png",
+      "bytes": 2499805,
+      "sha256": "0cf62a74b931d05a8ea19173835b5bcb9a41f9a13153046cdd737f7aeadfa4a7"
+    },
+    {
+      "path": "public/catalog/ecot/originales/download-2.png",
+      "bytes": 2212320,
+      "sha256": "1b2666e2c2ac563dff38f38f076616aabc1f60ae252ff46458ec18045c713370"
+    },
+    {
+      "path": "public/catalog/ecot/originales/download-3.png",
+      "bytes": 2513820,
+      "sha256": "efdd377aecce79b0fcdd22e4e73521475f9289254e7e287f7efff56053799a81"
+    },
+    {
+      "path": "public/catalog/ecot/originales/download-4.png",
+      "bytes": 2305808,
+      "sha256": "d063175f6aa4d5c1f8e2087646995701420d8eb487f5cd8f69a93d445d6923ee"
+    },
+    {
+      "path": "public/catalog/ecot/originales/download-5.png",
+      "bytes": 2320116,
+      "sha256": "0c6400bc791af0d6cacb7d3134b6059f7cc31ad71b19f312666c79df538b999e"
+    },
+    {
+      "path": "public/catalog/ecot/originales/download.png",
+      "bytes": 2376496,
+      "sha256": "73a7f13637aca766a1d6dad7ff1299984032a31e3ee4f12b5679842cd8419855"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p10-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p10-v2.webp",
+      "bytes": 13580,
+      "sha256": "56388eb9e0b80fd9bb8c1d15b14f63b955238eda3e9eccc647079c75f3590570"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p10-v3.webp",
+      "bytes": 54012,
+      "sha256": "c0cd1505fd33315644f7f5789a39ff1c417229f486b519714c96ca185ce7914e"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p100-v1.webp",
+      "bytes": 17982,
+      "sha256": "9b1d35408b6c15ae2618d22695495fa46ba5ea3a7249026d5ac39c1d44e11e44"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p100-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p100-v3.webp",
+      "bytes": 7136,
+      "sha256": "450c53caf7b258bf14bba8f246e887b6005afe0e1c513e23f3a31d8842a42a52"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p101-v1.webp",
+      "bytes": 8198,
+      "sha256": "69d7c24f379ff75707569238d8daae701399fe6a5ec15c351593a84478465d93"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p101-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p101-v3.webp",
+      "bytes": 4254,
+      "sha256": "08b989fa3854c3bb00b7d9a81b38b24493107b759356ed5096cf4b3328342d08"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p102-v1.webp",
+      "bytes": 37434,
+      "sha256": "28803b35f840ddc99545aeedf73318f7ee5d6299829e1fd49365c2477e1f57ad"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p102-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p102-v3.webp",
+      "bytes": 8462,
+      "sha256": "a925d7219c9c47344c3612c8b5acf2dab7882970708e08da88b4dbc5ffd0b651"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p103-v1.webp",
+      "bytes": 28560,
+      "sha256": "a5720d38f9b122bda8272a5cd9dbe724408c02c01d5058a63f3d850af677ace8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p103-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p103-v3.webp",
+      "bytes": 6116,
+      "sha256": "c38578ca180c22364f203ccd15ede79c2df4c30ab05875b097ba3522cb0eb887"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p104-v1.webp",
+      "bytes": 33574,
+      "sha256": "03712cb63027dfbdc75ce01457ae68216e3209e416ffa908865ed7f4ca835a75"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p104-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p104-v3.webp",
+      "bytes": 9384,
+      "sha256": "8632edd55dd05eb08f4609445a35b9f8d923278184c3756f88819ac98e8ef0de"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p105-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p105-v2.webp",
+      "bytes": 7504,
+      "sha256": "9cef8104cc1c52683e7c79a783911c9587153a06404ef3da80a21139580ed3bf"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p106-v1.webp",
+      "bytes": 34206,
+      "sha256": "c19596e26ad89e6bc8ea4d7028fec6164d4b686693fba67164fedaab3df889a1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p106-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p106-v3.webp",
+      "bytes": 9384,
+      "sha256": "8632edd55dd05eb08f4609445a35b9f8d923278184c3756f88819ac98e8ef0de"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p107-v1.webp",
+      "bytes": 29638,
+      "sha256": "bfa6e1890986bafb97c9e357e1c373cc38b9cde674ff328c5d8b11133b86146b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p107-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p107-v3.webp",
+      "bytes": 12132,
+      "sha256": "21dafde0e928cdad76523ace31f78b9811310e325fd174cbe65258aaa01e70ef"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p108-v1.webp",
+      "bytes": 22350,
+      "sha256": "16e8d7ad578382cf042fa14b7c4c6ae39c84d0a1e779d6d2d2f35b2b45f6c6fa"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p108-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p109-v1.webp",
+      "bytes": 17704,
+      "sha256": "3afeebcb07bf165bfe9ce4b9c1007c35559c54e8fec550542e876fed1b8171ce"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p109-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p11-v1.webp",
+      "bytes": 26194,
+      "sha256": "80898f87dbb32ad152fb0316e3ee74676815c056912526c366ca13404ea2441f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p11-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p110-v1.webp",
+      "bytes": 22314,
+      "sha256": "4ef180d8bab3625b79ad3f3cd7bb4acf305532f1b3d570f8216d6201cf7fc98c"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p110-v2.webp",
+      "bytes": 8618,
+      "sha256": "8993636a73379a0163220c15925b1e643486026e7299ffb2fc93f2ca5eae909c"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p110-v3.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p111-v1.webp",
+      "bytes": 24206,
+      "sha256": "5085e936a97cabdd68a8de2323598cea7bdb2b77fdc3df4a295e381768f8e3aa"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p111-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p111-v3.webp",
+      "bytes": 8614,
+      "sha256": "1be3279f1932bc153073b59113ae5b89a7651565fd6c59ca2073d7390138117a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p112-v1.webp",
+      "bytes": 44828,
+      "sha256": "e1285da0ade54210c78e2e00efb799503ca8ee2fd8515e4d2a7fd102027b0698"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p112-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p113-v1.webp",
+      "bytes": 15458,
+      "sha256": "98aa968ecb92756b66dead359265a363b6b2038cc0c77659ab3b6cf8fa719b98"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p113-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p114-v1.webp",
+      "bytes": 7544,
+      "sha256": "f280522b3779ee93b0afdb41f678c4dbb8f7b901aa54bb4fc35d51b1d96d1415"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p114-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p115-v1.webp",
+      "bytes": 31826,
+      "sha256": "ed1005c4425dba37962686a3c2d3ac1c6bc629f18fe462eb2c1f60224a06f649"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p115-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p116-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p116-v2.webp",
+      "bytes": 24232,
+      "sha256": "e2e4592556365817e374b919c4a6cc99471cb190593c01fb4511766bbab1a1d1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p116-v3.webp",
+      "bytes": 9712,
+      "sha256": "37f15564fe0c519081522da7c9f38c9c7a8980a9239a97658ca7461bc235ca1f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p117-v1.webp",
+      "bytes": 29424,
+      "sha256": "9ed79e87539eb97b25e4b2dd26edc7f6f14aedf873fa4ea5b86e8aaee98c2173"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p117-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p117-v3.webp",
+      "bytes": 9220,
+      "sha256": "15f1b23609753b61927001c6b154531abcddc621dbecb8c2eeac534369666115"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p118-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p118-v2.webp",
+      "bytes": 32568,
+      "sha256": "40472a39dd255601381a242fab803a46283c76490eb7cfbbf837bc5cec23cf7e"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p118-v3.webp",
+      "bytes": 10612,
+      "sha256": "dd9b0a1d9c4b1a755ee7113a17e65852880f20e797e03d04f373d10f33f208fa"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p119-v1.webp",
+      "bytes": 16280,
+      "sha256": "a6d99b8f9c085e3d4b925a8d8111800c0afeb5f963058be5f1bdc8de3af39032"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p119-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p12-v1.webp",
+      "bytes": 13988,
+      "sha256": "334112229dabc62f56855bea1aa4b12ed7eb16bf4c411d5e2d9204d18a72ebce"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p12-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p120-v1.webp",
+      "bytes": 27218,
+      "sha256": "5bb264a576ffc97c291cd1d6f5192cb2e46fc4a26e039880a6a6cdb26c493c5a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p120-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p120-v3.webp",
+      "bytes": 6328,
+      "sha256": "50abe7a4507eba8cbcfe5762f011c02a68a7eb6eda6408699b8889c52e087a5a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p121-v1.webp",
+      "bytes": 73082,
+      "sha256": "cfe391e2e50b8fc41735dfbdbaf94442e28ed164687e72c301ab8a5c80f7d94e"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p121-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p121-v3.webp",
+      "bytes": 10702,
+      "sha256": "b3b5574c5c03a8bf91831def93326f0f01517124b3414f9fe205f21a4943d4bb"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p122-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p122-v2.webp",
+      "bytes": 12170,
+      "sha256": "0976a5fdb6c0043cc82df7f173c8dd89081f7157fe370bafd08ad32b64dfaa8d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p123-v1.webp",
+      "bytes": 16200,
+      "sha256": "2bf56ec26eaeaae29654a4ef269663b360a814d647ecf67104b8f2f02a42faef"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p123-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p123-v3.webp",
+      "bytes": 6722,
+      "sha256": "8683f1e0dfbebca10680e7685c272dfe04a5929f1fafb5e290c98a1905aa4726"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p124-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p124-v2.webp",
+      "bytes": 26968,
+      "sha256": "79f91aa8636a62d7015c427468b39f4f74ef091bc3362a0132ae78ef63fa5d78"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p124-v3.webp",
+      "bytes": 10636,
+      "sha256": "d110373538d580ada182f94a66f714bcbe2d722922fdd0e4a913fd34a0a66977"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p125-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p125-v2.webp",
+      "bytes": 14122,
+      "sha256": "66f2166514bdf975c6143c3787c50fdef8a7eb39b1b61fa9c27f893648a9fe23"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p125-v3.webp",
+      "bytes": 11170,
+      "sha256": "0bb59fcfe4b0fbbab3bd3417a6a18f37e95cf6f8173effcc436509c2a6f876ff"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p13-v1.webp",
+      "bytes": 38484,
+      "sha256": "ac03ef97b416e09fc792be8a3e989649c947482e3a158382ce5bdbe7e99a9e29"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p13-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p13-v3.webp",
+      "bytes": 14570,
+      "sha256": "573d721c3491294c9ea86933f7efe1673eba29def1a0351d19456178873332bf"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p14-v1.webp",
+      "bytes": 11522,
+      "sha256": "575a39db43973ca8ce0dc8e1d0ebbe1dc6e4e6029c02156be1dc3c1107616b9f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p14-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p15-v1.webp",
+      "bytes": 10372,
+      "sha256": "ed8469b425605ad917fcc84171e876f5bdd3ad1a5f20e6dfbc4f343b5ab7709f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p15-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p16-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p16-v2.webp",
+      "bytes": 13222,
+      "sha256": "27b70e5a9b015b522277713453141fdb3263a0f28aafb9e27cfd5703ae1cfab9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p17-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p17-v2.webp",
+      "bytes": 20018,
+      "sha256": "07cae8ecd77712bc1e98f6ade4e2eea10076772073ba14dec3731b88a4a6d3b3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p17-v3.webp",
+      "bytes": 11212,
+      "sha256": "228fe8ada5bf54fe29d207ff1e574f71a233912d6df3deeb317f406d9c36dddd"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p18-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p18-v2.webp",
+      "bytes": 24758,
+      "sha256": "318598757f01ccb02eae754ccdb1238d7fe1df6e45b2df2c73cd9de817e02154"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p18-v3.webp",
+      "bytes": 11722,
+      "sha256": "a06e1ece82889436aafd72c818af162a24dfb4e4ef6548b2ee1ae2072c3c840d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p19-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p19-v2.webp",
+      "bytes": 39034,
+      "sha256": "9ee73c808f95f1a5eabd12d54a3b4e8c961a862443e7ec29e611f9c3736cb229"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p19-v3.webp",
+      "bytes": 11496,
+      "sha256": "879d0bc86b894a998539e456da4f6e1942d80e8185ba6003ab3980c6d04f9040"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p2-v1.webp",
+      "bytes": 13700,
+      "sha256": "6a7787bf1662723129d059839c8cd89c2baeb9313bc2f49c886fba971f8d0e5e"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p2-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p20-v1.webp",
+      "bytes": 33542,
+      "sha256": "18a330152515ec5b01e263d941501f0f8895969f2ab475417e250add470e6d0d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p20-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p20-v3.webp",
+      "bytes": 14178,
+      "sha256": "3455b38bd6278395858774e0816732c2c62f121e119c9f4537d81391568982e9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p21-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p21-v2.webp",
+      "bytes": 8548,
+      "sha256": "474c2f463980ed864fef7e59417dbe78650ba349fa7c1a74927d3f311beae8b8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p21-v3.webp",
+      "bytes": 8258,
+      "sha256": "762d368acb4268d88c4d0e48ee1026cf385d54abdc87cb68e5097e3bb9c86cff"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p22-v1.webp",
+      "bytes": 32256,
+      "sha256": "4ec3a89158a345340beb5cb07cee3a714df6bdb3dce51c3b0edc7f7178166b98"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p22-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p22-v3.webp",
+      "bytes": 12068,
+      "sha256": "57e202b4ca6a1b15da996d2a185b55e952a6891753810305521d88940f7e20c9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p23-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p24-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p25-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p26-v1.webp",
+      "bytes": 25284,
+      "sha256": "2e9ab048bab5c63ba348bce227557151e813e3e6abec606ee507a18798d061ac"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p26-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p27-v1.webp",
+      "bytes": 17976,
+      "sha256": "9149b2e5ed3bbd927546436b6ce111d6de42da496c3f7e0a091f8179b1d419bb"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p27-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p28-v1.webp",
+      "bytes": 10928,
+      "sha256": "719e45b757f8337b8a4106b9b73f14e6cf94436e447dfc8dbde2381142d79f62"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p28-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p28-v3.webp",
+      "bytes": 11254,
+      "sha256": "c6d4a64170e9b5649061600ae9c4e1bf59043efa8bc66d6cb5ff883a34e0bbc5"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p29-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p29-v2.webp",
+      "bytes": 23850,
+      "sha256": "a6b194ece83b6fde3c55507beb5b66ac3fa9dd42389ea064a5e6d89f225d6d7d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p3-v1.webp",
+      "bytes": 14420,
+      "sha256": "4a3942b20f675d929b450ab3f4ef3c9dc87f81b8317b6109c4a8cbfe606463ad"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p3-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p30-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p30-v2.webp",
+      "bytes": 21622,
+      "sha256": "329a2eafadf041d5f1c989269c6f3e77e7cdcc757b64c398ac025529d5468ca4"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p31-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p31-v2.webp",
+      "bytes": 13290,
+      "sha256": "bf69027b71cd832754b9ff784d643be74881109d1fc20c69536b9d8f8df0be53"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p32-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p32-v2.webp",
+      "bytes": 22948,
+      "sha256": "bbc0e840b3b3d71ef5ca70740fba4e3a73c4b67b71581418e2aca37dab6c16f1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p32-v3.webp",
+      "bytes": 14276,
+      "sha256": "247d80f9820845f6121b5eef35958cc599303bf7b375927185e5876f280b063b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p33-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p33-v2.webp",
+      "bytes": 14850,
+      "sha256": "2e5a076db38a542d3a7bcc940c4f21cdc67460b3c34894a11af749e83371d59a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p33-v3.webp",
+      "bytes": 10000,
+      "sha256": "7c5deb186c2522792a20d0528c4f0047fab908001564b206723c5da55ea3c609"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p34-v1.webp",
+      "bytes": 24956,
+      "sha256": "13e9bf10fde902b19836ea5495d3ff4b880f7809ef0013c091732de5d87c3885"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p34-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p35-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p36-v1.webp",
+      "bytes": 9882,
+      "sha256": "573c07de55da3a0e4a9cb2008da05f58d53e9d990579f0c7f62cc89bf742880b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p36-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p37-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p37-v2.webp",
+      "bytes": 28706,
+      "sha256": "e27609672fbe7d50d3291154d48a57e62b518d364ff04ddaabe23aac0c7f878b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p37-v3.webp",
+      "bytes": 8282,
+      "sha256": "f001e13d6789374250e4bbebc7d35eeefad20c33ec7090bac6031eb4a887044f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p38-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p38-v2.webp",
+      "bytes": 10124,
+      "sha256": "45f8e06ea4eaa8138215a4a96602f21772295d3c13f1f73a342e3028566961e0"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p38-v3.webp",
+      "bytes": 14482,
+      "sha256": "94a5be8c4c280a21ac49e4f94f056c5a4aa486b1c4281a3f06d9c0f26441728b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p39-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p39-v2.webp",
+      "bytes": 9382,
+      "sha256": "720ae4e21b8f456a528c16b7d0e6186a7b2c453a9ec95176962ed186d626d1c6"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p4-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p4-v2.webp",
+      "bytes": 44292,
+      "sha256": "8145ec6a0b61ab76fc680f5a9a0886549813741dc1866a913db6dc00d0a852d2"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p4-v3.webp",
+      "bytes": 15038,
+      "sha256": "09aa52b5f5da1bc5fba03535063e928d644b7b60f2b2f3dbd44bae6d397594eb"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p40-v1.webp",
+      "bytes": 36662,
+      "sha256": "833fa9ddd8a9e439b338a0aaa99afeb3e72e11807ba3dc5a60af52143a656501"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p40-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p40-v3.webp",
+      "bytes": 14536,
+      "sha256": "130a69e0b8998d1d945e6f2c560e5729e04f8428e78d59569b411ee1a4b95b51"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p41-v1.webp",
+      "bytes": 10760,
+      "sha256": "50fdb865c6b9697e1912a82bd1c8cee357c07f877327768e3b93edc79c1b81c4"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p41-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p42-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p42-v2.webp",
+      "bytes": 44340,
+      "sha256": "5048689562d05e31f8e35fc245f13a4c6522e91fbfc93d623d665144ac69f3bb"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p42-v3.webp",
+      "bytes": 7684,
+      "sha256": "32e88657646b302dcd0ff25b345d4a3d611121ba207281187ac1a4a34c34174d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p43-v1.webp",
+      "bytes": 12648,
+      "sha256": "265be02bb0b915acae30aea26ecc149f89b75cbff298970169b52bb0807e4e9c"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p43-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p43-v3.webp",
+      "bytes": 10492,
+      "sha256": "c9ac56ddf31c6d6de54e7eb582061c825dfdf6b5f0a57fbb21bfc8e23325a88d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p45-v1.webp",
+      "bytes": 40268,
+      "sha256": "3e695b3290d01331c297cb97a483367c0e406310cb444c99b1f63809e6ce2128"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p45-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p45-v3.webp",
+      "bytes": 10200,
+      "sha256": "54d0568205608df22ee01800c6fe89219d78c880a1748b32349c5da65256b6e8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p46-v1.webp",
+      "bytes": 16418,
+      "sha256": "65b2e2ec72e5ad25a5282f14f108775075409821a7d6236be6ac7920f8f257e3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p46-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p46-v3.webp",
+      "bytes": 6414,
+      "sha256": "2abb3060014b82bbcf24a849e2414fd81476652b2545fb2c253b95bb47b45bf1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p47-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p47-v2.webp",
+      "bytes": 10048,
+      "sha256": "4104adc79fdb462af28769477a05f3441fcf32241ed111254301722dbeef74b5"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p48-v1.webp",
+      "bytes": 15326,
+      "sha256": "207b32a97f81402a8a78fc4c00f5212aff4f255bfef2c50426eb3706a857e56e"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p48-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p48-v3.webp",
+      "bytes": 10596,
+      "sha256": "5ae4e92492f372d160c8a2ecf82a75dd07022d8c87c63746a2976cb5e6e0b390"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p49-v1.webp",
+      "bytes": 11310,
+      "sha256": "52ea7039bc07edac1544af6783b478494cbd5cbd2c15fdc9bff2b83bf18a7cb8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p49-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p49-v3.webp",
+      "bytes": 9042,
+      "sha256": "e1b956578b061cf423dc3bae6cb0083b4e5e8072ccba06ecb423d5f445959341"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p5-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p5-v2.webp",
+      "bytes": 44910,
+      "sha256": "fb9ee51c52484a5fa7096d6d7f823bc4974dfc2e1ccef1fb43770ce357029905"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p5-v3.webp",
+      "bytes": 10280,
+      "sha256": "a899d256b1569050570d67a863bffd5a97d96535e5496fa7ef67450dc581ce9f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p50-v1.webp",
+      "bytes": 19726,
+      "sha256": "09770f528376466abc50f510372943b6d54bccddce101ed3e14581a428c0d8b6"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p50-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p50-v3.webp",
+      "bytes": 13066,
+      "sha256": "0e7aa5063468952c2fe2ebb52c4c5b06a89317f4e1b3dd138b3403d459d38145"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p51-v1.webp",
+      "bytes": 32156,
+      "sha256": "643cbd8e2b7e51ce514327a61d217210cb91f2ef94f27651ae2df5ffc1749a93"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p51-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p51-v3.webp",
+      "bytes": 10800,
+      "sha256": "8de60273fb34952fb6688b196093263d871d18ec4b88684ba4a4b26c80752abf"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p52-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p52-v2.webp",
+      "bytes": 12376,
+      "sha256": "0aba979ac9c7acb9afb309cb19c9759af81b09ad92ce2b743948730bb1c53b49"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p52-v3.webp",
+      "bytes": 10766,
+      "sha256": "5be8db54a6a7737369f92237bd3a14f9be972bc64df4f45e439cb8e56938f878"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p53-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p53-v2.webp",
+      "bytes": 39332,
+      "sha256": "9e5814135248775e6f37ea1c545119273a5068045475c8882604853c9e151d38"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p53-v3.webp",
+      "bytes": 21902,
+      "sha256": "5012c852e77048ea3c1ebef3888b1132c84a90fca59e3666665649578b857709"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p54-v1.webp",
+      "bytes": 30258,
+      "sha256": "7164925d1c4ae0947b876bc97890b0692e3d19728ceaa6a7e0262a7712dcd5ae"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p54-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p54-v3.webp",
+      "bytes": 14656,
+      "sha256": "0045e78d2fcbc298b29679d9e54e9d6c4be0f6d6f9f1f096b632203d213a3472"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p55-v1.webp",
+      "bytes": 19234,
+      "sha256": "092b596fd60f94088852fb38ba534de8f719c8165ddf12683d9e3df17203ce44"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p55-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p56-v1.webp",
+      "bytes": 33916,
+      "sha256": "1450370aeab60996b3d4b75d491651b6fb9b2d7424cb362f08441d1306b97d28"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p56-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p56-v3.webp",
+      "bytes": 7828,
+      "sha256": "9016512a69fe09557d7976754d6ff902715433ed95a83099b8736fd4011a11ba"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p57-v1.webp",
+      "bytes": 27922,
+      "sha256": "18c12c0ee75c3e0d48568f2035fb65a7969c89a009f5dee4f24604b694419e1b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p57-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p58-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p58-v2.webp",
+      "bytes": 9200,
+      "sha256": "3014485803a71e0d79d5b1379aa020866cb9eb729972f7456ac7862f4fdab17f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p58-v3.webp",
+      "bytes": 6046,
+      "sha256": "20c5d24c8ae3db478375ca058b9cf88c18dd0d6b6893daa4d0367a792125ab72"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p59-v1.webp",
+      "bytes": 10048,
+      "sha256": "b0b9dabd65aedfc601eedab9c661b50638b8319ebd211906de259eda642b8685"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p59-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p59-v3.webp",
+      "bytes": 9620,
+      "sha256": "53dc49e60036d4acc4f48c9eef043999970284710ac8d1dabaaffc4a960c79a6"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p6-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p6-v2.webp",
+      "bytes": 20004,
+      "sha256": "0e51aa5e2936f397c059d1522ee70232e233ead3bfd1c0524c07bf015403f086"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p6-v3.webp",
+      "bytes": 18682,
+      "sha256": "f0bff0e3aee713e77e79ad583d962eadc227ffb17f99bbb57b1a493051cba8da"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p60-v1.webp",
+      "bytes": 20760,
+      "sha256": "7e3ee0768b6cf35edac66516b288d099d70262212df4fa8117ce28b95be20afd"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p60-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p60-v3.webp",
+      "bytes": 7996,
+      "sha256": "0991db3422e1122cb97c88b8d8de53e256ea5dd356daf3a17412f0ff0b023578"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p61-v1.webp",
+      "bytes": 24194,
+      "sha256": "f04897ccbafc134d3b7ff0728f693f10b8d7734d96063242055f3f632ed0e14d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p61-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p61-v3.webp",
+      "bytes": 8028,
+      "sha256": "1892364811314fd5470b7df5f0c38aee4e2f58f2ee462388b27bfa6c63f1acc1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p62-v1.webp",
+      "bytes": 34622,
+      "sha256": "0f678ef01580d4444b34ebfdeb5bab2db602fc9b8f1c1b6effc4de7de4f90ac3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p62-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p62-v3.webp",
+      "bytes": 13626,
+      "sha256": "0cbea088de3b461f7eff1e7bb4dd02255e7990151af7284c99e48948e3782cfb"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p63-v1.webp",
+      "bytes": 27176,
+      "sha256": "99e67ce319dee450ef3ea195f0dcf6d349c2e2f94b057e15e1719ed53530c996"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p63-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p63-v3.webp",
+      "bytes": 13552,
+      "sha256": "9eb55612bb24fe3b355190a2dd954d256697dbec4105061c8d372f06d681e6af"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p64-v1.webp",
+      "bytes": 17174,
+      "sha256": "afc94a65fcb30bec7ed043b21efbb1c05b1845b89585c17ec1246a2a34766ccd"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p64-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p64-v3.webp",
+      "bytes": 10300,
+      "sha256": "647fe4f369cf0315c3aaefa34a0985c8e8e49d11ee37185492c136bf110fc8e3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p65-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p65-v2.webp",
+      "bytes": 18462,
+      "sha256": "a52e2218ffab633d3662fcbce71cf3075b842e9fcbbaa15a7149f45edc56f488"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p65-v3.webp",
+      "bytes": 10874,
+      "sha256": "df6da5ec655abc66cdd3d6ab59751a9b6c02bf994f35efcfc1f5295456eb3f47"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p66-v1.webp",
+      "bytes": 37580,
+      "sha256": "a480782ba3927101e7eed5867ff09acb67175ec2f9597016de74a137615bddb3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p66-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p66-v3.webp",
+      "bytes": 13728,
+      "sha256": "187ea4430c50efbd76931602af192ea73698bdc7752893547e4b2f7b30d1f66c"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p67-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p67-v2.webp",
+      "bytes": 16338,
+      "sha256": "194e56faa56268f0aba9beb17c078725fe088acb64c14013bf92f6f6cb0bc59f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p67-v3.webp",
+      "bytes": 16630,
+      "sha256": "e5ad04b55cac5e63b4a7a40a52d28a562a4f427dfd61ae3288af114843ff00ad"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p68-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p68-v2.webp",
+      "bytes": 42300,
+      "sha256": "bfc1a5f83a4ef5f8e92dc08e35538598246cef3f047a26902c64d48d472d8b5a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p68-v3.webp",
+      "bytes": 25332,
+      "sha256": "1b479d68d183ae9b6994c583ae37e8617300518a91228d5cdc9280804cc23bce"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p69-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p69-v2.webp",
+      "bytes": 8432,
+      "sha256": "00d46165b71717f561294a4beec23ec51e7f22a69d7ed71ff45ea9c827fcadb7"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p69-v3.webp",
+      "bytes": 6444,
+      "sha256": "d9fa2706d434a4641f20b842e2971591c225e627aafadd85358126c17fb375dc"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p7-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p7-v2.webp",
+      "bytes": 32540,
+      "sha256": "96950440142c857074ec143d3eea47f63499103c9a4d7f96fff2d27e8c62403a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p7-v3.webp",
+      "bytes": 17530,
+      "sha256": "f122c3d625879e6777f996a7208a46f42371a902ff0a245b6b08dc1f10f23a40"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p70-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p70-v2.webp",
+      "bytes": 9668,
+      "sha256": "103b40ff6e1de1ef4f2a90c3f2c71bc08c092325fd9fc77383179dd69fabf00c"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p70-v3.webp",
+      "bytes": 14240,
+      "sha256": "e85df4297543d59a8da5e41ed60e4c55823f578ccf3c17a4fd85829942f43060"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p71-v1.webp",
+      "bytes": 10086,
+      "sha256": "004d705293f095b86dcd17143320af6d49d117cebf7197a779db4a84af458815"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p71-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p71-v3.webp",
+      "bytes": 7592,
+      "sha256": "62057fbfd76df28f8f213103c001d0985088591878c0ab3ce6cee9368e0ac32d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p72-v1.webp",
+      "bytes": 17420,
+      "sha256": "312049529a51f3ddc07b3b572089dc36659c4d1eb2db7b1b190287a362c9600b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p72-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p73-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p73-v2.webp",
+      "bytes": 26850,
+      "sha256": "2e0149666a020ce9dfea3beee64e29d8e6bef6f75e59081d1fbc7eece5aad63f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p73-v3.webp",
+      "bytes": 10360,
+      "sha256": "e676617711f77f9e1c403bde96b73ef62f61d88793f483d8e14ea82adeebb189"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p74-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p74-v2.webp",
+      "bytes": 17482,
+      "sha256": "e46c3d87c85c7575d7307c112ce88a24740568d4e928d6498d4649fed5c0405f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p75-v1.webp",
+      "bytes": 27074,
+      "sha256": "d33ff34429578637e2c06085535b8c11e6a1e1b2280d1d1b307cd02ac999b065"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p75-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p76-v1.webp",
+      "bytes": 26258,
+      "sha256": "f663c0902a731dbaf8fd6395449d224c95e4edf036485f5300232d57fdcb099a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p76-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p77-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p77-v2.webp",
+      "bytes": 18868,
+      "sha256": "953ee7c9d5f9dff414e015fbeb59c1d334607309c4be817cc287e6985f5d5ad9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p77-v3.webp",
+      "bytes": 13118,
+      "sha256": "b3f89a0a877b4d10963e3b80446519d8d974899c6b9d88e664fe2677583bb80b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p78-v1.webp",
+      "bytes": 23406,
+      "sha256": "00a2221b5fbf9cd1229e8ef9ccfc4eeab4885b3d557ca77b85885375da912db1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p78-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p78-v3.webp",
+      "bytes": 6576,
+      "sha256": "407819dc8f6a1f8544c0fc34eca41cefe0ba143bcaa8177fb28026adf129a0ba"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p79-v1.webp",
+      "bytes": 19758,
+      "sha256": "4fb65e6f6465beb022fb4dbab1df77c19105bd1b400667f8873f93251c960af3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p79-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p79-v3.webp",
+      "bytes": 9946,
+      "sha256": "1e9aac42f45d0fbc7882df6ac9888258f8f7f8c148291699993a0b0a032b7c48"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p8-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p8-v2.webp",
+      "bytes": 11254,
+      "sha256": "a11a8889c1b87f877e8cfee6824e133fbb0c578d24ad01594597e596bbacd1b1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p8-v3.webp",
+      "bytes": 13212,
+      "sha256": "b08abadcb7931e882da263f122cb078b7c8a9c1b862686c901e3f39d9bc31b8e"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p80-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p80-v2.webp",
+      "bytes": 13686,
+      "sha256": "3a03898fed2cb643329fe14622f5153311986996c8ebe8ce0ca269242169b7de"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p80-v3.webp",
+      "bytes": 12332,
+      "sha256": "2989a8ae1c793d3e6b75bf0876cd86329ff1818544362313f19a8b17c66d1845"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p81-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p81-v2.webp",
+      "bytes": 12518,
+      "sha256": "dd4a4f0b63fc061373bd6bf75eff3e721caefbe1d75979e5fe542f1fc49a380d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p81-v3.webp",
+      "bytes": 2920,
+      "sha256": "77601a9f71f2268cc4e8a756908731f823c05236220a9131f6f334a4d75e69d2"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p82-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p82-v2.webp",
+      "bytes": 14470,
+      "sha256": "98469b940cb2363964d2cf9f6abe81719166e54dce276914d94a3ecc44d65812"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p82-v3.webp",
+      "bytes": 6500,
+      "sha256": "0d4372535fee398ff7a75712ab1f4fcf5e770187dc0122aacbb86ae4dea27bc2"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p83-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p83-v2.webp",
+      "bytes": 7380,
+      "sha256": "5ec62a5f3992f66c1f9d8a9696e5fd2602674710b8fada2469896adbe59c2eb8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p83-v3.webp",
+      "bytes": 3584,
+      "sha256": "1862ad3a283d571342488110da078c0775cad51b2af350b0ed5838946b246ce8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p84-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p84-v2.webp",
+      "bytes": 11800,
+      "sha256": "2c2878a5c6f23da4a952978273180702a0bd4d83f02624cb4af8e391c9e1cdea"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p84-v3.webp",
+      "bytes": 4616,
+      "sha256": "27036e41b6c10b9a31295b8213268e29e58d802aa65955f9944cebcd2afa96ba"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p85-v1.webp",
+      "bytes": 8160,
+      "sha256": "b4edfc3bced6f90cc571a759486e940efc5889b3ff915ccfdfa63fa0dce4cb69"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p85-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p85-v3.webp",
+      "bytes": 10296,
+      "sha256": "575812738cac3a2fcd4ae75caf19863691546a57340dcc6e5d322946489f494f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p86-v1.webp",
+      "bytes": 17840,
+      "sha256": "d9c30f991193620512de0690fe622a59d283c484299716e4183b0f2bb0e24dee"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p86-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p86-v3.webp",
+      "bytes": 8630,
+      "sha256": "8506b65a6b1ead21e09cfb4d947c78d0646240394677f1ab0da2adb3a58fb163"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p87-v1.webp",
+      "bytes": 10494,
+      "sha256": "7f1d476487284f566d986482cc6eb31f2bc473f516e44a0fc700ff1ff9f53a9f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p87-v2.webp",
+      "bytes": 1392,
+      "sha256": "fcb1a3b4f2bfde79d55d00416ba5699048791462be67f9ccb214c643fdcec399"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p87-v3.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p87-v4.webp",
+      "bytes": 9936,
+      "sha256": "83bdea73f88f0a45e642eb3f390fdab155d04bc365891357e5e48fffcc5c6b07"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p88-v1.webp",
+      "bytes": 6940,
+      "sha256": "c9e8d226c1630cd4229cf0e2b53515b677e3c48fe775b180d06c308b2d84be94"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p88-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p88-v3.webp",
+      "bytes": 6216,
+      "sha256": "f716b9c6da6685010ce962e0274d2b877f1f2942fbaca0da4e0f627d2ab9051a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p89-v1.webp",
+      "bytes": 15110,
+      "sha256": "79f68736ee3475d98514fa7cdc1aad7592de24ea0462f744cdd1adc3fd48ca01"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p89-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p89-v3.webp",
+      "bytes": 6316,
+      "sha256": "82ca01448f1c1690af6c67be0d585b17219f0cb6bbd544604c64fad61fd84430"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p9-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p9-v2.webp",
+      "bytes": 16910,
+      "sha256": "9590588f631c47889931e90f1b762852f8c9311b799eca9a207119fb2f24cd68"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p9-v3.webp",
+      "bytes": 13580,
+      "sha256": "56388eb9e0b80fd9bb8c1d15b14f63b955238eda3e9eccc647079c75f3590570"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p90-v1.webp",
+      "bytes": 23736,
+      "sha256": "2cbe69645c6d4ece09b1f6dce200f685eb1c6a113e03330e288fb892c9ddd388"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p90-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p90-v3.webp",
+      "bytes": 6532,
+      "sha256": "d959e7a45e390f851ff57694d532458a77c8e68d41b6c960a4576d52d067824a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p91-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p91-v2.webp",
+      "bytes": 21840,
+      "sha256": "f222a37943c5bd471ff11ba41dd3ca93ff34b44e901e6a675901d55ebb8378ab"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p91-v3.webp",
+      "bytes": 7080,
+      "sha256": "7cc583759a5c2b2ff6429edb8d1318a8e1232d9bbc8d14046191182eeca1c69c"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p92-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p92-v2.webp",
+      "bytes": 20146,
+      "sha256": "7af60c556257adae1d61c78f5f5dd69fe81dba88fa4d5f7694bed4d3dc2acd12"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p92-v3.webp",
+      "bytes": 9454,
+      "sha256": "96f34ed433b278111ff02611de80808b47f6108ff9e4834a0c53ada3f8ba9611"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p93-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p93-v2.webp",
+      "bytes": 38808,
+      "sha256": "59ade1d638af15928b30a8dcbd2f8f9b9d0d5019cd8ed692631e4b7719bf67e2"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p93-v3.webp",
+      "bytes": 10474,
+      "sha256": "d6cace24e86744ff202b12f39adf7db3eadddf04fda6ae7e1f944859e422fc2d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p94-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p94-v2.webp",
+      "bytes": 30912,
+      "sha256": "5c32de8406e09d225f07d938d60933d1ecdb5ee6706751d8a67692ca4b2d1b00"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p94-v3.webp",
+      "bytes": 11080,
+      "sha256": "15283cebc305a2a517e6f71671fed6f5c11cee1fe8b82e83d93fe88e7bbd8c32"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p95-v1.webp",
+      "bytes": 15410,
+      "sha256": "f51355bde8e6c9c9b7c8eb84205f68fa66f420b17224f0db7ea6d839d1bc9118"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p95-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p95-v3.webp",
+      "bytes": 9406,
+      "sha256": "b5f4edfcc68331f51b9ee53d3e24281d762151fa0aa84b4d345d216a7643e987"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p96-v1.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p96-v2.webp",
+      "bytes": 25992,
+      "sha256": "e18e4bfe4cb48120b4e686a978d7f4c0d992213ee9b16382d314b141f394a2d7"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p96-v3.webp",
+      "bytes": 6774,
+      "sha256": "4bcde01f055e4dc8fca3f375f4904ca2b08fdcba01eb0990ad8436c8b3bf7c92"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p97-v1.webp",
+      "bytes": 26952,
+      "sha256": "50f461df50af76c66aa023702f06139fc494c5044e97ad6a227faf9e7b5da9ec"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p97-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p97-v3.webp",
+      "bytes": 10906,
+      "sha256": "dc46c86b10a5a0ecceee7c2efbe94c9181fbdb67b4eb58a1c0037effc00d2aaf"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p98-v1.webp",
+      "bytes": 31316,
+      "sha256": "bbf52a23f9e8016f21b8883bab8c2085bd675298cb1cf574e8d0a45f46937c30"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p98-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p98-v3.webp",
+      "bytes": 7704,
+      "sha256": "d3d3c1d350f353b034d7939e88583031b82375a9851f6d816720ccfecbebc381"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p99-v1.webp",
+      "bytes": 19698,
+      "sha256": "3f88be19a84f4ce95737225c8e49d546607c2da972470df0ecef93658bd86d11"
+    },
+    {
+      "path": "public/catalog/hombre-individual/cat/p99-v2.webp",
+      "bytes": 20968,
+      "sha256": "f8f6a7b7af1f649931d5f683eca47cfecdf2f1bc7f9f5b990aa9b9e13216a705"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p11-v11.webp",
+      "bytes": 14888,
+      "sha256": "a8486d2052824ee4b81e1645817c65fd2c0a84cb6972c9dd7743f9a543476112"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p11-v3.webp",
+      "bytes": 13806,
+      "sha256": "ffdf90a4fdf97db9918c7544237179d637def5e3a51a30a8eefd645a149f49a5"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p11-v5.webp",
+      "bytes": 15414,
+      "sha256": "e67cb0c8689ce0c8f71d2d0ea28a46f50629f588b411cfb5c5f3d2c8a8fdbaff"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p11-v7.webp",
+      "bytes": 15186,
+      "sha256": "5f876f8a26dcb0e1b7eb13fd5f493df970033116baa630661d8d01b0b6277c79"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p11-v9.webp",
+      "bytes": 26044,
+      "sha256": "993319a82fbd80e5c20a5af5e155dbc8f1bb9c32e82778557115777e993f5cf8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p12-v11.webp",
+      "bytes": 16734,
+      "sha256": "b0f13802f37720d284404cacb87dfc8c50058ac08c73297377032c4f7c37a386"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p12-v13.webp",
+      "bytes": 20190,
+      "sha256": "1a54296a61b89361aaf31fb43948e91fe4a310bb81a69d73b87fab284c770fe9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p12-v3.webp",
+      "bytes": 15994,
+      "sha256": "68a5f97e887040204b2b195a57800188b428855cc500058cfac5e229c6baf188"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p12-v9.webp",
+      "bytes": 14054,
+      "sha256": "bf1c51561126a4404c59f65fb96ace2ba066c5f1e334b2cc0025b38846e7fcb9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p14-v10.webp",
+      "bytes": 21132,
+      "sha256": "d4724e3c81d9a5b63e41af4dc182da217bf5910816cd033228b981896152e4bf"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p14-v5.webp",
+      "bytes": 22584,
+      "sha256": "8b74dad1651345814d3ba82ff55a2c99b2fe9f96e02589820950aa3b83ca4aa7"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p14-v6.webp",
+      "bytes": 23016,
+      "sha256": "601f6b13316861db49ef492ce4d3957b229fe71fb38047542c0c73e8ad141bd2"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p14-v7.webp",
+      "bytes": 40932,
+      "sha256": "1856168e9d6c788c18f7d9d0af36e13bb84d5c93b1f918ee2c03972c7898a813"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p14-v9.webp",
+      "bytes": 22964,
+      "sha256": "386f2028f40cd07730cd7aff33aea86580bfb4fc73f10dcbb053f493be8e5cfc"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p15-v10.webp",
+      "bytes": 15356,
+      "sha256": "8841ada8d7ee195f5184373a0cd1cecacaeff59546b8c1b8d3385d1107dc99be"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p15-v5.webp",
+      "bytes": 21132,
+      "sha256": "d4724e3c81d9a5b63e41af4dc182da217bf5910816cd033228b981896152e4bf"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p15-v6.webp",
+      "bytes": 15202,
+      "sha256": "9aa6ab60e3ffff2706fa58cece88f28264faf0d06a7a5a746c3b7842fab869c9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p15-v7.webp",
+      "bytes": 16662,
+      "sha256": "56b05d8952df98eebea8156a1b9b833b7075bb4830e8b2d0494274be2341a42a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p15-v8.webp",
+      "bytes": 15030,
+      "sha256": "bf2e56fe19ee1c24056b524f20e057039009df010d4a30b1db3f02b52c5b2103"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p15-v9.webp",
+      "bytes": 16902,
+      "sha256": "54051212abd5a11bc505af471ec655ad5f273c66d3a4cdd875f9bec1f52b3828"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p16-v5.webp",
+      "bytes": 28708,
+      "sha256": "01fd5f407bfa92221d607878c69cf862240c730ef49e53662f9da10f31897fca"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p16-v7.webp",
+      "bytes": 17968,
+      "sha256": "bb557ed8dee45cfc0b7c4453ab953aad4787a73d6ceb7b596be8fd79794517ec"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p17-v3.webp",
+      "bytes": 32858,
+      "sha256": "93dd3d8fce82454a2867544ba03dcc1771c542cd5aa76ec52172708cec80e5fc"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p17-v5.webp",
+      "bytes": 13262,
+      "sha256": "84e9b168675270627b52b07bc81b7f69ac869d34fdbba0e3290a0789e2ccb8e1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p17-v6.webp",
+      "bytes": 11744,
+      "sha256": "182087732a8176540f5f5fc475cc2421460bec02b427a705376530ede5280bfa"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p17-v7.webp",
+      "bytes": 12308,
+      "sha256": "1d690f06b5a71088a45e1df80cf784e50612dab1dd4ffa67861d46d9d81b23c7"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p17-v8.webp",
+      "bytes": 15428,
+      "sha256": "2d361e494bf0a6b6a335135071dc1652fc1ab53459d8b7776d0d1fc0f3c07833"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p2-v10.webp",
+      "bytes": 12102,
+      "sha256": "be58ef8dd457a3dfc1f13b3437f59a88784323feebd154be67fcc50e0a04c681"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p2-v11.webp",
+      "bytes": 12114,
+      "sha256": "39886e0ba8ce11dd114f7c20f9c1e1a31c86abe14c438e9d7449c4d73ec54e7b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p2-v12.webp",
+      "bytes": 11236,
+      "sha256": "e69c325a8f287c67cc0cd5ae02a3b90ad84f5a00f05910e4bf2378abcfcd79f1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p2-v5.webp",
+      "bytes": 10776,
+      "sha256": "c310c5f6dd944ee34f8cd9eedbfb337cdba13b0153766bfe9638ace0e0513a4e"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p2-v6.webp",
+      "bytes": 24394,
+      "sha256": "cda0d01a37050371343c9a166ba8cb2c3a012630dd34fbbc9c6d8a39364b6c6c"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p2-v8.webp",
+      "bytes": 11714,
+      "sha256": "d776a43d17522e82b59902f9af1ebae9183f2e5d08e5b94a36dde491d172d200"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p2-v9.webp",
+      "bytes": 10664,
+      "sha256": "8caaf201ad3387f3f96d77d20aea1f35ec8cc04797563a7153083df697a90cff"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p22-v5.webp",
+      "bytes": 15468,
+      "sha256": "c5eae82879a4a2211a806dbf50dc85a99fe46f5e48febead287ba9e57af23906"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p22-v6.webp",
+      "bytes": 17340,
+      "sha256": "d090a0420a029b91ecd177e702869d3bee3afa5ac1ad81954af9a550170e89d3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p22-v7.webp",
+      "bytes": 16790,
+      "sha256": "7ff074ae06cbbcec3609c1563cd7e1d8143b2be866421434a7099c8fb3610346"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p22-v8.webp",
+      "bytes": 17118,
+      "sha256": "d4b5b264eb3ad99bb7f4234b6af92030d42df8f5ddbf6bff2c9ab265805cf2a8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p23-v1.webp",
+      "bytes": 13360,
+      "sha256": "a48b62ad234b5223e339447562dc292797ba37be3c9dcee01d97e7c3f557192f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p23-v3.webp",
+      "bytes": 16386,
+      "sha256": "3b3a8b2208ffe9eaddcee0a688c662db8617e149a7e606b455924c39065d7e60"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p3-v11.webp",
+      "bytes": 14918,
+      "sha256": "6773904b6acffb3608a70afed29816ea2f33f84d66603e7dfc02e6aa90e186b0"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p3-v13.webp",
+      "bytes": 15366,
+      "sha256": "d263e6e7ef6e2aef21ef45cffc51e1533a7e8e71de90114866d0fd5e3fe8b5a7"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p3-v15.webp",
+      "bytes": 13630,
+      "sha256": "7d045843f80dcd337cfe30ecf84fb9b7c4b8060df49e0157614ee81c645768c8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p3-v17.webp",
+      "bytes": 12850,
+      "sha256": "fe8ea9da5e8ae6d2f7225fc827e3c49743b394ce0396569ca8e24bf34839716f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p3-v19.webp",
+      "bytes": 12288,
+      "sha256": "69c2b16a5c94f4b8e2b114cb4d6b941fd46a8065f3c5deed10e6da582c4d1149"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p3-v9.webp",
+      "bytes": 13358,
+      "sha256": "f724f5023435b00f53834f69f293557ab6caad9060c6e4dd8724b16fa46eee5d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p4-v7.webp",
+      "bytes": 11354,
+      "sha256": "04ba728d5d6f8c151b715f2dc0904939bfdee106920ac1bd623e79a57fc7d2c4"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p5-v11.webp",
+      "bytes": 12916,
+      "sha256": "2c1e2a3275da63c90dcfff4e3a7699f1e72d065764ed32d4e323fea4373df8ec"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p5-v5.webp",
+      "bytes": 11968,
+      "sha256": "47ffeb598b9d9c536477d7781d7a4a7dadcb5257693282b8a3e72d8c144ae770"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p7-v11.webp",
+      "bytes": 11220,
+      "sha256": "8efdd5a49f9f5fdf10a5f544e496f22dea3a24a3258e998c28462b2d415e33b3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p7-v13.webp",
+      "bytes": 14422,
+      "sha256": "7f42f91a0392ba76bf6b5c340695b9279afc523ff864f105f638cabbe3d7f321"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p7-v15.webp",
+      "bytes": 12798,
+      "sha256": "19dfe0c77c34e37b2f72a0c59d0b67f1eb2667282a76303d4b406be4b7b92b21"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p7-v17.webp",
+      "bytes": 14392,
+      "sha256": "e92d325f9b6133df7679cd07fabac5317454c1da99a0e229077f088aad25a645"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p7-v5.webp",
+      "bytes": 10462,
+      "sha256": "d3a2dd52786cd8148e52840916f8505f726fc9b66fa0572322725c8ed4b3fd80"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p7-v7.webp",
+      "bytes": 12582,
+      "sha256": "6312086a870298ddfb4be805f69f4c01fa253189476589cf108198d8701191d0"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p7-v9.webp",
+      "bytes": 32700,
+      "sha256": "eae91c5fe103ea010c283ec697141d789c5daf245d0379a9ce61c6a39a587af8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p9-v13.webp",
+      "bytes": 11276,
+      "sha256": "025351a940937b12b838cb66b87cfd97e059a91effd38d9894238486dd224786"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p9-v3.webp",
+      "bytes": 12328,
+      "sha256": "85c00da845aceb129fce740045aea22f1706891c08d3cd5c7a58b17675fda661"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p9-v5.webp",
+      "bytes": 10474,
+      "sha256": "39d96cff9e898df7774f52941e248e424362732f81ec612503499257f3a20a18"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p9-v7.webp",
+      "bytes": 12024,
+      "sha256": "83f06469e1d0c7caec466c9bf81935c997e3c11057af2233fd6b56068bca6ddb"
+    },
+    {
+      "path": "public/catalog/hombre-individual/industrial/p9-v9.webp",
+      "bytes": 24490,
+      "sha256": "dec093f9d09842e2e89cc20bc900b677a5d77ad937f6a078899b3fc09ced0b7f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p10-v7.webp",
+      "bytes": 13738,
+      "sha256": "03c3ca747b2481b68eefb7dd102d20e2fd9eff185c150e828637e7537b0bf6de"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p11-v1.webp",
+      "bytes": 12252,
+      "sha256": "90b6ec1d176356659242ce4c2fd30200cd0d3e8da94e22b5f55dde90ef94303d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p11-v2.webp",
+      "bytes": 9726,
+      "sha256": "4bd017ece9b2309b530f7162c345670a62e6c2562509b4140b89ad50c8cbcfd0"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p11-v3.webp",
+      "bytes": 9064,
+      "sha256": "fb3f9e3f2d16edd97707e340dfcd81b4e8432423eb46c4d19914e48676a496f1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p11-v4.webp",
+      "bytes": 9548,
+      "sha256": "f62ed36d40cbae683eb82845897f50819cce739a24156a8c1d0ce4261982141e"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p11-v5.webp",
+      "bytes": 13176,
+      "sha256": "1b35434588fa2446f81b9dbf58620bc0093ca7a126b10579d36dc3739c3bae37"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p11-v6.webp",
+      "bytes": 29898,
+      "sha256": "b829594ec8df76a78a2ab06637fad01c2d5215a63659112e3cd5cce3cb4353f9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p12-v1.webp",
+      "bytes": 9196,
+      "sha256": "4ff921bd9923461ecedd77f5742b7bd08773f8f25fe9e34e110660226aaf5544"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p2-v1.webp",
+      "bytes": 12734,
+      "sha256": "aecec9f259d0f5b1e4fc8753035c21ccd0ec1fb4a0b4a12e16ceb50258659f14"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p2-v2.webp",
+      "bytes": 18954,
+      "sha256": "e348906484287e52ca96f4e46cf90d0b7cbf8f10c9abed128f12fb6c2ef0466d"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p2-v3.webp",
+      "bytes": 11762,
+      "sha256": "42e05ab999b9b67cb1eaa92ac7fff8512bfeccbac1c323ed429015a99d5461b7"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p2-v4.webp",
+      "bytes": 13152,
+      "sha256": "53ad15d5beced4c46e2f049f7d61ccec1152ecb180960d7dac83d7b8e46c56f3"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p2-v5.webp",
+      "bytes": 14828,
+      "sha256": "fec6354a9a73489df999268330f02826570675fab329803b4f3aa71e33c3e6a1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p2-v6.webp",
+      "bytes": 18206,
+      "sha256": "f1d12cc468cf9fd9594d4a68eb80195089000cc9ac41bd80593a962a16485f4a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p3-v1.webp",
+      "bytes": 13902,
+      "sha256": "1687151a7952312085f8f2b8cecc1279a9830006147971a567958e94288dcb05"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p3-v2.webp",
+      "bytes": 12006,
+      "sha256": "26bcffe9339740707aa4f87c405d596623cdaeb773300899d795f0829a65091b"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p3-v3.webp",
+      "bytes": 23094,
+      "sha256": "5934b4eaf30d8e12ba058d37f3dbe994b37232d71f3f783c0408d638d91c9762"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p3-v4.webp",
+      "bytes": 10258,
+      "sha256": "491b760121fb0564efab9a6b7af477d7742da383ef34e4e4dd20c5eed5b56ca9"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p3-v5.webp",
+      "bytes": 20086,
+      "sha256": "4c0a91cc6fd14a4e8bd80c1c97cd28f377e8586b2bfa6df1937f242a7476ac1f"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p3-v6.webp",
+      "bytes": 13380,
+      "sha256": "bf7c8a46001f8e1f86201f3d7de55de62712cea251859586a8e3f4eaab2fceac"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p3-v7.webp",
+      "bytes": 18484,
+      "sha256": "1d00da239d8368bdad45e427df5a6ba25a619429f9e94a92c997a59c3d852e43"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p4-v1.webp",
+      "bytes": 14518,
+      "sha256": "22a59c15c226eec4c2e4127e56754b77399a7cf189177fd92dfd19560b9bd5cb"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p4-v2.webp",
+      "bytes": 15684,
+      "sha256": "db0505424c653b4d3f565b0f0e88be22098039e58312013925540e7669ef9912"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p4-v3.webp",
+      "bytes": 14758,
+      "sha256": "faf642571be2ceedd7f144485aaec01b073d67621088c8338b235f28dc214577"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p4-v4.webp",
+      "bytes": 13352,
+      "sha256": "476b033a94f1bc9b74e77c13db9c08cbb24e38f45c5e3285bfb3b1c4111f8be8"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p4-v5.webp",
+      "bytes": 16872,
+      "sha256": "8a61e050f4447f926f3c71117c7def74f74d73b637f77917c59094065f1938df"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p4-v6.webp",
+      "bytes": 19836,
+      "sha256": "908b11531fae761395b9de5fabaa63f0281d2460f9019c32f68d1dd4edfd05d1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p5-v1.webp",
+      "bytes": 11236,
+      "sha256": "97a43f0d7b2a597ca4b467f96c9cb2a58affb84c8a3130d219092701583ae405"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p5-v2.webp",
+      "bytes": 13584,
+      "sha256": "e9912c1f730c9374e646a5b53f24706409712c9c03cc7aeaeb631305a552bd7a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p5-v3.webp",
+      "bytes": 13946,
+      "sha256": "b36ad8a6ed15968778ffdddcf567d6ce98b5238faaba21195109ccf2ee18494a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p5-v4.webp",
+      "bytes": 15114,
+      "sha256": "d56e55e5d5fb167de5c19f56b6cf18b29cbc1c1ca6b3c388b75723a957467724"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p5-v5.webp",
+      "bytes": 10320,
+      "sha256": "e5f1b02450ebf8de3b5002416109a9f918ba2e8920bd5a3542863ef9f3ce3736"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p5-v6.webp",
+      "bytes": 13558,
+      "sha256": "719c8dc2058ed7438ac5ce6622b7db09bc7d45a3f60055ad5b939eac035dbca2"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p6-v1.webp",
+      "bytes": 14666,
+      "sha256": "13dfa860cd9843a641e47a59c1ebc89b305583e0409825fb49ece9928aa985f5"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p6-v2.webp",
+      "bytes": 12212,
+      "sha256": "bd716fbf90a36a7b94e35c445ec69514380bfcd678b2e69bb6161eb7407d4c6a"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p6-v3.webp",
+      "bytes": 10598,
+      "sha256": "bba7b3f12cfed70a10ae82494a5d18be71ed1f61ab3027bff818c30c6b37e3d1"
+    },
+    {
+      "path": "public/catalog/hombre-individual/sport/p6-v4.webp",
+      "bytes": 15186,
+      "sha256": "db6ed78de9513eea926abce3b9187ce182caa6ab195b3788d4d4d89f069aa157"
+    },
+    {
+      "path": "public/catalog/hombre-perfil/13.webp",
+      "bytes": 147416,
+      "sha256": "70829a84299e885feed0e7aeae70f6da99a49defaf845c9feaef225610bd703d"
+    },
+    {
+      "path": "public/catalog/hombre-perfil/2260.webp",
+      "bytes": 93320,
+      "sha256": "2b564bb8cd47c0f658ea2ddaa2b3fc382ccb6296c5fe77df02451a366acb8cee"
+    },
+    {
+      "path": "public/catalog/hombre-perfil/2261.webp",
+      "bytes": 102038,
+      "sha256": "bcd2370cda94e2992d02b21dbf9e6b29b9488b0c1efa36adb17230459483ba66"
+    },
+    {
+      "path": "public/catalog/hombre-perfil/2262.webp",
+      "bytes": 117036,
+      "sha256": "6d114d6b6c7e6a16e7c498757eaa340c3de87c1f36048e0c691165f93da993c9"
+    },
+    {
+      "path": "public/catalog/hombre-perfil/2263.webp",
+      "bytes": 122902,
+      "sha256": "16600a14cc671fc6204368824897ae41c14b6407c260809649c59700d77f6ad9"
+    },
+    {
+      "path": "public/catalog/hombre-perfil/2264.webp",
+      "bytes": 105440,
+      "sha256": "0aadf9152d67ea29d1e6c7cdb33966df5cffc130e6edba418672356e940efc64"
+    },
+    {
+      "path": "public/catalog/hombre-perfil/2265.webp",
+      "bytes": 139352,
+      "sha256": "371a92e8a93f9db96e4a976ccc398c87427c62cc0302f48bf480383515c07937"
+    },
+    {
+      "path": "public/catalog/hombre-variants/rayker/arena.webp",
+      "bytes": 51044,
+      "sha256": "0263fb23337a00431cf827961da3a72fe73d54c8b9aba7296a08353ac5933a4e"
+    },
+    {
+      "path": "public/catalog/hombre-variants/rayker/marron.webp",
+      "bytes": 48498,
+      "sha256": "992e98735364d55b69a2e15fa991829b686304f5c78d1c199a008f5a3509a37e"
+    },
+    {
+      "path": "public/catalog/hombre-variants/rayker/negro.webp",
+      "bytes": 24390,
+      "sha256": "4368af7bc21ef6845ce861f3360438c6d960a5fd7bb3dc828792dcd52cd5acb3"
+    },
+    {
+      "path": "public/catalog/hombre-variants/rayker/plomo.webp",
+      "bytes": 27824,
+      "sha256": "2f948744fd889c4209308c2c949823899352e84d4e3d39b9c420485b9f5897cb"
+    },
+    {
+      "path": "public/catalog/intruder-botin/.DS_Store",
+      "bytes": 8196,
+      "sha256": "5720795926a564aa4884bcd1e4e493d11de086b1d2852a004b6565fd723520c6"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/.DS_Store",
+      "bytes": 6148,
+      "sha256": "821ac9e0c9bb39eeee0b87395ab096eb73f6cc4d1b11c5d0b0e555ffb974a79c"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/.DS_Store",
+      "bytes": 6148,
+      "sha256": "f331ecc2e8df0cdb355204f37dc9094460dc844a1a5d475b606d28fe14495bb6"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/download-1.png",
+      "bytes": 2561439,
+      "sha256": "8f3eb32735d7aa8917560d07f301affaaa989fbb3c718b8168aeb7a42989349b"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/download-2.png",
+      "bytes": 2852773,
+      "sha256": "b636e765af5747e70565b3f486ca03f71489a73a95942ff1934d5903960a986a"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/download-3.png",
+      "bytes": 2608720,
+      "sha256": "80021e8d3962533078ca4e40c66dd498d67458bfc6b1d0110f08c95d1b94c707"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/download-4.png",
+      "bytes": 2344691,
+      "sha256": "68f15356a7d3e2ada1cd1f9ec19ed4d79a95859044b14af13c37953d1c3a8dae"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/download-5.png",
+      "bytes": 2498619,
+      "sha256": "0586a346b73842eaee146d8b12e9a02e90faf1139c6592d9503067a579a48d49"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/download-6.png",
+      "bytes": 2598630,
+      "sha256": "295f29f1a03e5b0d1a89afb2697042b015ea7698bb2f4623fffa0ef0c6a2ca8d"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/download-7.png",
+      "bytes": 2456077,
+      "sha256": "b07d2dd16ed6425277e33257764e453222c9402303dcf1525277ca5ff82fd7eb"
+    },
+    {
+      "path": "public/catalog/intruder-botin/nuevos/originales/download.png",
+      "bytes": 2239779,
+      "sha256": "92f218a2ed94c01090af1b6adf556bfa4113fce1893cf2fa8882d680d7e53af9"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/.DS_Store",
+      "bytes": 8196,
+      "sha256": "0b386138cc9794f99fb5ed318f7ab502e1eb11e85890078df739b7f15832b0b8"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/WhatsApp Image 2026-09-09 at 16.11.07.jpeg",
+      "bytes": 278905,
+      "sha256": "745b704f0a8d7f12b22f1c47dae3231c905d2aba499d68a3ea7e130b2e61114c"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/blanco humo.jpeg",
+      "bytes": 157298,
+      "sha256": "f54104c0aedd20cfb24cf1bb4566a54b0d4ea9419d09baffa70b8670c43c3d8f"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/blanco marron.jpeg",
+      "bytes": 156799,
+      "sha256": "aff29a1566912ad22e1a531cae143ab01aaa661bb9aac1f55f47ca8b61c0a06c"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/blanco rosado.jpeg",
+      "bytes": 153908,
+      "sha256": "a095a373e576c466d899d5260d569f1c999c5c6ef5767d6c82030bab2bd0c77b"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/blanco verde.jpeg",
+      "bytes": 166063,
+      "sha256": "87bd9282125338c1e235bb5e0defa3f09c3f75b8edd5f8b617d52e4d3c7d556b"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/blanco-amarillo.png",
+      "bytes": 863134,
+      "sha256": "85921ef9934cc03f8182c226bf792606cc57bac810936c2a7f042e2bb687fc26"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/blanco-camuflado.png",
+      "bytes": 947972,
+      "sha256": "641837dfa2216215f5c3ac661dc652d6a444e8f0e7476b4bfae9cc72de9e2e87"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/blanco-gris-rosado.png",
+      "bytes": 873292,
+      "sha256": "546de39149c8633a55603b0ed8c0315e91e0eb83e957b5ee30e54174c49c692c"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/habano.jpeg",
+      "bytes": 176056,
+      "sha256": "ce0b7a1513f0c221c4ee242aaa698560818c2ff90bebf751f9efbd80f18705de"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/negro blanco.jpeg",
+      "bytes": 265787,
+      "sha256": "6cd7b52e52a48adacb6f5e225b3b4fef0260bf1c41e5299e85f554da49d6507c"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/negro-amarillo.png",
+      "bytes": 932225,
+      "sha256": "f38f2cd75d9f9e32fdafdb3eb2a07f53aa9a4872defa173e797279d2bb64f9dd"
+    },
+    {
+      "path": "public/catalog/intruder-dama-2026/transformers.jpeg",
+      "bytes": 155397,
+      "sha256": "8c48d1e41d1c3731ce99f354a6efdb66f7e9c87f8e689628a1b932f2d67359e9"
+    },
+    {
+      "path": "public/catalog/intruder-unisex/blanco-rojo.webp",
+      "bytes": 211902,
+      "sha256": "50696c28706d036c26bd9b66630fee2ce8b978986a9f11dd87fe7dbdd6ddbe01"
+    },
+    {
+      "path": "public/catalog/invader-v/habano.png",
+      "bytes": 1560059,
+      "sha256": "c7d733f5a33f49338773a8731b53aaef002cfc979ac8c56a93cdd23f72caac1d"
+    },
+    {
+      "path": "public/catalog/oufusen/.DS_Store",
+      "bytes": 6148,
+      "sha256": "842fcc7f9f454ba76a8dc57fb6cb6513abe114a915a949c852190dd8b8c17cc6"
+    },
+    {
+      "path": "public/catalog/oufusen/originales/.DS_Store",
+      "bytes": 6148,
+      "sha256": "e00c5c56d125eb046cd4b9d3f857ed8c50df5f5417a0827cfd969c9f48719552"
+    },
+    {
+      "path": "public/catalog/sport/page-07.jpg",
+      "bytes": 135732,
+      "sha256": "e7019341d74a0958f9eab777c47e1e7eb5b6607da19997890d49aad9f27cc219"
+    },
+    {
+      "path": "public/catalog/sport/page-11.jpg",
+      "bytes": 129480,
+      "sha256": "b13411aa14857032431baa1c3f90ed90b040cc9a7f5d2d458a29788a407c7ccb"
+    },
+    {
+      "path": "public/catalog/sport/page-20.jpg",
+      "bytes": 159925,
+      "sha256": "26bf6ae8d0297800ea9385076483555f17109c146b67d9062bdef2cfd835d136"
+    },
+    {
+      "path": "public/catalog/sport/page-21.jpg",
+      "bytes": 159925,
+      "sha256": "26bf6ae8d0297800ea9385076483555f17109c146b67d9062bdef2cfd835d136"
+    },
+    {
+      "path": "public/catalog/sport/page-22.jpg",
+      "bytes": 176275,
+      "sha256": "fc09d15529f54dfd5eb3733c8cf3ce0d1b337c282e7a627cf815ac45e0a580fb"
+    },
+    {
+      "path": "public/catalog/sport/page-23.jpg",
+      "bytes": 165826,
+      "sha256": "cb8a0c7c010f8d720ad79b7777de19e7a1c6d77c0fd0b4375d0b3e77f9863693"
+    },
+    {
+      "path": "public/catalog/sport/page-24.jpg",
+      "bytes": 173718,
+      "sha256": "0b40ab53cdab60f6e7cf6e9c64fec76412c57867c8f5b919b968ede2817913fd"
+    },
+    {
+      "path": "public/catalog/sport/page-26.jpg",
+      "bytes": 115747,
+      "sha256": "5f091bb8aaed8e5ef11a0b507cd075d822baf4c040320d946acb2e3c064e64a0"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/.DS_Store",
+      "bytes": 6148,
+      "sha256": "cc410e061d0a93bdebc68b68b7b2b7a1df0d40d33032cf6c6ff8d9d6ea911310"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/.DS_Store",
+      "bytes": 6148,
+      "sha256": "5bfc98b348948d3b9daa9cc315a298819369ba17584166062a5befca32192fa8"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/091bb047-0ad7-4c83-93d7-c7888f27f06b.jpg",
+      "bytes": 328990,
+      "sha256": "63e8baeafbf309b80c645745935a367674142cb9caa4261263a151ad9c0573ad"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/23e56636-bc04-4b26-aba3-1c65e846d0dc.jpg",
+      "bytes": 146983,
+      "sha256": "c335a6d486b5358ed788b7fffe005c2e38f34afce7471aa13bdef60382dd45c4"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/3bcfd493-1690-42ce-9424-b4fae43ed8a6.jpg",
+      "bytes": 135884,
+      "sha256": "af75d1ab2879072868d561671ebd0bfdae769a1bf96de096f083d5fc6d4dad41"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/425515ec-e8b2-4235-9f1d-a6479e30bb67.jpg",
+      "bytes": 147886,
+      "sha256": "cdb0f40849a3a3b4c62ca70ba64a3358b07afa4a532728c7e6d265da786244a1"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/8641c8e8-2a7e-4cd0-8dbe-f20bcf3ac830.jpg",
+      "bytes": 214695,
+      "sha256": "e325a2ed9ec64ecb4ca9a626ba1d0aae9e3782be753d20e88fe50334aaaf95a7"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/9eb3fbdd-97d0-498a-8548-c0ef9b98b03c.jpg",
+      "bytes": 214960,
+      "sha256": "5455736fa80761461219524110cd412f4d054548ae0eb713a7aab981ac5adc36"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/9ee6ec61-6034-4b94-a8a1-ffc6ace14194.jpg",
+      "bytes": 198033,
+      "sha256": "d3645baf451f635e8fc0d3bcf0a4955cd92722ee1f9840b3003e83f7942136b2"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/c1b02306-f526-419e-bfd8-d050059c9251.jpg",
+      "bytes": 135592,
+      "sha256": "31cb8316e29c2fdc46efef47d3bf469d3cf7270f90009410b6d08d25ec4a017c"
+    },
+    {
+      "path": "public/catalog/tim-aja-d/originales/fa16a67a-9279-43b0-bcad-8e783c431e47.jpg",
+      "bytes": 143142,
+      "sha256": "cbf956c163382818b7ecc6c6b7e614493e70ff1ba8d3df7fd7560da4cb5367c1"
+    },
+    {
+      "path": "public/catalog/tim-tbr/amarillo-negro.webp",
+      "bytes": 200374,
+      "sha256": "2b33aaa30a4fa37d7440a4657b7ffc74e9d65f7a4c56d10127bdfe0851bb75c5"
+    },
+    {
+      "path": "public/file.svg",
+      "bytes": 392,
+      "sha256": "1e0ae4d1a1ddfa36752988647b731e4abf150c414d069ec83c96fb0aaeff0307"
+    },
+    {
+      "path": "public/globe.svg",
+      "bytes": 1036,
+      "sha256": "d051a8c47936990a9085693d307bb7cea1bc1b6d7ed956bcbaacf674f4ec96b9"
+    },
+    {
+      "path": "public/hero-raip-cat-desktop.jpg",
+      "bytes": 228410,
+      "sha256": "98e501ebd20077388ded1bb6b39f98a4269337541f75f53300c1607331b1bef0"
+    },
+    {
+      "path": "public/hero-raip-cat-mobile.jpg",
+      "bytes": 105759,
+      "sha256": "a10962f90242e6fe71d08f150b7518e84f2cdaa832806e83207c812b33c5e619"
+    },
+    {
+      "path": "public/hero-raip-cat.png",
+      "bytes": 2091808,
+      "sha256": "8ebcd45482b4c8ab896a5cfee8277fda82e9e9d60850dfd1df945ba6897f72ca"
+    },
+    {
+      "path": "public/portada-seguridad.png",
+      "bytes": 2543801,
+      "sha256": "3409900522d692ec71cd1e8cc1f725e30a68874be0db67b149cc78a53c296aaa"
+    },
+    {
+      "path": "public/portada-seguridad.webp",
+      "bytes": 215058,
+      "sha256": "08c8c4772fbe59976cb0a0202e60ee94932a2f3307e0d153da32540ffbb6a091"
+    },
+    {
+      "path": "public/rahy-campaign-shoes.png",
+      "bytes": 2673204,
+      "sha256": "de13376dc1ab51b48c4337b3d9829c22363942487fa9f5f038ef91c71d184bbb"
+    },
+    {
+      "path": "public/rahy-sin-limites.png",
+      "bytes": 2284184,
+      "sha256": "2bb8f84be07fc67043956a84f6bd19e4e1203e9a7cc60bfd5552864ed91c2a4d"
+    },
+    {
+      "path": "public/visual-search/catalog-v1.json",
+      "bytes": 1819985,
+      "sha256": "6da1d6443231caf1f20b86a3810ce731d0f9b51aea25a2e27fc43a68d750910b"
+    },
+    {
+      "path": "public/window.svg",
+      "bytes": 386,
+      "sha256": "decf1cf7bb22b5c99c4857cfcd5718ce5465c4454166317589c83fc73df74b66"
+    }
+  ],
+  "removed_generated_directories": [
+    ".next/cache",
+    ".next/previous-node-modules-20261009",
+    ".next/previous-types-20261009",
+    ".next/previous-dev-types-20261009",
+    ".open-next"
+  ]
+}

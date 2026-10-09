@@ -14,6 +14,7 @@ import { crailLowColors } from "../lib/crail-low-colors";
 import { timTbrColors, timTbrImages } from "../lib/tim-tbr-colors";
 import { botinIntruderColors, botinIntruderImages } from "../lib/botin-intruder-colors";
 import { chelse083Colors, chelse083Images } from "../lib/chelse-083-colors";
+import { chelse050Colors } from "../lib/chelse-050-colors";
 import { intruderBlancoRojo } from "../lib/intruder-blanco-rojo";
 import { k3Catalog } from "../lib/k3-catalog";
 import { keneddyCatalog } from "../lib/keneddy-catalog";
@@ -1086,15 +1087,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/jaguar/gris-claro.webp",
     "/catalog/hombre-variants/jaguar/amarillo.webp",
   ],
-  5: [
-    "/catalog/hombre-white/chelse-white.png",
-    "/catalog/hombre-variants/chelse/negro.png",
-    "/catalog/hombre-variants/chelse/marron.webp",
-    "/catalog/hombre-variants/chelse/plomo.webp",
-    "/catalog/hombre-variants/chelse/gris-claro.webp",
-    "/catalog/hombre-variants/chelse/amarillo.webp",
-    "/catalog/hombre-variants/chelse/habano.png",
-  ],
+  5: chelse050Colors.map(color => color.image),
   7: [
     "/catalog/hombre-white/colorado-white.png",
     "/catalog/hombre-variants/colorado/negro-completo.png",
@@ -1217,7 +1210,7 @@ const whiteTechnicalPrimary: Record<number, string> = {
   2: "/catalog/hombre-white/rayker-white.png?v=50",
   3: "/catalog/hombre-white/tacoma-white.png",
   4: "/catalog/hombre-white/jaguar-white.png",
-  5: "/catalog/hombre-white/chelse-white.png?v=50",
+  5: chelse050Colors[0].image,
   7: "/catalog/hombre-white/colorado-white.png?v=50",
   8: "/catalog/hombre-white/raichu-white.png?v=50",
   9: "/catalog/hombre-white/renur-white.png?v=50",
@@ -1617,7 +1610,8 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === maxusCatalog.id) return maxusCatalog.colors[i % maxusCatalog.colors.length];
   if (baseProductId(p.id) === ecot485Catalog.id) return ecot485Catalog.colors[i % ecot485Catalog.colors.length];
   if (baseProductId(p.id) === 3) return [{ name: "Habano", hex: "#b7753c" }, { name: "Negro", hex: "#242424" }, { name: "Marrón claro", hex: "#9a8063" }, { name: "Amarillo", hex: "#e5ae21" }][i];
-  if ([5, 8].includes(baseProductId(p.id))) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#b7753c" }][i];
+  if (baseProductId(p.id) === 5) return chelse050Colors[i];
+  if (baseProductId(p.id) === 8) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#b7753c" }][i];
   if (baseProductId(p.id) === 12) return [...gpColors.slice(0, 6), { name: "Beige", hex: "#cbb994" }, { name: "Habano", hex: "#9a6a45" }][i];
   if (baseProductId(p.id) === 13) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#9a6a45" }][i];
   if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
@@ -1630,7 +1624,7 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === 28) return flexHombreColors[i % flexHombreColors.length];
   if (baseProductId(p.id) === 32) return crailLowColors[i % crailLowColors.length];
   if (baseProductId(p.id) === 36) return timTbrColors[i % timTbrColors.length];
-  if (baseProductId(p.id) === 30) return chelse083Colors[i % chelse083Colors.length];
+  if (baseProductId(p.id) === 30) return chelse083Colors[chelse083Images.indexOf(p.im.split("?")[0])] || chelse083Colors[i % chelse083Colors.length];
   if (baseProductId(p.id) === 176) return botinIntruderColors[i % botinIntruderColors.length];
   if (baseProductId(p.id) === oufusenCatalog.id) return oufusenCatalog.colors[i % oufusenCatalog.colors.length];
   if (baseProductId(p.id) === 20) return intruder2026Colors[i % intruder2026Colors.length];

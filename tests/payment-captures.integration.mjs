@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
@@ -37,7 +42,7 @@ globalThis.warehouseMocks={
 };
 async function moduleAt(path){
  const source=await readFile(new URL(path,import.meta.url),'utf8');
- const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.warehouseMocks;`);
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}={...globalThis.warehouseMocks,...globalThis.securityRequestMocks,...globalThis.securityReceiptMocks,...globalThis.securityDownloadMocks};`);
  return import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
 }
 const audit=await moduleAt('../lib/order-audit.ts');Object.assign(globalThis.warehouseMocks,audit);
@@ -46,7 +51,7 @@ const read=async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0];
 
 const paymentsApi=await moduleAt('../app/api/admin/orders/payment/route.ts');
 const proofApi=await moduleAt('../app/api/admin/orders/proof/route.ts');
-function pay(count=2){const form=new FormData();form.set('orderId','multiple');form.set('amount','50');for(let i=0;i<count;i++)form.append('proof',new File(['image'],`photo${i}.png`,{type:'image/png'}));return paymentsApi.POST(new Request('http://localhost/api/admin/orders/payment',{method:'POST',body:form}));}
+function pay(count=2){const form=new FormData();form.set('orderId','multiple');form.set('amount','50');for(let i=0;i<count;i++)form.append('proof',new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])],`photo${i}.png`,{type:'image/png'}));return paymentsApi.POST(new Request('http://localhost/api/admin/orders/payment',{method:'POST',body:form}));}
 
 test('multiple payment captures persist, remain readable and clean up on failure',async t=>{
  await audit.ensureOrderAudit();

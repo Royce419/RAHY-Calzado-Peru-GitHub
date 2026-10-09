@@ -1,3 +1,4 @@
+import { checkMutationRequest, readFormBody } from "../../../../lib/request-security";
 /**
  * FUNCIÓN PRINCIPAL: Publicación y administración del catálogo dinámico, con autorización del propietario y validación de fotos.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -11,6 +12,7 @@ import { ensureCatalogTable, publishedCatalog } from "../../../../db/catalog";
 import { getDb } from "../../../../db";
 
 export async function POST(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   if (!await ownerRequest(request)) return Response.json({error: "Acceso exclusivo del propietario."}, {status: 403});
   const uploaded: string[] = [];
   let committed = false;
@@ -18,7 +20,7 @@ export async function POST(request: Request) {
   let batchId = "";
   try {
     if (Number(request.headers.get("content-length")) > 85 * 1024 * 1024) return Response.json({error: "El lote de fotos es demasiado grande."}, {status: 413});
-    const form = await request.formData(), id = String(form.get("id") || "");
+    const form = await readFormBody(request), id = String(form.get("id") || "");
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return Response.json({error: "Actualiza el formulario."}, {status: 400});
     batchId = id;
     await ensureCatalogTable(); const sql = getDb();

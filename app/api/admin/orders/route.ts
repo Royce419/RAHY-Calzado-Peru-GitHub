@@ -1,3 +1,6 @@
+import { logServerError } from "../../../../lib/security-log";
+import { checkMutationRequest, readJsonBody, readFormBody } from "../../../../lib/request-security";
+import { validReceiptImage } from "../../../../lib/receipt-validation";
 /**
  * FUNCIÓN PRINCIPAL: Registra y modifica pedidos administrativos; valida importes, variantes, stock, estados y reintentos.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -11,7 +14,7 @@ import { dispatchReady } from "../../../../lib/order-operations";
 import {auditedOrderDb} from "../../../../lib/order-audit";
 import { adminOrderData } from "../../../../lib/admin-order-data";
 import {staffFromRequest} from "../../../../lib/staff-auth";
-import { del, put } from "@vercel/blob";
+import { deleteReceipt, putReceipt } from "../../../../lib/receipt-storage";
 import { findOrder, ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, type OrderRow } from "../../../../db";
 import { isAdminRequest } from "../../../../lib/admin-auth";
 import { fullCatalog } from "../../../../db/catalog";
@@ -46,11 +49,12 @@ function stockTotals(items: StockItem[]) {
 
 // ALTA DE PEDIDO: valida los datos y el comprobante; reserva stock junto con la inserción.
 export async function POST(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   if (!await isAdminRequest(request)) return Response.json({ error: "No autorizado" }, { status: 403 });
   let proofKey = "";
   const uploadedKeys:string[]=[];
   try {
-    const form = await request.formData();
+    const form = await readFormBody(request);
     const catalog = await fullCatalog();
     let quote:Quote|null=null;
     const requestedQuote=formText(form,"quoteId",80);
@@ -103,6 +107,7 @@ export async function POST(request: Request) {
     if (!PAYMENT_STATUSES.has(requestedPaymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
     if (shippingStatus !== "Empacado") return Response.json({error:"Registra el pedido como Empacado y completa la revisión de calzados antes de enviarlo."},{status:400});
     if(proofs.length>10 || proofs.some(file=>!(file instanceof File)||!file.size||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)) return Response.json({error:"Adjunta entre 1 y 10 capturas JPG, PNG o WEBP de hasta 5 MB cada una."},{status:400});
+    if ((await Promise.all((proofs as File[]).map(validReceiptImage))).some(valid=>!valid)) return Response.json({error:"Una captura no contiene una imagen válida. Adjunta JPG, PNG o WEBP."},{status:400});
     if (!(proof instanceof File) || !proof.size) return Response.json({ error: "Adjunta la foto del Yape." }, { status: 400 });
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return Response.json({error:"Actualiza la página e intenta registrar nuevamente."},{status:400});
     if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) return Response.json({ error: "La foto debe ser JPG, PNG o WEBP y pesar hasta 5 MB." }, { status: 400 });
@@ -144,7 +149,7 @@ export async function POST(request: Request) {
       const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
       const key=`yape/${new Date().toISOString().slice(0,10)}/${id}-${index}.${extension}`;
       uploadedKeys.push(key);
-      const uploaded=await put(key,file,{access:"public",addRandomSuffix:false,token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN});
+      const uploaded=await putReceipt(key, file);
       attachments.push({proofKey:key,proofUrl:uploaded.url,proofType:file.type});
     }
     proofKey=attachments[0].proofKey;
@@ -166,7 +171,7 @@ export async function POST(request: Request) {
     ] : queries);
     const inserted = results[quote?1:0] as Array<{id:string}>;
     if (!inserted.length) {
-      await Promise.all(uploadedKeys.map(key=>del(key,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined))); uploadedKeys.length=0; proofKey="";
+      await Promise.all(uploadedKeys.map(key=>deleteReceipt(key).catch(()=>undefined))); uploadedKeys.length=0; proofKey="";
       const saved = await sql`SELECT * FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as OrderRow[];
       const order = adminOrderData(saved)[0];
       return order ? Response.json({order,replayed:true}) : Response.json({error:"Este formulario ya fue registrado. Revisa el listado de pedidos.",duplicateRequest:true},{status:409});
@@ -174,9 +179,9 @@ export async function POST(request: Request) {
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
     return Response.json({ order: { id: inserted[0].id, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments, initialProofReceived:true, preparation:{} } }, { status: 201 });
   } catch (cause) {
-    await Promise.all(uploadedKeys.map(key=>del(key,{token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN}).catch(()=>undefined)));
+    await Promise.all(uploadedKeys.map(key=>deleteReceipt(key).catch(()=>undefined)));
     if((cause as {code?:string})?.code==="22012")return Response.json({error:"El stock o la cotización cambió durante el registro. Actualiza los datos y vuelve a intentarlo."},{status:409});
-    console.error("Unable to create admin order", cause);
+    logServerError("Unable to create admin order",cause);
     return Response.json({ error: "No se pudo registrar el pedido." }, { status: 500 });
   }
 }
@@ -187,7 +192,7 @@ async function patchOrder(request: Request) {
   const id = await orderId(request);
   if (!id) return Response.json({ error: "Pedido inválido" }, { status: 400 });
 
-  const body = await request.json().catch(() => null) as { amounts?: {total?:unknown;received?:unknown;balance?:unknown;expectedTotal?:unknown;expectedBalance?:unknown}; paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; partialPayment?: number; pickupCode?: string; trackingNumber?: string; seller?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown; seller?: unknown }; recolor?: { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown } } | null;
+  const body = await readJsonBody(request).catch(() => null) as { amounts?: {total?:unknown;received?:unknown;balance?:unknown;expectedTotal?:unknown;expectedBalance?:unknown}; paymentStatus?: string; shippingStatus?: string; balanceStatus?: string; balance?: number; partialPayment?: number; pickupCode?: string; trackingNumber?: string; seller?: string; edit?: { fullName?: unknown; dni?: unknown; phone?: unknown; shalomAgency?: unknown; items?: unknown; adminNotes?: unknown; seller?: unknown }; recolor?: { productId?: unknown; color?: unknown; size?: unknown; toColor?: unknown } } | null;
   await ensureOrdersTable();
   const sql = await auditedOrderDb(request);
   let rows: OrderRow[] = [];
@@ -353,16 +358,18 @@ async function patchOrder(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   try {
     return await patchOrder(request);
   } catch (cause) {
-    console.error("Unable to update admin order", cause);
+    logServerError("Unable to update admin order",cause);
     const code = typeof cause === "object" && cause && "code" in cause ? String(cause.code) : "";
     return Response.json({ error: `No se pudo actualizar el pedido${code ? ` (código ${code})` : ""}. Inténtalo nuevamente.` }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
  if(!await isAdminRequest(request))return Response.json({error:"No autorizado"},{status:403});
  return Response.json({error:"La eliminación permanente está deshabilitada. Usa Anular pedido."},{status:409});
 }

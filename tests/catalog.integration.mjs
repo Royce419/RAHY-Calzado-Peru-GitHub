@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import * as catalogColors from "../lib/catalog-color.ts";
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -18,7 +23,7 @@ globalThis.catalogMocks = {...catalogColors,...drafts, ...photoChecks, getDb: ()
 };
 async function moduleAt(path, extra = '') {
   const source = await readFile(new URL(path, import.meta.url), 'utf8');
-  const compiled = ts.transpileModule(source + extra, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g, (_, names) => `const {${names}}=globalThis.catalogMocks;`);
+  const compiled = ts.transpileModule(source + extra, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g, (_, names) => `const {${names}}={...globalThis.catalogMocks,...globalThis.securityRequestMocks,...globalThis.securityReceiptMocks,...globalThis.securityDownloadMocks};`);
   return import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 }
 Object.assign(globalThis.catalogMocks, await import("../lib/k3-catalog.ts"), await import("../lib/keneddy-catalog.ts"), await import("../lib/botin-versage-556-catalog.ts"), await import("../lib/versage-525-catalog.ts"), await import("../lib/maxus-catalog.ts"), await import("../lib/ecot-485-catalog.ts"), await import("../lib/raptor-dama-catalog.ts"), await import("../lib/raptor-pro-dama-catalog.ts"));

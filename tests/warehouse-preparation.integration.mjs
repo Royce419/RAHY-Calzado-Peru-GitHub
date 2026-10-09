@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import * as catalogColors from "../lib/catalog-color.ts";
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -37,7 +42,7 @@ globalThis.warehouseMocks={...catalogColors,
 };
 async function moduleAt(path){
  const source=await readFile(new URL(path,import.meta.url),'utf8');
- const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.warehouseMocks;`);
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}={...globalThis.warehouseMocks,...globalThis.securityRequestMocks,...globalThis.securityReceiptMocks,...globalThis.securityDownloadMocks};`);
  return import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
 }
 const audit=await moduleAt('../lib/order-audit.ts');Object.assign(globalThis.warehouseMocks,audit);
@@ -94,8 +99,8 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
  await t.test('new registrations record the entered advance and derive the correct balance',async()=>{
   const form=new FormData();
   for(const [key,value] of Object.entries({fullName:'Cliente Nuevo',dni:'87654321',phone:'900000001',shalomAgency:'Agencia Lima',items:JSON.stringify(edit.items),requestKey:crypto.randomUUID(),initialPayment:'89.90',seller:'Ana',allowDuplicate:'yes'}))form.set(key,value);
-  form.set('yapeProof',new File(['test'],'proof.jpg',{type:'image/jpeg'}));
-  form.append('yapeProof',new File(['second'],'second.png',{type:'image/png'}));
+  form.set('yapeProof',new File([new Uint8Array([255,216,255,0,0,0,0,0,0,0,0,0])],'proof.jpg',{type:'image/jpeg'}));
+  form.append('yapeProof',new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])],'second.png',{type:'image/png'}));
   const response=await admin.POST(new Request('http://localhost/api/admin/orders',{method:'POST',body:form}));
   assert.equal(response.status,201,await response.clone().text());
   const {order}=await response.json();assert.equal(order.balance,99.10);assert.equal(order.initialProofReceived,true);
@@ -107,7 +112,7 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   const added={...catalog[0],id:1000000,code:'WEB-01',model:'Nuevo desde web',price:179.90,image:'https://example.test/catalogo/nuevo.png',colors:[{name:'Azul',hex:'#123456',image:'https://example.test/catalogo/azul.png'}]};catalog.push(added);
   const form=new FormData();
   for(const [key,value] of Object.entries({fullName:'Cliente Web',dni:'87654320',phone:'900000002',shalomAgency:'Agencia Lima',items:JSON.stringify([{productId:added.id,color:'Azul',size:41.5,quantity:2}]),requestKey:crypto.randomUUID(),initialPayment:'50',allowDuplicate:'yes'}))form.set(key,value);
-  form.set('yapeProof',new File(['test'],'proof.jpg',{type:'image/jpeg'}));
+  form.set('yapeProof',new File([new Uint8Array([255,216,255,0,0,0,0,0,0,0,0,0])],'proof.jpg',{type:'image/jpeg'}));
   const response=await admin.POST(new Request('http://localhost/api/admin/orders',{method:'POST',body:form}));
   assert.equal(response.status,201,await response.clone().text());const {order}=await response.json();assert.equal(order.total,359.80);assert.equal(order.products[0].image,added.colors[0].image);assert.equal(order.products[0].code,'WEB-01');assert.equal(order.products[0].productId,1000000);
  });

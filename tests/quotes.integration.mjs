@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import * as catalogColors from "../lib/catalog-color.ts";
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -38,7 +43,7 @@ globalThis.quotationMocks={...catalogColors,
 };
 async function moduleAt(path){
  const source=await readFile(new URL(path,import.meta.url),'utf8');
- const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.quotationMocks;`);
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}={...globalThis.quotationMocks,...globalThis.securityRequestMocks,...globalThis.securityReceiptMocks,...globalThis.securityDownloadMocks};`);
  return import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
 }
 const audit=await moduleAt('../lib/order-audit.ts');Object.assign(globalThis.quotationMocks,audit);
@@ -57,7 +62,7 @@ const draft={clientName:'Cliente Cotización',document:'12345678',phone:'9000000
 const quoteRequest=(body,method='POST')=>quotesApi[method](new Request('http://localhost/api/owner/quotes',{method,body:JSON.stringify(body)}));
 const create=async(extra={})=>{const response=await quoteRequest({...draft,id:crypto.randomUUID(),...extra});assert.equal(response.status,201,await response.clone().text());return (await response.json()).quote;};
 const accept=async quote=>{const response=await quoteRequest({id:quote.id,version:quote.version,action:'status',status:'Aceptada'},'PATCH');assert.equal(response.status,200);return (await response.json()).quote;};
-const convert=quote=>{const form=new FormData();for(const [key,value] of Object.entries({quoteId:quote.id,quoteVersion:String(quote.version),fullName:draft.clientName,dni:draft.document,phone:draft.phone,shalomAgency:draft.agency,initialPayment:'50',allowDuplicate:'yes',items:JSON.stringify([{productId:178,color:'Marrón',size:42,quantity:99,price:0.01}])}))form.set(key,value);form.set('yapeProof',new File(['proof'],'proof.jpg',{type:'image/jpeg'}));return admin.POST(new Request('http://localhost/api/admin/orders',{method:'POST',body:form}));};
+const convert=quote=>{const form=new FormData();for(const [key,value] of Object.entries({quoteId:quote.id,quoteVersion:String(quote.version),fullName:draft.clientName,dni:draft.document,phone:draft.phone,shalomAgency:draft.agency,initialPayment:'50',allowDuplicate:'yes',items:JSON.stringify([{productId:178,color:'Marrón',size:42,quantity:99,price:0.01}])}))form.set(key,value);form.set('yapeProof',new File([new Uint8Array([255,216,255,224,0,0,0,0,0,0,0,0])],'proof.jpg',{type:'image/jpeg'}));return admin.POST(new Request('http://localhost/api/admin/orders',{method:'POST',body:form}));};
 
 test('quotations persist separately and convert atomically into ordinary orders',async t=>{
  await audit.ensureOrderAudit();

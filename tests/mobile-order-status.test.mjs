@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -20,7 +25,7 @@ function setup({authorized=true,row=original,race=false,fail=false}={}) {
   const dependencies={findOrder:async()=>{reads++;return row;},isAdminRequest:async()=>authorized,auditedOrderDb:async()=>sql,adminOrderData,validMobileStatusChange};
   const source=readFileSync(new URL('../app/api/admin/orders/mobile-status/route.ts',import.meta.url),'utf8');
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
-  const exports={};vm.runInNewContext(code,{exports,require:()=>dependencies,URL,Response,crypto});
+  const exports={};vm.runInNewContext(code,{exports,require:name=>name.endsWith('/request-security')?securityRequestMocks:dependencies,URL,Response,crypto});
   const patch=(body={kind:'shipping',value:'Enviado',expectedShipping:'Empacado',expectedPayment:'Debe'},id='701500')=>exports.PATCH(new Request(`https://example.test/api/admin/orders/mobile-status?id=${encodeURIComponent(id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
   return {patch,queries,get reads(){return reads;}};
 }

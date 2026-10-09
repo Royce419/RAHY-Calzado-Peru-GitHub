@@ -1,3 +1,4 @@
+import { checkMutationRequest, readJsonBody } from "../../../../lib/request-security";
 /**
  * FUNCIÓN PRINCIPAL: Administración del equipo y sus permisos, reservada al propietario.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -18,8 +19,9 @@ function roleOf(value: unknown) {
 }
 
 export async function POST(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   if (!await ownerRequest(request)) return Response.json({error: "Acceso exclusivo del propietario."}, {status: 403});
-  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
+  const body = await readJsonBody(request).catch(() => null) as Record<string, unknown> | null;
   if (!body) return Response.json({error: "Solicitud inválida."}, {status: 400});
   await ensureStaff();
   const sql = getDb();

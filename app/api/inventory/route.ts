@@ -1,3 +1,4 @@
+import { logServerError } from "../../../lib/security-log";
 /**
  * FUNCIÓN PRINCIPAL: Consulta de existencias para la tienda pública.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -12,7 +13,7 @@ export async function GET() {
     const rows = await sql`SELECT product_id, color, size::float8 AS size, stock FROM rahy_inventory`;
     return Response.json({ inventory: rows.map(row => ({...row, color:catalogColorName(Number(row.product_id),String(row.color))})) }, { headers: { "Cache-Control": "public, max-age=15, stale-while-revalidate=30" } });
   } catch (cause) {
-    console.error("Unable to read public inventory", cause);
+    logServerError("Unable to read public inventory",cause);
     return Response.json({ inventory: [] });
   }
 }

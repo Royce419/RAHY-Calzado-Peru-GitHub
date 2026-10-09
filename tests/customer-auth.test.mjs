@@ -1,35 +1,26 @@
-import {createHmac} from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { sessionFixture } from "./helpers/session-fixture.mjs";
 
-import { requireCustomerIdFromRequest } from "../lib/customer-auth.ts";
-
-function signedCookie(id) {
-  const payload = Buffer.from(JSON.stringify({ id, exp: Date.now() + 60_000 })).toString("base64url");
-  const signature = createHmac("sha256", process.env.CUSTOMER_SESSION_SECRET).update(payload).digest("base64url");
-  return `rahy_customer_session=${payload}.${signature}`;
-}
-
-test("requires an authenticated customer before checkout", () => {
-  const requestWithoutCookie = new Request("http://localhost/api/orders", {
-    method: "POST",
-    headers: { accept: "application/json" },
-  });
-
-  assert.throws(() => requireCustomerIdFromRequest(requestWithoutCookie), /iniciar sesión|crear tu cuenta/i);
+test("requires an authenticated customer before checkout", async () => {
+  const fixture=sessionFixture(),auth=fixture.load("lib/customer-auth.ts");
+  await assert.rejects(auth.requireCustomerIdFromRequest(new Request("https://example.test/api/orders")), /iniciar sesión|crear tu cuenta/i);
 });
-
-test("accepts a valid signed customer cookie", (t) => {
-  const old=process.env.CUSTOMER_SESSION_SECRET;
-  process.env.CUSTOMER_SESSION_SECRET="test-only-session-secret";
-  t.after(()=>{if(old===undefined)delete process.env.CUSTOMER_SESSION_SECRET;else process.env.CUSTOMER_SESSION_SECRET=old;});
-  const requestWithCookie = new Request("http://localhost/api/orders", {
-    method: "POST",
-    headers: {
-      cookie: signedCookie("customer_123"),
-      accept: "application/json",
-    },
-  });
-
-  assert.equal(requireCustomerIdFromRequest(requestWithCookie), "customer_123");
+test("accepts a valid customer session and invalidates it after a password change", async () => {
+  const fixture=sessionFixture(),auth=fixture.load("lib/customer-auth.ts");
+  fixture.customers.set("buyer",{id:"buyer",password_hash:"password-hash"});
+  const token=await auth.customerSessionValue("buyer");
+  assert.equal(await auth.requireCustomerIdFromRequest(fixture.request(token)),"buyer");
+  fixture.customers.get("buyer").password_hash="new-password-hash";
+  await assert.rejects(auth.requireCustomerIdFromRequest(fixture.request(token)),/iniciar sesión/);
+});
+test("owner sessions last 30 days and ordinary customer sessions last seven days",async()=>{
+  const fixture=sessionFixture(),auth=fixture.load("lib/customer-auth.ts");
+  fixture.customers.set("buyer",{id:"buyer",password_hash:"password-hash"});
+  for(const maxAge of [30*86400,undefined]){
+    const before=Date.now(),token=await auth.customerSessionValue("buyer",maxAge);
+    const session=await fixture.api.deviceSessionFromRequest(fixture.request(token),"customer");
+    const duration=new Date(session.expires_at).getTime()-before;
+    assert.ok(duration>=(maxAge??7*86400)*1000&&duration<=(maxAge??7*86400)*1000+2000);
+  }
 });

@@ -1,16 +1,18 @@
+import { checkMutationRequest, readTextBody } from "../../../lib/request-security";
 import { getDb } from "../../../db";
 import { parseComplaint } from "../../../lib/complaints";
 import { complaintProvider, ensureComplaintsTable } from "../../../lib/complaints-server";
 import { loginRateStatus, recordLoginFailure } from "../../../lib/login-rate-limit";
 
 export async function POST(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return Response.json({error:"Origen no permitido."}, {status:403});
   let body: Record<string, unknown>;
   let complaint;
   try {
     if (Number(request.headers.get("content-length")) > 24000) throw new Error("Formulario demasiado extenso.");
-    const raw = await request.text();
+    const raw = await readTextBody(request);
     if (raw.length > 24000) throw new Error("Formulario demasiado extenso.");
     body = JSON.parse(raw);
     complaint = parseComplaint(body);

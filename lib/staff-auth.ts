@@ -2,9 +2,10 @@
  * FUNCIÓN PRINCIPAL: Identificación y autenticación de integrantes del equipo administrativo.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
-import { randomBytes, createHash } from "node:crypto";
 import { getDb } from "../db";
-export const STAFF_COOKIE="rahy_staff_session";
+import { ADMIN_SESSION_MAX_AGE } from "./admin-session";
+import { createDeviceSession, deviceSessionFromRequest, revokeSubjectSessions, SESSION_COOKIES } from "./device-sessions";
+export const STAFF_COOKIE=SESSION_COOKIES.staff;
 export type Staff={id:string;name:string;email:string;role:"operator"|"manager"};
 let staffSchemaReady:Promise<void>|null=null;
 export async function ensureStaff(){
@@ -22,28 +23,20 @@ export async function ensureStaff(){
  })();
  try{await staffSchemaReady;}catch(error){staffSchemaReady=null;throw error;}
 }
-export function tokenHash(token:string){return createHash("sha256").update(token).digest("hex");}
 async function readStaff(request:Request):Promise<Staff|null>{
- const token=(request.headers.get("cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith(STAFF_COOKIE+"="))?.slice(STAFF_COOKIE.length+1);
- if(!token)return null;
+ const session=await deviceSessionFromRequest(request,"staff");
+ if(!session)return null;
  const sql=getDb();
- const read=()=>sql`SELECT s.id,s.name,s.email,s.role FROM rahy_staff s JOIN rahy_staff_sessions t ON t.staff_id=s.id WHERE t.token_hash=${tokenHash(token)} AND t.expires_at>NOW() AND s.active=TRUE LIMIT 1`;
+ const read=()=>sql`SELECT id,name,email,role FROM rahy_staff WHERE id=${session.subject} AND active=TRUE LIMIT 1`;
  const rows=await read().catch(async(error:{code?:string})=>{
  if(!["42P01","42703"].includes(error.code||""))throw error;
  await ensureStaff();return read();
  });
  return rows[0] as Staff||null;
 }
-export async function newStaffSession(id:string){
- const token=randomBytes(32).toString("hex");const sql=getDb();
- const insert=()=>sql`INSERT INTO rahy_staff_sessions(token_hash,staff_id,expires_at) VALUES(${tokenHash(token)},${id},NOW()+INTERVAL '8 hours')`;
- await insert().catch(async(error: {code?:string})=>{
-  if(error.code!=="42P01")throw error;
-  await ensureStaff();return insert();
- });
- return token;
-}
+export function newStaffSession(id:string,request?:Request,verifiedPasswordHash?:string){return createDeviceSession("staff",id,ADMIN_SESSION_MAX_AGE,request,verifiedPasswordHash);}
 export async function revokeStaffSessions(id:string){
+ await revokeSubjectSessions("staff",id);
  const sql=getDb();
  await sql`DELETE FROM rahy_staff_sessions WHERE staff_id=${id}`;
 }

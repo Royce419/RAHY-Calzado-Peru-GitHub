@@ -38,7 +38,7 @@ export async function ensureOrderAudit(){
 export async function auditedOrderDb(request:Request){
  await ensureOrderAudit();
  const staff=await staffFromRequest(request);
- const actor=await ownerRequest(request)?{id:customerIdFromRequest(request),name:"Propietario",role:"owner"}:staff?{id:staff.id,name:staff.name,role:staff.role}:{name:"Acceso con clave administrativa compartida",role:"legacy"};
+ const actor=await ownerRequest(request)?{id:await customerIdFromRequest(request),name:"Propietario",role:"owner"}:staff?{id:staff.id,name:staff.name,role:staff.role}:{name:"Acceso con clave administrativa compartida",role:"legacy"};
  const sql=getDb();
  type Query=ReturnType<typeof sql>;
  const originals=new WeakMap<object,Query>();

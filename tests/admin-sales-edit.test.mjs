@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -5,6 +10,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import {matchesOperationalPeriod, orderMissingData} from '../lib/admin-order-view.ts';
 import {orderDelay} from '../lib/order-operations.ts';
+import {monthlyOrderSummary} from '../lib/monthly-order-summary.ts';
 
 // Execute the actual save handlers and summary calculations with a simulated API response.
 const source = readFileSync(new URL('../app/admin-pedidos/AdminOrders.tsx', import.meta.url), 'utf8');
@@ -24,7 +30,7 @@ const code = ts.transpileModule([
   declaration('saveEdit'), declaration('saveOrderAmounts'), declaration('createOrder'), declaration('updateStatus'),
   declaration('selectProduct'), declaration('addManualItem'),
   `function draftTotal() { ${declaration('manualTotal')} return manualTotal; }`,
-  `function summary() { ${declaration('dateOrders')} ${declaration('stats')} return stats; }`,
+  `function summary() { return monthlyOrderSummary(orderList, selectedMonth); }`,
 ].join('\n'), {compilerOptions: {target: ts.ScriptTarget.ES2022}}).outputText;
 
 function setup({failed = false, createdAt = '2026-09-23T12:00:00Z'} = {}) {
@@ -32,7 +38,7 @@ function setup({failed = false, createdAt = '2026-09-23T12:00:00Z'} = {}) {
   const corrected = {...original, total: 169, balance: 119};
   const state = {
     orderList: [original, {...original, id: '701501', total: 100, balance: 50}],
-    detail: original, revision: 0, editing: {...original, items: []}, saleDate: '',
+    detail: original, revision: 0, editing: {...original, items: []}, saleDate: '', selectedMonth: '2026-09', monthlyOrderSummary,
     now: Date.parse('2026-09-23T15:00:00Z'), warehouseDays: 2, transitDays: 5,
     localDay: new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Lima'}),
     matchesOperationalPeriod, orderMissingData, orderDelay,
@@ -70,14 +76,14 @@ test('an unsuccessful edit leaves registered sales and cash refresh unchanged', 
   assert.equal(state.revision, 0);
 });
 
-test('an August sale affects its selected date, but not the September summary', async () => {
+test('an August sale affects its selected month, but not the September summary', async () => {
   const state = setup({createdAt: '2026-08-31T12:00:00Z'});
   assert.equal(state.summary().sales, 0);
-  state.saleDate = '2026-08-31';
+  state.selectedMonth = '2026-08';
   assert.equal(state.summary().sales, 299);
   await state.saveEdit({preventDefault() {}});
   assert.equal(state.summary().sales, 269);
-  state.saleDate = '';
+  state.selectedMonth = '2026-09';
   assert.equal(state.summary().sales, 0);
 });
 

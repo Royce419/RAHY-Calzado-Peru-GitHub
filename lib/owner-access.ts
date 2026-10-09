@@ -7,6 +7,8 @@ const administratorEmails = new Set([
   "luzmariavegabermudo@gmail.com",
 ]);
 
+export function isReservedOwnerEmail(email:string){return administratorEmails.has(email.trim().toLowerCase())||email.trim().toLowerCase()==="royceramirez0409@gmail.com";}
+
 export function isOwnerCustomer(customer: { id: string; email: string }) {
   const email = customer.email.trim().toLowerCase();
   if (customer.id && administratorEmails.has(email)) return true;

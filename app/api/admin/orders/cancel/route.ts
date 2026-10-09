@@ -1,3 +1,4 @@
+import { checkMutationRequest, readJsonBody } from "../../../../../lib/request-security";
 /**
  * FUNCIÓN PRINCIPAL: Anula conservando el historial y repone stock si se solicita y el pedido sigue empacado.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -6,8 +7,9 @@ import {isAdminRequest} from "../../../../../lib/admin-auth";
 import {auditedOrderDb} from "../../../../../lib/order-audit";
 import {ensureInventoryTable} from "../../../../../db";
 export async function POST(request:Request){
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
  if(!await isAdminRequest(new Request(request.url,{method:"DELETE",headers:request.headers})))return Response.json({error:"Solo el propietario o un encargado puede anular."},{status:403});
- const body=await request.json().catch(()=>null);
+ const body=await readJsonBody(request).catch(()=>null);
  if(typeof body?.id!=="string"||body.id.length>80||typeof body.reason!=="string"||body.reason.trim().length<10||body.reason.length>500||typeof body.restock!=="boolean")return Response.json({error:"Escribe un motivo de 10 a 500 caracteres."},{status:400});
  try{
  await ensureInventoryTable();const sql=await auditedOrderDb(request);

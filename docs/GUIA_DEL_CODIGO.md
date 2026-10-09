@@ -35,7 +35,7 @@ La aplicación usa Next.js y React. OpenNext prepara la compilación para Cloudf
 
 | Necesidad | Archivos que conviene revisar primero |
 | --- | --- |
-| Portada y navegación de la tienda | `app/page.tsx`, `app/storefront-campaign.css`. |
+| Portada y navegación de la tienda | `app/page.tsx`, `app/styles/storefront-campaign.css`. |
 | Registro de pedidos y tamaño de las fotos | `app/admin-pedidos/AdminOrders.tsx`, `registration-photos.css`, `order-workflow.css` en esa carpeta. |
 | Modelos agrupados y colores del registro | `lib/manual-catalog-models.ts`, `lib/manual-order-catalog.ts`, `lib/use-catalog.ts`. |
 | Filtros por fecha, pago y envío | `lib/admin-order-view.ts`, `app/admin-pedidos/order-filters.css`. |
@@ -221,13 +221,13 @@ Los CSS se acumulan según el orden de importación. Antes de modificar una regl
 | Archivos o grupo | Función principal |
 | --- | --- |
 | `app/globals.css` | Estilos generales. |
-| `app/storefront-campaign.css`, `storefront-content.css` | Portada y contenido comercial de la tienda. |
-| `app/catalog-header.css`, `technical-products.css`, `mobile-catalog.css` | Encabezado del catálogo y presentación de calzados en escritorio y móvil. |
-| `app/cart-redesign.css`, `detail-redesign.css`, `commerce-enhancements.css` | Carrito, detalle y elementos de compra. |
-| `app/payment-admin.css`, `header-payment-fixes.css` | Estilos de pago y reglas compartidas que deben revisarse junto con los CSS posteriores. |
+| `app/styles/storefront-campaign.css`, `storefront-content.css` | Portada y contenido comercial de la tienda. |
+| `app/styles/catalog-header.css`, `technical-products.css`, `mobile-catalog.css` | Encabezado del catálogo y presentación de calzados en escritorio y móvil. |
+| `app/styles/cart-redesign.css`, `detail-redesign.css`, `commerce-enhancements.css` | Carrito, detalle y elementos de compra. |
+| `app/styles/payment-admin.css`, `header-payment-fixes.css` | Estilos de pago y reglas compartidas que deben revisarse junto con los CSS posteriores. |
 | `app/customer-*.css`, `account-security.css` | Cuenta, acceso y pedidos del cliente. |
-| `app/tracking.css` | Presentación del seguimiento. |
-| `app/responsive-final.css`, `scroll-performance.css` | Ajustes de adaptación a pantalla y desplazamiento. |
+| `app/styles/tracking.css` | Presentación del seguimiento. |
+| `app/styles/responsive-final.css`, `scroll-performance.css` | Ajustes de adaptación a pantalla y desplazamiento. |
 | `app/admin-pedidos/admin-panel.css` | Diseño base del panel y sus formularios. |
 | `app/admin-pedidos/staff-order-guide.css`, `order-management.css` | Presentación de la gestión y sus pestañas. |
 | `app/admin-pedidos/panel-responsive.css` | Correcciones de tamaño y distribución del panel en diferentes pantallas. |
@@ -276,7 +276,7 @@ npm run preview:cloudflare
 
 ### Utilidades de mantenimiento
 
-Los archivos de `scripts/` incluyen importación y numeración de pedidos, mantenimiento de productos y colores, y preparación de entornos. No forman parte del registro habitual de ventas. Algunas utilidades pertenecen a configuraciones anteriores: por ejemplo, `build-verified.sh` espera `vinext`, mientras que el `package.json` actual compila con Next.js y OpenNext. Usa como referencia los comandos vigentes de `package.json`.
+Los archivos de `scripts/` incluyen importación y numeración de pedidos, mantenimiento de productos y colores, y preparación de entornos. No forman parte del registro habitual de ventas. Los archivos de la configuración anterior de Vite/Sites se conservan como texto en [configuracion-anterior](mantenimiento/configuracion-anterior/README.md), separados del código activo. El `package.json` actual compila con Next.js y OpenNext. Usa como referencia los comandos vigentes de `package.json`.
 
 ## 7. Pruebas
 
@@ -300,7 +300,7 @@ node --experimental-strip-types --test tests/order-registration.test.mjs tests/o
 
 - [Inicio del proyecto](../README.md).
 - [Lectura inicial](../LEEME_PRIMERO.md).
-- [Numeración de pedidos](numeracion-pedidos.md).
-- [Imágenes de TUNDRA](tundra-imagenes.md).
-- [Imágenes de botín Intruder](botin-intruder-imagenes.md).
-- [Guía de Vercel](../VERCEL_PASO_A_PASO.md): consultar cuando se trabaje específicamente con ese entorno; el despliegue actual descrito aquí usa Cloudflare.
+- [Numeración de pedidos](pedidos/numeracion-pedidos.md).
+- [Imágenes de TUNDRA](catalogo/tundra-imagenes.md).
+- [Imágenes de botín Intruder](catalogo/botin-intruder-imagenes.md).
+- [Guía de Vercel](despliegue/VERCEL_PASO_A_PASO.md): consultar cuando se trabaje específicamente con ese entorno; el despliegue actual descrito aquí usa Cloudflare.

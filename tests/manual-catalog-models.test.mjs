@@ -1,22 +1,10 @@
+import * as catalogColors from "../lib/catalog-color.ts";
+import {intruderBlancoRojo} from "../lib/intruder-blanco-rojo.ts";
+import {manualOrderCatalog as catalog} from "../lib/manual-order-catalog.ts";
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
-import ts from 'typescript';
+import {statSync} from 'node:fs';
 import {manualCatalogModels} from '../lib/manual-catalog-models.ts';
-
-function load(path, dependencies = {}) {
-  const source = readFileSync(new URL(path, import.meta.url), 'utf8');
-  const code = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText;
-  const exports = {};
-  vm.runInNewContext(code, {exports, require: name => {
-    assert.ok(dependencies[name], `Unexpected dependency: ${name}`);
-    return dependencies[name];
-  }});
-  return exports;
-}
-const tundra = load('../lib/tundra-catalog.ts');
-const {manualOrderCatalog: catalog} = load('../lib/manual-order-catalog.ts', {'./catalog-color': load('../lib/catalog-color.ts'), './k3-catalog': load('../lib/k3-catalog.ts'), './keneddy-catalog': load('../lib/keneddy-catalog.ts'), './botin-versage-556-catalog': load('../lib/botin-versage-556-catalog.ts'), './versage-525-catalog': load('../lib/versage-525-catalog.ts'), './cat-original-catalog': load('../lib/cat-original-catalog.ts'), './maxus-catalog': load('../lib/maxus-catalog.ts'), './ecot-485-catalog': load('../lib/ecot-485-catalog.ts'), './tundra-catalog': tundra, './raptor-dama-catalog': load('../lib/raptor-dama-catalog.ts'), './raptor-pro-dama-catalog': load('../lib/raptor-pro-dama-catalog.ts')});
 
 test('255 D is one model with every original variant available for registration', () => {
   const before = JSON.stringify(catalog);
@@ -24,8 +12,8 @@ test('255 D is one model with every original variant available for registration'
   assert.equal(matches.length, 1);
   const [model] = matches;
   assert.deepEqual(model.productIds, [37,38,39,40,41,43]);
-  assert.equal(model.colors.length, 32);
-  assert.equal(new Set(model.colors.map(color => color.label)).size, 32);
+  assert.equal(model.colors.length, 33);
+  assert.equal(new Set(model.colors.map(color => color.label)).size, 33);
   assert.equal(JSON.stringify(catalog), before, 'Grouping must not mutate server catalog or stock keys');
   for (const color of model.colors) {
     const original = catalog.find(p => p.id === color.productId);
@@ -79,26 +67,26 @@ test('Invader I and II share one 500 model while preserving every stock identity
 });
 
 
-test('083 keeps existing identities, renames beige to Arena and adds black/white without restoring brown/navy', () => {
+test('083 preserves Arena inventory and the current photograph identities', () => {
   assert.equal(catalog.some(p => p.id === 29), false);
   const model = catalog.find(p => p.id === 30);
   assert.equal(model.code, '083');
   assert.equal(model.model, 'CHELSE BOOST');
-  assert.equal(model.colors.length, 8);
-  assert.equal(model.colors[6].name, "Arena");
-  assert.equal(model.colors[6].image, "/catalog/invader-v/beige.png");
-  assert.equal(model.colors[7].name, "Negro y blanco");
-  assert.equal(model.colors[7].image, "/catalog/invader-v/negro-blanco.webp");
+  assert.equal(model.colors.length, 9);
+  assert.equal(model.colors[7].name, "Arena");
+  assert.equal(model.colors[7].image, "/catalog/invader-v/beige.png");
+  assert.equal(model.colors[8].name, "NEGRO");
+  assert.equal(model.colors[8].image, "/catalog/invader-v/negro-blanco.webp");
   assert.equal(model.colors.some(c => c.name === "Marrón y azul marino"), false);
-  assert.equal(model.colors[0].name, "Negro y rojo");
-  assert.equal(model.colors[0].image, "/catalog/hombre-sport-white/p12-v2.webp");
+  assert.equal(model.colors[1].name, "Negro y rojo");
+  assert.equal(model.colors[1].image, "/catalog/hombre-sport-white/p12-v2.webp");
   assert.equal(catalog.filter(p => p.code === '083').length, 1);
 });
 
 test('Intruder Dama photo names preserve all 26 existing inventory keys', () => {
-  const { intruderDamaPhotoColor, catalogColorName, inventoryColorKey } = load('../lib/catalog-color.ts');
+  const { intruderDamaPhotoColor, catalogColorName, inventoryColorKey } = catalogColors;
   const ids = [37,39,40,41,43];
-  const variants = catalog.filter(p => ids.includes(p.id)).flatMap(p => p.colors.map(c => ({...c, productId:p.id})));
+  const variants = catalog.filter(p => ids.includes(p.id)).flatMap(p => p.colors.filter(c => c.image!==intruderBlancoRojo.image && intruderDamaPhotoColor(c.image)).map(c => ({...c, productId:p.id})));
   assert.equal(variants.length,26);
   for (const color of variants) {
     assert.equal(intruderDamaPhotoColor(color.image).name,color.name);
@@ -116,7 +104,7 @@ test('Intruder Dama photo names preserve all 26 existing inventory keys', () => 
 });
 
 test('TIM AJA D has eight photo variants and distinct stock for both grey soles', () => {
-  const {timAjaDImages,timAjaDPhotoColor,catalogColorName,catalogInputColorName,inventoryColorKey,orderColorName} = load('../lib/catalog-color.ts');
+  const {timAjaDImages,timAjaDPhotoColor,catalogColorName,catalogInputColorName,inventoryColorKey,orderColorName} = catalogColors;
   const product = catalog.find(p => p.id === 45);
   assert.equal(product.model,'TIM AJA D');
   assert.equal(product.code,'AJÁ D');
@@ -124,7 +112,7 @@ test('TIM AJA D has eight photo variants and distinct stock for both grey soles'
   for (const [index,color] of product.colors.entries()) {
     assert.equal(color.image,timAjaDImages[index]);
     assert.equal(timAjaDPhotoColor(color.image).name,color.name);
-    assert.ok(readFileSync(new URL('../public'+color.image,import.meta.url)).length);
+    assert.ok(statSync(new URL('../public'+color.image,import.meta.url)).size);
     assert.equal(catalogInputColorName(45,color.name),color.name);
     assert.equal(catalogColorName(45,inventoryColorKey(45,color.name)),color.name);
     assert.equal(orderColorName(45,color.name,color.image),color.name);

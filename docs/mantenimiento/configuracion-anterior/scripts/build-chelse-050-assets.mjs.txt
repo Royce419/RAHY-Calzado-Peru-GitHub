@@ -1,0 +1,15 @@
+import fs from 'node:fs/promises';
+// SVG clipping preserves the original catalogue pixels; it does not recolor shoes.
+const source=await fs.readFile('public/catalog/industrial/page-07.jpg');
+const data='data:image/jpeg;base64,'+source.toString('base64');
+const shapes={
+'arena':{box:[567,537,343,376],points:'675,542 686,543 694,551 691,563 678,574 666,578 657,588 672,599 700,605 727,605 755,609 783,615 794,621 790,650 785,678 786,706 795,742 812,770 837,790 863,805 884,811 897,828 907,848 906,870 892,888 866,900 844,899 814,890 787,881 764,873 744,864 723,858 706,844 692,831 670,823 646,817 622,808 602,799 586,789 577,775 571,760 576,743 586,727 600,711 610,684 625,655 638,624 646,595 652,579 670,567'},
+'marron-claro':{box:[302,530,337,391],points:'390,535 411,541 415,562 406,582 399,591 423,601 478,609 511,620 512,661 518,713 546,755 588,778 621,814 635,845 625,880 606,901 579,906 517,885 451,851 385,814 340,780 308,747 307,715 327,679 356,649 374,620 385,582'},
+'verde-olivo':{box:[274,807,361,398],points:'388,811 400,811 408,823 406,840 395,858 382,867 396,878 429,888 466,894 490,889 510,895 511,933 514,982 519,1011 539,1041 563,1073 595,1101 616,1122 632,1145 630,1170 612,1191 584,1200 553,1198 522,1193 495,1182 461,1174 438,1155 414,1136 389,1120 357,1106 329,1090 307,1077 285,1058 277,1035 279,1013 299,988 317,967 337,944 350,918 364,886 370,864 389,837'}
+};
+for(const [name,{box,points}] of Object.entries(shapes)){
+ const [x,y,w,h]=box;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700"><rect width="700" height="700" fill="white"/><svg x="30" y="30" width="640" height="640" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="shoe"><polygon points="${points}"/></clipPath></defs><image width="910" height="1286" href="${data}" clip-path="url(#shoe)"/></svg></svg>`;
+ await fs.writeFile(`public/catalog/chelse-050/${name}.svg`,svg);
+
+}

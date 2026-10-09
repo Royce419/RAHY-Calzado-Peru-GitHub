@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
   "name": "rahy-peru",
+  "workers_dev": false,
+  "preview_urls": false,
   "vars": {
     "EMAIL_FROM": "RAHY Perú <seguridad@rahy-peru.com>"
   },

@@ -5,8 +5,10 @@
 import { listOrders } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
 import { createOrdersWorkbook, type ExportOrder } from "../../../../../lib/orders-xlsx";
-import { get } from "@vercel/blob";
+
 import { matchesSaleDate } from "../../../../../lib/admin-order-view";
+import { receiptBytes } from "../../../../../lib/receipt-download";
+import { readReceipt } from "../../../../../lib/receipt-storage";
 
 export async function GET(request: Request) {
   if (!await isAdminRequest(request)) return new Response("No autorizado", { status: 403 });
@@ -22,12 +24,9 @@ export async function GET(request: Request) {
     };
     if (order.proof_type !== "image/jpeg") return base;
     try {
-      try {
-        const object = await get(order.proof_key, { access:"private", token:process.env.BLOB_PUBLIC_READ_WRITE_TOKEN });
-        if (object?.stream) return { ...base, proofImage:new Uint8Array(await new Response(object.stream).arrayBuffer()) };
-      } catch { /* comprobante antiguo almacenado como público */ }
-      const response = await fetch(order.proof_url, { cache:"no-store" });
-      return response.ok ? { ...base, proofImage:new Uint8Array(await response.arrayBuffer()) } : base;
+      const response = await readReceipt(order.proof_key, order.proof_url);
+      const bytes = response ? await receiptBytes(response) : null;
+      return bytes ? {...base,proofImage:bytes} : base;
     } catch { return base; }
   }));
   const workbook = createOrdersWorkbook(converted);

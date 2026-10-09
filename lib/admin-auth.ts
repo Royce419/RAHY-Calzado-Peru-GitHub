@@ -6,32 +6,20 @@ import {ownerRequest} from "./owner-request";
 import {staffAllowed} from "./staff-permissions";
 import { staffFromRequest } from "./staff-auth";
 import { createHash, timingSafeEqual } from "node:crypto";
+import { createDeviceSession, deviceSessionFromRequest, SESSION_COOKIES } from "./device-sessions";
+import { ADMIN_SESSION_MAX_AGE } from "./admin-session";
 
-// La versión del nombre invalida las sesiones antiguas que permanecían 12 horas.
-export const ADMIN_COOKIE = "rahy_admin_session_v2";
-
-function token() {
-  const password = process.env.ADMIN_PASSWORD || "";
-  return password ? createHash("sha256").update(password).digest("hex") : "";
-}
+export const ADMIN_COOKIE = SESSION_COOKIES.admin;
 
 export function validAdminPassword(password: string) {
   const expected = process.env.ADMIN_PASSWORD || "";
-  if (!expected || password.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(password), Buffer.from(expected));
+  if (!expected || password.length > 1000) return false;
+  return timingSafeEqual(createHash("sha256").update(password).digest(), createHash("sha256").update(expected).digest());
 }
-
-export function isAdminCookie(value?: string | null) {
-  const expected = token();
-  return Boolean(expected && value && value === expected);
-}
-
-export function adminCookieValue() { return token(); }
+export function adminCookieValue(request?: Request) { return createDeviceSession("admin", "shared-admin", ADMIN_SESSION_MAX_AGE, request); }
 
 export async function isAdminRequest(request: Request) {
-  const cookies = request.headers.get("cookie") || "";
-  const value = cookies.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${ADMIN_COOKIE}=`))?.split("=")[1];
-  if(isAdminCookie(value))return true;
+  if(await deviceSessionFromRequest(request,"admin"))return true;
   if(await ownerRequest(request))return true;
   const staff=await staffFromRequest(request);
   if(!staff)return false;

@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -16,7 +21,7 @@ function endpoint({ authorized = true, rows = [], onWorkbook = () => {}, onList 
     '../../../../../lib/admin-order-view': { matchesSaleDate },
     '@vercel/blob': { get: () => { onReceipt(); return null; } },
   };
-  vm.runInNewContext(code, { exports, Response, URL, process: { env: {} }, require: name => modules[name] });
+  vm.runInNewContext(code, { exports, Response, URL, process: { env: {} }, require: name => name.endsWith('/receipt-download') ? securityDownloadMocks : modules[name] });
   return exports.GET;
 }
 

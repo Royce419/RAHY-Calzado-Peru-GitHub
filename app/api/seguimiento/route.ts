@@ -1,3 +1,4 @@
+import { checkMutationRequest, readJsonBody } from "../../../lib/request-security";
 /**
  * FUNCIÓN PRINCIPAL: Consulta los pedidos registrados en RAHY por DNI y aplica restricciones de titularidad y visibilidad.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -8,10 +9,11 @@ import { ensureOrdersTable, getDb, type OrderRow } from "../../../db";
 import { ensureOrderTrackingArchive } from "../../../lib/order-tracking-archive";
 
 export async function POST(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   const admin = await isAdminRequest(request);
-  const customerId = customerIdFromRequest(request);
+  const customerId = await customerIdFromRequest(request);
   if (!admin && !customerId) return Response.json({error:"Inicia sesión en tu cuenta para consultar o actualizar tus pedidos."},{status:401,headers:{"Cache-Control":"private, no-store"}});
-  const body = await request.json().catch(() => null) as { dni?: unknown } | null;
+  const body = await readJsonBody(request).catch(() => null) as { dni?: unknown } | null;
   const dni = typeof body?.dni === "string" ? body.dni.trim() : "";
   if (!/^\d{8}$/.test(dni)) return Response.json({ error: "Ingresa un DNI válido de 8 números." }, { status: 400 });
 

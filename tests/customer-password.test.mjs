@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -28,6 +33,8 @@ const source = await readFile(new URL("../app/api/customer/password/route.ts", i
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText
+  .replace(/import .* from ["'].*request-security["'];/, "const {checkMutationRequest,readJsonBody}=globalThis.securityRequestMocks;")
+  .replace(/import .* from ["'].*login-rate-limit["'];/, "const reserveLoginAttempt=async()=>({key:'test',blocked:false});")
   .replace(/from ["'].*customer-email["']/, `from "${emailModule}"`)
   .replace(/import .* from ["'].*\/db["'];/, "const { ensureCustomersTable, getDb } = globalThis.passwordTestDb;")
   .replace(/import .* from ["'].*customer-auth["'];/, "const hashCustomerPassword = () => ({hash:'new-hash',salt:'new-salt'});");
@@ -46,6 +53,8 @@ const request = (body) => new Request("http://localhost/api/customer/password", 
 });
 
 test("password recovery validation and mail failures", async (t) => {
+  const oldSecret=process.env.CUSTOMER_SESSION_SECRET;
+  process.env.CUSTOMER_SESSION_SECRET="test-recovery-secret";
   const oldKey = process.env.RESEND_API_KEY;
   const oldFrom = process.env.EMAIL_FROM;
   const oldFetch = globalThis.fetch;
@@ -129,6 +138,7 @@ test("password recovery validation and mail failures", async (t) => {
     });
   } finally {
     globalThis.fetch = oldFetch;
+    if(oldSecret===undefined)delete process.env.CUSTOMER_SESSION_SECRET;else process.env.CUSTOMER_SESSION_SECRET=oldSecret;
     if (oldKey === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = oldKey;
     if (oldFrom === undefined) delete process.env.EMAIL_FROM; else process.env.EMAIL_FROM = oldFrom;
     if (oldUser === undefined) delete process.env.GMAIL_USER; else process.env.GMAIL_USER = oldUser;

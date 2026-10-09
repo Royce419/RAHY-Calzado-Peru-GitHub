@@ -1,3 +1,5 @@
+import * as requestSecurity from "../lib/request-security.ts";
+import * as securityLog from "../lib/security-log.ts";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -16,7 +18,7 @@ await db.exec(`CREATE TABLE rahy_orders(
  preparation JSONB DEFAULT '{}',payments JSONB DEFAULT '[]',status_history JSONB DEFAULT '[]');`);
 const sql=async(parts,...values)=>(await db.query(parts.reduce((text,part,i)=>text+(i?'$'+i:'')+part,''),values)).rows;
 let authorized=true;
-const dependencies={
+const dependencies={...requestSecurity,...securityLog,
  isAdminRequest:async()=>authorized,ensureOrdersTable:async()=>{},auditedOrderDb:async()=>sql,
  findOrder:async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0],
  adminOrderData,validMobileStatusChange,

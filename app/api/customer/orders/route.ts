@@ -6,7 +6,7 @@ import { ensureCustomersTable, ensureOrdersTable, getDb, type OrderRow } from ".
 import { customerIdFromRequest } from "../../../../lib/customer-auth";
 import { ensureOrderTrackingArchive } from "../../../../lib/order-tracking-archive";
 async function handleGet(request:Request){
- const customerId=customerIdFromRequest(request);if(!customerId)return Response.json({error:"Inicia sesión para ver tus pedidos."},{status:401});
+ const customerId=await customerIdFromRequest(request);if(!customerId)return Response.json({error:"Inicia sesión para ver tus pedidos."},{status:401});
  await Promise.all([ensureCustomersTable(),ensureOrdersTable()]);const sql=getDb();const customers=await sql`SELECT full_name,dni FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string}>;if(!customers.length)return Response.json({error:"Cuenta no encontrada."},{status:404});
  await ensureOrderTrackingArchive();
  const rows=await sql`SELECT id,created_at,items_json,total_cents,status,shipping_status,balance_cents,pickup_code,tracking_number,balance_status FROM rahy_orders WHERE dni=${customers[0].dni} AND NOT EXISTS (SELECT 1 FROM rahy_order_tracking_archive a WHERE a.order_id=rahy_orders.id) ORDER BY created_at DESC LIMIT 30` as OrderRow[];

@@ -1,3 +1,8 @@
+import * as securityLogMocks from "../lib/security-log.ts";
+import * as securityRequestMocks from "../lib/request-security.ts";
+import * as securityReceiptMocks from "../lib/receipt-validation.ts";
+import * as securityDownloadMocks from "../lib/receipt-download.ts";
+globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import * as catalogColors from "../lib/catalog-color.ts";
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +12,7 @@ import ts from 'typescript';
 import {registrationItemsKey} from '../lib/order-registration.ts';
 import {adminOrderData} from '../lib/admin-order-data.ts';
 const code=ts.transpileModule(readFileSync(new URL('../app/api/admin/orders/route.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-const item={productId:37,color:'Rosado',size:37.5,quantity:1};
+const item={productId:37,color:'Palo rosa',size:37.5,quantity:1};
 const saved={id:'701999',created_at:'2026-09-12T12:00:00Z',items_json:JSON.stringify([item]),total_cents:14900,balance_cents:9900,status:'Debe',shipping_status:'Empacado',full_name:'Cliente',dni:'12345678',phone:'999999999'};
 function setup({prior=[],recent=[],stock=3,authorized=true,conflict=false}={}){
  let uploads=0,transactions=0;const queries=[];
@@ -21,6 +26,10 @@ function setup({prior=[],recent=[],stock=3,authorized=true,conflict=false}={}){
  sql.transaction=async()=>{transactions++;return [conflict?[]:[{id:'702000'}],[]];};
  const exports={};
  vm.runInNewContext(code,{exports,Response,URL,Request,FormData,File,crypto,console,process:{env:{}},require:name=>{
+ if(name.endsWith('/request-security'))return securityRequestMocks;
+ if(name.endsWith('/security-log'))return securityLogMocks;
+ if(name.endsWith('/receipt-validation'))return securityReceiptMocks;
+ if(name.endsWith('/receipt-download'))return securityDownloadMocks;
   if(name.endsWith('/catalog-color'))return catalogColors;
   if(name.endsWith('/admin-auth'))return {isAdminRequest:async()=>authorized};
   if(name.endsWith('/order-registration'))return {registrationItemsKey};
@@ -28,12 +37,12 @@ function setup({prior=[],recent=[],stock=3,authorized=true,conflict=false}={}){
   if(name.endsWith('/staff-auth'))return {staffFromRequest:async()=>null};
   if(name.endsWith('/order-audit'))return {auditedOrderDb:async()=>sql};
   if(name.endsWith('/db'))return {ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{}};
-  if(name.endsWith('/catalog'))return {fullCatalog:async()=>[{id:37,code:'255 D',model:'Intruder Dama',price:149,colors:[{name:'Rosado',hex:'#123'}]},{id:30,code:'083',model:'CHELSE BOOST',price:159,colors:[{name:'Arena',hex:'#cbb994'},{name:'Negro y blanco',hex:'#242424'}]}]};
+  if(name.endsWith('/catalog'))return {fullCatalog:async()=>[{id:37,code:'255 D',model:'Intruder Dama',price:149,colors:[{name:'Palo rosa',hex:'#123'}]},{id:30,code:'083',model:'CHELSE BOOST',price:159,colors:[{name:'Arena',hex:'#cbb994'},{name:'Negro y blanco',hex:'#242424'}]}]};
   if(name.endsWith('/shoe-size'))return {isValidShoeSize:size=>size>=30&&size<=50&&size*2%1===0};
   if(name==='@vercel/blob')return {put:async()=>{uploads++;return {url:'https://example.test/proof.png'};},del:async()=>{}};
   return {};
  }});
- async function request(items=[item],extra={}){const form=new FormData();for(const [key,value]of Object.entries({fullName:'Cliente Prueba',dni:'12345678',phone:'999999999',shalomAgency:'Agencia Lima',items:JSON.stringify(items),initialPayment:'50',requestKey:'11111111-1111-4111-8111-111111111111',...extra}))form.set(key,value);form.set('yapeProof',new File(['proof'],'proof.png',{type:'image/png'}));return exports.POST(new Request('https://example.test/api/admin/orders',{method:'POST',body:form}));}
+ async function request(items=[item],extra={}){const form=new FormData();for(const [key,value]of Object.entries({fullName:'Cliente Prueba',dni:'12345678',phone:'999999999',shalomAgency:'Agencia Lima',items:JSON.stringify(items),initialPayment:'50',requestKey:'11111111-1111-4111-8111-111111111111',...extra}))form.set(key,value);form.set('yapeProof',new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])],'proof.png',{type:'image/png'}));return exports.POST(new Request('https://example.test/api/admin/orders',{method:'POST',body:form}));}
  return {request,queries,get uploads(){return uploads;},get transactions(){return transactions;}};
 }
 test('retry recovers existing order without another upload, stock decrement or insert',async()=>{

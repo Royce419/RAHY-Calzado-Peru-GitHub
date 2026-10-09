@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ORDER_NUMBERING_MIGRATION } from '../db/order-numbering.ts';
 
-const moduleUrl = process.env.PGLITE_MODULE_URL;
-test('migration, numbering, rollback, retries and legacy lookup in PostgreSQL', { skip: !moduleUrl }, async () => {
+const moduleUrl = process.env.PGLITE_MODULE_URL || process.env.PGLITE_TEST_MODULE || '@electric-sql/pglite';
+test('migration, numbering, rollback, retries and legacy lookup in PostgreSQL', async () => {
   const { PGlite } = await import(moduleUrl);
   const db = new PGlite();
   try {

@@ -2,6 +2,20 @@
 
 Tienda de calzado y sistema de gestión con catálogo, variantes, carrito, registro de pedidos, comprobantes, inventario, almacén, seguimiento, cotizaciones y documentos con fotos.
 
+## Organización del proyecto
+
+| Carpeta | Uso |
+| --- | --- |
+| app/ | Pantallas, rutas y componentes; app/styles/ contiene los estilos compartidos. |
+| db/ | PostgreSQL, consultas y migraciones de datos. |
+| lib/ | Catálogo, seguridad y reglas del negocio. |
+| public/ | Imágenes y archivos que utiliza la web. |
+| scripts/ | Herramientas de mantenimiento y preparación. |
+| tests/ | Pruebas unitarias y de integración. |
+| docs/ | [Documentación ordenada por tema](docs/README.md). |
+
+La vista del Explorador se configura en .vscode/settings.json. Las configuraciones de Next.js, npm y Cloudflare permanecen en la raíz del proyecto.
+
 ## Entender el código
 
 Abre la **[Guía del código](docs/GUIA_DEL_CODIGO.md)**. Incluye el mapa de módulos, la función principal de cada archivo, el recorrido de un pedido, los estilos, la base de datos y los comandos del proyecto. Los módulos de `app/`, `lib/` y `db/` tienen comentarios `FUNCIÓN PRINCIPAL` para orientarte desde el editor.
@@ -45,4 +59,4 @@ npm run preview:cloudflare
 
 Para publicar la compilación, el comando configurado es `npm run deploy:cloudflare`. Revisa `wrangler.jsonc` para identificar el Worker de destino.
 
-Las contraseñas, conexiones y tokens se configuran en el entorno y no se incluyen en la documentación. La [guía de Vercel](VERCEL_PASO_A_PASO.md) se conserva como referencia de ese entorno; no sustituye la configuración actual de Cloudflare.
+Las contraseñas, conexiones y tokens se configuran en el entorno y no se incluyen en la documentación. La [guía de Vercel](docs/despliegue/VERCEL_PASO_A_PASO.md) se conserva como referencia de ese entorno; no sustituye la configuración actual de Cloudflare.

@@ -6,7 +6,7 @@ import {customerIdFromRequest} from "./customer-auth";
 import {isOwnerCustomer} from "./owner-access";
 import {getDb,ensureCustomersTable} from "../db";
 async function readOwner(request:Request){
- const id=customerIdFromRequest(request);if(!id)return false;
+ const id=await customerIdFromRequest(request);if(!id)return false;
  const sql=getDb();
  const read=()=>sql`SELECT id,email FROM rahy_customers WHERE id=${id} LIMIT 1`;
  const rows=await read().catch(async(error:{code?:string})=>{

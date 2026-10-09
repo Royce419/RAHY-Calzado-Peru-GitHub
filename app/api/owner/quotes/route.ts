@@ -1,3 +1,4 @@
+import { checkMutationRequest, readJsonBody } from "../../../../lib/request-security";
 /**
  * FUNCIÓN PRINCIPAL: Operaciones de cotizaciones protegidas para el propietario, con validación de datos y versiones.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
@@ -14,8 +15,9 @@ export async function GET(request:Request){
   catch{return Response.json({error:"No se pudieron cargar las cotizaciones."},{status:500});}
 }
 export async function POST(request:Request){
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   if(!await ownerRequest(request))return Response.json({error:"Acceso exclusivo del propietario."},{status:403});
-  const body=await request.json().catch(()=>null);
+  const body=await readJsonBody(request).catch(()=>null);
   const id=quoteId(body?.id);
   if(!id)return Response.json({error:"Actualiza el formulario para guardar la cotización."},{status:400});
   let quote;
@@ -30,8 +32,9 @@ export async function POST(request:Request){
   }catch{return Response.json({error:"No se pudo guardar la cotización."},{status:500});}
 }
 export async function PATCH(request:Request){
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
   if(!await ownerRequest(request))return Response.json({error:"Acceso exclusivo del propietario."},{status:403});
-  const body=await request.json().catch(()=>null),id=quoteId(body?.id);
+  const body=await readJsonBody(request).catch(()=>null),id=quoteId(body?.id);
   if(!id||!Number.isInteger(body?.version)||body.version<1)return Response.json({error:"Actualiza la cotización antes de modificarla."},{status:400});
   let draft;
   if(body.action==="edit"){

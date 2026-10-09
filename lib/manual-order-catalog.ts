@@ -6,6 +6,7 @@ import { crailLowColors } from "./crail-low-colors";
 import { timTbrColors, timTbrImages } from "./tim-tbr-colors";
 import { botinIntruderColors, botinIntruderImages } from "./botin-intruder-colors";
 import { chelse083Colors, chelse083Images } from "./chelse-083-colors";
+import { chelse050Colors } from "./chelse-050-colors";
 import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "./catalog-color";
 import { catOriginalCatalog } from "./cat-original-catalog";
 import { maxusCatalog } from "./maxus-catalog";
@@ -102,6 +103,7 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
+  5: chelse050Colors.map(color => color.image),
   37: [...Array.from({length:6},(_,i)=>`/catalog/dama-sport-white/p20-v${i + 1}.webp`), intruderBlancoRojo.image],
   36: timTbrImages,
   25: oufusenCatalog.colors.map(color => color.image),
@@ -145,7 +147,7 @@ const namedColors = (...names: string[]): ManualCatalogColor[] =>
 // el orden exacto de cada fotografía para que pedido e inventario usen el color real.
 const productColorOverrides: Record<number, ManualCatalogColor[]> = {
   3: colors(["Habano", "#b7753c"], ["Negro", "#242424"], ["Marrón claro", "#9a8063"], ["Amarillo", "#e5ae21"]),
-  5: [...standard, ...colors(["Habano", "#b7753c"])],
+  5: chelse050Colors,
   8: [...standard, ...colors(["Habano", "#b7753c"])],
   12: [...standard, ...namedColors("Beige", "Habano")],
   13: [...standard, ...namedColors("Habano")],
