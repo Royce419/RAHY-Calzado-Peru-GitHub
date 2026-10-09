@@ -15,3 +15,13 @@ Publicado en Cloudflare con versión `a2991396-8aff-4140-a7f8-b070b497d61f`. Se 
 Corrección posterior solicitada por el usuario: el borde trasero debe bajar recto hacia el talón, sin prolongación hacia atrás. Se editaron Arena, Marrón claro y Verde olivo con la herramienta integrada imagegen; archivos finales `public/catalog/chelse-050-perfil/{arena,marron-claro,verde-olivo}-v3.png`. Instrucción de edición: corregir únicamente la geometría trasera, alinear el talón bajo la caña y quitar la prolongación, conservando color, puntera, construcción de suela, costuras, etiquetas, vista lateral horizontal y fondo blanco. Referencias: cada fotografía v2 y la página 7 del catálogo original. Se midió nuevamente el encuadre sin modificar los píxeles.
 
 La corrección de talón v3 se publicó con versión `ac5d7259-e322-4784-b44c-8e8bd89374f4`; Cloudflare indica Ready y 100%. Se comprobó visualmente Arena en Chrome con la nueva parte trasera recta. Compilación de producción y TypeScript satisfactorias.
+
+## Revisión completa de forma del 050
+
+El usuario pidió verificar el 050 tras corregir la delantera del 084. Se revisaron los nueve colores; Arena, Marrón claro y Verde olivo v3 ya tenían trasera recta y delantera compacta. Se corrigieron los seis anteriores mediante imagegen integrado, guardados en `public/catalog/chelse-050-perfil/{2100,2101,2102,2103,2104,2105}-v4.png`, sin borrar originales.
+
+Prompt aplicado a cada color: usar Arena v3 del mismo modelo como referencia de silueta y encuadre; borde trasero recto desde caña al talón, sin prolongación hacia atrás, y delantera compacta sin exceso entre tobillo y puntera. Conservar color y textura del archivo original, costuras, asa, etiquetas, GP de puntera, panel elástico, suela gris y negra. Vista lateral horizontal hacia la derecha, caña vertical, calzado completo sobre fondo blanco y lienzo 3:2. No copiar el color de Arena.
+
+Se revisaron visualmente los seis resultados antes de incorporarlos. Se actualizaron catálogo compartido, redirecciones de perfiles y medidas de encuadre. Los nueve usan el mismo cuadro compacto, sin estirar las fotos mediante CSS.
+
+Revisión completa publicada con Cloudflare `4a4a5ec1-85a7-4024-8357-0f0954d6cda8`. Compilación y TypeScript satisfactorios. Los nueve archivos públicos responden 200 y coinciden con los archivos revisados. La ficha sirve las referencias v4 de los seis colores corregidos.
