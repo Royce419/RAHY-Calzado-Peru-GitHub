@@ -16,7 +16,7 @@ const expiesProfiles = new Set([14, 2280, 2281, 2282, 2283, 2284, 2285]
   .map(id => `/catalog/hombre-perfil/${id}.webp`));
 const expiesReferenceRatio = bounds["/catalog/hombre-perfil/14.webp"][4];
 const chelse084Profiles = new Set([6, 2120, 2121, 2122, 2123, 2124, 2125]
-  .map(id => `/catalog/hombre-perfil/${id}.webp`));
+  .map(id => catalogDisplayImage(`/catalog/hombre-perfil/${id}.webp`)));
 const compactChelseProfiles = new Set([...chelse084Profiles, ...chelse050Colors.map(color => catalogDisplayImage(color.image))]);
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
