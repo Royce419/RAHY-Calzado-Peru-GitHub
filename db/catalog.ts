@@ -10,6 +10,7 @@ let ready: Promise<void> | null = null;
 export async function ensureCatalogTable() {
   if (!ready) ready = (async () => {
     const sql = getDb();
+    if (process.env.DATABASE_SCHEMA_MODE === "provisioned") { await sql`SELECT id,batch_id,position,code,model,gender,category,price_cents,original_price_cents,description,colors,created_at FROM rahy_catalog_products LIMIT 0`; await sql`SELECT id,created_at FROM rahy_catalog_batches LIMIT 0`; return; }
     await sql`CREATE TABLE IF NOT EXISTS rahy_catalog_batches (
       id UUID PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`;

@@ -37,8 +37,8 @@ globalThis.warehouseMocks={
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>false,
  customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,fullCatalog:async()=>catalog,
  findOrder:async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0],
- put:async key=>{uploads.push(key);if(failAt===uploads.length)throw Object.assign(new Error("upload failed"),{stack:"Expected upload failure"});return {url:`https://example.test/${key}`};},del:async key=>{deleted.push(key);},
- get:async key=>({stream:new Response(key).body,headers:new Headers({"content-type":"image/png"})}),
+ putReceipt:async key=>{uploads.push(key);if(failAt===uploads.length)throw Object.assign(new Error("upload failed"),{stack:"Expected upload failure"});return {url:`https://example.test/${key}`};},deleteReceipt:async key=>{deleted.push(key);},
+ readReceipt:async key=>({body:new Response(key).body,headers:new Headers({"content-type":"image/png"})}),
 };
 async function moduleAt(path){
  const source=await readFile(new URL(path,import.meta.url),'utf8');

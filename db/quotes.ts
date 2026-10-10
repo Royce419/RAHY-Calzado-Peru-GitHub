@@ -9,6 +9,7 @@ let ready:Promise<void>|null=null;
 export async function ensureQuotesTable(){
   if(!ready)ready=(async()=>{
     const sql=getDb();
+    if (process.env.DATABASE_SCHEMA_MODE === "provisioned") { await sql`SELECT id,number,status,version,order_id,items FROM rahy_quotes LIMIT 0`; return; }
     await sql`CREATE TABLE IF NOT EXISTS rahy_quotes (
       id UUID PRIMARY KEY,number BIGINT GENERATED ALWAYS AS IDENTITY UNIQUE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

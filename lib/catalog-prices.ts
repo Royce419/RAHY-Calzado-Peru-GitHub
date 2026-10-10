@@ -1,3 +1,4 @@
+import { timTbrDamaCatalog } from "./tim-tbr-dama-catalog";
 import { maxusCatalog } from "./maxus-catalog";
 import { versage525Catalog } from "./versage-525-catalog";
 import { botinVersage556Catalog } from "./botin-versage-556-catalog";
@@ -13,6 +14,7 @@ import { raptorDamaCatalog } from "./raptor-dama-catalog";
 import { raptorProDamaCatalog } from "./raptor-pro-dama-catalog";
 
 const prices = new Map<number, number>([
+  [timTbrDamaCatalog.id, timTbrDamaCatalog.price],
   [k3Catalog.id, k3Catalog.price],
   [keneddyCatalog.id, keneddyCatalog.price],
   [botinVersage556Catalog.id, botinVersage556Catalog.price],
@@ -51,6 +53,7 @@ export function baseProductId(id: number) {
   if (id >= 1_000_000) return Math.floor(id / 100) * 100;
   if (id >= 2000 + ecot485Catalog.id * 20 && id < 2000 + (ecot485Catalog.id + 1) * 20) return ecot485Catalog.id;
   if (id >= 5560 && id < 5580) return tundraCatalog.id;
+  if (id >= 3000 + timTbrDamaCatalog.id * 20 && id < 3000 + (timTbrDamaCatalog.id + 1) * 20) return timTbrDamaCatalog.id;
   if (id >= 6540 && id < 6560) return 177;
   if (id >= 5520 && id < 5540) return 176;
   if (id >= 4000) return Math.floor((id - 4000) / 20);

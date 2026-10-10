@@ -39,7 +39,7 @@ function setup({prior=[],recent=[],stock=3,authorized=true,conflict=false}={}){
   if(name.endsWith('/db'))return {ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{}};
   if(name.endsWith('/catalog'))return {fullCatalog:async()=>[{id:37,code:'255 D',model:'Intruder Dama',price:149,colors:[{name:'Palo rosa',hex:'#123'}]},{id:30,code:'083',model:'CHELSE BOOST',price:159,colors:[{name:'Arena',hex:'#cbb994'},{name:'Negro y blanco',hex:'#242424'}]}]};
   if(name.endsWith('/shoe-size'))return {isValidShoeSize:size=>size>=30&&size<=50&&size*2%1===0};
-  if(name==='@vercel/blob')return {put:async()=>{uploads++;return {url:'https://example.test/proof.png'};},del:async()=>{}};
+  if(name.endsWith('/receipt-storage'))return {putReceipt:async()=>{uploads++;return {url:'https://example.test/proof.png'};},deleteReceipt:async()=>{}};
   return {};
  }});
  async function request(items=[item],extra={}){const form=new FormData();for(const [key,value]of Object.entries({fullName:'Cliente Prueba',dni:'12345678',phone:'999999999',shalomAgency:'Agencia Lima',items:JSON.stringify(items),initialPayment:'50',requestKey:'11111111-1111-4111-8111-111111111111',...extra}))form.set(key,value);form.set('yapeProof',new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])],'proof.png',{type:'image/png'}));return exports.POST(new Request('https://example.test/api/admin/orders',{method:'POST',body:form}));}

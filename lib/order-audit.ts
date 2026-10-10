@@ -10,11 +10,18 @@ let ready:Promise<void>|null=null;
 export async function ensureOrderAudit(){
  if(!ready)ready=(async()=>{
  await ensureOrdersTable();const sql=getDb();
+ if (process.env.DATABASE_SCHEMA_MODE === "provisioned") {
+  await sql`SELECT cancelled_at,cancellation_reason FROM rahy_orders LIMIT 0`;
+  await sql`SELECT id,order_id,at,actor,action,before_data,after_data FROM rahy_order_audit LIMIT 0`;
+  const triggers=await sql`SELECT 1 FROM pg_trigger WHERE tgrelid='public.rahy_orders'::regclass AND tgname='rahy_order_audit_trigger' AND tgenabled IN ('O','A')`;
+  if(!triggers.length)throw new Error("Falta la auditoría del esquema de pedidos.");
+  return;
+ }
  await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ`;
  await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS cancellation_reason TEXT`;
  await sql`CREATE TABLE IF NOT EXISTS rahy_order_audit(id BIGSERIAL PRIMARY KEY,order_id TEXT NOT NULL,at TIMESTAMPTZ NOT NULL DEFAULT NOW(),actor JSONB NOT NULL,action TEXT NOT NULL,before_data JSONB,after_data JSONB)`;
  await sql`CREATE INDEX IF NOT EXISTS rahy_order_audit_order_idx ON rahy_order_audit(order_id,id DESC)`;
- await sql.query(`CREATE OR REPLACE FUNCTION rahy_audit_order() RETURNS trigger LANGUAGE plpgsql AS $$
+ await sql.query(`CREATE OR REPLACE FUNCTION rahy_audit_order() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
  DECLARE previous_data jsonb; next_data jsonb; actor_data jsonb;
  BEGIN
  IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Los pedidos deben anularse, no eliminarse'; END IF;

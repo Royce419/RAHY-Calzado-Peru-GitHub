@@ -11,6 +11,7 @@ import { oufusenCatalog } from "../lib/oufusen-catalog";
 import { invaderColors } from "../lib/invader-colors";
 import { flexHombreColors } from "../lib/flex-hombre-colors";
 import { crailLowColors } from "../lib/crail-low-colors";
+import { timTbrDamaCatalog } from "../lib/tim-tbr-dama-catalog";
 import { timTbrColors, timTbrImages } from "../lib/tim-tbr-colors";
 import { botinIntruderColors, botinIntruderImages } from "../lib/botin-intruder-colors";
 import { chelse083Colors, chelse083Images } from "../lib/chelse-083-colors";
@@ -638,6 +639,17 @@ const baseProducts: P[] = [
     d: "Botín TIM AJA D para dama en ocho combinaciones de color.",
   },
   {
+    id: timTbrDamaCatalog.id,
+    n: timTbrDamaCatalog.model,
+    b: "RAHY SPORT",
+    g: "Dama",
+    c: "Sport",
+    p: timTbrDamaCatalog.price,
+    r: 0,
+    im: timTbrDamaCatalog.colors[0].image,
+    d: "Botín TIM TBR D para dama con cuello acolchado, cordones y suela robusta. Disponible en seis colores.",
+  },
+  {
     id: 177,
     n: "Botín Intruder Dama",
     b: "RAHY SPORT",
@@ -1224,6 +1236,7 @@ const damaSportPaths = (page: number, count: number) =>
     (_, i) => `/catalog/dama-sport-white/p${page}-v${i + 1}.webp`,
   );
 const damaSportVariantImages: Record<number, string[]> = {
+  [timTbrDamaCatalog.id]: timTbrDamaCatalog.colors.map(color => color.image),
   37: [...damaSportPaths(20, 6), intruderBlancoRojo.image],
   38: damaSportPaths(21, 6),
   39: damaSportPaths(22, 6),
@@ -1319,6 +1332,7 @@ const damaCodes: Record<string, string> = {
   "Flex Dama": "405",
   "Cross Dama I": "CROSS D",
   "TIM AJA D": "AJÁ D",
+  [timTbrDamaCatalog.model]: timTbrDamaCatalog.code,
   "Strong Dama": "154 D",
   "Chelse Boost Dama": "050D",
   "RBT Dama": "326D",
@@ -1593,6 +1607,7 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (!p.published && p.n === timTbrDamaCatalog.model) return timTbrDamaCatalog.colors.find(color => color.image === p.im) || timTbrDamaCatalog.colors[0];
   if (p.im === intruderBlancoRojo.image) return intruderBlancoRojo;
   const intruderDamaColor = !p.published && p.n === "Intruder Dama" ? intruderDamaPhotoColor(p.im) : undefined;
   if (intruderDamaColor) return intruderDamaColor;

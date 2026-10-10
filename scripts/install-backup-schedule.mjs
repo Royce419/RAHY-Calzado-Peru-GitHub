@@ -2,6 +2,7 @@ import { chmod, cp, mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,9 +21,14 @@ await cp(join(root, ".local-security"), join(runtime, ".local-security"), { recu
 for (const script of ["backup-database.mjs", "helpers/backup-crypto.mjs"]) {
   await cp(join(root, "scripts", script), join(runtime, "scripts", script));
 }
-if (!process.env.DATABASE_URL) process.loadEnvFile(join(root, ".env.local"));
+process.loadEnvFile(join(root, ".env.local"));
 if (!process.env.DATABASE_URL) throw new Error("Falta DATABASE_URL.");
-await writeFile(join(runtime, ".env.local"), `DATABASE_URL=${JSON.stringify(process.env.DATABASE_URL)}\n`, { mode: 0o600 });
+await build({ entryPoints:[join(root,"scripts/helpers/backup-offsite.mjs")],outfile:join(runtime,"scripts/helpers/backup-offsite.mjs"),bundle:true,platform:"node",format:"esm",banner:{js:'import { createRequire as backupCreateRequire } from "node:module"; const require = backupCreateRequire(import.meta.url);'} });
+await build({ entryPoints:[join(root,"scripts/helpers/neon-backup-tunnel.mjs")],outfile:join(runtime,"scripts/helpers/neon-backup-tunnel.mjs"),bundle:true,platform:"node",format:"esm",banner:{js:'import { createRequire as backupCreateRequire } from "node:module"; const require = backupCreateRequire(import.meta.url);'} });
+const remote = process.argv.includes("--remote-private");
+if (remote && !process.env.BLOB_PRIVATE_READ_WRITE_TOKEN?.trim()) throw new Error("Falta el token privado para el respaldo remoto.");
+const settings = {DATABASE_URL:process.env.DATABASE_URL,...(remote?{RAHY_BACKUP_REMOTE:"vercel-private",BLOB_PRIVATE_READ_WRITE_TOKEN:process.env.BLOB_PRIVATE_READ_WRITE_TOKEN}:{})};
+await writeFile(join(runtime, ".env.local"), Object.entries(settings).map(([name,value])=>`${name}=${JSON.stringify(value)}\n`).join(""), { mode: 0o600 });
 await chmod(join(runtime, ".env.local"), 0o600);
 await mkdir(logs, { recursive: true, mode: 0o700 });
 await writeFile(plist, `<?xml version="1.0" encoding="UTF-8"?>

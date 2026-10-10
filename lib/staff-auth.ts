@@ -18,6 +18,7 @@ export async function ensureStaff(){
  } catch(error) {
   if(!['42P01','42703'].includes(String((error as {code?:string}).code)))throw error;
  }
+ if (process.env.DATABASE_SCHEMA_MODE === "provisioned") throw new Error("El esquema del equipo requiere una migración administrativa.");
  await sql`CREATE TABLE IF NOT EXISTS rahy_staff(id UUID PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('operator','manager')),active BOOLEAN NOT NULL DEFAULT TRUE)`;
  await sql`CREATE TABLE IF NOT EXISTS rahy_staff_sessions(token_hash TEXT PRIMARY KEY,staff_id UUID NOT NULL REFERENCES rahy_staff(id),expires_at TIMESTAMPTZ NOT NULL)`;
  })();

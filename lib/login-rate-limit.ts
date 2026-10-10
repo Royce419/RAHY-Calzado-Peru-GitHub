@@ -19,6 +19,7 @@ function fingerprint(request: Request, scope: string) {
 async function ensureTable() {
   if (!ready) ready = (async () => {
     const sql = getDb();
+    if (process.env.DATABASE_SCHEMA_MODE === "provisioned") { await sql`SELECT fingerprint,failures,window_started,blocked_until FROM rahy_login_attempts LIMIT 0`; return; }
     await sql`CREATE TABLE IF NOT EXISTS rahy_login_attempts (
       fingerprint TEXT PRIMARY KEY,
       failures INTEGER NOT NULL DEFAULT 0,

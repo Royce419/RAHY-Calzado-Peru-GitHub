@@ -12,6 +12,7 @@ let schemaReady: Promise<void> | null = null;
 export async function ensureDeviceSessions() {
   if (!schemaReady) schemaReady = (async () => {
     const sql = getDb();
+    if (process.env.DATABASE_SCHEMA_MODE === "provisioned") { await sql`SELECT id,token_hash,kind,subject,credential_hash,device,created_at,expires_at FROM rahy_device_sessions LIMIT 0`; return; }
     await sql`CREATE TABLE IF NOT EXISTS rahy_device_sessions (
       id UUID PRIMARY KEY, token_hash TEXT UNIQUE NOT NULL,
       kind TEXT NOT NULL CHECK (kind IN ('admin','customer','staff')),

@@ -22,12 +22,12 @@ test('server validates required fields, enums, lengths, amount and minor represe
  assert.equal(parseComplaint({...valid,minor:true,representative:'Padre: nombre, DNI y contacto'}).minor,true);
 });
 
-function endpoint({blocked=false,fail=false}={}){
- let writes=0;
- const sql=async()=>{writes++;if(fail)throw Error('database');return [{number:12,created_at:'2026-09-19T17:00:00Z',data:parseComplaint(valid),provider:{name:'RAHY'}}];};
+function endpoint({blocked=false,fail=false,maxAttempts=Infinity,conflict=false}={}){
+ let writes=0,attempts=0;
+ const sql=async(parts)=>{writes++;if(fail)throw Error('database');assert.match(parts.join('?'),/WHERE rahy_complaints.data=EXCLUDED.data/);if(conflict)return [];return [{number:12,created_at:'2026-09-19T17:00:00Z',data:parseComplaint(valid),provider:{name:'RAHY'}}];};
  const source=readFileSync(new URL('../app/api/reclamaciones/route.ts',import.meta.url),'utf8');
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
- const dependencies={'../../../db':{getDb:()=>sql},'../../../lib/complaints':{parseComplaint},'../../../lib/complaints-server':{complaintProvider:()=>({name:'RAHY'}),ensureComplaintsTable:async()=>{}},'../../../lib/login-rate-limit':{loginRateStatus:async()=>({blocked,key:'key',retryAfter:60}),recordLoginFailure:async()=>{}}};
+ const dependencies={'../../../db':{getDb:()=>sql},'../../../lib/complaints':{parseComplaint},'../../../lib/complaints-server':{complaintProvider:()=>({name:'RAHY'}),ensureComplaintsTable:async()=>{}},'../../../lib/login-rate-limit':{reserveLoginAttempt:async()=>({blocked:blocked||++attempts>maxAttempts,key:'key',retryAfter:60})}};
  const exports={};vm.runInNewContext(code,{exports,Response,URL,require:name=>{
  if(name.endsWith('/request-security'))return securityRequestMocks;
  if(name.endsWith('/security-log'))return securityLogMocks;
@@ -43,4 +43,18 @@ test('API returns a numbered receipt only after persistence',async()=>{
 test('API rejects invalid input, foreign origin and rate-limited submissions before saving',async()=>{
  const api=endpoint();assert.equal((await api.post({...valid,email:'bad'})).status,400);assert.equal((await api.post({...valid,requestKey:'bad'})).status,400);assert.equal((await api.post(valid,'https://foreign.test')).status,403);assert.equal(api.writes(),0);
  const limited=endpoint({blocked:true});assert.equal((await limited.post()).status,429);assert.equal(limited.writes(),0);
+});
+
+test('parallel complaints reserve a rate-limit slot before saving',async()=>{
+ const api=endpoint({maxAttempts:5});
+ const responses=await Promise.all(Array.from({length:20},()=>api.post()));
+ assert.equal(responses.filter(response=>response.status===201).length,5);
+ assert.equal(responses.filter(response=>response.status===429).length,15);
+ assert.equal(api.writes(),5);
+});
+
+test('a complaint retry with different data returns no previous consumer data',async()=>{
+ const response=await endpoint({conflict:true}).post();
+ assert.equal(response.status,409);
+ const result=await response.json();assert.equal(result.data,undefined);assert.equal(result.number,undefined);
 });

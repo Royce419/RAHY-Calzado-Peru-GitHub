@@ -18,7 +18,7 @@ function load(path, dependencies = {}) {
 }
 const tundra = load("../lib/tundra-catalog.ts");
 const dependencies = { "./k3-catalog": load("../lib/k3-catalog.ts"), "./keneddy-catalog": load("../lib/keneddy-catalog.ts"), "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
-for (const file of ["catalog-color","oufusen-catalog","invader-colors","flex-hombre-colors","crail-low-colors","tim-tbr-colors","botin-intruder-colors","chelse-083-colors","intruder-blanco-rojo"]) dependencies["./"+file]=await import("../lib/"+file+".ts");
+for (const file of ["catalog-color","oufusen-catalog","invader-colors","flex-hombre-colors","crail-low-colors","tim-tbr-colors","botin-intruder-colors","chelse-083-colors","chelse-050-colors","intruder-blanco-rojo"]) dependencies["./"+file]=await import("../lib/"+file+".ts");
 
 
 
@@ -102,8 +102,8 @@ test("050 and 030 add Habano without changing their existing color identities", 
   for (const [id,code] of [[5,"050"],[8,"030"]]) {
     const product = manualOrderCatalog.find(p => p.id === id);
     assert.equal(product.code, code);
-    assert.equal(Array.from(product.colors, c=>c.name).join(","), "Arena,Negro,Marrón,Plomo,Gris claro,Amarillo,Habano");
-    assert.equal(product.colors.at(-1).hex, "#b7753c");
+    assert.equal(Array.from(product.colors, c=>c.name).join(","), (id === 5 ? "Arena,Negro,Marrón,Plomo,Gris claro,Amarillo,Habano,Marrón claro,Verde olivo" : "Arena,Negro,Marrón,Plomo,Gris claro,Amarillo,Habano"));
+    assert.equal(product.colors.find(color=>color.name=== "Habano").hex, "#b7753c");
     product.colors.forEach(c=>assert.ok(existsSync(new URL(`../public${c.image}`, import.meta.url)), c.image));
   }
 });

@@ -93,3 +93,69 @@ Se configuró el token privado existente como secreto del Worker y se publicó l
 Se actualizaron 188 pedidos activos. Cinco referencias de pedidos anulados conservan sus datos históricos, con lectura de sus copias privadas, sin modificar el control de auditoría. Los 258 enlaces privados devolvieron HTTP 403 sin credenciales. La web devolvió HTTP 200 y las rutas protegidas rechazaron acceso sin sesión. Se volvió a crear y restaurar un respaldo actualizado: 11 tablas, 977 pedidos.
 
 El usuario autorizó expresamente retirar las 258 copias públicas; el resultado final se registra en [COMPROBANTES_PRIVADOS.md](COMPROBANTES_PRIVADOS.md). El catálogo mantiene acceso público. Esta actualización reemplaza el estado pendiente de almacenamiento privado de las notas anteriores.
+
+## Refuerzo de pedidos y reclamos — 9 de octubre de 2026
+
+- Los reintentos de pedidos consultan `request_key` junto con el cliente de la sesión. Esto también se aplica al recuperar un conflicto concurrente: si el pedido no pertenece al cliente, se responde 409 sin revelar su código ni inventar uno.
+- La sesión del comprador se valida antes de leer el formulario y procesar el comprobante multipart.
+- Los reclamos reservan un intento de forma atómica antes de guardarse, utilizando el límite existente de cinco solicitudes por ventana y origen de conexión. Las solicitudes simultáneas no pueden superar ese límite mediante la separación anterior entre consulta e incremento.
+- Un reintento de reclamo solo devuelve el registro previo si sus datos coinciden; una clave reutilizada con otros datos devuelve 409 sin mostrar datos del consumidor anterior.
+- Pruebas nuevas cubren compradores distintos, reintentos concurrentes, rechazo anónimo antes de leer archivos, reclamos simultáneos y conflictos de datos. Se actualizaron los dobles de prueba al almacenamiento privado de comprobantes y al catálogo vigente del 050.
+- Validación: 236 pruebas generales, comprobación TypeScript y compilación OpenNext correctas. Auditoría npm de dependencias de producción: cero vulnerabilidades conocidas. Esto no garantiza ausencia de fallos ni sustituye la revisión de accesos de infraestructura.
+- Referencia de autorización: https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html
+- Las 61 pruebas de integración también pasan. Publicado en Cloudflare, versión `32d132f5-1a48-4ac5-bf1e-17135d9b020e`.
+- Verificación posterior en `rahy-peru.com`: página principal 200, pedido anónimo 401 antes de procesar su cuerpo y reclamo con origen externo 403. No se crearon pedidos ni reclamos de prueba en producción.
+
+## Respaldo externo y revisión de doble factor — 9 de octubre de 2026
+
+- Respaldo cifrado externo habilitado en el almacén privado de Vercel elegido por el propietario. La primera copia descargada desde Vercel se restauró correctamente: 11 tablas y 977 pedidos.
+- LaunchAgent diario actualizado y primera ejecución finalizada con código 0, restauración comprobada y acceso anónimo a la copia remota denegado (403). La clave de descifrado no se sube; falta que el propietario conserve otra copia segura separada de su Mac.
+- Cloudflare muestra `Two-Factor Authentication Inactive`. Se dejó la pantalla abierta y se indicó al propietario activar `Mobile App Authentication`; la vinculación y confirmación de la nueva credencial requieren su intervención. No se marca MFA como activado hasta verificarlo.
+- Operación y limitaciones detalladas en [RESPALDOS.md](RESPALDOS.md).
+
+### Doble factor de Cloudflare confirmado
+
+El 9 de octubre de 2026, después de que el propietario completara la vinculación, se verificó directamente en la pantalla de autenticación de Cloudflare: `Mobile two-factor authentication is active` y `A TOTP method has been added for your account(s)`. El doble factor mediante app autenticadora queda confirmado. No se consultaron ni copiaron códigos, secretos TOTP o contraseñas. La conservación de los códigos de recuperación debe realizarla el propietario. Este resultado sustituye el estado inactivo registrado antes en esta revisión; no confirma MFA de los demás proveedores.
+
+### Revisión de GitHub, Vercel y Neon
+
+Verificación directa en las pantallas de las cuentas el 9 de octubre de 2026:
+
+- GitHub (`settings/security`): muestra `Two-factor authentication is not enabled yet`. Activación pendiente del propietario.
+- Vercel (`account/settings/authentication`): `Two-Factor Authentication: Active`; `Authenticator App (TOTP): Enrolled` y una passkey registrada. No se reemplazaron ni eliminaron métodos.
+- Neon (`app/settings`): ofrece `Set up two-factor authentication`, sin un método activo mostrado. La cuenta tiene GitHub vinculado. Activación pendiente del propietario.
+- Se dejaron las pantallas abiertas y se entregaron los pasos al propietario. No se consultaron contraseñas, secretos de autenticación ni códigos de recuperación.
+
+La copia externa de la clave de cifrado continúa pendiente de elegir y disponer de un destino seguro separado de Vercel.
+
+### Neon confirmado; GitHub pendiente
+
+El 9 de octubre de 2026 se verificó directamente que Neon muestra la cuenta protegida mediante app autenticadora y el botón `Remove two-factor authentication`. El doble factor de Neon queda confirmado tras la configuración del propietario. Al recargar GitHub, aún muestra `Two-factor authentication is not enabled yet`; permanece pendiente. No se accedió a secretos ni códigos.
+
+### GitHub confirmado: cuatro proveedores con doble factor
+
+El 9 de octubre de 2026, la captura suministrada por el propietario confirma que GitHub habilitó el doble factor mediante app autenticadora. La pantalla final ofrece `Done`; las opciones de métodos adicionales son opcionales. Esto sustituye el estado pendiente anterior. Cloudflare, Vercel, Neon y GitHub tienen doble factor confirmado en esta sesión. La copia externa separada de la clave del respaldo sigue pendiente.
+
+### Clave guardada en la bóveda de Apple
+
+Se guardó y verificó el registro `RAHY — Respaldo de base de datos` en Contraseñas de Apple, con la clave Base64 en Notas. La recuperación fuera de la Mac queda pendiente únicamente de comprobar el registro sincronizado en el iPhone del propietario. No se considera verificada la sincronización solo por el guardado local.
+
+### Recuperación de clave fuera de la Mac confirmada
+
+El propietario confirmó que el registro de recuperación aparece en Contraseñas de su iPhone. Esta confirmación sustituye la sincronización pendiente anterior. El respaldo cifrado remoto y la disponibilidad de su clave en un destino separado quedan completados; la generación diaria sigue dependiendo de la disponibilidad de la Mac. La siguiente revisión pendiente es la de permisos y accesos del panel y proveedores.
+
+### Revisión inicial de accesos completada
+
+Se revisaron roles del panel, sesiones vigentes, colaboradores y apps del repositorio, miembros de Vercel y Neon, y atributos del rol PostgreSQL. El propietario confirmó conservar las cuatro cuentas del panel y los dos colaboradores del repositorio. Vercel y Neon muestran solo la cuenta del propietario. La conexión de la web usa `neondb_owner` con permisos amplios; separar ejecución y migraciones es el siguiente refuerzo prioritario. Decisiones sobre Cursor y entrenamiento de Vercel pendientes. Evidencia, límites y siguiente trabajo en [REVISION_DE_ACCESOS.md](REVISION_DE_ACCESOS.md).
+
+### Permisos de base de datos de la web — 9 de octubre de 2026
+
+La conexión limitada `rahy_web_runtime` está activa en Cloudflare, con esquema provisionado y migraciones administrativas separadas. La numeración y auditoría funcionan mediante disparadores con permisos controlados; la cuenta web no puede alterar tablas, desactivar disparadores, borrar pedidos ni modificar directamente el historial o contador. Se conservaron las cuatro cuentas del panel y ambos colaboradores de GitHub según la decisión del propietario.
+
+Validación: 238 pruebas generales y 61 de integración, comprobaciones de esquema con la cuenta real, TypeScript y compilación Cloudflare correctos; comprobaciones públicas posteriores correctas. El lint de los módulos de esta revisión pasó; el lint general conserva errores anteriores en componentes React. Detalles en REVISION_DE_ACCESOS.md.
+
+Pendiente: dos intentos de un respaldo nuevo fallaron por timeout de PostgreSQL TCP a Neon. No se cambió la conexión administrativa de la automatización y se conservaron los respaldos cifrados anteriores. El acceso HTTP de la aplicación funciona. Hay que resolver esta conectividad y verificar una nueva restauración; esta revisión no declara ese punto completado.
+
+### Conectividad del respaldo resuelta
+
+Se corrigió la dependencia de PostgreSQL TCP directo usando el transporte WSS oficial de Neon con certificado validado y un puente efímero solo en loopback para pg_dump. El respaldo nuevo cifrado se restauró con 14 tablas y 977 pedidos, se subió a Vercel privado y se comprobó acceso anónimo 403. Se descargó y restauró también la copia remota. Este resultado sustituye el estado pendiente anterior; se actualizó la instalación diaria. La generación automática sigue dependiendo de la Mac y de Internet.

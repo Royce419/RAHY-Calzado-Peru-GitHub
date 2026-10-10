@@ -18,7 +18,8 @@
     "typecheck": "tsc --noEmit --incremental false",
     "prebuild:cloudflare": "node scripts/patch-opennext-preview.mjs",
     "backup:database": "node scripts/backup-database.mjs",
-    "backup:verify": "node scripts/backup-database.mjs --verify"
+    "backup:verify": "node scripts/backup-database.mjs --verify",
+    "db:migrate": "node scripts/migrate-database.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.1",
@@ -44,7 +45,8 @@
     "eslint-config-next": "16.4.0",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "wrangler": "4.149.0"
+    "wrangler": "4.149.0",
+    "ws": "8.21.0"
   },
   "type": "module",
   "displayName": "RAHY Calzado Perú"

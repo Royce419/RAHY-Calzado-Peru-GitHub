@@ -72,6 +72,8 @@ export async function POST(request: Request) {
   let stage = "form";
   const reference = crypto.randomUUID().slice(0, 8);
   try {
+    const customerId = await customerIdFromRequest(request);
+    if (!customerId) return error("Tu sesión venció. Inicia sesión nuevamente antes de guardar el pedido.", 401);
     const form = await readFormBody(request);
     let fullName = field(form, "fullName", 120);
     let dni = field(form, "dni", 8);
@@ -81,8 +83,6 @@ export async function POST(request: Request) {
     const requestKey = field(form, "requestKey", 80);
     const proof = form.get("yapeProof");
 
-    const customerId = await customerIdFromRequest(request);
-    if (!customerId) return error("Tu sesión venció. Inicia sesión nuevamente antes de guardar el pedido.", 401);
     stage = "database";
     if (!process.env.BLOB_PRIVATE_READ_WRITE_TOKEN?.trim()) return error("No está disponible la subida del comprobante. Comunícate con la tienda.", 503);
     await Promise.all([ensureCustomersTable(), ensureOrdersTable(), ensureInventoryTable()]);
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
 
     const sql = getDb();
-    const previous = await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>;
+    const previous = await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>;
     if (previous.length) return Response.json({ orderCode:previous[0].id, duplicate:true }, { status:200 });
 
     stage = "receipt";
@@ -136,7 +136,7 @@ export async function POST(request: Request) {
       ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(item=>item.tracked).map(item=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${item.quantity} THEN stock-${item.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
     const results=await sql.transaction(queries);
     const inserted = results[0] as Array<{id:string}>;
-    if (!inserted.length) { await deleteReceipt(proofKey).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} LIMIT 1` as Array<{id:string}>; return Response.json({orderCode:existing[0]?.id||orderCode,duplicate:true}); }
+    if (!inserted.length) { await deleteReceipt(proofKey).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>; if (!existing.length) return error("No se pudo confirmar este intento. Actualiza la página y vuelve a registrar el pedido.", 409); return Response.json({orderCode:existing[0].id,duplicate:true}); }
     return Response.json({ orderCode: inserted[0].id }, { status: 201 });
   } catch (cause) {
     const rawCode = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";

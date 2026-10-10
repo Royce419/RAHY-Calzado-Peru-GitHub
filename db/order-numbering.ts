@@ -31,7 +31,7 @@ BEGIN
   END LOOP;
   INSERT INTO rahy_order_counter(singleton, last_number) VALUES (TRUE, next_number);
   EXECUTE $definition$
-    CREATE FUNCTION rahy_assign_order_number() RETURNS TRIGGER LANGUAGE plpgsql AS $function$
+    CREATE FUNCTION rahy_assign_order_number() RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $function$
     DECLARE assigned_number BIGINT;
     BEGIN
       -- This row lock lasts until the order and its inventory transaction commits.

@@ -39,7 +39,7 @@ globalThis.quotationMocks={...catalogColors,
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>owner,
  customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,fullCatalog:async()=>catalog,
  findOrder:async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0],
- put:async key=>{uploaded++;if(afterUpload)await afterUpload();return {url:`https://example.test/${key}`};},del:async()=>{deleted++;},
+ putReceipt:async key=>{uploaded++;if(afterUpload)await afterUpload();return {url:`https://example.test/${key}`};},deleteReceipt:async()=>{deleted++;},
 };
 async function moduleAt(path){
  const source=await readFile(new URL(path,import.meta.url),'utf8');

@@ -5,6 +5,7 @@ let ready: Promise<void> | null = null;
 export async function ensureOrderTrackingArchive() {
   if (!ready) ready = (async () => {
     const sql = getDb();
+    if (process.env.DATABASE_SCHEMA_MODE === "provisioned") { await sql`SELECT order_id,archived_at,reason FROM rahy_order_tracking_archive LIMIT 0`; return; }
     await sql`CREATE TABLE IF NOT EXISTS rahy_order_tracking_archive (
       order_id TEXT PRIMARY KEY,
       archived_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

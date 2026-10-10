@@ -39,7 +39,8 @@ export async function ensureOrdersTable() {
     try {
       await sql`SELECT tracking_number, status_history, admin_notes, payments, request_key, customer_id, seller, legacy_id FROM rahy_orders LIMIT 0`;
       return;
-    } catch {
+    } catch (cause) {
+      if (process.env.DATABASE_SCHEMA_MODE === "provisioned") throw cause;
       // Instalación nueva o esquema anterior: continúa con la preparación completa.
     }
     await sql`CREATE TABLE IF NOT EXISTS rahy_orders (
@@ -80,6 +81,7 @@ export async function ensureOrdersTable() {
     try { await sql`SELECT preparation FROM rahy_orders LIMIT 0`; }
     catch (cause) {
       if ((cause as {code?:string}).code !== "42703") throw cause;
+      if (process.env.DATABASE_SCHEMA_MODE === "provisioned") throw cause;
       await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS preparation JSONB NOT NULL DEFAULT '{}'::jsonb`;
     }
   })();
@@ -90,6 +92,7 @@ let inventoryTableReady: Promise<void> | null = null;
 export async function ensureInventoryTable() {
   if (!inventoryTableReady) inventoryTableReady = (async () => {
     const sql = getDb();
+    if (process.env.DATABASE_SCHEMA_MODE === "provisioned") { await sql`SELECT product_id,color,size,stock,updated_at FROM rahy_inventory LIMIT 0`; return; }
     await sql`CREATE TABLE IF NOT EXISTS rahy_inventory (
       product_id INTEGER NOT NULL, color TEXT NOT NULL, size NUMERIC(4,1) NOT NULL,
       stock INTEGER NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -164,6 +167,7 @@ export async function ensureCustomersTable() {
     } catch(error) {
       if(!['42P01','42703'].includes(String((error as {code?:string}).code)))throw error;
     }
+    if (process.env.DATABASE_SCHEMA_MODE === "provisioned") throw new Error("El esquema de clientes requiere una migración administrativa.");
     await sql`CREATE TABLE IF NOT EXISTS rahy_customers (
       id UUID PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, dni TEXT NOT NULL UNIQUE,
