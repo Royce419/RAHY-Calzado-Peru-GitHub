@@ -1,7 +1,7 @@
 /** TIM TBR D: fotografías del modelo de dama sobre fondo blanco. */
 export const timTbrDamaCatalog = {
   id: 187,
-  code: "TBR D",
+  code: "530 D",
   model: "TIM TBR D",
   price: 179,
   colors: [
@@ -11,5 +11,5 @@ export const timTbrDamaCatalog = {
     { name: "Rosado", hex: "#d49a8c", file: "rosado" },
     { name: "Hueso", hex: "#cec1a5", file: "hueso" },
     { name: "Habano", hex: "#b5802d", file: "habano" },
-  ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/tim-tbr-dama/${file}.webp` })),
+  ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/tim-tbr-dama-perfil/${file}.webp` })),
 };

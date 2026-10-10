@@ -8,5 +8,5 @@ export function catalogDisplayImage(src: string): string {
 }
 
 export function catalogHasProfile(src: string): boolean {
-  return Boolean(profiles[src.split("?")[0]]) || /^\/catalog\/(k3|keneddy-perfil|tim-aja-d|oufusen|ecot)\//.test(src);
+  return Boolean(profiles[src.split("?")[0]]) || /^\/catalog\/(k3|keneddy-perfil|tim-aja-d|tim-tbr-dama-perfil|oufusen|ecot)\//.test(src);
 }
