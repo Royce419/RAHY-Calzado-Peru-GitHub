@@ -1,0 +1,58 @@
+.productModal .zoom.productGallery{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:72px 28px 24px!important;overflow:hidden}
+.productModal .productGallery .galleryStage{position:relative;min-height:0;flex:1;max-height:65vh;touch-action:pan-y}
+.productModal .productGallery .galleryPhoto{display:block;width:100%;height:100%;padding:0;border:0;background:white;cursor:zoom-in;overflow:hidden}
+.productModal .productGallery .galleryFrame{width:100%;height:100%;display:grid;place-items:center;animation:rahyGalleryChange .35s ease-out}
+.productModal .productGallery .galleryImage{position:static!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important;filter:none!important;transition:transform .3s;user-select:none}
+.productModal .productGallery .galleryEnlarged .galleryImage{transform:scale(1.6)!important;cursor:zoom-out}
+.productModal .productGallery .gallerySoleDetail .galleryImage{transform:scale(1.75) translateY(-17%)!important}
+.productModal .productGallery .gallerySoleDetail.galleryEnlarged .galleryImage{transform:scale(2.2) translateY(-17%)!important}
+.productModal .productGallery .galleryArrow{position:absolute;top:45%;width:38px;height:38px;background:#fff;border:1px solid #ddd;border-radius:50%;box-shadow:0 2px 8px #0001;cursor:pointer;z-index:2}
+.productModal .galleryPrev{left:8px}.productModal .galleryNext{right:8px}
+.productModal .galleryCaption{position:relative;z-index:1;text-align:center;display:grid;gap:6px}.productModal .galleryCaption b{font-size:12px}.productModal .galleryCaption small{font-size:10px;color:#666}
+.productModal .galleryThumbs{display:flex;justify-content:center;gap:10px;position:relative;z-index:1}
+.productModal .galleryThumbs button{width:100px;border:1px solid #ccc;background:#fff;padding:5px;cursor:pointer}.productModal .galleryThumbs button.selected{border:2px solid #173f49}.productModal .galleryThumbs span{display:block;font-size:9px;line-height:1.4}
+.productModal .productGallery .galleryThumbs img{position:static!important;width:100%!important;height:48px!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;transform:none!important;filter:none!important}
+.productModal .productGallery button:focus-visible{outline:3px solid #c79c13;outline-offset:2px}
+@keyframes rahyGalleryChange{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:900px){.productModal .zoom.productGallery{height:auto!important;min-height:420px;max-height:none!important;padding:58px 18px 18px!important}.productModal .productGallery .galleryStage{flex:none;height:250px;max-height:none}}
+@media(prefers-reduced-motion:reduce){.productModal .productGallery .galleryFrame{animation:none}.productModal .productGallery .galleryImage{transition:none}}
+.productModal .productGalleryWrapper{min-width:0;position:relative}
+.productModal .openAiViewer{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:4;padding:10px 16px;border:1px solid #173e49;background:white;white-space:nowrap;cursor:pointer}
+.productModal .zoom.aiShoeGallery{padding:58px 24px 20px!important;gap:10px;min-height:600px}
+.productModal .aiGalleryTabs{display:flex;justify-content:center;gap:8px;position:relative;z-index:2;margin-top:8px}
+.productModal .aiGalleryTabs button,.productModal .aiViewerControls button{border:1px solid #ccc;background:white;padding:10px 12px;font-size:11px;cursor:pointer}
+.productModal .aiGalleryTabs button[aria-pressed="true"]{background:#173f49;color:white;border-color:#173f49}
+.productModal .aiTurntable{display:grid;place-items:center;min-height:0;flex:1;background:white;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden;position:relative;z-index:1}
+.productModal .aiTurntable:active{cursor:grabbing}
+.productModal .aiShoeSprite{width:100%;height:auto;aspect-ratio:1;max-height:100%;background-size:400% 400%;background-repeat:no-repeat}
+.productModal .aiViewerControls{display:flex;justify-content:center;gap:10px;position:relative;z-index:2}
+.productModal .aiSoleViews{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative;z-index:2}
+.productModal .aiSoleViews button{display:grid;gap:5px;font-size:9px;padding:5px;border:1px solid #ccc;background:white;cursor:pointer}
+.productModal .aiSoleViews button[aria-pressed="true"]{border:2px solid #173f49}
+.productModal .aiSoleThumb{display:block;width:100%;aspect-ratio:1;background-size:400% 400%;background-repeat:no-repeat}
+.productModal .aiGalleryNotice{position:relative;z-index:2;font-size:10px;line-height:1.5;color:#635526;background:#fff4d2;padding:10px;margin:0}
+.productModal .aiTurntable:focus-visible{outline:3px solid #c79c13;outline-offset:2px}
+@media(max-width:900px){.productModal .zoom.aiShoeGallery{height:auto!important;min-height:0;padding-top:58px!important}.productModal .aiTurntable{flex:none;width:min(100%,480px);height:auto;aspect-ratio:1;align-self:center}.productModal .aiSoleThumb{max-height:65px}.productModal .productGalleryWrapper .openAiViewer{font-size:10px}}
+/* Keep atlas cells square so each angle displays exactly one complete boot. */
+@media(min-width:901px){.productModal .aiTurntable{flex:none;width:min(100%,58vh);aspect-ratio:1;align-self:center}.productModal .aiShoeSprite{height:100%;max-height:none}}
+.productModal .aiPositionViews{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative;z-index:2;width:min(100%,420px);align-self:center}
+.productModal .aiPositionViews button{position:relative;display:grid;gap:6px;border:1px solid #ccc;background:white;padding:5px;font-size:9px;cursor:pointer}
+.productModal .aiPositionViews button[aria-pressed="true"]{border:2px solid #173f49;background:#eaf4f3}
+.productModal .ai360Mark{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#173f49e8;color:white;padding:5px 7px;white-space:nowrap;font-size:10px;border-radius:3px}
+.productModal .aiTurntable.fixedPosition{cursor:default}
+.productModal .aiTurntable.mouseRotation{cursor:ew-resize}
+.productModal .aiFixedFrame{animation:rahyGalleryChange .25s ease-out}
+.productModal .aiViewerControls>span{font-size:11px;align-self:center;color:#666}
+@media(prefers-reduced-motion:reduce){.productModal .aiFixedFrame{animation:none}}
+/* Six by six atlas: complete underside and upper views, with safe margins. */
+.productModal .aiShoeSprite,.productModal .aiPositionViews .aiSoleThumb{background-size:600% 600%;background-origin:content-box;background-clip:content-box}
+.productModal .aiTurntable.mouseRotation{cursor:move;touch-action:none}
+.productModal .aiTurntable .aiShoeSprite{box-sizing:border-box;padding:4px;width:100%;height:100%;aspect-ratio:1;max-height:none}
+.productModal .aiPositionViews .aiSoleThumb{max-height:none}
+.productModal .aiSmoothOrbit{position:relative;width:100%;height:100%;aspect-ratio:1;background:white;isolation:isolate;pointer-events:none}
+.productModal .aiTurntable .aiOrbitFrame{position:absolute;inset:0;pointer-events:none;opacity:1;transition:none}
+
+/* Four high-detail views replace the low-resolution 36-cell atlas. */
+.productModal .aiTurntable .aiHdFrame,.productModal .aiPositionViews .aiHdThumb{background-size:200% 200%}
+.productModal .aiPositionViews .aiOriginalThumb{background-size:contain;background-position:center}
+.productModal .aiTurntable .aiOriginalPhoto{position:static!important;width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important;max-height:none!important;transform:none!important;filter:none!important}

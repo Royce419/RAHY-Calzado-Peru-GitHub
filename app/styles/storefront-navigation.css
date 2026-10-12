@@ -1,0 +1,36 @@
+#inicio>header{position:sticky;overflow:visible}
+#inicio .categoryMegaMenu{position:absolute;top:100%;left:0;width:100%;padding:28px var(--store-gutter,5vw);background:#fff;color:#151515;border-top:1px solid #ddd;box-shadow:0 18px 30px #0002;max-height:75vh;overflow:auto;animation:rahyMenuIn .24s ease-out;z-index:2}
+#inicio .megaMenuColumns{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;gap:40px;padding:16px 0 28px}
+#inicio .megaMenuColumn h2{font-size:15px;font-weight:750;margin:0 0 20px}
+#inicio .megaMenuColumn button,#inicio .megaMenuColumn a{display:block;border:0;background:none;padding:7px 0;color:#272727;text-align:left;font-size:14px;line-height:1.5;text-decoration:none;cursor:pointer}
+#inicio .megaMenuColumn button:hover,#inicio .megaMenuColumn a:hover{text-decoration:underline}
+#inicio .megaMenuFeature{display:flex;flex-direction:column;justify-content:center;border:1px solid #e3e3df;background:#f4f4f0;padding:20px;cursor:pointer;text-align:left;overflow:hidden}
+#inicio .megaMenuFeature img{width:100%;height:210px;object-fit:contain;transition:transform .25s}
+#inicio .megaMenuFeature:hover img{transform:scale(1.05)}
+#inicio .megaMenuFeature span{display:grid;gap:12px;padding-top:22px}#inicio .megaMenuFeature b{font-size:18px}#inicio .megaMenuFeature small{font-size:10px;letter-spacing:1px}
+#inicio .megaMenuBottom{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #ddd;padding-top:18px}
+#inicio .megaMenuBottom button{border:0;background:none;font-size:12px;font-weight:700;padding:6px 0;cursor:pointer}
+#inicio nav>button[aria-expanded="true"]{box-shadow:0 3px 0 currentColor}
+#inicio .categoryMegaMenu button:focus-visible{outline:3px solid #cfa51d;outline-offset:3px}
+#inicio .megaMenuBackdrop{position:fixed;inset:0;background:transparent;border:0;z-index:19;cursor:pointer}
+#inicio>header:has(.categoryMegaMenu){z-index:60}
+#inicio .productResults{animation:rahyMenuIn .4s ease-out}#inicio .productResults .grid>article{animation:rahyMenuIn .5s ease-out both}#inicio .productResults .grid>article:nth-child(2n){animation-delay:.06s}#inicio .productResults .grid>article:nth-child(3n){animation-delay:.12s}
+#inicio footer .footerLegal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;border-top:1px solid #ffffff30;padding-top:24px;margin-top:12px}#inicio footer .footerLegal a{font-size:12px;color:inherit}
+.rahyLegalPage{max-width:900px;margin:auto;padding:48px 24px;color:#171717}.rahyLegalPage h1{font-size:clamp(28px,5vw,48px);line-height:1.1}.rahyLegalPage article{padding:20px 0;border-top:1px solid #ddd}.rahyLegalPage h2{font-size:20px}.rahyLegalPage p{line-height:1.8;color:#444}.rahyLegalPage nav{display:flex;flex-wrap:wrap;gap:16px;margin:32px 0}.rahyLegalPage a{color:inherit;text-decoration:underline}.rahyLegalPage>small{letter-spacing:2px}
+@keyframes rahyMenuIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){#inicio .categoryMegaMenu{padding:20px;max-height:65vh}#inicio .megaMenuColumns{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}#inicio .megaMenuFeature img{height:130px}#inicio .megaMenuColumn h2{font-size:14px}#inicio .megaMenuColumn button,#inicio .megaMenuColumn a{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#inicio .categoryMegaMenu,#inicio .productResults,#inicio .productResults .grid>article{animation:none}#inicio .megaMenuFeature img{transition:none}}
+#inicio .megaMenuCarousel{min-width:0;align-self:start;background:#f4f4f0;border:1px solid #e3e3df}
+#inicio .megaMenuCarousel .megaMenuFeature{width:100%;border:0;display:block}
+#inicio .megaMenuSlide{animation:rahyShoeSlide .55s cubic-bezier(.2,.7,.2,1)}
+#inicio .megaMenuSlide>span{min-height:100px}
+#inicio .megaMenuSlide>span>small:first-child{text-transform:uppercase;color:#62625b}
+#inicio .megaCarouselControls{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 14px}
+#inicio .megaCarouselControls button{border:1px solid #d4d4ce;background:white;min-width:36px;min-height:36px;cursor:pointer}
+#inicio .megaCarouselControls span{font-size:12px;font-variant-numeric:tabular-nums}
+#inicio .megaCarouselDots{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:14px}
+#inicio .megaCarouselDots button{padding:0;width:10px;height:10px;border-radius:50%;border:1px solid #aaa;background:transparent;cursor:pointer}
+#inicio .megaCarouselDots button[aria-pressed="true"]{background:#183f49;border-color:#183f49}
+@keyframes rahyShoeSlide{from{opacity:0;transform:translateX(18px) scale(.97)}to{opacity:1;transform:translateX(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#inicio .megaMenuSlide{animation:none}}
+@media(max-width:700px){#inicio .megaMenuCarousel{grid-column:1/-1}#inicio .megaMenuCarousel .megaMenuFeature img{height:180px}#inicio .megaMenuSlide>span{min-height:80px}}

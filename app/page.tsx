@@ -1,4 +1,7 @@
 "use client";
+import Link from "next/link";
+import MenuShoeCarousel from "./components/MenuShoeCarousel";
+import ProductGallery from "./components/ProductGallery";
 import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "../lib/catalog-color";
 import { catOriginalProducts, originalCatalogCode } from "../lib/cat-original-catalog";
 import { catalogSearchScore } from "../lib/catalog-search";
@@ -1756,6 +1759,11 @@ export default function Home() {
 // INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
 function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: string}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuGender, setMenuGender] = useState<"Hombre" | "Dama" | null>(null);
+  const menuShoes = useMemo(() => {
+    if (!menuGender) return [];
+    return Array.from(new Map(ps.filter(product => belongsToGender(product, menuGender) && product.c !== "Originales CAT").map(product => [modelKey(product), product])).values()).slice(0, 10);
+  }, [ps, menuGender]);
   const [navigation, setNavigation] = useState<{target: "catalogo" | "productos" | "inicio"} | null>(null);
   useEffect(() => {
     if (!navigation) return;
@@ -2085,6 +2093,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     updateStoreUrl({ product: null });
   }
   function chooseCollection(gender: string, category: string) {
+    setMenuGender(null);
     setMobileMenuOpen(false);
     setSearch("");
     setPriceRange("Todos");
@@ -2111,6 +2120,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     setNavigation({target: "catalogo"});
   }
   function goHome() {
+    setMenuGender(null);
     setMobileMenuOpen(false);
     setVisibleCount(24);
     setG("Todos");
@@ -2134,7 +2144,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     <main id="inicio">
       {catalogError && <p role="alert">{catalogError}</p>}
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
-      <header className={mobileMenuOpen ? "mobileMenuOpen" : ""}>
+      <header className={mobileMenuOpen ? "mobileMenuOpen" : ""} onKeyDown={(event) => { if (event.key === "Escape") { setMenuGender(null); setMobileMenuOpen(false); } }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenuGender(null); }}>
         <button className="mobileMenuToggle" type="button" aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileMenuOpen} aria-controls="storefront-navigation" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={mobileMenuOpen ? "M6 6l12 12M6 18 18 6" : "M4 6h16M4 12h16M4 18h10"}/></svg>
         </button>
@@ -2158,7 +2168,9 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
             <button
               key={x}
               className={g === x ? "active" : ""}
-              onClick={() => showGenderCategories(x as "Hombre" | "Dama")}
+              aria-expanded={menuGender === x}
+              aria-controls="category-mega-menu"
+              onClick={() => setMenuGender(menuGender === x ? null : x as "Hombre" | "Dama")}
             >
               {x === "Dama" ? "MUJER" : x.toUpperCase()}
             </button>
@@ -2190,7 +2202,18 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
             <span className="storefrontBagLabel">BOLSA</span> <b className="cartCount" key={count}>{count}</b>
           </button>
         </div>
+        {menuGender && <div className="categoryMegaMenu" id="category-mega-menu" key={menuGender}>
+          <div className="megaMenuColumns">
+            <div className="megaMenuColumn"><h2>Descubre {menuGender === "Dama" ? "Mujer" : "Hombre"}</h2><button type="button" onClick={() => { chooseCollection(menuGender, "Todos"); }}>Todo el calzado</button><button type="button" onClick={() => { showGenderCategories(menuGender); setMenuGender(null); }}>Todas las categorías</button><a href="/seguimiento-pedido">Seguir mi pedido</a><a href="#ayuda" onClick={() => setMenuGender(null)}>Ayuda para comprar</a></div>
+            <div className="megaMenuColumn"><h2>Categorías</h2>{Array.from(new Set(ps.filter(product => belongsToGender(product, menuGender) && product.c !== "Originales CAT").map(product => product.c))).map(category => <button type="button" key={category} onClick={() => chooseCollection(menuGender, category)}>{category}</button>)}</div>
+            <div className="megaMenuColumn"><h2>Modelos destacados</h2>{menuShoes.map(product => <button type="button" key={modelKey(product)} onClick={() => { setMenuGender(null); showProduct(product); }}>{modelName(product)}</button>)}</div>
+            <MenuShoeCarousel key={menuGender} shoes={menuShoes.map(product => ({id: String(product.id), name: modelName(product), image: catalogDisplayImage(product.im), category: product.c}))} onSelect={id => { const product = menuShoes.find(product => String(product.id) === id); if (product) { setMenuGender(null); showProduct(product); } }}/>
+
+          </div>
+          <div className="megaMenuBottom"><button type="button" onClick={() => chooseCollection(menuGender, "Todos")}>Todo el calzado de {menuGender === "Dama" ? "mujer" : "hombre"} →</button><button type="button" onClick={() => setMenuGender(null)}>Cerrar menú ✕</button></div>
+        </div>}
       </header>
+      {menuGender && <button type="button" className="megaMenuBackdrop" aria-label="Cerrar menú de categorías" onClick={() => setMenuGender(null)}/>}
       <section className="campaignCover" aria-labelledby="cover-title">
         <div className="campaignHeading">
           <small>CIUDAD · TRABAJO · AVENTURA</small>
@@ -2312,7 +2335,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           </div>
         </div>
         {(hasCatalogSelection || isSearching) && (
-          <section className="productResults" id="productos">
+          <section className="productResults" id="productos" key={`${g}-${cat}-${search}`}>
             <div className="resultsHead">
               <div>
                 <small>
@@ -2566,7 +2589,14 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           <a href="https://wa.me/51912512980">WhatsApp: 912 512 980 ↗</a>
         </div>
         <a className="complaintsLink" href="/libro-de-reclamaciones"><span aria-hidden="true">▤</span> Libro de Reclamaciones</a>
-        <small>© 2026 RAHY Perú · Calzado industrial y sport</small>
+        <div className="footerLegal" aria-label="Información legal de RAHY Perú">
+          <Link href="/informacion/terminos">Términos y condiciones</Link>
+          <Link href="/informacion/promociones">Condiciones de promociones</Link>
+          <Link href="/informacion/privacidad">Política de privacidad</Link>
+          <Link href="/informacion/cookies">Cookies y almacenamiento</Link>
+          <Link href="/informacion/uso">Uso del sitio</Link>
+        </div>
+        <small>© {new Date().getFullYear()} RAHY Perú · Calzado industrial y sport · Perú</small>
       </footer>
       {sel && (
         <div className="modal productModal" role="dialog" aria-modal="true" aria-labelledby="product-title" onClick={closeProduct}>
@@ -2578,20 +2608,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
             >
               ×
             </button>
-            <div className="zoom">
-              <div className="imageBadge">
-                <span>NUEVO</span>
-                <b>{customerGender(sel)}</b>
-              </div>
-              <CatalogShoeImage unoptimized={Boolean(sel.published)} src={sel.im} alt={modelName(sel)} priority />
-              <div className="imageAssurance">
-                <span>✓</span>
-                <p>
-                  <b>Imagen del modelo</b>
-                  <small>Vista completa sobre fondo blanco</small>
-                </p>
-              </div>
-            </div>
+            <ProductGallery key={sel.im} source={sel.im} name={modelName(sel)} gender={customerGender(sel)} unoptimized={Boolean(sel.published)}/>
             <div className="data">
               <div className="detailBreadcrumb">
                 <span>{sel.b}</span>

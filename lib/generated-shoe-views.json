@@ -1,0 +1,726 @@
+{
+  "/catalog/k3/habano.webp": {
+    "atlas": "/catalog/hombre-vistas/186-v1.png",
+    "principal": "/catalog/k3/habano.webp"
+  },
+  "/catalog/keneddy-perfil/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/185-v1.png",
+    "principal": "/catalog/keneddy-perfil/negro.webp"
+  },
+  "/catalog/botin-versage-556/habano.webp": {
+    "atlas": "/catalog/hombre-vistas/184-v1.png",
+    "principal": "/catalog/hombre-perfil/184.webp"
+  },
+  "/catalog/versage-525/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/183-v1.png",
+    "principal": "/catalog/hombre-perfil/183.webp"
+  },
+  "/catalog/maxus-900/negro-malla.png": {
+    "atlas": "/catalog/maxus-900/ai-360/fixed-views-hd-v1.png",
+    "principal": "/catalog/perfil/182.webp"
+  },
+  "/catalog/ecot/azul.webp": {
+    "atlas": "/catalog/hombre-vistas/181-v1.png",
+    "principal": "/catalog/ecot/azul.webp"
+  },
+  "/catalog/tundra/olivo.png": {
+    "atlas": "/catalog/hombre-vistas/178-v1.png",
+    "principal": "/catalog/perfil/178.webp"
+  },
+  "/catalog/hombre-white/gp-white.png": {
+    "atlas": "/catalog/hombre-vistas/1-v1.png",
+    "principal": "/catalog/hombre-perfil/1.webp"
+  },
+  "/catalog/hombre-white/rayker-white.png": {
+    "atlas": "/catalog/hombre-vistas/2-v1.png",
+    "principal": "/catalog/hombre-perfil/2.webp"
+  },
+  "/catalog/hombre-white/tacoma-white.png": {
+    "atlas": "/catalog/hombre-vistas/3-v1.png",
+    "principal": "/catalog/hombre-perfil/3.webp"
+  },
+  "/catalog/hombre-white/jaguar-white.png": {
+    "atlas": "/catalog/hombre-vistas/4-v1.png",
+    "principal": "/catalog/hombre-perfil/4.webp"
+  },
+  "/catalog/chelse-050-perfil/arena-v3.png": {
+    "atlas": "/catalog/hombre-vistas/5-v1.png",
+    "principal": "/catalog/chelse-050-perfil/arena-v3.png"
+  },
+  "/catalog/chelse-084/negro.png": {
+    "atlas": "/catalog/hombre-vistas/6-v1.png",
+    "principal": "/catalog/chelse-084-perfil/6-v3.png"
+  },
+  "/catalog/hombre-white/colorado-white.png": {
+    "atlas": "/catalog/hombre-vistas/7-v1.png",
+    "principal": "/catalog/hombre-perfil/7.webp"
+  },
+  "/catalog/hombre-white/raichu-white.png": {
+    "atlas": "/catalog/hombre-vistas/8-v1.png",
+    "principal": "/catalog/hombre-perfil/8.webp"
+  },
+  "/catalog/hombre-white/renur-white.png": {
+    "atlas": "/catalog/hombre-vistas/9-v1.png",
+    "principal": "/catalog/hombre-perfil/9.webp"
+  },
+  "/catalog/hombre-variants/robot/arena.webp": {
+    "atlas": "/catalog/hombre-vistas/10-v1.png",
+    "principal": "/catalog/hombre-perfil/10.webp"
+  },
+  "/catalog/hombre-variants/ecot/arena.webp": {
+    "atlas": "/catalog/hombre-vistas/11-v1.png",
+    "principal": "/catalog/hombre-perfil/11.webp"
+  },
+  "/catalog/hombre-white/eqt-white.png": {
+    "atlas": "/catalog/hombre-vistas/12-v1.png",
+    "principal": "/catalog/hombre-perfil/12.webp"
+  },
+  "/catalog/hombre-white/holton-white.png": {
+    "atlas": "/catalog/hombre-vistas/13-v1.png",
+    "principal": "/catalog/holton-perfil-v2/13.webp"
+  },
+  "/catalog/hombre-variants/expies/arena.webp": {
+    "atlas": "/catalog/hombre-vistas/14-v1.png",
+    "principal": "/catalog/hombre-perfil/14.webp"
+  },
+  "/catalog/hombre-variants/ken/arena.webp": {
+    "atlas": "/catalog/hombre-vistas/15-v1.png",
+    "principal": "/catalog/hombre-perfil/15.webp"
+  },
+  "/catalog/hombre-variants/wuldu/arena.webp": {
+    "atlas": "/catalog/hombre-vistas/16-v1.png",
+    "principal": "/catalog/hombre-perfil/16.webp"
+  },
+  "/catalog/hombre-variants/calu/arena.webp": {
+    "atlas": "/catalog/hombre-vistas/17-v1.png",
+    "principal": "/catalog/hombre-perfil/17.webp"
+  },
+  "/catalog/hombre-white/templarios-white.png": {
+    "atlas": "/catalog/hombre-vistas/18-v1.png",
+    "principal": "/catalog/hombre-perfil/18.webp"
+  },
+  "/catalog/hombre-variants/tempest/arena.webp": {
+    "atlas": "/catalog/hombre-vistas/19-v1.png",
+    "principal": "/catalog/hombre-perfil/19.webp"
+  },
+  "/catalog/intruder-hombre-2026/blanco.png": {
+    "atlas": "/catalog/hombre-vistas/20-v1.png",
+    "principal": "/catalog/hombre-perfil/20.webp"
+  },
+  "/catalog/oufusen/castano.webp": {
+    "atlas": "/catalog/hombre-vistas/25-v1.png",
+    "principal": "/catalog/oufusen/castano.webp"
+  },
+  "/catalog/hombre-sport-white/p8-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/26-v1.png",
+    "principal": "/catalog/hombre-perfil/26.webp"
+  },
+  "/catalog/hombre-sport-white/p9-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/27-v1.png",
+    "principal": "/catalog/hombre-perfil/27.webp"
+  },
+  "/catalog/hombre-sport-white/p10-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/28-v1.png",
+    "principal": "/catalog/hombre-perfil/28.webp"
+  },
+  "/catalog/hombre-sport-white/p13-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/31-v1.png",
+    "principal": "/catalog/hombre-perfil/31.webp"
+  },
+  "/catalog/hombre-sport-white/p14-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/32-v1.png",
+    "principal": "/catalog/hombre-perfil/32.webp"
+  },
+  "/catalog/hombre-sport-white/p15-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/33-v1.png",
+    "principal": "/catalog/hombre-perfil/33.webp"
+  },
+  "/catalog/hombre-sport-white/p16-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/34-v1.png",
+    "principal": "/catalog/hombre-perfil/34.webp"
+  },
+  "/catalog/hombre-sport-white/p17-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/35-v1.png",
+    "principal": "/catalog/hombre-perfil/35.webp"
+  },
+  "/catalog/hombre-sport-white/p18-v1.webp": {
+    "atlas": "/catalog/hombre-vistas/36-v1.png",
+    "principal": "/catalog/hombre-perfil/36.webp"
+  },
+  "/catalog/intruder-botin/download.png": {
+    "atlas": "/catalog/hombre-vistas/176-v1.png",
+    "principal": "/catalog/hombre-perfil/176.webp"
+  },
+  "/catalog/k3/marron-oscuro.webp": {
+    "atlas": "/catalog/hombre-vistas/5720-v1.png",
+    "principal": "/catalog/k3/marron-oscuro.webp"
+  },
+  "/catalog/k3/caramelo.webp": {
+    "atlas": "/catalog/hombre-vistas/5721-v1.png",
+    "principal": "/catalog/k3/caramelo.webp"
+  },
+  "/catalog/k3/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/5722-v1.png",
+    "principal": "/catalog/k3/marron.webp"
+  },
+  "/catalog/k3/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/5723-v1.png",
+    "principal": "/catalog/k3/negro.webp"
+  },
+  "/catalog/keneddy-perfil/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/5700-v1.png",
+    "principal": "/catalog/keneddy-perfil/marron.webp"
+  },
+  "/catalog/keneddy-perfil/olivo.webp": {
+    "atlas": "/catalog/hombre-vistas/5701-v1.png",
+    "principal": "/catalog/keneddy-perfil/olivo.webp"
+  },
+  "/catalog/keneddy-perfil/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/5702-v1.png",
+    "principal": "/catalog/keneddy-perfil/amarillo.webp"
+  },
+  "/catalog/keneddy-perfil/caramelo.webp": {
+    "atlas": "/catalog/hombre-vistas/5703-v1.png",
+    "principal": "/catalog/keneddy-perfil/caramelo.webp"
+  },
+  "/catalog/keneddy-perfil/marron-oscuro.webp": {
+    "atlas": "/catalog/hombre-vistas/5704-v1.png",
+    "principal": "/catalog/keneddy-perfil/marron-oscuro.webp"
+  },
+  "/catalog/keneddy-perfil/habano.webp": {
+    "atlas": "/catalog/hombre-vistas/5705-v1.png",
+    "principal": "/catalog/keneddy-perfil/habano.webp"
+  },
+  "/catalog/botin-versage-556/marron-oscuro.webp": {
+    "atlas": "/catalog/hombre-vistas/5680-v1.png",
+    "principal": "/catalog/hombre-perfil/5680.webp"
+  },
+  "/catalog/botin-versage-556/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/5681-v1.png",
+    "principal": "/catalog/hombre-perfil/5681.webp"
+  },
+  "/catalog/botin-versage-556/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/5682-v1.png",
+    "principal": "/catalog/hombre-perfil/5682.webp"
+  },
+  "/catalog/botin-versage-556/verde-olivo.webp": {
+    "atlas": "/catalog/hombre-vistas/5683-v1.png",
+    "principal": "/catalog/hombre-perfil/5683.webp"
+  },
+  "/catalog/botin-versage-556/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/5684-v1.png",
+    "principal": "/catalog/hombre-perfil/5684.webp"
+  },
+  "/catalog/botin-versage-556/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/5685-v1.png",
+    "principal": "/catalog/hombre-perfil/5685.webp"
+  },
+  "/catalog/versage-525/olivo-marron.webp": {
+    "atlas": "/catalog/hombre-vistas/5660-v1.png",
+    "principal": "/catalog/hombre-perfil/5660.webp"
+  },
+  "/catalog/versage-525/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/5661-v1.png",
+    "principal": "/catalog/hombre-perfil/5661.webp"
+  },
+  "/catalog/versage-525/habano.webp": {
+    "atlas": "/catalog/hombre-vistas/5662-v1.png",
+    "principal": "/catalog/hombre-perfil/5662.webp"
+  },
+  "/catalog/versage-525/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/5663-v1.png",
+    "principal": "/catalog/hombre-perfil/5663.webp"
+  },
+  "/catalog/versage-525/arena.webp": {
+    "atlas": "/catalog/hombre-vistas/5664-v1.png",
+    "principal": "/catalog/hombre-perfil/5664.webp"
+  },
+  "/catalog/versage-525/verde-olivo.webp": {
+    "atlas": "/catalog/hombre-vistas/5665-v1.png",
+    "principal": "/catalog/hombre-perfil/5665.webp"
+  },
+  "/catalog/maxus-900/plomo-malla.png": {
+    "atlas": "/catalog/hombre-vistas/5640-v1.png",
+    "principal": "/catalog/hombre-perfil/5640.webp"
+  },
+  "/catalog/maxus-900/plomo-liso.png": {
+    "atlas": "/catalog/hombre-vistas/5641-v1.png",
+    "principal": "/catalog/hombre-perfil/5641.webp"
+  },
+  "/catalog/maxus-900/marron-liso.png": {
+    "atlas": "/catalog/hombre-vistas/5642-v1.png",
+    "principal": "/catalog/hombre-perfil/5642.webp"
+  },
+  "/catalog/maxus-900/negro-liso.png": {
+    "atlas": "/catalog/hombre-vistas/5643-v1.png",
+    "principal": "/catalog/hombre-perfil/5643.webp"
+  },
+  "/catalog/maxus-900/marron-malla.png": {
+    "atlas": "/catalog/hombre-vistas/5644-v1.png",
+    "principal": "/catalog/hombre-perfil/5644.webp"
+  },
+  "/catalog/ecot/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/5620-v1.png",
+    "principal": "/catalog/ecot/negro.webp"
+  },
+  "/catalog/ecot/madera.webp": {
+    "atlas": "/catalog/hombre-vistas/5621-v1.png",
+    "principal": "/catalog/ecot/madera.webp"
+  },
+  "/catalog/ecot/habano.webp": {
+    "atlas": "/catalog/hombre-vistas/5622-v1.png",
+    "principal": "/catalog/ecot/habano.webp"
+  },
+  "/catalog/ecot/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/5623-v1.png",
+    "principal": "/catalog/ecot/amarillo.webp"
+  },
+  "/catalog/ecot/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/5624-v1.png",
+    "principal": "/catalog/ecot/marron.webp"
+  },
+  "/catalog/tundra/marron.png": {
+    "atlas": "/catalog/hombre-vistas/5560-v1.png",
+    "principal": "/catalog/hombre-perfil/5560.webp"
+  },
+  "/catalog/tundra/amarillo.png": {
+    "atlas": "/catalog/hombre-vistas/5561-v1.png",
+    "principal": "/catalog/hombre-perfil/5561.webp"
+  },
+  "/catalog/tundra/habano.png": {
+    "atlas": "/catalog/hombre-vistas/5562-v1.png",
+    "principal": "/catalog/hombre-perfil/5562.webp"
+  },
+  "/catalog/tundra/taupe.png": {
+    "atlas": "/catalog/hombre-vistas/5563-v1.png",
+    "principal": "/catalog/hombre-perfil/5563.webp"
+  },
+  "/catalog/tundra/nuez.png": {
+    "atlas": "/catalog/hombre-vistas/5564-v1.png",
+    "principal": "/catalog/hombre-perfil/5564.webp"
+  },
+  "/catalog/hombre-white/gp-negro.png": {
+    "atlas": "/catalog/hombre-vistas/2020-v1.png",
+    "principal": "/catalog/hombre-perfil/2020.webp"
+  },
+  "/catalog/hombre-white/gp-marron.png": {
+    "atlas": "/catalog/hombre-vistas/2021-v1.png",
+    "principal": "/catalog/hombre-perfil/2021.webp"
+  },
+  "/catalog/hombre-white/gp-plomo.png": {
+    "atlas": "/catalog/hombre-vistas/2022-v1.png",
+    "principal": "/catalog/hombre-perfil/2022.webp"
+  },
+  "/catalog/hombre-white/gp-gris-claro.png": {
+    "atlas": "/catalog/hombre-vistas/2023-v1.png",
+    "principal": "/catalog/hombre-perfil/2023.webp"
+  },
+  "/catalog/hombre-white/gp-amarillo.png": {
+    "atlas": "/catalog/hombre-vistas/2024-v1.png",
+    "principal": "/catalog/hombre-perfil/2024.webp"
+  },
+  "/catalog/hombre-variants/rayker/negro-completo.png": {
+    "atlas": "/catalog/hombre-vistas/2040-v1.png",
+    "principal": "/catalog/hombre-perfil/2040.webp"
+  },
+  "/catalog/hombre-variants/rayker/marron.png": {
+    "atlas": "/catalog/hombre-vistas/2041-v1.png",
+    "principal": "/catalog/hombre-perfil/2041.webp"
+  },
+  "/catalog/hombre-variants/rayker/plomo-completo.png": {
+    "atlas": "/catalog/hombre-vistas/2042-v1.png",
+    "principal": "/catalog/hombre-perfil/2042.webp"
+  },
+  "/catalog/hombre-variants/rayker/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2043-v1.png",
+    "principal": "/catalog/hombre-perfil/2043.webp"
+  },
+  "/catalog/hombre-variants/rayker/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2044-v1.png",
+    "principal": "/catalog/hombre-perfil/2044.webp"
+  },
+  "/catalog/raptor/marron-claro.png": {
+    "atlas": "/catalog/hombre-vistas/2045-v1.png",
+    "principal": "/catalog/hombre-perfil/2045.webp"
+  },
+  "/catalog/raptor/beige.png": {
+    "atlas": "/catalog/hombre-vistas/2046-v1.png",
+    "principal": "/catalog/hombre-perfil/2046.webp"
+  },
+  "/catalog/raptor/verde-olivo.png": {
+    "atlas": "/catalog/hombre-vistas/2047-v1.png",
+    "principal": "/catalog/hombre-perfil/2047.webp"
+  },
+  "/catalog/tacoma/negro.png": {
+    "atlas": "/catalog/hombre-vistas/2060-v1.png",
+    "principal": "/catalog/hombre-perfil/2060.webp"
+  },
+  "/catalog/tacoma/marron-claro.png": {
+    "atlas": "/catalog/hombre-vistas/2061-v1.png",
+    "principal": "/catalog/hombre-perfil/2061.webp"
+  },
+  "/catalog/tacoma/amarillo.png": {
+    "atlas": "/catalog/hombre-vistas/2062-v1.png",
+    "principal": "/catalog/hombre-perfil/2062.webp"
+  },
+  "/catalog/hombre-variants/jaguar/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2080-v1.png",
+    "principal": "/catalog/hombre-perfil/2080.webp"
+  },
+  "/catalog/hombre-variants/jaguar/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2081-v1.png",
+    "principal": "/catalog/hombre-perfil/2081.webp"
+  },
+  "/catalog/hombre-variants/jaguar/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2082-v1.png",
+    "principal": "/catalog/hombre-perfil/2082.webp"
+  },
+  "/catalog/hombre-variants/jaguar/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2083-v1.png",
+    "principal": "/catalog/hombre-perfil/2083.webp"
+  },
+  "/catalog/hombre-variants/jaguar/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2084-v1.png",
+    "principal": "/catalog/hombre-perfil/2084.webp"
+  },
+  "/catalog/chelse-050-perfil/2100-v4.png": {
+    "atlas": "/catalog/hombre-vistas/2100-v1.png",
+    "principal": "/catalog/chelse-050-perfil/2100-v4.png"
+  },
+  "/catalog/chelse-050-perfil/2101-v4.png": {
+    "atlas": "/catalog/hombre-vistas/2101-v1.png",
+    "principal": "/catalog/chelse-050-perfil/2101-v4.png"
+  },
+  "/catalog/chelse-050-perfil/2102-v4.png": {
+    "atlas": "/catalog/hombre-vistas/2102-v1.png",
+    "principal": "/catalog/chelse-050-perfil/2102-v4.png"
+  },
+  "/catalog/chelse-050-perfil/2103-v4.png": {
+    "atlas": "/catalog/hombre-vistas/2103-v1.png",
+    "principal": "/catalog/chelse-050-perfil/2103-v4.png"
+  },
+  "/catalog/chelse-050-perfil/2104-v4.png": {
+    "atlas": "/catalog/hombre-vistas/2104-v1.png",
+    "principal": "/catalog/chelse-050-perfil/2104-v4.png"
+  },
+  "/catalog/chelse-050-perfil/2105-v4.png": {
+    "atlas": "/catalog/hombre-vistas/2105-v1.png",
+    "principal": "/catalog/chelse-050-perfil/2105-v4.png"
+  },
+  "/catalog/chelse-050-perfil/marron-claro-v3.png": {
+    "atlas": "/catalog/hombre-vistas/2106-v1.png",
+    "principal": "/catalog/chelse-050-perfil/marron-claro-v3.png"
+  },
+  "/catalog/chelse-050-perfil/verde-olivo-v3.png": {
+    "atlas": "/catalog/hombre-vistas/2107-v1.png",
+    "principal": "/catalog/chelse-050-perfil/verde-olivo-v3.png"
+  },
+  "/catalog/chelse-084/amarillo.png": {
+    "atlas": "/catalog/hombre-vistas/2120-v1.png",
+    "principal": "/catalog/chelse-084-perfil/2120-v3.png"
+  },
+  "/catalog/chelse-084/azul-marino.png": {
+    "atlas": "/catalog/hombre-vistas/2121-v1.png",
+    "principal": "/catalog/chelse-084-perfil/2121-v3.png"
+  },
+  "/catalog/chelse-084/marron-claro.png": {
+    "atlas": "/catalog/hombre-vistas/2122-v1.png",
+    "principal": "/catalog/chelse-084-perfil/2122-v3.png"
+  },
+  "/catalog/chelse-084/beige.png": {
+    "atlas": "/catalog/hombre-vistas/2123-v1.png",
+    "principal": "/catalog/chelse-084-perfil/2123-v3.png"
+  },
+  "/catalog/chelse-084/habano.png": {
+    "atlas": "/catalog/hombre-vistas/2124-v1.png",
+    "principal": "/catalog/chelse-084-perfil/2124-v3.png"
+  },
+  "/catalog/chelse-084/marron.png": {
+    "atlas": "/catalog/hombre-vistas/2125-v1.png",
+    "principal": "/catalog/chelse-084-perfil/2125-v3.png"
+  },
+  "/catalog/hombre-variants/colorado/negro-completo.png": {
+    "atlas": "/catalog/hombre-vistas/2140-v1.png",
+    "principal": "/catalog/hombre-perfil/2140.webp"
+  },
+  "/catalog/hombre-variants/colorado/marron.png": {
+    "atlas": "/catalog/hombre-vistas/2141-v1.png",
+    "principal": "/catalog/hombre-perfil/2141.webp"
+  },
+  "/catalog/hombre-variants/colorado/plomo-completo.png": {
+    "atlas": "/catalog/hombre-vistas/2142-v1.png",
+    "principal": "/catalog/hombre-perfil/2142.webp"
+  },
+  "/catalog/hombre-variants/colorado/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2143-v1.png",
+    "principal": "/catalog/hombre-perfil/2143.webp"
+  },
+  "/catalog/hombre-variants/colorado/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2144-v1.png",
+    "principal": "/catalog/hombre-perfil/2144.webp"
+  },
+  "/catalog/hombre-variants/raichu/negro-completo.png": {
+    "atlas": "/catalog/hombre-vistas/2160-v1.png",
+    "principal": "/catalog/hombre-perfil/2160.webp"
+  },
+  "/catalog/hombre-variants/raichu/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2161-v1.png",
+    "principal": "/catalog/hombre-perfil/2161.webp"
+  },
+  "/catalog/hombre-variants/raichu/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2162-v1.png",
+    "principal": "/catalog/hombre-perfil/2162.webp"
+  },
+  "/catalog/hombre-variants/raichu/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2163-v1.png",
+    "principal": "/catalog/hombre-perfil/2163.webp"
+  },
+  "/catalog/hombre-variants/raichu/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2164-v1.png",
+    "principal": "/catalog/hombre-perfil/2164.webp"
+  },
+  "/catalog/hombre-variants/raichu/habano.png": {
+    "atlas": "/catalog/hombre-vistas/2165-v1.png",
+    "principal": "/catalog/hombre-perfil/2165.webp"
+  },
+  "/catalog/hombre-variants/renur/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2180-v1.png",
+    "principal": "/catalog/hombre-perfil/2180.webp"
+  },
+  "/catalog/hombre-variants/renur/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2181-v1.png",
+    "principal": "/catalog/hombre-perfil/2181.webp"
+  },
+  "/catalog/hombre-variants/renur/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2182-v1.png",
+    "principal": "/catalog/hombre-perfil/2182.webp"
+  },
+  "/catalog/hombre-variants/renur/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2183-v1.png",
+    "principal": "/catalog/hombre-perfil/2183.webp"
+  },
+  "/catalog/hombre-variants/renur/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2184-v1.png",
+    "principal": "/catalog/hombre-perfil/2184.webp"
+  },
+  "/catalog/hombre-variants/robot/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2200-v1.png",
+    "principal": "/catalog/perfil/2200.webp"
+  },
+  "/catalog/hombre-variants/robot/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2201-v1.png",
+    "principal": "/catalog/hombre-perfil/2201.webp"
+  },
+  "/catalog/hombre-variants/robot/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2202-v1.png",
+    "principal": "/catalog/hombre-perfil/2202.webp"
+  },
+  "/catalog/hombre-variants/robot/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2203-v1.png",
+    "principal": "/catalog/hombre-perfil/2203.webp"
+  },
+  "/catalog/hombre-variants/robot/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2204-v1.png",
+    "principal": "/catalog/hombre-perfil/2204.webp"
+  },
+  "/catalog/hombre-variants/robot/azul-marino.png": {
+    "atlas": "/catalog/hombre-vistas/2205-v1.png",
+    "principal": "/catalog/hombre-perfil/2205.webp"
+  },
+  "/catalog/hombre-perfil/robot-arena-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2206-v1.png",
+    "principal": "/catalog/hombre-perfil/robot-arena-claro.webp"
+  },
+  "/catalog/hombre-variants/ecot/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2220-v1.png",
+    "principal": "/catalog/hombre-perfil/2220.webp"
+  },
+  "/catalog/hombre-variants/ecot/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2221-v1.png",
+    "principal": "/catalog/perfil/2221.webp"
+  },
+  "/catalog/hombre-variants/ecot/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2222-v1.png",
+    "principal": "/catalog/hombre-perfil/2222.webp"
+  },
+  "/catalog/hombre-variants/ecot/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2223-v1.png",
+    "principal": "/catalog/hombre-perfil/2223.webp"
+  },
+  "/catalog/hombre-variants/ecot/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2224-v1.png",
+    "principal": "/catalog/hombre-perfil/2224.webp"
+  },
+  "/catalog/hombre-variants/eqt/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2240-v1.png",
+    "principal": "/catalog/hombre-perfil/2240.webp"
+  },
+  "/catalog/hombre-variants/eqt/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2241-v1.png",
+    "principal": "/catalog/hombre-perfil/2241.webp"
+  },
+  "/catalog/hombre-variants/eqt/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2242-v1.png",
+    "principal": "/catalog/perfil/2242.webp"
+  },
+  "/catalog/hombre-variants/eqt/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2243-v1.png",
+    "principal": "/catalog/hombre-perfil/2243.webp"
+  },
+  "/catalog/hombre-variants/eqt/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2244-v1.png",
+    "principal": "/catalog/hombre-perfil/2244.webp"
+  },
+  "/catalog/eqt/beige.png": {
+    "atlas": "/catalog/hombre-vistas/2245-v1.png",
+    "principal": "/catalog/hombre-perfil/2245.webp"
+  },
+  "/catalog/eqt/habano.png": {
+    "atlas": "/catalog/hombre-vistas/2246-v1.png",
+    "principal": "/catalog/hombre-perfil/2246.webp"
+  },
+  "/catalog/hombre-variants/holton/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2260-v1.png",
+    "principal": "/catalog/holton-perfil-v2/2260.webp"
+  },
+  "/catalog/hombre-variants/holton/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2261-v1.png",
+    "principal": "/catalog/holton-perfil-v2/2261.webp"
+  },
+  "/catalog/hombre-variants/holton/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2262-v1.png",
+    "principal": "/catalog/holton-perfil-v2/2262.webp"
+  },
+  "/catalog/hombre-variants/holton/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2263-v1.png",
+    "principal": "/catalog/holton-perfil-v2/2263.webp"
+  },
+  "/catalog/hombre-variants/holton/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2264-v1.png",
+    "principal": "/catalog/holton-perfil-v2/2264.webp"
+  },
+  "/catalog/hombre-variants/holton/habano.png": {
+    "atlas": "/catalog/hombre-vistas/2265-v1.png",
+    "principal": "/catalog/holton-perfil-v2/2265.webp"
+  },
+  "/catalog/hombre-variants/expies/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2280-v1.png",
+    "principal": "/catalog/hombre-perfil/2280.webp"
+  },
+  "/catalog/hombre-variants/expies/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2281-v1.png",
+    "principal": "/catalog/hombre-perfil/2281.webp"
+  },
+  "/catalog/hombre-variants/expies/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2282-v1.png",
+    "principal": "/catalog/hombre-perfil/2282.webp"
+  },
+  "/catalog/hombre-variants/expies/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2283-v1.png",
+    "principal": "/catalog/hombre-perfil/2283.webp"
+  },
+  "/catalog/hombre-variants/expies/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2284-v1.png",
+    "principal": "/catalog/hombre-perfil/2284.webp"
+  },
+  "/catalog/hombre-variants/expies/habano.png": {
+    "atlas": "/catalog/hombre-vistas/2285-v1.png",
+    "principal": "/catalog/hombre-perfil/2285.webp"
+  },
+  "/catalog/hombre-variants/ken/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2300-v1.png",
+    "principal": "/catalog/hombre-perfil/2300.webp"
+  },
+  "/catalog/hombre-variants/ken/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2301-v1.png",
+    "principal": "/catalog/hombre-perfil/2301.webp"
+  },
+  "/catalog/hombre-variants/ken/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2302-v1.png",
+    "principal": "/catalog/hombre-perfil/2302.webp"
+  },
+  "/catalog/hombre-variants/ken/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2303-v1.png",
+    "principal": "/catalog/hombre-perfil/2303.webp"
+  },
+  "/catalog/hombre-variants/ken/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2304-v1.png",
+    "principal": "/catalog/hombre-perfil/2304.webp"
+  },
+  "/catalog/hombre-variants/wuldu/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2320-v1.png",
+    "principal": "/catalog/hombre-perfil/2320.webp"
+  },
+  "/catalog/hombre-variants/wuldu/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2321-v1.png",
+    "principal": "/catalog/hombre-perfil/2321.webp"
+  },
+  "/catalog/hombre-variants/wuldu/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2322-v1.png",
+    "principal": "/catalog/hombre-perfil/2322.webp"
+  },
+  "/catalog/hombre-variants/wuldu/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2323-v1.png",
+    "principal": "/catalog/hombre-perfil/2323.webp"
+  },
+  "/catalog/hombre-variants/wuldu/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2324-v1.png",
+    "principal": "/catalog/hombre-perfil/2324.webp"
+  },
+  "/catalog/hombre-variants/calu/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2340-v1.png",
+    "principal": "/catalog/hombre-perfil/2340.webp"
+  },
+  "/catalog/hombre-variants/calu/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2341-v1.png",
+    "principal": "/catalog/hombre-perfil/2341.webp"
+  },
+  "/catalog/hombre-variants/calu/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2342-v1.png",
+    "principal": "/catalog/hombre-perfil/2342.webp"
+  },
+  "/catalog/hombre-variants/calu/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2344-v1.png",
+    "principal": "/catalog/hombre-perfil/2344.webp"
+  },
+  "/catalog/hombre-variants/templarios/negro-completo.png": {
+    "atlas": "/catalog/hombre-vistas/2360-v1.png",
+    "principal": "/catalog/hombre-perfil/2360.webp"
+  },
+  "/catalog/hombre-variants/templarios/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2361-v1.png",
+    "principal": "/catalog/hombre-perfil/2361.webp"
+  },
+  "/catalog/hombre-variants/templarios/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2362-v1.png",
+    "principal": "/catalog/hombre-perfil/2362.webp"
+  },
+  "/catalog/hombre-variants/templarios/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2363-v1.png",
+    "principal": "/catalog/hombre-perfil/2363.webp"
+  },
+  "/catalog/hombre-variants/templarios/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2364-v1.png",
+    "principal": "/catalog/hombre-perfil/2364.webp"
+  },
+  "/catalog/hombre-variants/tempest/negro.webp": {
+    "atlas": "/catalog/hombre-vistas/2380-v1.png",
+    "principal": "/catalog/hombre-perfil/2380.webp"
+  },
+  "/catalog/hombre-variants/tempest/marron.webp": {
+    "atlas": "/catalog/hombre-vistas/2381-v1.png",
+    "principal": "/catalog/hombre-perfil/2381.webp"
+  },
+  "/catalog/hombre-variants/tempest/plomo.webp": {
+    "atlas": "/catalog/hombre-vistas/2382-v1.png",
+    "principal": "/catalog/hombre-perfil/2382.webp"
+  },
+  "/catalog/hombre-variants/tempest/gris-claro.webp": {
+    "atlas": "/catalog/hombre-vistas/2383-v1.png",
+    "principal": "/catalog/hombre-perfil/2383.webp"
+  },
+  "/catalog/hombre-variants/tempest/amarillo.webp": {
+    "atlas": "/catalog/hombre-vistas/2384-v1.png",
+    "principal": "/catalog/hombre-perfil/2384.webp"
+  }
+}

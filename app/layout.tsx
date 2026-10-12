@@ -1,3 +1,5 @@
+import "./styles/product-gallery.css";
+import "./styles/storefront-navigation.css";
 /**
  * FUNCIÓN PRINCIPAL: Estructura común de la aplicación, metadatos y carga de las hojas de estilo globales.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
