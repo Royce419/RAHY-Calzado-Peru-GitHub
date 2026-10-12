@@ -53,6 +53,6 @@
 .productModal .aiTurntable .aiOrbitFrame{position:absolute;inset:0;pointer-events:none;opacity:1;transition:none}
 
 /* Four high-detail views replace the low-resolution 36-cell atlas. */
-.productModal .aiTurntable .aiHdFrame,.productModal .aiPositionViews .aiHdThumb{background-size:200% 200%}
+.productModal .aiTurntable .aiHdFrame,.productModal .aiPositionViews .aiHdThumb{background-size:200% 200%;padding:0}
 .productModal .aiPositionViews .aiOriginalThumb{background-size:contain;background-position:center}
 .productModal .aiTurntable .aiOriginalPhoto{position:static!important;width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important;max-height:none!important;transform:none!important;filter:none!important}
