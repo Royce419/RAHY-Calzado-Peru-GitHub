@@ -78,6 +78,20 @@
 
 /* A compact storefront entrance, with room for the campaign and products. */
 .mobileMenuToggle{display:none}
+@media(max-width:700px){
+ #inicio header .categoryMegaMenu{position:static;grid-column:1/-1;width:100%;max-height:none;overflow:visible;padding:16px 4px;box-shadow:none;border-top:1px solid var(--store-border)}
+ #inicio header .megaMenuColumns{grid-template-columns:minmax(0,1fr);gap:20px;padding:8px 0 20px}
+ #inicio header .megaMenuColumn h2{margin-bottom:8px}
+ #inicio header .megaMenuColumn button,#inicio header .megaMenuColumn a{width:100%;min-height:44px;padding:10px 8px;font-size:14px}
+ #inicio header .megaMenuBottom{flex-wrap:wrap;gap:8px}
+ #inicio header .megaMenuBottom button{min-height:44px}
+ #inicio header .megaCarouselControls button{min-width:44px;min-height:44px}
+ #inicio header .megaCarouselDots{gap:2px}
+ #inicio header .megaCarouselDots button{width:44px;height:44px;border:0;border-radius:0;background:transparent;position:relative}
+ #inicio header .megaCarouselDots button:after{content:"";position:absolute;width:10px;height:10px;top:17px;left:17px;border:1px solid #aaa;border-radius:50%}
+ #inicio header .megaCarouselDots button[aria-pressed="true"]:after{background:#183f49;border-color:#183f49}
+ #inicio .megaMenuBackdrop{display:none}
+}
 .storefrontBagIcon{display:none}
 @media(max-width:700px){
  #inicio>.promo{display:none!important}

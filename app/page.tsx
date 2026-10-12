@@ -2145,7 +2145,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
       {catalogError && <p role="alert">{catalogError}</p>}
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
       <header className={mobileMenuOpen ? "mobileMenuOpen" : ""} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setMenuGender(null); }} onKeyDown={(event) => { if (event.key === "Escape") { setMenuGender(null); setMobileMenuOpen(false); } }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenuGender(null); }}>
-        <button className="mobileMenuToggle" type="button" aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileMenuOpen} aria-controls="storefront-navigation" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+        <button className="mobileMenuToggle" type="button" aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileMenuOpen} aria-controls="storefront-navigation" onClick={() => { setMobileMenuOpen(!mobileMenuOpen); setMenuGender(null); }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={mobileMenuOpen ? "M6 6l12 12M6 18 18 6" : "M4 6h16M4 12h16M4 18h10"}/></svg>
         </button>
         <a
@@ -2156,7 +2156,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         >
           <img src="/rahy-navbar-logo.webp" alt="RAHY" width={180} height={60}/>
         </a>
-        <nav id="storefront-navigation" onClick={(event) => { if ((event.target as HTMLElement).closest("a, button")) setMobileMenuOpen(false); }}>
+        <nav id="storefront-navigation" onClick={(event) => { const action = (event.target as HTMLElement).closest("a, button"); if (action && !action.hasAttribute("aria-expanded")) { setMobileMenuOpen(false); setMenuGender(null); } }}>
           <a
             className={`homeNav ${g === "Todos" ? "active" : ""}`}
             href="#inicio"
@@ -2204,7 +2204,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           </button>
         </div>
         {menuGender && <div className="categoryMegaMenu" id="category-mega-menu" key={menuGender}>
-          <div className="megaMenuColumns">
+          <div className="megaMenuColumns" onClick={(event) => { if ((event.target as HTMLElement).closest(".megaMenuColumn a, .megaMenuColumn button, .megaMenuFeature")) setMobileMenuOpen(false); }}>
             <div className="megaMenuColumn"><h2>Descubre {menuGender === "Dama" ? "Mujer" : "Hombre"}</h2><button type="button" onClick={() => { chooseCollection(menuGender, "Todos"); }}>Todo el calzado</button><button type="button" onClick={() => { showGenderCategories(menuGender); setMenuGender(null); }}>Todas las categorías</button><a href="/seguimiento-pedido">Seguir mi pedido</a><a href="#ayuda" onClick={() => setMenuGender(null)}>Ayuda para comprar</a></div>
             <div className="megaMenuColumn"><h2>Categorías</h2>{Array.from(new Set(ps.filter(product => belongsToGender(product, menuGender) && product.c !== "Originales CAT").map(product => product.c))).map(category => <button type="button" key={category} onClick={() => chooseCollection(menuGender, category)}>{category}</button>)}</div>
             <div className="megaMenuColumn"><h2>Modelos destacados</h2>{menuShoes.map(product => <button type="button" key={modelKey(product)} onClick={() => { setMenuGender(null); showProduct(product); }}>{modelName(product)}</button>)}</div>
