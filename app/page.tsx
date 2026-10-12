@@ -2144,7 +2144,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     <main id="inicio">
       {catalogError && <p role="alert">{catalogError}</p>}
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
-      <header className={mobileMenuOpen ? "mobileMenuOpen" : ""} onKeyDown={(event) => { if (event.key === "Escape") { setMenuGender(null); setMobileMenuOpen(false); } }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenuGender(null); }}>
+      <header className={mobileMenuOpen ? "mobileMenuOpen" : ""} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setMenuGender(null); }} onKeyDown={(event) => { if (event.key === "Escape") { setMenuGender(null); setMobileMenuOpen(false); } }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenuGender(null); }}>
         <button className="mobileMenuToggle" type="button" aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileMenuOpen} aria-controls="storefront-navigation" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={mobileMenuOpen ? "M6 6l12 12M6 18 18 6" : "M4 6h16M4 12h16M4 18h10"}/></svg>
         </button>
@@ -2170,7 +2170,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
               className={g === x ? "active" : ""}
               aria-expanded={menuGender === x}
               aria-controls="category-mega-menu"
-              onClick={() => setMenuGender(menuGender === x ? null : x as "Hombre" | "Dama")}
+              onPointerEnter={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setMenuGender(x as "Hombre" | "Dama"); }}
+              onClick={() => setMenuGender(window.matchMedia("(hover: hover) and (pointer: fine)").matches ? x as "Hombre" | "Dama" : menuGender === x ? null : x as "Hombre" | "Dama")}
             >
               {x === "Dama" ? "MUJER" : x.toUpperCase()}
             </button>
