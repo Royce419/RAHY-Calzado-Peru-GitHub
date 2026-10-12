@@ -15,5 +15,5 @@ item.generator = 'built-in image_gen';
 fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2) + '\n');
 const entries = Object.fromEntries(progress.filter(entry => entry.status === 'ready').map(entry => [entry.source, { atlas: entry.atlas, principal: entry.profile }]));
 fs.writeFileSync('lib/generated-shoe-views.json', JSON.stringify(entries, null, 2) + '\n');
-execFileSync(process.execPath, ['scripts/measure-shoe-view-clips.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/measure-shoe-view-frames.mjs'], { stdio: 'inherit' });
 console.log(`${progress.filter(entry => entry.status === 'ready').length}/${progress.length} model/color view sets ready`);

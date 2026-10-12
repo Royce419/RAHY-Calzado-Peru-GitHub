@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import Image from "next/image";
-import shoeViewClips from "../../lib/shoe-view-clips.json";
+import { shoeFrameStyle } from "../../lib/shoe-view-frame";
 
 const positions = [
   { label: "Principal", tile: 0 },
@@ -11,7 +11,7 @@ const positions = [
   { label: "Talón", tile: 2 },
   { label: "Suela", tile: 3 },
 ];
-const framePosition = (tile: number) => `${tile % 2 * 100}% ${Math.floor(tile / 2) * 100}%`;
+
 
 export default function AiShoeViewer({ name, gender, atlas, original, onPhotos }: { name: string; gender: string; atlas: string; original: string; onPhotos: () => void }) {
   const [position, setPosition] = useState(0);
@@ -25,11 +25,7 @@ export default function AiShoeViewer({ name, gender, atlas, original, onPhotos }
     return () => { asset.onload = null; asset.onerror = null; };
   }, [atlas]);
   const { tile, label } = positions[position];
-  const frameStyle = (frame: number) => ({
-    backgroundImage: `url(${atlas})`,
-    backgroundPosition: framePosition(frame),
-    clipPath: `inset(${((shoeViewClips as Record<string, number[][]>)[atlas]?.[frame] ?? [0, 0, 0, 0]).map(value => `${value}%`).join(" ")})`,
-  });
+  const frameStyle = (frame: number) => shoeFrameStyle(atlas, frame);
   return <section className="zoom productGallery aiShoeGallery" aria-label={`Vista ilustrativa de ${name}`}>
     <div className="imageBadge"><span>VISTA IA</span><b>{gender}</b></div>
     <div className="aiGalleryTabs"><button type="button" aria-pressed="true" onClick={() => setPosition(0)}>Vistas del calzado</button><button type="button" onClick={onPhotos}>Fotografías</button></div>
@@ -39,6 +35,6 @@ export default function AiShoeViewer({ name, gender, atlas, original, onPhotos }
 
     </div>
     <div className="galleryCaption"><b>{label}</b><small>Elige una vista del calzado</small></div>
-    <div className="aiPositionViews" aria-label="Cuatro vistas del calzado">{positions.map((item, index) => <button type="button" key={item.label} aria-pressed={position === index} onClick={() => setPosition(index)}><span className={`aiSoleThumb ${item.tile === 0 ? "aiOriginalThumb" : "aiHdThumb"}`} aria-hidden="true" style={item.tile === 0 ? {backgroundImage: `url(${original})`, backgroundPosition: "center"} : frameStyle(item.tile)}/><span>{index + 1}. {item.label}</span></button>)}</div>
+    <div className="aiPositionViews" aria-label="Cuatro vistas del calzado">{positions.map((item, index) => <button type="button" key={item.label} aria-pressed={position === index} onClick={() => setPosition(index)}>{item.tile === 0 ? <span className="aiSoleThumb aiOriginalThumb" aria-hidden="true" style={{backgroundImage: `url(${original})`, backgroundPosition: "center"}}/> : <span className="aiSoleThumb aiContainedThumb" aria-hidden="true"><span className="aiHdThumb" style={frameStyle(item.tile)}/></span>}<span>{index + 1}. {item.label}</span></button>)}</div>
   </section>;
 }
