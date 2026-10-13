@@ -103,7 +103,7 @@ export async function POST(request: Request) {
     if (fullName.length < 3) return Response.json({ error: "Ingresa el nombre completo." }, { status: 400 });
     if (!/^\d{8}$/.test(dni)) return Response.json({ error: "El DNI debe tener 8 números." }, { status: 400 });
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return Response.json({ error: "Ingresa un teléfono válido." }, { status: 400 });
-    if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia Shalom." }, { status: 400 });
+    if (shalomAgency.length < 3) return Response.json({ error: "Ingresa la agencia de envío." }, { status: 400 });
     if (!PAYMENT_STATUSES.has(requestedPaymentStatus) || !SHIPPING_STATUSES.has(shippingStatus)) return Response.json({ error: "Selecciona estados válidos." }, { status: 400 });
     if (shippingStatus !== "Empacado") return Response.json({error:"Registra el pedido como Empacado y completa la revisión de calzados antes de enviarlo."},{status:400});
     if(proofs.length>10 || proofs.some(file=>!(file instanceof File)||!file.size||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)) return Response.json({error:"Adjunta entre 1 y 10 capturas JPG, PNG o WEBP de hasta 5 MB cada una."},{status:400});
