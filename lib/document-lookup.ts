@@ -12,7 +12,7 @@ export async function lookupDocument(document: string, token: string | undefined
   try {
     response = await fetcher(`https://api.decolecta.com/v1/${ruc ? "sunat/ruc" : "reniec/dni"}?numero=${document}`, {
       headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
+      cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(10000),
     });
   } catch { throw new DocumentLookupError("El servicio de consultas no respondió. Inténtalo nuevamente o completa el cliente manualmente.", 502); }
   if (response.status === 404) throw new DocumentLookupError("No se encontraron datos para ese documento.", 404);
