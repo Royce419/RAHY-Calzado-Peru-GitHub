@@ -40,6 +40,16 @@ export default function Quotes({initialQuotes}:{initialQuotes:Quote[]}){
   if(draft&&draft.items.length>=30){setError("Puedes cotizar hasta 30 calzados por documento.");return;}
   setDraft(current=>current?{...current,items:[...current.items,{productId:product.id,code:product.code,model:product.model,gender:product.gender,category:product.category,color:variant.name,colorHex:variant.hex,image:variant.image||product.image,size:shoeSize,quantity:count,price:amount}]}:null);setError("");setSize("");setQuantity("1");
  }
+ async function lookupClient(){
+  if(!draft)return;
+  if(!/^(\d{8}|\d{11})$/.test(draft.document)){setError("Ingresa un DNI de 8 dígitos o un RUC de 11 dígitos.");return;}
+  const id=draft.id,document=draft.document;setBusy("lookup");setError("");setNotice("");
+  try{
+   const result=await data(await fetch("/api/owner/document-lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({document})}));
+   setDraft(current=>current&&current.id===id&&current.document===document?{...current,clientName:result.clientName}:current);
+   setNotice(`Nombre consultado mediante ${result.source}. Revisa los datos antes de guardar.`);
+  }catch(cause){setError((cause as Error).message);}finally{setBusy("");}
+ }
  async function save(event:FormEvent){event.preventDefault();if(!draft)return;setBusy("save");setError("");setNotice("");try{const result=await data(await fetch("/api/owner/quotes",{method:draft.version?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...draft,action:"edit"})}));update(result.quote);setDraft(null);setNotice(`${result.quote.number} guardada. Los cambios quedan en estado Borrador.`);}catch(cause){setError((cause as Error).message);}finally{setBusy("");}}
  async function refresh(){setBusy("refresh");setError("");try{const result=await data(await fetch("/api/owner/quotes",{cache:"no-store"}));setQuotes(result.quotes);}catch(cause){setError((cause as Error).message);}finally{setBusy("");}}
  async function status(quote:Quote,value:string){setBusy("status");setError("");setNotice("");try{const result=await data(await fetch("/api/owner/quotes",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:quote.id,version:quote.version,action:"status",status:value})}));update(result.quote);setNotice(`Estado actualizado: ${value}.`);}catch(cause){setError((cause as Error).message);}finally{setBusy("");}}
@@ -60,7 +70,7 @@ export default function Quotes({initialQuotes}:{initialQuotes:Quote[]}){
   {draft&&<form className="ownerSection quoteEditor" onSubmit={save}><div className="quoteSectionHeading"><h2>{draft.version?"Editar cotización":"Nueva cotización"}</h2><button type="button" disabled={Boolean(busy)} onClick={()=>setDraft(null)}>Cerrar formulario</button></div>
    <fieldset disabled={Boolean(busy)}><legend>Cliente y vigencia</legend><div className="quoteFields">
     <label>Cliente o empresa *<input required minLength={3} maxLength={120} value={draft.clientName} onChange={e=>field("clientName",e.target.value)}/></label>
-    <label>DNI o RUC<input inputMode="numeric" maxLength={11} value={draft.document} onChange={e=>field("document",e.target.value)}/></label>
+    <label>DNI o RUC<span className="quoteDocumentLookup"><input inputMode="numeric" maxLength={11} value={draft.document} onChange={e=>{field("document",e.target.value.replace(/\D/g,""));setNotice("");}}/><button type="button" disabled={Boolean(busy)||!/^(\d{8}|\d{11})$/.test(draft.document)} onClick={()=>void lookupClient()}>{busy==="lookup"?"Consultando…":"Buscar"}</button></span><small>RUC: SUNAT · DNI: RENIEC</small></label>
     <label>Teléfono<input type="tel" maxLength={15} value={draft.phone} onChange={e=>field("phone",e.target.value)}/></label>
     <label>Válida hasta *<input type="date" required min={today} value={draft.validUntil} onChange={e=>field("validUntil",e.target.value)}/></label>
     <label className="quoteWide">Agencia de envío o lugar de entrega<input maxLength={160} value={draft.agency} onChange={e=>field("agency",e.target.value)}/></label>
