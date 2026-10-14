@@ -24,6 +24,26 @@ export default function Quotes({initialQuotes}:{initialQuotes:Quote[]}){
  const [convert,setConvert]=useState<Quote|null>(null);
  useEffect(()=>{if(selectedId&&!draft)document.getElementById("quote-detail")?.scrollIntoView({block:"start",behavior:"smooth"});},[selectedId,draft]);
  useEffect(()=>{if(!convert)return;const close=(event:KeyboardEvent)=>{if(event.key==="Escape"&&!busy)setConvert(null);};window.addEventListener("keydown",close);return()=>window.removeEventListener("keydown",close);},[convert,busy]);
+ const lookupDocument=draft?.document,lookupDraftId=draft?.id;
+ const [lookupPending,setLookupPending]=useState("");
+ const lookupBusy=Boolean(lookupPending&&lookupPending===`${lookupDraftId}:${lookupDocument}`);
+ useEffect(()=>{
+  if(!lookupDocument||!lookupDraftId||!/^(\d{8}|\d{11})$/.test(lookupDocument))return;
+  const controller=new AbortController();
+  const timer=setTimeout(async()=>{
+   setLookupPending(`${lookupDraftId}:${lookupDocument}`);setError("");setNotice("");
+   const known=quotes.find(quote=>quote.document===lookupDocument);
+   if(known)setDraft(current=>current?.id===lookupDraftId&&current.document===lookupDocument?{...current,clientName:known.clientName,phone:current.phone||known.phone,agency:current.agency||known.agency}:current);
+   try{
+    const result=await data(await fetch("/api/owner/document-lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({document:lookupDocument}),signal:controller.signal}));
+    if(controller.signal.aborted)return;
+    setDraft(current=>current?.id===lookupDraftId&&current.document===lookupDocument?{...current,clientName:current.clientName||result.clientName,agency:current.agency||result.address||""}:current);
+    setNotice(`Datos completados mediante ${result.source}. Revisa el nombre y el lugar de entrega antes de guardar.`);
+   }catch(cause){if(!controller.signal.aborted)setError((cause as Error).message);}
+   finally{if(!controller.signal.aborted)setLookupPending("");}
+  },800);
+  return()=>{clearTimeout(timer);controller.abort();};
+ },[lookupDocument,lookupDraftId,quotes]);
  const today=quoteDay(),selected=quotes.find(quote=>quote.id===selectedId)||null;
  const rows=useMemo(()=>quotes.filter(quote=>(filter==="Todas"||quoteState(quote)===filter)&&normalizeCatalogSearch(`${quote.number} ${quote.clientName} ${quote.document} ${quote.phone}`).includes(normalizeCatalogSearch(search))),[quotes,search,filter]);
  const pages=Math.max(1,Math.ceil(rows.length/12)),currentPage=Math.min(page,pages);
@@ -46,7 +66,7 @@ export default function Quotes({initialQuotes}:{initialQuotes:Quote[]}){
   const id=draft.id,document=draft.document;setBusy("lookup");setError("");setNotice("");
   try{
    const result=await data(await fetch("/api/owner/document-lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({document})}));
-   setDraft(current=>current&&current.id===id&&current.document===document?{...current,clientName:result.clientName}:current);
+   setDraft(current=>current&&current.id===id&&current.document===document?{...current,clientName:result.clientName,agency:current.agency||result.address||""}:current);
    setNotice(`Nombre consultado mediante ${result.source}. Revisa los datos antes de guardar.`);
   }catch(cause){setError((cause as Error).message);}finally{setBusy("");}
  }
@@ -70,7 +90,7 @@ export default function Quotes({initialQuotes}:{initialQuotes:Quote[]}){
   {draft&&<form className="ownerSection quoteEditor" onSubmit={save}><div className="quoteSectionHeading"><h2>{draft.version?"Editar cotización":"Nueva cotización"}</h2><button type="button" disabled={Boolean(busy)} onClick={()=>setDraft(null)}>Cerrar formulario</button></div>
    <fieldset disabled={Boolean(busy)}><legend>Cliente y vigencia</legend><div className="quoteFields">
     <label>Cliente o empresa *<input required minLength={3} maxLength={120} value={draft.clientName} onChange={e=>field("clientName",e.target.value)}/></label>
-    <label>DNI o RUC<span className="quoteDocumentLookup"><input inputMode="numeric" maxLength={11} value={draft.document} onChange={e=>{field("document",e.target.value.replace(/\D/g,""));setNotice("");}}/><button type="button" disabled={Boolean(busy)||!/^(\d{8}|\d{11})$/.test(draft.document)} onClick={()=>void lookupClient()}>{busy==="lookup"?"Consultando…":"Buscar"}</button></span><small>RUC: SUNAT · DNI: RENIEC</small></label>
+    <label>DNI o RUC<span className="quoteDocumentLookup"><input inputMode="numeric" maxLength={11} value={draft.document} onChange={e=>{const value=e.target.value.replace(/\D/g,"");setDraft(current=>current?{...current,document:value,clientName:"",phone:"",agency:""}:null);setNotice("");}}/><button type="button" disabled={Boolean(busy)||lookupBusy||!/^(\d{8}|\d{11})$/.test(draft.document)} onClick={()=>void lookupClient()}>{busy==="lookup"||lookupBusy?"Consultando…":"Buscar"}</button></span><small>Consulta automática · RUC: SUNAT · DNI: RENIEC</small></label>
     <label>Teléfono<input type="tel" maxLength={15} value={draft.phone} onChange={e=>field("phone",e.target.value)}/></label>
     <label>Válida hasta *<input type="date" required min={today} value={draft.validUntil} onChange={e=>field("validUntil",e.target.value)}/></label>
     <label className="quoteWide">Agencia de envío o lugar de entrega<input maxLength={160} value={draft.agency} onChange={e=>field("agency",e.target.value)}/></label>
@@ -80,7 +100,7 @@ export default function Quotes({initialQuotes}:{initialQuotes:Quote[]}){
    </fieldset>
    <fieldset disabled={Boolean(busy)}><legend>Calzados cotizados · {draft.items.length}</legend><div className="quoteItems">{draft.items.map((item,index)=><article key={index}><img src={item.image} alt={item.model} width={80} height={80}/><div><b>{item.code} · {item.model}</b><small>{item.color} · Talla {item.size}</small></div><label>Cantidad<input aria-label={`Cantidad de ${item.model}, ${item.color}`} type="number" min={1} max={100} step={1} required value={item.quantity||""} onChange={e=>setDraft(current=>current?{...current,items:current.items.map((row,i)=>i===index?{...row,quantity:Number(e.target.value)}:row)}:null)}/></label><label>Precio (S/)<input aria-label={`Precio de ${item.model}, ${item.color}`} type="number" min={0.01} max={99999.99} step={0.01} required value={item.price||""} onChange={e=>setDraft(current=>current?{...current,items:current.items.map((row,i)=>i===index?{...row,price:Number(e.target.value)}:row)}:null)}/></label><b>{quoteMoney(Math.round(item.price*100)*item.quantity)}</b><button type="button" aria-label={`Quitar ${item.model}, ${item.color}`} onClick={()=>setDraft(current=>current?{...current,items:current.items.filter((_,i)=>i!==index)}:null)}>Quitar</button></article>)}</div>{!draft.items.length&&<p>Agrega el primer calzado para preparar la cotización.</p>}
    <label>Condiciones y observaciones<textarea maxLength={1000} rows={3} placeholder="Plazo de entrega, condiciones de venta…" value={draft.notes} onChange={e=>field("notes",e.target.value)}/></label></fieldset>
-   <div className="quoteTotal"><span>Total cotizado <b>{quoteMoney(total)}</b></span><button className="ownerAction" disabled={Boolean(busy)||!draft.items.length}>{busy==="save"?"Guardando…":"Guardar cotización"}</button></div><p className="quoteHelp">La cotización no reserva stock. Al editar una propuesta guardada, vuelve al estado Borrador.</p>
+   <div className="quoteTotal"><span>Total cotizado <b>{quoteMoney(total)}</b></span><button className="ownerAction" disabled={Boolean(busy)||lookupBusy||!draft.items.length}>{busy==="save"?"Guardando…":"Guardar cotización"}</button></div><p className="quoteHelp">La cotización no reserva stock. Al editar una propuesta guardada, vuelve al estado Borrador.</p>
   </form>}
   {!draft&&<>
    <section className="ownerSection"><div className="quoteSectionHeading"><h2>Tus cotizaciones</h2><button disabled={Boolean(busy)} onClick={()=>void refresh()}>{busy==="refresh"?"Actualizando…":"Actualizar lista"}</button></div><div className="ownerFilters"><label>Buscar<input placeholder="Número, cliente, DNI, RUC o teléfono" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}}/></label><label>Estado<select value={filter} onChange={e=>{setFilter(e.target.value);setPage(1);}}>{["Todas",...quoteStates,"Vencida"].map(value=><option key={value}>{value}</option>)}</select></label></div>

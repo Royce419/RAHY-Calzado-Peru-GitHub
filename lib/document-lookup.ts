@@ -23,5 +23,6 @@ export async function lookupDocument(document: string, token: string | undefined
   const returnedDocument = ruc ? result?.numero_documento : result?.document_number;
   if (typeof name !== "string" || name.trim().length < 3 || name.trim().length > 120 || String(returnedDocument) !== document)
     throw new DocumentLookupError("El servicio no devolvió datos válidos para ese documento. Completa el cliente manualmente.", 502);
-  return { document, clientName: name.trim(), source: ruc ? "SUNAT" : "RENIEC" };
+  const address = ruc && typeof result?.direccion === "string" ? result.direccion.trim().slice(0, 160) : "";
+  return { document, clientName: name.trim(), address, source: ruc ? "SUNAT" : "RENIEC" };
 }
