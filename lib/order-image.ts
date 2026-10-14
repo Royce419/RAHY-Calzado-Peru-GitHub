@@ -35,7 +35,7 @@ export async function renderOrderImage(order: OrderPdfData, photos: PhotoMap): P
     if (line) lines.push(line);
     return lines;
   };
-  const customer = [order.fullName, `DNI: ${order.dni} · Teléfono: ${order.phone}`, `Agencia Shalom: ${order.shalomAgency}`]
+  const customer = [order.fullName, `DNI: ${order.dni} · Teléfono: ${order.phone}`, `Agencia de envío: ${order.shalomAgency}`]
     .flatMap((value) => wrap(value, width - margin * 2));
   const rows = order.items.map((item) => {
     const lines = [

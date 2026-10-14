@@ -153,6 +153,6 @@ test('missing-data notices identify incomplete details and accept half sizes', a
   const { orderMissingData } = await import('../lib/admin-order-view.ts');
   const order = {products:[{model:'TUNDRA',color:'Nuez',size:41.5}],shalomAgency:'Agencia Lima',initialProofReceived:true,trackingNumber:'12345'};
   assert.deepEqual(orderMissingData(order),[]);
-  assert.deepEqual(orderMissingData({...order,products:[{model:'TUNDRA',color:'No especificado',size:'-'}],shalomAgency:'Pendiente',initialProofReceived:false,trackingNumber:''}),['Talla','Color','Agencia','Comprobante inicial','Guía Shalom']);
+  assert.deepEqual(orderMissingData({...order,products:[{model:'TUNDRA',color:'No especificado',size:'-'}],shalomAgency:'Pendiente',initialProofReceived:false,trackingNumber:''}),['Talla','Color','Agencia','Comprobante inicial','Guía de envío']);
   assert.ok(orderMissingData({...order,products:[]}).includes('Calzados'));
 });

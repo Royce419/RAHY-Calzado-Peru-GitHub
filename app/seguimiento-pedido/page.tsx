@@ -56,7 +56,7 @@ export default function SeguimientoPedido() {
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "No se pudo subir el comprobante.");
       setOrders((current) => current.map((item) => item.id === order.id ? { ...item, balanceProofReceived: true, balanceStatus: "En revisión" } : item));
-      const message = `Hola RAHY, ya pagué el saldo de mi pedido.%0A%0APedido: ${encodeURIComponent(order.id)}%0ADNI: ${encodeURIComponent(dni)}%0ASaldo: S/ ${order.balance.toFixed(2)}%0A%0AEl comprobante ya fue subido en la web. Por favor validar el Yape y brindarme mi código de recojo Shalom.`;
+      const message = `Hola RAHY, ya pagué el saldo de mi pedido.%0A%0APedido: ${encodeURIComponent(order.id)}%0ADNI: ${encodeURIComponent(dni)}%0ASaldo: S/ ${order.balance.toFixed(2)}%0A%0AEl comprobante ya fue subido en la web. Por favor validar el Yape y brindarme mi código de recojo.`;
       window.open(`https://wa.me/51912512980?text=${message}`, "_blank", "noopener,noreferrer");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo subir el comprobante."); }
     finally { setUploading(""); }
@@ -65,7 +65,7 @@ export default function SeguimientoPedido() {
   return <main className="trackingPage">
     <header className="trackingHeader"><Link href="/" className="trackingBrand"><strong>RAHY</strong><span>CALZADO PERÚ</span></Link><Link href="/">Volver a la tienda</Link></header>
     <section className="trackingHero">
-      <div><small>SEGUIMIENTO SHALOM</small><h1>¿Cómo va mi pedido?</h1><p>Ingresa tu DNI y revisa el avance, tu saldo y el código de recojo cuando esté habilitado.</p></div>
+      <div><small>SEGUIMIENTO DE PEDIDOS</small><h1>¿Cómo va mi pedido?</h1><p>Ingresa tu DNI y revisa el avance, tu saldo y el código de recojo cuando esté habilitado.</p></div>
       <form onSubmit={search}><label htmlFor="tracking-dni">DNI del comprador</label><div><input id="tracking-dni" value={dni} onChange={(event) => setDni(event.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" pattern="[0-9]{8}" maxLength={8} placeholder="Ingresa los 8 números" required/><button disabled={loading}>{loading ? "CONSULTANDO…" : "VER MI PEDIDO"}</button></div><small>Consulta disponible para el comprador y el personal autorizado de RAHY. <Link href="/mi-cuenta">Inicia sesión o crea tu cuenta</Link> para ver tus pedidos.</small></form>
     </section>
     {error && <p className="trackingError" role="alert">{error}</p>}
@@ -81,14 +81,14 @@ export default function SeguimientoPedido() {
           </span>
           {steps.map((step, index) => <div className={index <= current ? "active" : ""} key={step}><i>{index < current ? "✓" : index + 1}</i><b>{step}</b></div>)}
         </div>}
-        <div className="trackingInfo"><div><small>AGENCIA SHALOM</small><strong>{order.agency}</strong></div><div><small>TOTAL DEL PEDIDO</small><strong>S/ {order.total.toFixed(2)}</strong></div><div className={order.balance > 0 ? "balanceDue" : ""}><small>SALDO PENDIENTE</small><strong>S/ {order.balance.toFixed(2)}</strong></div></div>
-        {order.trackingNumber && <div className="trackingNotice ready"><b>Número de guía Shalom</b><p>{order.trackingNumber}</p></div>}
+        <div className="trackingInfo"><div><small>AGENCIA DE ENVÍO</small><strong>{order.agency}</strong></div><div><small>TOTAL DEL PEDIDO</small><strong>S/ {order.total.toFixed(2)}</strong></div><div className={order.balance > 0 ? "balanceDue" : ""}><small>SALDO PENDIENTE</small><strong>S/ {order.balance.toFixed(2)}</strong></div></div>
+        {order.trackingNumber && <div className="trackingNotice ready"><b>Número de guía de envío</b><p>{order.trackingNumber}</p></div>}
         {order.shippingStatus === "En destino" && order.balanceStatus !== "Confirmado" && <div className="trackingNotice"><b>Tu pedido ya está en destino</b><p>Ya abonaste S/ 50.00. Paga el saldo pendiente con el QR y envía tu comprobante para recibir la clave de recojo.</p></div>}
         {order.shippingStatus === "En destino" && order.balanceStatus !== "Confirmado" && <div className="destinationPayment">
           <div className="yapeQr"><small>ESCANEA Y PAGA CON YAPE</small><img src="/yape-qr.jpg" alt="QR de Yape de RAHY"/><b>Saldo: S/ {order.balance.toFixed(2)}</b><span>Yape: 912 512 980</span></div>
           <div className="balanceUpload"><small>ÚLTIMO PASO</small><h3>Envía tu comprobante</h3><p>Sube una foto clara. La guardaremos junto con tu DNI y pedido para validarla.</p><label><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProofs((current) => ({ ...current, [order.id]: event.target.files?.[0] }))}/><span>{proofs[order.id]?.name || "Seleccionar comprobante"}</span></label><button className="whatsappProofButton" type="button" disabled={uploading === order.id} onClick={() => sendProof(order)}><span className="whatsappIcon">☎</span>{uploading === order.id ? "SUBIENDO…" : order.balanceProofReceived ? "REENVIAR Y ABRIR WHATSAPP" : "SUBIR Y ABRIR WHATSAPP"}</button>{order.balanceProofReceived && <em>✓ Pago enviado · pendiente de validación</em>}</div>
         </div>}
-        {order.pickupCode && <div className="pickupCode"><small>CÓDIGO DE RECOJO SHALOM</small><strong>{order.pickupCode}</strong><p>Presenta este código y tu DNI en la agencia.</p></div>}
+        {order.pickupCode && <div className="pickupCode"><small>CÓDIGO DE RECOJO</small><strong>{order.pickupCode}</strong><p>Presenta este código y tu DNI en la agencia.</p></div>}
         {order.shippingStatus === "En destino" && order.balanceStatus === "Confirmado" && !order.pickupCode && <div className="trackingNotice ready"><b>Saldo confirmado</b><p>Estamos registrando tu código de recojo. También te la enviaremos por WhatsApp.</p></div>}
       </article>;
     })}</section>

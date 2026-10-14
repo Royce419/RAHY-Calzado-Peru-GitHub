@@ -44,7 +44,7 @@ function drawingXml(imageRows: number[]) {
 }
 
 export function createOrdersWorkbook(rows: ExportOrder[]) {
-  const headers = ["N° PEDIDO", "FECHA", "NOMBRE", "DNI", "TELÉFONO", "AGENCIA SHALOM", "PRODUCTOS", "TOTAL", "ESTADO", "ARCHIVO YAPE", "FOTO YAPE"];
+  const headers = ["N° PEDIDO", "FECHA", "NOMBRE", "DNI", "TELÉFONO", "AGENCIA DE ENVÍO", "PRODUCTOS", "TOTAL", "ESTADO", "ARCHIVO YAPE", "FOTO YAPE"];
   const imageRows: number[] = [];
   const sheetRows = [
     `<row r="1" ht="28" customHeight="1">${headers.map((title, index) => cell(`${String.fromCharCode(65 + index)}1`, title, 1)).join("")}</row>`,

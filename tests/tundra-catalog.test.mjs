@@ -18,7 +18,7 @@ function load(path, dependencies = {}) {
 }
 const tundra = load("../lib/tundra-catalog.ts");
 const dependencies = { "./k3-catalog": load("../lib/k3-catalog.ts"), "./keneddy-catalog": load("../lib/keneddy-catalog.ts"), "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
-for (const file of ["catalog-color","oufusen-catalog","invader-colors","flex-hombre-colors","crail-low-colors","tim-tbr-colors","botin-intruder-colors","chelse-083-colors","chelse-050-colors","intruder-blanco-rojo"]) dependencies["./"+file]=await import("../lib/"+file+".ts");
+for (const file of ["tim-tbr-dama-catalog","catalog-color","oufusen-catalog","invader-colors","flex-hombre-colors","crail-low-colors","tim-tbr-colors","botin-intruder-colors","chelse-083-colors","chelse-050-colors","intruder-blanco-rojo"]) dependencies["./"+file]=await import("../lib/"+file+".ts");
 
 
 

@@ -362,6 +362,7 @@ export async function PATCH(request: Request) {
   try {
     return await patchOrder(request);
   } catch (cause) {
+    if ((cause as {constraint?:string})?.constraint === "rahy_post_sale_order_lock") return Response.json({error:"El pedido tiene una postventa resuelta. Conserva la venta original y utiliza Cambios y devoluciones."},{status:409});
     logServerError("Unable to update admin order",cause);
     const code = typeof cause === "object" && cause && "code" in cause ? String(cause.code) : "";
     return Response.json({ error: `No se pudo actualizar el pedido${code ? ` (código ${code})` : ""}. Inténtalo nuevamente.` }, { status: 500 });

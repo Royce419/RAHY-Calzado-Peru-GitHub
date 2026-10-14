@@ -31,5 +31,5 @@ export async function POST(request:Request){
  ) SELECT id FROM cancelled`;
  if(!rows.length)return Response.json({error:"No se pudo anular: el pedido ya está anulado, no existe o no está empacado para reponer stock."},{status:409});
  return Response.json({ok:true});
- }catch{return Response.json({error:"No se pudo anular el pedido. No se completó la operación."},{status:500});}
+ }catch(cause){if((cause as {constraint?:string})?.constraint === "rahy_post_sale_order_lock")return Response.json({error:"El pedido tiene una postventa resuelta; conserva la venta original."},{status:409});return Response.json({error:"No se pudo anular el pedido. No se completó la operación."},{status:500});}
 }

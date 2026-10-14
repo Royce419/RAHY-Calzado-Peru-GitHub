@@ -2531,7 +2531,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
           ))}
         </div>
         <div className="storePolicies" id="politicas">
-          <article id="como-comprar"><b>Cómo comprar</b><p>Elige modelo, color y talla, añádelo a tu bolsa y completa tus datos y agencia Shalom. Separa con S/ 50 por Yape y adjunta el comprobante. Coordinaremos el costo de envío por WhatsApp. La entrega demora 3 días desde que te compartimos la boleta de envío; paga el saldo al llegar a destino.</p></article>
+          <article id="como-comprar"><b>Cómo comprar</b><p>Elige modelo, color y talla, añádelo a tu bolsa y completa tus datos y agencia de envío. Separa con S/ 50 por Yape y adjunta el comprobante. Coordinaremos el costo de envío por WhatsApp. La entrega demora 3 días desde que te compartimos la boleta de envío; paga el saldo al llegar a destino.</p></article>
           <article id="metodos-de-pago"><b>Métodos de pago</b><p>Separa con S/ 50 mediante Yape (o el total si es menor). Validamos tu comprobante antes del despacho. El saldo se paga cuando el pedido llegue a destino; coordinamos contigo el medio de pago.</p></article>
           <article id="cambios"><b>Política de cambios</b><p>{EXCHANGE_POLICY}</p></article>
           <article id="envios"><b>Política de envíos</b><p>{SHIPPING_POLICY}</p></article>
@@ -3134,7 +3134,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                         />
                       </label>
                       <label>
-                        Agencia Shalom
+                        Agencia de envío
                         <input
                           required
                           name="shalomAgency"

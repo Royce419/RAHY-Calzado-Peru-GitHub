@@ -39,7 +39,8 @@ export async function PATCH(request: Request) {
       AND cancelled_at IS NULL RETURNING *` as OrderRow[];
     if (!rows.length) return reply({ error: "El pedido cambió mientras guardabas. Actualiza la lista y vuelve a elegir." }, 409);
     return reply({ order: adminOrderData(rows)[0] });
-  } catch {
+  } catch (cause) {
+    if ((cause as {constraint?:string})?.constraint === "rahy_post_sale_order_lock") return reply({error:"El pedido tiene una postventa resuelta. Gestiona el cambio desde Cambios y devoluciones."},409);
     return reply({ error: "No se pudo confirmar el cambio. Actualiza la lista para comprobar el estado antes de volver a intentarlo." }, 500);
   }
 }

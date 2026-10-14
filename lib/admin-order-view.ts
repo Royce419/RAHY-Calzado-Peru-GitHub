@@ -108,7 +108,7 @@ export function orderMissingData(order: {
   if (order.products.some(product => !product.color.trim() || product.color === "No especificado")) missing.push("Color");
   if (!order.shalomAgency?.trim() || /^(pendiente|por confirmar|sin agencia)$/i.test(order.shalomAgency.trim())) missing.push("Agencia");
   if (!order.initialProofReceived) missing.push("Comprobante inicial");
-  if (!order.trackingNumber?.trim()) missing.push("Guía Shalom");
+  if (!order.trackingNumber?.trim()) missing.push("Guía de envío");
   return missing;
 }
 

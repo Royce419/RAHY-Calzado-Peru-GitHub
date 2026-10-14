@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+import {PGlite} from '@electric-sql/pglite';
+import * as business from '../lib/order-business.ts';
+import * as schemas from '../db/business-schema.ts';
+import * as colors from '../lib/catalog-color.ts';
+import {isValidShoeSize} from '../lib/shoe-size.ts';
+const db=new PGlite();
+await db.exec(`CREATE TABLE rahy_orders(id TEXT PRIMARY KEY,legacy_id TEXT,created_at TIMESTAMPTZ DEFAULT NOW(),full_name TEXT,dni TEXT,shalom_agency TEXT,items_json TEXT,total_cents INTEGER,balance_cents INTEGER,status TEXT,shipping_status TEXT,cancelled_at TIMESTAMPTZ,status_history JSONB DEFAULT '[]');CREATE TABLE rahy_inventory(product_id INTEGER,color TEXT,size NUMERIC,stock INTEGER,updated_at TIMESTAMPTZ DEFAULT NOW(),PRIMARY KEY(product_id,color,size));`);
+function query(text,values=[]){return {text,values,then(resolve,reject){return db.query(text,values).then(result=>result.rows).then(resolve,reject);}};}
+function sql(parts,...values){return query(parts.reduce((text,part,index)=>text+(index?'$'+index:'')+part,''),values);}
+sql.query=text=>query(text);
+sql.transaction=async queries=>{await db.exec('BEGIN');try{const results=[];for(const q of queries)results.push((await db.query(q.text,q.values)).rows);await db.exec('COMMIT');return results;}catch(error){await db.exec('ROLLBACK');throw error;}};
+let allowed=true;
+const catalog=[{id:178,model:'Tundra',code:'020',price:170,image:'',colors:[{name:'Nuez',hex:'#444'}]}];
+globalThis.businessMocks={...business,...schemas,...colors,isValidShoeSize,ownerRequest:async()=>allowed,getDb:()=>sql,ensureInventoryTable:async()=>{},checkMutationRequest:()=>null,readJsonBody:request=>request.json(),logServerError:()=>{},findOrder:async id=>(await sql`SELECT * FROM rahy_orders WHERE id=${id}`)[0],fullCatalog:async()=>catalog};
+async function moduleAt(path){const source=await readFile(new URL(path,import.meta.url),'utf8');const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*["'][^"']+["'];/g,(_,names)=>`const {${names}}=globalThis.businessMocks;`);return import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));}
+const migration=await moduleAt('../scripts/provision-business.ts');await migration.provisionBusinessTables();
+const businessDb=await moduleAt('../db/business.ts');Object.assign(globalThis.businessMocks,businessDb);await businessDb.ensureBusinessTables();
+const api=await moduleAt('../app/api/owner/post-sales/route.ts'),finances=await moduleAt('../app/api/owner/finances/route.ts');
+const item={productId:178,model:'Tundra',color:'Nuez',size:40,quantity:2,price:150};
+async function seed(id,overrides={}){const items=JSON.stringify([item]);await sql`INSERT INTO rahy_orders(id,full_name,dni,shalom_agency,items_json,total_cents,balance_cents,status,shipping_status) VALUES(${id},'Cliente','12345678','Marvisur Arequipa',${items},30000,${overrides.balance||0},${overrides.balance?'Debe':'Pago concluido'},${overrides.shipping||'Entregado'})`;return items;}
+const post=body=>api.POST(new Request('http://localhost/api/owner/post-sales',{method:'POST',body:JSON.stringify(body)}));
+const patch=body=>api.PATCH(new Request('http://localhost/api/owner/post-sales',{method:'PATCH',body:JSON.stringify(body)}));
+const open=(orderId,extra={})=>post({orderId,snapshot:JSON.stringify([item]),requestKey:crypto.randomUUID(),kind:'Devolución',sourceIndex:0,quantity:1,restock:true,reason:'Cambio solicitado por el cliente',...extra});
+const resolve=row=>patch({id:row.id,version:row.version,action:'resolve',received:true,settled:true,reference:'OPERACION-123',trackingNumber:'GUIA-REEMPLAZO'});
+test('post-sale operations preserve financial and stock invariants in PostgreSQL',async t=>{
+ await t.test('unauthorized users cannot create costs or post-sale requests',async()=>{allowed=false;assert.equal((await post({})).status,403);assert.equal((await finances.POST(new Request('http://localhost',{method:'POST',body:'{}'}))).status,403);allowed=true;});
+ await seed('return');
+ await t.test('unpaid or undelivered orders are rejected',async()=>{await seed('unpaid',{balance:5000});await seed('shipped',{shipping:'Enviado'});assert.equal((await open('unpaid')).status,409);assert.equal((await open('shipped')).status,409);});
+ let returned;
+ await t.test('opening reserves return quantity but changes neither stock nor cash',async()=>{const response=await open('return');assert.equal(response.status,201,await response.clone().text());returned=(await response.json()).case;assert.equal(returned.refund_cents,15000);assert.equal((await sql`SELECT * FROM rahy_inventory`).length,0);assert.equal((await sql`SELECT count(*) AS n FROM rahy_order_cases WHERE status='Resuelto'`)[0].n,0);});
+ await t.test('retries use the same case and overlapping pending quantities are rejected',async()=>{const row=(await sql`SELECT request_key FROM rahy_order_cases WHERE id=${returned.id}::uuid`)[0];const again=await open('return',{requestKey:row.request_key});assert.equal((await again.json()).case.id,returned.id);assert.equal((await open('return',{requestKey:row.request_key,quantity:2})).status,409);assert.equal((await open('return',{quantity:2})).status,409);});
+ await t.test('resolving requires receipt and money confirmations',async()=>{assert.equal((await patch({id:returned.id,version:1,action:'resolve'})).status,400);});
+ await t.test('a return restores stock once, records a refund once and protects the original sale',async()=>{const response=await resolve(returned);assert.equal(response.status,200,await response.clone().text());assert.equal((await sql`SELECT stock FROM rahy_inventory WHERE size=40`)[0].stock,1);assert.equal((await resolve(returned)).status,200);assert.equal((await sql`SELECT stock FROM rahy_inventory WHERE size=40`)[0].stock,1);const sale=(await sql`SELECT * FROM rahy_orders WHERE id='return'`)[0];assert.equal(sale.total_cents,30000);assert.equal(sale.balance_cents,0);assert.equal(sale.status_history.length,1);await assert.rejects(Promise.resolve(sql`UPDATE rahy_orders SET total_cents=1 WHERE id='return'`));});
+ await t.test('a stale source snapshot cannot open a different item by index',async()=>{await seed('changed');await sql`UPDATE rahy_orders SET items_json=${JSON.stringify([{...item,color:'Otro'}])} WHERE id='changed'`;assert.equal((await open('changed')).status,409);});
+ await seed('exchange');
+ let exchange;
+ await t.test('exchange amounts come from the saved sale and agreed replacement price',async()=>{const response=await open('exchange',{kind:'Cambio',replacement:{productId:178,color:'Nuez',size:41,price:'170.00',cost:'90.00'}});assert.equal(response.status,201,await response.clone().text());exchange=(await response.json()).case;assert.equal(exchange.extra_cents,2000);assert.equal(exchange.replacement.costCents,9000);});
+ await t.test('absent replacement inventory rolls back status, refund, stock and history',async()=>{const before=(await sql`SELECT stock FROM rahy_inventory WHERE size=40`)[0].stock;assert.equal((await resolve(exchange)).status,409);assert.equal((await sql`SELECT stock FROM rahy_inventory WHERE size=40`)[0].stock,before);assert.equal((await sql`SELECT status FROM rahy_order_cases WHERE id=${exchange.id}::uuid`)[0].status,'Abierto');assert.equal((await sql`SELECT status_history FROM rahy_orders WHERE id='exchange'`)[0].status_history.length,0);});
+ await t.test('insufficient stock also rolls back, then a valid exchange deducts only the correct variant',async()=>{await sql`INSERT INTO rahy_inventory VALUES(178,'Nuez',41,0,NOW())`;assert.equal((await resolve(exchange)).status,409);await sql`UPDATE rahy_inventory SET stock=3 WHERE size=41`;assert.equal((await resolve(exchange)).status,200);assert.equal((await sql`SELECT stock FROM rahy_inventory WHERE size=41`)[0].stock,2);assert.equal((await resolve(exchange)).status,200);assert.equal((await sql`SELECT stock FROM rahy_inventory WHERE size=41`)[0].stock,2);});
+ await t.test('cancelled requests release reserved return quantities without changing stock',async()=>{await seed('cancel');const row=(await (await open('cancel',{quantity:2})).json()).case;const response=await patch({id:row.id,version:1,action:'cancel'});assert.equal(response.status,200);assert.equal((await open('cancel',{quantity:2})).status,201);});
+ await t.test('a changed original order cannot resolve a stale request',async()=>{await seed('stale');const row=(await (await open('stale')).json()).case;await sql`UPDATE rahy_orders SET items_json='[]' WHERE id='stale'`;assert.equal((await resolve(row)).status,409);});
+ await t.test('finance saves reject stale versions and do not invent costs',async()=>{const snapshot=await seed('cost');const request=body=>finances.POST(new Request('http://localhost/api/owner/finances',{method:'POST',body:JSON.stringify({orderId:'cost',snapshot,version:0,unitCosts:['80.00'],shipping:'10',expenses:'5',discount:'20',...body})}));assert.equal((await request({unitCosts:['']})).status,400);const first=await request({});assert.equal(first.status,200,await first.clone().text());assert.equal((await request({})).status,409);assert.equal((await request({version:1})).status,200);const saved=(await sql`SELECT * FROM rahy_order_finances WHERE order_id='cost'`)[0];assert.equal(saved.version,2);assert.deepEqual(saved.unit_costs,[8000]);assert.equal((await sql`SELECT count(*) AS n FROM rahy_business_events WHERE order_id='cost'`)[0].n,2);});
+});
+test.after(()=>db.close());

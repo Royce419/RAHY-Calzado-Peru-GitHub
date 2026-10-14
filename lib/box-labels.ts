@@ -35,7 +35,7 @@ export function buildBoxLabelsPdf(orders:BoxLabelOrder[],origin:string):Uint8Arr
     lines(`${item.code?item.code+" · ":""}${item.model}`,35,2).forEach((line,i)=>text(12,81+i*15,12,line,true));
     lines(`Color: ${item.color||"Por completar"}`,42,2).forEach((line,i)=>text(12,114+i*13,10,line));
     text(12,152,17,`Talla ${item.size||"—"}`,true);
-    text(12,173,9,"AGENCIA SHALOM",true);
+    text(12,173,9,"AGENCIA DE ENVÍO",true);
     lines(order.shalomAgency||"Por completar",22,3).forEach((line,i)=>text(12,188+i*12,10,line));
     let qr=codes.get(order.id);
     if(!qr){qr=QRCode.create(new URL(adminOrderLink(order.id),site.origin).toString(),{errorCorrectionLevel:"M"});codes.set(order.id,qr);}

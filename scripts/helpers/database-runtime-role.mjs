@@ -13,8 +13,10 @@ GRANT SELECT, INSERT, UPDATE ON public.rahy_orders TO rahy_web_runtime;
 GRANT SELECT ON public.rahy_order_audit, public.rahy_order_counter TO rahy_web_runtime;
 GRANT SELECT, INSERT, UPDATE ON public.rahy_customers, public.rahy_device_sessions,
  public.rahy_inventory, public.rahy_login_attempts, public.rahy_order_tracking_archive,
+ public.rahy_order_finances, public.rahy_order_cases,
  public.rahy_quotes, public.rahy_staff, public.rahy_staff_sessions,
  public.rahy_catalog_batches, public.rahy_catalog_products, public.rahy_complaints TO rahy_web_runtime;
+GRANT SELECT, INSERT ON public.rahy_business_events TO rahy_web_runtime;
 GRANT DELETE ON public.rahy_device_sessions, public.rahy_inventory, public.rahy_login_attempts, public.rahy_staff, public.rahy_staff_sessions TO rahy_web_runtime;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO rahy_web_runtime;
 REVOKE ALL ON SEQUENCE public.rahy_order_audit_id_seq FROM rahy_web_runtime;

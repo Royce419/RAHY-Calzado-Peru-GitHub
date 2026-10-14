@@ -252,7 +252,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     const fields = [
       ["CLIENTE", order.fullName],
       ["DNI / TELÉFONO", `${order.dni} / ${order.phone}`],
-      ["AGENCIA SHALOM", order.shalomAgency],
+      ["AGENCIA DE ENVÍO", order.shalomAgency],
     ];
     const rows = fields.map(([label, value]) => ({ label, lines: wrap(value, 58) }));
     const fieldGap=compact?12:28,lineGap=compact?10:12;
@@ -278,7 +278,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
       text(x+8,summaryTop+15,6.5,amount.label,"F2",isBalance?WHITE:BRAND);
       text(x+8,summaryTop+36,13,`S/ ${amount.value.toFixed(2)}`,"F2",isBalance?WHITE:DARK);
     });
-    text(MARGIN+2,summaryTop+64,7,"Pago por Yape · Entrega: Agencia Shalom","F1",GRAY);
+    text(MARGIN+2,summaryTop+64,7,"Pago por Yape · Entrega: Agencia de envío","F1",GRAY);
     text(MARGIN + 2, summaryTop+80, 8, `PRODUCTOS DEL PEDIDO · ${pairs} ${pairs===1?"PAR":"PARES"}`, "F2", BRAND);
     tableHeader(summaryTop+88);
     y = summaryTop+114;

@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     if (fullName.length < 3) return error("Ingresa el nombre completo.");
     if (!/^\d{8}$/.test(dni)) return error("El DNI debe tener 8 números.");
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return error("Ingresa un teléfono válido.");
-    if (shalomAgency.length < 3) return error("Ingresa la agencia Shalom.");
+    if (shalomAgency.length < 3) return error("Ingresa la agencia de envío.");
     if (!itemsJson) return error("El pedido no contiene productos.");
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return error("Actualiza la página e intenta registrar nuevamente.");
     let items;

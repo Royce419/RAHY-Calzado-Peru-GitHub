@@ -1,4 +1,5 @@
 /** Offline administrative migration. Never imported into the Worker. */
+import {provisionBusinessTables} from './provision-business';
 import {ensureOrdersTable,ensureInventoryTable,ensureCustomersTable} from '../db/index';
 import {ensureCatalogTable} from '../db/catalog';
 import {ensureQuotesTable} from '../db/quotes';
@@ -12,5 +13,5 @@ export async function provisionDatabase() {
  await verifyDatabaseSchema();
 }
 export async function verifyDatabaseSchema() {
- for(const ensure of [ensureOrdersTable,ensureInventoryTable,ensureCustomersTable,ensureCatalogTable,ensureQuotesTable,ensureStaff,ensureDeviceSessions,ensureOrderTrackingArchive,ensureComplaintsTable,ensureOrderAudit])await ensure();
+ for(const ensure of [ensureOrdersTable,ensureInventoryTable,ensureCustomersTable,ensureCatalogTable,ensureQuotesTable,ensureStaff,ensureDeviceSessions,ensureOrderTrackingArchive,ensureComplaintsTable,ensureOrderAudit,provisionBusinessTables])await ensure();
 }
