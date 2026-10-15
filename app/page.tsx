@@ -44,6 +44,7 @@ import PhotoSearchButton from "./components/PhotoSearchButton";
 import TextSearchButton from "./components/TextSearchButton";
 import WelcomeIntro from "./components/WelcomeIntro";
 type P = {
+  featured?: boolean;
   published?: PublishedProduct;
   id: number;
   n: string;
@@ -1414,7 +1415,7 @@ ps.forEach((p) => {
   else variantsByModel.set(key, [p]);
 });
 const publishedVariants = (product: PublishedProduct): P[] => product.colors.map((color, index) => ({id: product.id + index, n: product.model, b: "RAHY", g: product.gender, c: product.category, p: product.price, op: product.originalPrice > product.price ? product.originalPrice : undefined, r: 0, im: color.image || product.image, d: product.description, published: product}));
-const variantsFor = (p: P) => p.published ? publishedVariants(p.published) : variantsByModel.get(modelKey(p)) || [p];
+const variantsFor = (p: P) => p.published ? publishedVariants(p.published) : (variantsByModel.get(modelKey(p)) || [p]).map(variant => ({...variant, p: p.p, op: p.op}));
 const gpColors = [
   { name: "Arena", hex: "#c89f63" },
   { name: "Negro", hex: "#111111" },
@@ -1752,8 +1753,11 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
 
 // ENTRADA A LA TIENDA: combina el catálogo base con los modelos publicados desde administración.
 export default function Home() {
-  const {products: published, error: catalogError} = usePublishedCatalog();
-  const products = useMemo(() => [...ps, ...published.flatMap(publishedVariants)], [published]);
+  const {products: published, settings, error: catalogError} = usePublishedCatalog();
+  const products = useMemo(() => [...ps, ...published.flatMap(publishedVariants)].filter(product => !settings.find(setting => setting.id === baseProductId(product.id))?.deleted).map(product => {
+    const setting = settings.find(setting => setting.id === baseProductId(product.id));
+    return {...product, p: setting?.price ?? product.p, op: setting?.originalPrice ?? product.op, featured: setting?.featured ?? [183, 2, 182, 180, 178].includes(baseProductId(product.id)), published: product.published ? {...product.published, price: setting?.price ?? product.p, originalPrice: setting?.originalPrice ?? product.published.originalPrice} : undefined};
+  }), [published, settings]);
   return <><WelcomeIntro /><StoreHome products={products} catalogError={catalogError}/></>;
 }
 // INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
@@ -2043,19 +2047,13 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     };
   }, [g, cat, isSearching, list.length]);
   const variants = sel ? variantsFor(sel) : [];
-  const featuredProducts = useMemo(
-    () =>
-      [
-        "/catalog/versage-525/amarillo.webp",
-        "/catalog/hombre-white/rayker-white.png",
-        "/catalog/maxus-900/marron-malla.png",
-        "/catalog/raptor-pro-dama/lila.png",
-        "/catalog/tundra/amarillo.png",
-      ]
-        .map((image) => ps.find((product) => product.im.split("?")[0] === image))
-        .filter((product): product is P => Boolean(product)),
-    [ps],
-  );
+  const featuredProducts = useMemo(() => {
+    const preferred = ["/catalog/versage-525/amarillo.webp", "/catalog/hombre-white/rayker-white.png", "/catalog/maxus-900/marron-malla.png", "/catalog/raptor-pro-dama/lila.png", "/catalog/tundra/amarillo.png"];
+    const selected = new Map<number, P>();
+    for (const image of preferred) {const product = ps.find(product => product.featured && product.im.split("?")[0] === image); if (product) selected.set(baseProductId(product.id), product);}
+    for (const product of ps) if (product.featured && !selected.has(baseProductId(product.id))) selected.set(baseProductId(product.id), cardProduct(product));
+    return [...selected.values()];
+  }, [ps]);
   const total = cart.reduce((a, x) => a + x.p * x.q, 0),
     count = cart.reduce((a, x) => a + x.q, 0);
   const inventoryFor = (product: P, selectedSize: number) => publicStock.find((item)=>item.product_id===baseProductId(product.id)&&item.color===customerColor(product)&&item.size===selectedSize);

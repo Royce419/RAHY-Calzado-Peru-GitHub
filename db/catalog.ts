@@ -2,6 +2,7 @@
  * FUNCIÓN PRINCIPAL: Persistencia y lectura de productos publicados; combinación con el catálogo administrativo base.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
+import { applyCatalogSettings } from "../lib/catalog-management";
 import { getDb } from "./index";
 import { manualOrderCatalog } from "../lib/manual-order-catalog";
 import type { PublishedProduct } from "../lib/dynamic-catalog";
@@ -36,4 +37,20 @@ export async function publishedCatalog() {
   try { const sql = getDb(); return (await sql`SELECT * FROM rahy_catalog_products ORDER BY created_at DESC,id`).map(catalogProduct); }
   catch (cause) { if ((cause as {code?:string}).code === "42P01") return []; throw cause; }
 }
-export async function fullCatalog() { return [...manualOrderCatalog, ...await publishedCatalog()]; }
+export async function fullCatalog() { return managedCatalog(); }
+
+export async function ensureCatalogSettingsTable() {
+  const sql = getDb();
+  if (process.env.DATABASE_SCHEMA_MODE === 'provisioned') {await sql`SELECT product_id,settings FROM rahy_catalog_settings LIMIT 0`; return;}
+  await sql`CREATE TABLE IF NOT EXISTS rahy_catalog_settings(product_id INTEGER PRIMARY KEY,settings JSONB NOT NULL DEFAULT '{}'::jsonb)`;
+}
+export async function catalogSettings(): Promise<import('../lib/catalog-management').CatalogSetting[]> {
+  try {
+    const sql = getDb();
+    return (await sql`SELECT product_id,settings FROM rahy_catalog_settings`).map(row => ({...(typeof row.settings === 'string' ? JSON.parse(row.settings) : row.settings), id: Number(row.product_id)}));
+  } catch (cause) {if ((cause as {code?: string}).code === '42P01') return []; throw cause;}
+}
+export async function managedCatalog(includeDeleted = false) {
+  const base = manualOrderCatalog.map(product => ({...product, originalPrice: product.price, description: ''}));
+  return applyCatalogSettings([...base, ...await publishedCatalog()], await catalogSettings(), includeDeleted);
+}

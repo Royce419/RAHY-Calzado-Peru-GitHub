@@ -4,7 +4,8 @@ import { validReceiptImage } from "../../../lib/receipt-validation";
  * FUNCIÓN PRINCIPAL: Registra compras desde la tienda: valida cliente, productos, comprobante, importe y existencias.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
-import { publishedCatalog } from "../../../db/catalog";
+import { publishedCatalog, catalogSettings } from "../../../db/catalog";
+import type { CatalogSetting } from "../../../lib/catalog-management";
 import type { PublishedProduct } from "../../../lib/dynamic-catalog";
 import { uploadErrorCode } from "../../../lib/upload-error";
 import { deleteReceipt, putReceipt } from "../../../lib/receipt-storage";
@@ -36,7 +37,7 @@ function text(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
-function validatedItems(value: string, published: PublishedProduct[]) {
+function validatedItems(value: string, published: PublishedProduct[], settings: CatalogSetting[] = []) {
   let submitted: unknown;
   try { submitted = JSON.parse(value); } catch { throw new Error("El pedido contiene datos inválidos."); }
   if (!Array.isArray(submitted) || submitted.length < 1 || submitted.length > 30)
@@ -47,7 +48,9 @@ function validatedItems(value: string, published: PublishedProduct[]) {
       throw new Error("El color Marrón y azul marino del modelo 083 ya no está disponible. Elige otro color.");
     const dynamic = productId >= 1_000_000 ? published.find(product => product.id === baseProductId(productId)) : undefined;
     const variant = dynamic?.colors[productId - dynamic.id];
-    const price = dynamic ? dynamic.price : catalogPrice(productId);
+    const setting = settings.find(setting => setting.id === baseProductId(productId));
+    if (setting?.deleted) throw new Error("Este modelo fue retirado de la tienda. Quítalo del carrito.");
+    const price = setting?.price ?? (dynamic ? dynamic.price : catalogPrice(productId));
     if (productId >= 1_000_000 && (!dynamic || !variant || variant.name !== item.color)) throw new Error("El modelo o color cambió. Quita el producto y vuelve a seleccionarlo en la tienda.");
     const quantity = Number(item.quantity);
     const size = Number(item.size);
@@ -96,7 +99,7 @@ export async function POST(request: Request) {
     if (!itemsJson) return error("El pedido no contiene productos.");
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return error("Actualiza la página e intenta registrar nuevamente.");
     let items;
-    try { items = validatedItems(itemsJson, await publishedCatalog()); }
+    try { items = validatedItems(itemsJson, await publishedCatalog(), await catalogSettings()); }
     catch (cause) { return error(cause instanceof Error ? cause.message : "El pedido es inválido."); }
     if (!(proof instanceof File) || proof.size === 0) return error("Adjunta la foto del pago por Yape.");
     if (!ACCEPTED_PROOF_TYPES.has(proof.type)) return error("La foto debe ser JPG, PNG o WEBP.");

@@ -5,6 +5,8 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { catalogCategories, type PublishedProduct } from "../../../lib/dynamic-catalog";
+import {chooseCatalogCover, duplicateCatalogFields} from "../../../lib/catalog-draft";
+import ProductManagement from "./ProductManagement";
 import PhotoEditor from "./PhotoEditor";
 
 type Fields = {model: string; code: string; gender: "Hombre" | "Dama"; category: string; originalPrice: string; price: string; description: string};
@@ -27,9 +29,19 @@ export default function Catalog({initialProducts}: {initialProducts: PublishedPr
   const [shared, setShared] = useState<Fields>(empty), [photos, setPhotos] = useState<Photo[]>([]);
   const [confirmed, setConfirmed] = useState(false), [busy, setBusy] = useState(""), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [pending, setPending] = useState<File[]>([]), [editing, setEditing] = useState<string | null>(null);
+  const draftForm = useRef<HTMLFormElement>(null);
   const batch = useRef(""); const previews = useRef(new Set<string>());
   useEffect(() => {const urls = previews.current; return () => urls.forEach(url => URL.revokeObjectURL(url));}, []);
   function resetId() {batch.current = ""; setConfirmed(false); setNotice("");}
+  function duplicateModel(product: PublishedProduct) {
+    if (busy || pending.length) return;
+    if ((photos.length || shared.model || shared.code || shared.price) && !window.confirm("¿Reemplazar el formulario actual con una copia de este modelo? Los datos sin publicar se perderán.")) return;
+    photos.forEach(photo => {URL.revokeObjectURL(photo.preview); previews.current.delete(photo.preview);});
+    resetId(); setPhotos([]); setMode("single"); setShared(duplicateCatalogFields(product)); setError("");
+    setNotice(`Datos copiados de ${product.model}. Escribe un código nuevo y añade las fotos del nuevo calzado antes de publicar.`);
+    draftForm.current?.scrollIntoView({behavior: "smooth", block: "start"});
+    draftForm.current?.querySelector<HTMLInputElement>('input')?.focus({preventScroll: true});
+  }
   async function addPhotos(files: File[]) {
     if (!files.length) return;
     if (photos.length + files.length > 20) {setError("Puedes subir hasta 20 fotos por publicación."); return;}
@@ -61,25 +73,31 @@ export default function Catalog({initialProducts}: {initialProducts: PublishedPr
     try {
       const response = await fetch("/api/owner/catalog", {method: "POST", body: form});
       const result = await response.json(); if (!response.ok) throw new Error(result.error || "No se pudo publicar.");
-      setProducts(result.products); setNotice(`${models.length === 1 ? "Modelo publicado" : `${models.length} modelos publicados`}. Ya puedes seleccionarlos en la tienda, pedidos y cotizaciones.`);
+      const refreshed = await fetch("/api/owner/catalog/manage", {cache: "no-store"}).then(response => response.ok ? response.json() : null).catch(() => null);
+      setProducts(refreshed?.products || [...products, ...result.products.filter((product: PublishedProduct) => !products.some(existing => existing.id === product.id))]); setNotice(`${models.length === 1 ? "Modelo publicado" : `${models.length} modelos publicados`}. Ya puedes seleccionarlos en la tienda, pedidos y cotizaciones.`);
       photos.forEach(photo => {URL.revokeObjectURL(photo.preview); previews.current.delete(photo.preview);});
       setPhotos([]); setShared(empty()); setConfirmed(false); batch.current = "";
     } catch (cause) {setError((cause as Error).message);} finally {setBusy("");}
   }
-  return <div className="catalogManager"><header><small>CATÁLOGO RAHY</small><h1>Agregar calzados</h1><p>Publica modelos y colores directamente en la tienda.</p></header>
+  return <div className="catalogManager"><header><small>CATÁLOGO RAHY</small><h1>Gestionar calzados</h1><p>Agrega modelos, edita precios y administra los destacados de tu tienda.</p></header>
     {error && <p className="catalogError" role="alert">{error}</p>}{notice && <p className="catalogSuccess" role="status">{notice}</p>}
-    <form onSubmit={publish}><fieldset disabled={Boolean(busy)} className="catalogForm">
+    <form ref={draftForm} onSubmit={publish}><fieldset disabled={Boolean(busy)} className="catalogForm">
       <section><h2>1. Organiza los modelos</h2><div className="catalogMode"><label><input type="radio" name="group" checked={mode === "single"} onChange={() => {resetId(); setMode("single");}}/>Un solo modelo, varios colores<span>Comparten nombre, código y precios.</span></label><label><input type="radio" name="group" checked={mode === "multiple"} onChange={() => {resetId(); setMode("multiple");}}/>Son modelos distintos<span>Cada foto tendrá sus propios datos.</span></label></div></section>
       {mode === "single" && <section><h2>2. Datos del modelo</h2><ModelFields value={shared} change={change => {resetId(); setShared(current => ({...current, ...change}));}}/></section>}
       <section><h2>{mode === "single" ? "3" : "2"}. Fotos con fondo blanco</h2><p>Ajusta cada foto antes de añadirla. Puedes limpiar un fondo uniforme, centrar el calzado y cambiar su tamaño. Revisa que conserve todos sus detalles.</p>
         <label className="catalogUpload">Seleccionar fotos<input type="file" disabled={Boolean(pending.length)} accept="image/jpeg,image/png,image/webp" multiple onChange={e => {const files = Array.from(e.target.files || []); e.target.value = ""; void addPhotos(files);}}/></label><small>JPG, PNG o WEBP · Hasta 10 MB por foto · Máximo 20 fotos</small>
         {pending.length > 0 && <PhotoEditor key={`${editing || "new"}-${pending[0].name}-${pending.length}`} file={pending[0]} onApply={applyPhoto} onCancel={() => {setPending(current => current.slice(1)); setEditing(null);}}/>}
-        <div className="catalogPhotoGrid">{photos.map((photo, index) => <article key={photo.id} className={mode === "multiple" ? "catalogDistinct" : ""}><img src={photo.preview} alt={`Vista previa ${photo.name || index + 1}`}/><div><button type="button" disabled={Boolean(pending.length)} onClick={() => {setEditing(photo.id); setPending([photo.original]); setConfirmed(false);}}>Ajustar foto</button> <button type="button" disabled={Boolean(pending.length)} className="catalogRemove" onClick={() => removePhoto(index)}>Quitar foto</button>{mode === "multiple" && <ModelFields value={photo} change={change => updatePhoto(index, change)}/>}
+        <div className="catalogPhotoGrid">{photos.map((photo, index) => <article key={photo.id} className={mode === "multiple" ? "catalogDistinct" : ""}><img src={photo.preview} alt={`Vista previa ${photo.name || index + 1}`}/><div>{mode === "single" && <button type="button" className="catalogCoverButton" aria-pressed={index === 0} disabled={Boolean(pending.length)} onClick={() => {resetId(); setPhotos(current => chooseCatalogCover(current, index));}}>{index === 0 ? "✓ Foto principal" : "Usar como principal"}</button>} <button type="button" disabled={Boolean(pending.length)} onClick={() => {setEditing(photo.id); setPending([photo.original]); setConfirmed(false);}}>Ajustar foto</button> <button type="button" disabled={Boolean(pending.length)} className="catalogRemove" onClick={() => removePhoto(index)}>Quitar foto</button>{mode === "multiple" && <ModelFields value={photo} change={change => updatePhoto(index, change)}/>}
           <div className="catalogColor"><label>Nombre del color<input required value={photo.name} maxLength={60} placeholder="Ej.: Negro y amarillo" onChange={e => updatePhoto(index, {name: e.target.value})}/></label><label>Tono<input aria-label={`Tono de la foto ${index + 1}`} type="color" value={photo.hex} onChange={e => updatePhoto(index, {hex: e.target.value})}/></label></div>
         </div></article>)}</div>
       </section>
+      {photos.length > 0 && <section className="catalogDraftPreview" aria-label="Vista previa del catálogo"><h2>Así se verá en el catálogo</h2><p>{mode === "single" ? "La foto principal será la portada del modelo. Los demás colores estarán en su detalle." : "Cada foto se publicará como un modelo independiente."}</p><div className="catalogPreviewGrid">{(mode === "single" ? [photos[0]] : photos).map(photo => {
+        const fields = mode === "single" ? shared : photo;
+        const price = Number(fields.price), originalPrice = Number(fields.originalPrice);
+        return <article key={photo.id} className="catalogPreviewCard"><img src={photo.preview} alt={fields.model || "Nuevo calzado"}/><small>{fields.gender} · {fields.category}</small><h3>{fields.model || "Nombre del calzado"}</h3><p>{fields.code ? `Código: ${fields.code}` : "Código pendiente"}</p><div>{Number.isFinite(price) && price > 0 ? <strong>S/ {price.toFixed(2)}</strong> : <span>Precio pendiente</span>}{originalPrice > price && price > 0 && <del>S/ {originalPrice.toFixed(2)}</del>}</div><span className="catalogPreviewColors">{mode === "single" ? `${photos.length} ${photos.length === 1 ? "color" : "colores"}` : photo.name || "Color pendiente"}</span></article>;
+      })}</div></section>}
       <section className="catalogPublish"><label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} required/>Revisé las fotos: tienen fondo blanco, el calzado se ve completo y los colores corresponden al producto.</label><p>{photos.length} fotos · {photos.length ? mode === "single" ? 1 : photos.length : 0} {photos.length && (mode === "single" || photos.length === 1) ? "modelo" : "modelos"}. El precio con descuento será el precio de venta; usa el mismo importe en ambos campos si no hay descuento.</p><button disabled={!photos.length || !confirmed || Boolean(busy) || Boolean(pending.length)} type="submit">{busy === "publish" ? "Publicando…" : `Publicar ${mode === "single" ? "modelo" : "modelos"}`}</button></section>
     </fieldset></form>{busy === "photos" && <p role="status">Revisando y preparando fotos…</p>}
-    <section className="catalogPublished"><h2>Modelos añadidos desde la web <span>({products.length})</span></h2>{!products.length ? <p>Tus publicaciones aparecerán aquí.</p> : <div>{products.map(product => <article key={product.id}><img src={product.image} alt={product.model}/><div><b>{product.code} · {product.model}</b><p>{product.gender} · {product.category} · {product.colors.length} colores</p><strong>S/ {product.price.toFixed(2)}</strong>{product.originalPrice > product.price && <del>S/ {product.originalPrice.toFixed(2)}</del>}<p><a href={`/?producto=${product.id}`} target="_blank" rel="noreferrer">Ver en la tienda ↗</a></p></div></article>)}</div>}</section>
+    <ProductManagement products={products} onChange={setProducts} onDuplicate={duplicateModel} disabled={Boolean(busy) || Boolean(pending.length)}/>
   </div>;
 }

@@ -9,6 +9,7 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
 import {zlibSync} from 'fflate';
+import * as management from '../lib/catalog-management.ts';
 import * as drafts from '../lib/dynamic-catalog.ts';
 import * as photoChecks from '../lib/catalog-photo.ts';
 import {isValidShoeSize} from '../lib/shoe-size.ts';
@@ -18,7 +19,7 @@ function query(text, values = []) {return {text, values, then(resolve, reject) {
 function sql(parts, ...values) {return query(parts.reduce((text, part, i) => text + (i ? '$' + i : '') + part, ''), values);}
 sql.transaction = async queries => {await db.exec('BEGIN'); try {const result = []; for (const q of queries) result.push((await db.query(q.text, q.values)).rows); await db.exec('COMMIT'); return result;} catch (cause) {await db.exec('ROLLBACK'); throw cause;}};
 let owner = true, uploads = 0, deleted = 0;
-globalThis.catalogMocks = {...catalogColors,...drafts, ...photoChecks, getDb: () => sql, manualOrderCatalog: [], ownerRequest: async () => owner, isValidShoeSize,
+globalThis.catalogMocks = {...management,...catalogColors,...drafts, ...photoChecks, getDb: () => sql, manualOrderCatalog: [], ownerRequest: async () => owner, isValidShoeSize,
   put: async key => {uploads++; return {url: `https://example.test/${key}`};}, del: async urls => {deleted += urls.length;},
 };
 async function moduleAt(path, extra = '') {
@@ -82,6 +83,34 @@ test('catalog publication, photos, checkout and quotations use one persistent ca
  await t.test('newly published products can be saved in quotations with the correct photo',async()=>{
    const response=await quotes.POST(new Request('https://example.test/api/owner/quotes',{method:'POST',body:JSON.stringify({id:crypto.randomUUID(),clientName:'Cliente prueba',validUntil:globalThis.catalogMocks.quoteDay(),items:[{productId:saved.id,color:'Nuez',size:41.5,quantity:2,price:179.90}]})}));
    assert.equal(response.status,201,await response.clone().text());const quote=(await response.json()).quote;assert.equal(quote.items[0].image,saved.colors[1].image);assert.equal(quote.totalCents,35980);
+ });
+ await t.test('owner manages prices and featured models, removes and restores without losing stored products', async () => {
+   const manager = await moduleAt('../app/api/owner/catalog/manage/route.ts');
+   const patch = value => manager.PATCH(new Request('https://example.test/api/owner/catalog/manage', {method:'PATCH', body:JSON.stringify(value)}));
+   owner=false; assert.equal((await patch({id:saved.id,featured:true})).status,403); owner=true;
+   assert.equal((await patch({id:saved.id,price:250,originalPrice:200})).status,400);
+   assert.equal((await patch({id:999999,featured:true})).status,404);
+   const base={...saved,id:2,code:'BASE',price:199}; globalThis.catalogMocks.manualOrderCatalog.push(base);
+   assert.equal((await patch({id:2,price:205,originalPrice:220,featured:true})).status,200);
+   assert.equal((await catalogDb.fullCatalog()).find(p=>p.id===2).price,205);
+   assert.equal((await patch({id:saved.id,price:180,originalPrice:199,featured:true})).status,200);
+   assert.equal((await catalogDb.catalogSettings()).find(p=>p.id===saved.id).featured,true);
+   const item={productId:saved.id+1,color:'Nuez',quantity:1,size:41};
+   assert.equal(checkout.validatedItems(JSON.stringify([item]),[saved],await catalogDb.catalogSettings())[0].price,180);
+   assert.equal((await patch({id:saved.id,deleted:true})).status,200);
+   assert.equal((await catalogDb.fullCatalog()).some(p=>p.id===saved.id),false);
+   assert.throws(()=>checkout.validatedItems(JSON.stringify([item]),[saved],[{id:saved.id,deleted:true}]), /retirado/);
+   assert.equal((await catalogDb.publishedCatalog()).some(p=>p.id===saved.id),true);
+   assert.equal((await patch({id:saved.id,deleted:false})).status,200);
+   assert.equal((await catalogDb.fullCatalog()).find(p=>p.id===saved.id).price,180);
+ });
+ await t.test('the chosen cover persists as the model image without losing colors', async () => {
+   const response=await send(batch([{...draft,code:'COVER-NUEVO',photos:[draft.photos[1],draft.photos[0]]}]));
+   assert.equal(response.status,201,await response.clone().text());
+   const product=(await response.json()).products.find(p=>p.code==='COVER-NUEVO');
+   assert.equal(product.colors[0].name,'Nuez');
+   assert.equal(product.colors[1].name,draft.photos[0].name);
+   assert.equal(product.image,product.colors[0].image);
  });
  await db.close();
 });
