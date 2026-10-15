@@ -29,8 +29,8 @@ export function parseCatalogBatch(value: unknown, photoCount: number): CatalogDr
     const p = raw as Record<string, unknown>;
     const model = required(p.model, "el nombre", 120), code = required(p.code, "el código", 30);
     if (!/^[\p{L}\p{N} ._-]+$/u.test(code)) throw new Error("El código solo admite letras, números, espacios, puntos y guiones.");
-    if (codes.has(code.toUpperCase())) throw new Error("Usa un código distinto para cada modelo del lote.");
-    codes.add(code.toUpperCase());
+    if (codes.has(`${p.gender}:${code.toUpperCase()}`)) throw new Error("Usa un código distinto para cada modelo del lote.");
+    codes.add(`${p.gender}:${code.toUpperCase()}`);
     if (p.gender !== "Hombre" && p.gender !== "Dama") throw new Error("Selecciona Hombre o Dama.");
     if (!catalogCategories.includes(p.category as typeof catalogCategories[number])) throw new Error("Selecciona una categoría.");
     const price = money(p.price), originalPrice = money(p.originalPrice);

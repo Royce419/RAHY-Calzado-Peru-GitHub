@@ -16,3 +16,19 @@ test('cover selection retains all colors and publishes the selected photo first'
   const [draft] = parseCatalogBatch({mode:'single',whiteBackgroundConfirmed:true,products:[{model:'Nuevo',code:'NUEVO',gender:'Hombre',category:'Sport',price:'189',originalPrice:'209',photos:cover}]},3);
   assert.equal(draft.photos[0].index, 2);
 });
+
+test('code warnings include existing and removed products, ignore case and spaces, and respect gender', async () => {
+  const {catalogCodeErrors} = await import('../lib/catalog-draft.ts');
+  const existing = [{code:'ABC-1',gender:'Hombre',deleted:true}];
+  assert.match(catalogCodeErrors([{code:' abc-1 ',gender:'Hombre'}],existing)[0], /ya existe/);
+  assert.deepEqual(catalogCodeErrors([{code:'ABC-1',gender:'Dama'},{code:'',gender:'Hombre'}],existing), ['', '']);
+  assert.ok(catalogCodeErrors([{code:'NEW',gender:'Hombre'},{code:' new ',gender:'Hombre'}],[]).every(error => error.includes('repetido')));
+  assert.deepEqual(catalogCodeErrors([{code:'NEW',gender:'Hombre'},{code:'NEW',gender:'Dama'}],[]), ['', '']);
+});
+test('server accepts the same code for different genders and rejects duplicates within a gender', () => {
+  const model = {model:'Nuevo',code:'NUEVO',gender:'Hombre',category:'Sport',price:'189',originalPrice:'209',photos:[{index:0,name:'Negro',hex:'#111111'}]};
+  const other = {...model,gender:'Dama',photos:[{index:1,name:'Negro',hex:'#111111'}]};
+  const batch = {mode:'multiple',whiteBackgroundConfirmed:true,products:[model,other]};
+  assert.equal(parseCatalogBatch(batch,2).length,2);
+  assert.throws(() => parseCatalogBatch({...batch,products:[model,{...other,gender:'Hombre'}]},2), /distinto/);
+});
