@@ -10,6 +10,7 @@ import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
 import {zlibSync} from 'fflate';
 import * as management from '../lib/catalog-management.ts';
+import * as promotions from '../lib/promotions.ts';
 import * as drafts from '../lib/dynamic-catalog.ts';
 import * as photoChecks from '../lib/catalog-photo.ts';
 import {isValidShoeSize} from '../lib/shoe-size.ts';
@@ -17,9 +18,10 @@ const {PGlite} = await import(process.env.PGLITE_TEST_MODULE || '@electric-sql/p
 const db = new PGlite();
 function query(text, values = []) {return {text, values, then(resolve, reject) {return db.query(text, values).then(result => result.rows).then(resolve, reject);}};}
 function sql(parts, ...values) {return query(parts.reduce((text, part, i) => text + (i ? '$' + i : '') + part, ''), values);}
+sql.query=(text,values=[])=>query(text,values);
 sql.transaction = async queries => {await db.exec('BEGIN'); try {const result = []; for (const q of queries) result.push((await db.query(q.text, q.values)).rows); await db.exec('COMMIT'); return result;} catch (cause) {await db.exec('ROLLBACK'); throw cause;}};
 let owner = true, uploads = 0, deleted = 0;
-globalThis.catalogMocks = {...management,...catalogColors,...drafts, ...photoChecks, getDb: () => sql, manualOrderCatalog: [], ownerRequest: async () => owner, isValidShoeSize,
+globalThis.catalogMocks = {...promotions,...management,...catalogColors,...drafts, ...photoChecks, getDb: () => sql, manualOrderCatalog: [], ownerRequest: async () => owner, catalogRequest: async () => owner, isValidShoeSize,
   put: async key => {uploads++; return {url: `https://example.test/${key}`};}, del: async urls => {deleted += urls.length;},
 };
 async function moduleAt(path, extra = '') {
@@ -42,6 +44,7 @@ const photo = png(pixels);
 const validation = await moduleAt('../lib/catalog-photo-server.ts'); Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"), validation);
 const catalogDb = await moduleAt('../db/catalog.ts'); Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"), catalogDb);
 const prices = await moduleAt('../lib/catalog-prices.ts'); Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"), prices);
+Object.assign(globalThis.catalogMocks,await moduleAt('../lib/catalog-audit.ts'),{catalogActor:async()=>({id:'test-owner',name:'Propietario',role:'owner'})});
 const api = await moduleAt('../app/api/owner/catalog/route.ts');
 const checkout = await moduleAt('../app/api/orders/route.ts', '\nexport {validatedItems};');
 const quoteDb = await moduleAt('../db/quotes.ts'); Object.assign(globalThis.catalogMocks, await import("../lib/maxus-catalog.ts"),quoteDb,await import('../lib/quotes.ts'));
@@ -75,10 +78,23 @@ test('catalog publication, photos, checkout and quotations use one persistent ca
    assert.equal((await send(batch([second,third],'multiple'))).status,201);const all=await catalogDb.publishedCatalog();assert.equal(all.length,3);for(const product of all)assert.equal(product.id%100,0);
  });
  await t.test('checkout resolves variant IDs to trusted price, photo, name and base inventory ID',async()=>{
-   const value={productId:saved.id+1,model:'Forged',image:'https://wrong.test',color:'Nuez',quantity:2,size:41.5,price:.01};
+   const value={productId:saved.id+1,model:'Forged',image:'https://wrong.test',color:'Nuez',quantity:2,size:41.5,price:189.90};
+   assert.throws(()=>checkout.validatedItems(JSON.stringify([{...value,price:.01}]),[saved]),/precio/);
    const [item]=checkout.validatedItems(JSON.stringify([value]),[saved]);assert.equal(item.productId,saved.id);assert.equal(item.price,189.90);assert.equal(item.model,saved.model);assert.equal(item.image,saved.colors[1].image);
    assert.throws(()=>checkout.validatedItems(JSON.stringify([{...value,color:'Unknown'}]),[saved]));assert.throws(()=>checkout.validatedItems(JSON.stringify([{...value,productId:saved.id+20}]),[saved]));assert.throws(()=>checkout.validatedItems(JSON.stringify([value]),[]));
    assert.equal(prices.baseProductId(saved.id+1),saved.id);assert.equal(prices.baseProductId(5561),178);assert.equal(prices.catalogPrice(5561),189);
+ });
+ await t.test('checkout checks promotion dates, colors, sizes and stale cart prices on the server',()=>{
+   const now=Date.now()-1000;
+   const promotion=promotions.parsePromotion({price:149,colors:['Nuez'],sizes:[41.5]},saved,now);
+   const item={productId:saved.id+1,color:'Nuez',size:41.5,quantity:1,price:149};
+   const settings=[{id:saved.id,promotion}];
+   assert.equal(checkout.validatedItems(JSON.stringify([item]),[saved],settings)[0].price,149);
+   assert.equal(checkout.validatedItems(JSON.stringify([{...item,size:40,price:189.90}]),[saved],settings)[0].price,189.90);
+   assert.equal(checkout.validatedItems(JSON.stringify([{...item,productId:saved.id,color:'Negro',price:189.90}]),[saved],settings)[0].price,189.90);
+   const expired=promotions.parsePromotion({price:149,colors:[],sizes:[]},saved,Date.now()-promotions.PROMOTION_DURATION_MS-1000);
+   assert.throws(()=>checkout.validatedItems(JSON.stringify([item]),[saved],[{id:saved.id,promotion:expired}]),/promoción terminó/);
+   assert.equal(checkout.validatedItems(JSON.stringify([{...item,price:189.90}]),[saved],[{id:saved.id,promotion:expired}])[0].price,189.90);
  });
  await t.test('newly published products can be saved in quotations with the correct photo',async()=>{
    const response=await quotes.POST(new Request('https://example.test/api/owner/quotes',{method:'POST',body:JSON.stringify({id:crypto.randomUUID(),clientName:'Cliente prueba',validUntil:globalThis.catalogMocks.quoteDay(),items:[{productId:saved.id,color:'Nuez',size:41.5,quantity:2,price:179.90}]})}));
@@ -111,6 +127,20 @@ test('catalog publication, photos, checkout and quotations use one persistent ca
    assert.equal(product.colors[0].name,'Nuez');
    assert.equal(product.colors[1].name,draft.photos[0].name);
    assert.equal(product.image,product.colors[0].image);
+ });
+ await t.test('catalog audit is atomic, attributed and skips identical edits',async()=>{
+   const before=(await db.query('SELECT * FROM rahy_catalog_audit ORDER BY id')).rows;
+   assert.equal(before.filter(row=>row.action==='Publicación').length,4);
+   assert.ok(before.some(row=>row.action==='Retirado'));
+   assert.ok(before.some(row=>row.action==='Restaurado'));
+   assert.ok(before.every(row=>row.actor.id==='test-owner'));
+   const manager=await moduleAt('../app/api/owner/catalog/manage/route.ts');
+   const patch=()=>manager.PATCH(new Request('https://example.test/api/owner/catalog/manage',{method:'PATCH',body:JSON.stringify({id:saved.id,deleted:false})}));
+   assert.equal((await patch()).status,200);
+   assert.equal((await db.query('SELECT count(*)::int AS n FROM rahy_catalog_audit')).rows[0].n,before.length);
+   await assert.rejects(db.exec(`BEGIN; UPDATE rahy_catalog_settings SET settings='{"price":1}' WHERE product_id=${saved.id}; SELECT 1/0; COMMIT`));
+   await db.exec('ROLLBACK');
+   assert.equal((await db.query('SELECT count(*)::int AS n FROM rahy_catalog_audit')).rows[0].n,before.length);
  });
  await db.close();
 });

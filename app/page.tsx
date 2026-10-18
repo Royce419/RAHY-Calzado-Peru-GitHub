@@ -28,6 +28,11 @@ import { keneddyCatalog } from "../lib/keneddy-catalog";
  */
 
 import { usePublishedCatalog } from "../lib/use-catalog";
+import {activePromotion, promotionScope, type Promotion} from '../lib/promotions';
+import {usePromotionTime} from '../lib/use-promotion-time';
+import {manualOrderCatalog} from '../lib/manual-order-catalog';
+import PromotionShowcase from './components/PromotionShowcase';
+import PromotionCountdown from './components/PromotionCountdown';
 import type { PublishedProduct } from "../lib/dynamic-catalog";
 import { ecot485Catalog } from "../lib/ecot-485-catalog";
 import { tundraCatalog } from "../lib/tundra-catalog";
@@ -37,13 +42,17 @@ import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
 import CatalogShoeImage from "./CatalogShoeImage";
 import { catalogDisplayImage, catalogHasProfile } from "../lib/catalog-display-image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
 import PhotoSearchButton from "./components/PhotoSearchButton";
 import TextSearchButton from "./components/TextSearchButton";
 import WelcomeIntro from "./components/WelcomeIntro";
 type P = {
+  promotion?: Promotion | null;
+  regularPrice?: number;
+  regularOriginalPrice?: number;
+  promoActive?: boolean;
   featured?: boolean;
   published?: PublishedProduct;
   id: number;
@@ -1415,7 +1424,8 @@ ps.forEach((p) => {
   else variantsByModel.set(key, [p]);
 });
 const publishedVariants = (product: PublishedProduct): P[] => product.colors.map((color, index) => ({id: product.id + index, n: product.model, b: "RAHY", g: product.gender, c: product.category, p: product.price, op: product.originalPrice > product.price ? product.originalPrice : undefined, r: 0, im: color.image || product.image, d: product.description, published: product}));
-const variantsFor = (p: P) => p.published ? publishedVariants(p.published) : (variantsByModel.get(modelKey(p)) || [p]).map(variant => ({...variant, p: p.p, op: p.op}));
+const rawVariantsFor = (p: P) => p.published ? publishedVariants(p.published) : (variantsByModel.get(modelKey(p)) || [p]).map(variant => ({...variant, p: p.regularPrice ?? p.p, op: p.regularPrice !== undefined ? p.regularOriginalPrice : p.op}));
+const variantsFor = (p: P) => rawVariantsFor(p).map(variant => pricedProduct({...variant, regularPrice:p.regularPrice, regularOriginalPrice:p.regularOriginalPrice, promotion:p.promotion}));
 const gpColors = [
   { name: "Arena", hex: "#c89f63" },
   { name: "Negro", hex: "#111111" },
@@ -1704,7 +1714,7 @@ const cardProduct = (p: P) => {
     : variants.find(variant => catalogHasProfile(variant.im)) || preferred;
 };
 const productColor = (p: P) => {
-  const variants = variantsFor(p),
+  const variants = rawVariantsFor(p),
     index = Math.max(
       0,
       variants.findIndex((v) => v.id === p.id),
@@ -1712,7 +1722,7 @@ const productColor = (p: P) => {
   return variantColor(p, index).hex;
 };
 const productTone = (p: P) => {
-  const variants = variantsFor(p),
+  const variants = rawVariantsFor(p),
     index = Math.max(
       0,
       variants.findIndex((v) => v.id === p.id),
@@ -1727,6 +1737,11 @@ const customerColor = (p: P) => {
     ? `Tono ${tone.hex.toUpperCase()}`
     : tone.name;
 };
+function pricedProduct(product: P, size?: number, now = Date.now()): P {
+  const regular = product.regularPrice ?? product.p;
+  const promotion = activePromotion(product.promotion, regular, now, {color:customerColor(product), size});
+  return {...product, p:promotion?.price ?? regular, op:promotion ? regular : product.regularPrice !== undefined ? product.regularOriginalPrice : product.op, promoActive:Boolean(promotion)};
+}
 function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (product: P) => void }) {
   return (
     <section className="featuredProducts" aria-labelledby="featured-title">
@@ -1752,16 +1767,18 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
 }
 
 // ENTRADA A LA TIENDA: combina el catálogo base con los modelos publicados desde administración.
+
 export default function Home() {
   const {products: published, settings, error: catalogError} = usePublishedCatalog();
+  const now = usePromotionTime(settings.map(setting=>setting.promotion));
   const products = useMemo(() => [...ps, ...published.flatMap(publishedVariants)].filter(product => !settings.find(setting => setting.id === baseProductId(product.id))?.deleted).map(product => {
     const setting = settings.find(setting => setting.id === baseProductId(product.id));
-    return {...product, p: setting?.price ?? product.p, op: setting?.originalPrice ?? product.op, featured: setting?.featured ?? [183, 2, 182, 180, 178].includes(baseProductId(product.id)), published: product.published ? {...product.published, price: setting?.price ?? product.p, originalPrice: setting?.originalPrice ?? product.published.originalPrice} : undefined};
-  }), [published, settings]);
-  return <><WelcomeIntro /><StoreHome products={products} catalogError={catalogError}/></>;
+    return pricedProduct({...product, regularPrice:setting?.price ?? product.p, regularOriginalPrice:setting?.originalPrice ?? product.op, promotion:setting?.promotion, featured: setting?.featured ?? [183, 2, 182, 180, 178].includes(baseProductId(product.id)), published: product.published ? {...product.published, price: setting?.price ?? product.p, originalPrice: setting?.originalPrice ?? product.published.originalPrice} : undefined}, undefined, now);
+  }), [published, settings, now]);
+  return <><WelcomeIntro /><StoreHome products={products} catalogError={catalogError} promotionSection={!catalogError && <PromotionShowcase products={[...manualOrderCatalog,...published]} settings={settings} now={now}/>}/></>;
 }
 // INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
-function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: string}) {
+function StoreHome({products: ps, catalogError, promotionSection}: {products: P[]; catalogError: string; promotionSection: ReactNode}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuGender, setMenuGender] = useState<"Hombre" | "Dama" | null>(null);
   const menuShoes = useMemo(() => {
@@ -1776,8 +1793,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
   const [g, setG] = useState("Todos"),
     [cat, setCat] = useState("Todos"),
     [hasCatalogSelection, setHasCatalogSelection] = useState(false),
-    [sel, setSel] = useState<P | null>(null),
-    [cart, setCart] = useState<C[]>([]),
+    [selectedProduct, setSel] = useState<P | null>(null),
+    [storedCart, setCart] = useState<C[]>([]),
     [cartLoaded, setCartLoaded] = useState(false),
     [open, setOpen] = useState(false),
     [check, setCheck] = useState(false),
@@ -1793,6 +1810,8 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
     [addNotice, setAddNotice] = useState(""),
     [proofPreview, setProofPreview] = useState(""),
     [authMessage, setAuthMessage] = useState("");
+  const sel = selectedProduct ? (() => {const current=ps.find(p=>p.id===selectedProduct.id);return current ? pricedProduct(current,size) : null;})() : null;
+  const cart = useMemo(()=>storedCart.map(item=>{const current=ps.find(p=>p.id===item.id);return current ? {...item,...pricedProduct(current,item.s)} : item;}),[storedCart,ps]);
   const [customer, setCustomer] = useState<{ name: string; email: string } | null>(null);
   const [publicStock, setPublicStock] = useState<PublicStock[]>([]);
   const [visibleCount, setVisibleCount] = useState(24);
@@ -1825,7 +1844,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
       setCat(linkedProduct.c);
       setHasCatalogSelection(true);
       setSel(linkedProduct);
-      setSize(linkedProduct.g === "Dama" ? 35 : 38);
+      setSize(current => selectedProduct?.id === linkedProduct.id ? current : linkedProduct.g === "Dama" ? 35 : 38);
       setColor(productColor(linkedProduct));
       return;
     }
@@ -2234,6 +2253,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={catalogDisplayImage(collection.image)} alt={`Calzado ${collection.title}`}/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <FeaturedProducts products={featuredProducts} onOpen={showProduct} />
+      {promotionSection}
       <section className="trustStrip" aria-label="Beneficios de comprar en RAHY Perú">
         {[
           ["01", "ENVÍOS NACIONALES", "Coordinamos entregas a todo el Perú."],
@@ -2393,6 +2413,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                 </div>
                 <h3>{modelName(p).toLocaleUpperCase("es-PE")}</h3>
                 {productCode(p) && <span className="productCode">CÓDIGO {productCode(p)}</span>}
+                {p.promoActive && Boolean(p.promotion?.sizes.length) && <p style={{fontSize:11,margin:'8px 0'}}>Promoción en tallas: {p.promotion!.sizes.join(', ')}</p>}
                 <button
                   className="maleCardBody"
                   onClick={() => showProduct(p)}
@@ -2582,6 +2603,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
         </div>
         <div>
           <h4>SÍGUENOS</h4>
+          <Link href="/descubre">Descubre RAHY ↗</Link>
           <a href="https://www.tiktok.com/search?q=rahy%20peru">
             Buscar RAHY en TikTok ↗
           </a>
@@ -2620,7 +2642,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                 {sel.p > 0 ? (
                   <>
                     <div>
-                      <small>PRECIO OFERTA</small>
+                      <small>{sel.promoActive ? 'PROMOCIÓN 24 HORAS' : 'PRECIO DE VENTA'}</small>
                       <strong className="salePrice">
                         S/ {sel.p.toFixed(2)}
                       </strong>
@@ -2639,6 +2661,7 @@ function StoreHome({products: ps, catalogError}: {products: P[]; catalogError: s
                 )}
                 {(() => { const inventory=inventoryFor(sel,size); return <span className={`stockBadge ${inventory?.stock===0?"soldOut":inventory&&inventory.stock<=2?"lowStock":""}`}>{inventory?.stock===0?"AGOTADO":inventory&&inventory.stock<=2?`ÚLTIMAS ${inventory.stock} UNIDADES`:"● DISPONIBLE"}</span>; })()}
               </div>
+              {sel.promoActive && sel.promotion && <div style={{margin:'16px 0'}}><PromotionCountdown endsAt={sel.promotion.endsAt}/><p style={{fontSize:11,lineHeight:1.6,marginTop:10}}>{promotionScope(sel.promotion)}. Sujeto a existencias.</p></div>}
               <div className="selectionBlock">
                 <div className="selectionTitle">
                   <label>ELIGE TU COLOR</label>

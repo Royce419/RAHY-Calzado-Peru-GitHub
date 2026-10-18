@@ -1,5 +1,6 @@
 import type {PublishedProduct} from './dynamic-catalog';
-export type CatalogSetting = {id: number; price?: number; originalPrice?: number; featured?: boolean; deleted?: boolean};
+import type {Promotion} from './promotions';
+export type CatalogSetting = {id: number; price?: number; originalPrice?: number; featured?: boolean; deleted?: boolean; promotion?: Promotion | null};
 export function parseCatalogSetting(input: unknown): CatalogSetting {
   const value = input as Record<string, unknown>;
   if (!value || !Number.isSafeInteger(value.id) || Number(value.id) <= 0) throw new Error('Selecciona un modelo válido.');
@@ -18,7 +19,7 @@ export function parseCatalogSetting(input: unknown): CatalogSetting {
   if (Object.keys(result).length === 1) throw new Error('No hay cambios para guardar.');
   return result;
 }
-export function applyCatalogSettings<T extends {id: number; price: number}>(products: T[], settings: CatalogSetting[], includeDeleted = false): (T & Partial<PublishedProduct> & {featured?: boolean; deleted?: boolean})[] {
+export function applyCatalogSettings<T extends {id: number; price: number}>(products: T[], settings: CatalogSetting[], includeDeleted = false): (T & Partial<PublishedProduct> & {featured?: boolean; deleted?: boolean; promotion?: Promotion | null})[] {
   const byId = new Map(settings.map(setting => [setting.id, setting]));
   return products.filter(product => includeDeleted || !byId.get(product.id)?.deleted).map(product => ({...product, ...byId.get(product.id)}));
 }

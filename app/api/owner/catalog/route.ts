@@ -1,10 +1,11 @@
+import {ensureCatalogAudit,catalogActor} from '../../../../lib/catalog-audit';
 import { checkMutationRequest, readFormBody } from "../../../../lib/request-security";
 /**
- * FUNCIÓN PRINCIPAL: Publicación y administración del catálogo dinámico, con autorización del propietario y validación de fotos.
+ * FUNCIÓN PRINCIPAL: Publicación y administración del catálogo dinámico, con autorización del propietario o encargado y validación de fotos.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
 import { put, del } from "@vercel/blob";
-import { ownerRequest } from "../../../../lib/owner-request";
+import { catalogRequest } from "../../../../lib/catalog-access";
 import { parseCatalogBatch } from "../../../../lib/dynamic-catalog";
 import { validateCatalogPhoto } from "../../../../lib/catalog-photo-server";
 import { manualOrderCatalog } from "../../../../lib/manual-order-catalog";
@@ -13,7 +14,7 @@ import { getDb } from "../../../../db";
 
 export async function POST(request: Request) {
   const blocked = checkMutationRequest(request); if (blocked) return blocked;
-  if (!await ownerRequest(request)) return Response.json({error: "Acceso exclusivo del propietario."}, {status: 403});
+  if (!await catalogRequest(request)) return Response.json({error: "Acceso del propietario y encargados."}, {status: 403});
   const uploaded: string[] = [];
   let committed = false;
   let transactionStarted = false;
@@ -38,8 +39,10 @@ export async function POST(request: Request) {
       const blob = await put(`catalogo/${id}/${crypto.randomUUID()}.png`, file, {access: "public", addRandomSuffix: false, token: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN, abortSignal: AbortSignal.timeout(25000)});
       uploaded.push(blob.url); images.push(blob.url);
     }
+    await ensureCatalogAudit();const actor=await catalogActor(request);
     transactionStarted = true;
     await sql.transaction([
+      sql`SELECT set_config('rahy.catalog_actor',${JSON.stringify(actor)},true)`,
       sql`INSERT INTO rahy_catalog_batches(id) VALUES(${id}::uuid)`,
       ...products.map((product, index) => sql`INSERT INTO rahy_catalog_products(batch_id,position,code,model,gender,category,price_cents,original_price_cents,description,colors)
         VALUES(${id}::uuid,${index},${product.code},${product.model},${product.gender},${product.category},${Math.round(product.price * 100)},${Math.round(product.originalPrice * 100)},${product.description},${JSON.stringify(product.photos.map(photo => ({name: photo.name, hex: photo.hex, image: images[photo.index]})))}::jsonb)`)

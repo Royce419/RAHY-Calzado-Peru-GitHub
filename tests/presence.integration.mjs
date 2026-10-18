@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+import {PGlite} from '@electric-sql/pglite';
+const db=new PGlite();
+const sql=(parts,...values)=>db.query(parts.reduce((s,p,i)=>s+(i?'$'+i:'')+p,''),values).then(r=>r.rows);
+globalThis.presenceMocks={getDb:()=>sql};
+const code=ts.transpileModule(await readFile(new URL('../db/presence.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/import\s*\{[^}]+\}\s*from\s*['"][^'"]+['"];?/, 'const {getDb}=globalThis.presenceMocks;');
+const {PRESENCE_SCHEMA,recordPresence,recentPresence}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+test('presence deduplicates accounts, counts anonymous browsers, expires activity and respects revoked sessions',async()=>{
+ await db.exec(`CREATE TABLE rahy_device_sessions(id UUID PRIMARY KEY,kind TEXT,subject TEXT,expires_at TIMESTAMPTZ);CREATE TABLE rahy_customers(id TEXT,full_name TEXT);CREATE TABLE rahy_staff(id TEXT,name TEXT,active BOOLEAN);${PRESENCE_SCHEMA}`);
+ const session='11111111-1111-4111-8111-111111111111';
+ await db.query("INSERT INTO rahy_device_sessions VALUES($1,'customer','c1',NOW()+INTERVAL '1 day')",[session]);
+ await db.exec("INSERT INTO rahy_customers VALUES('c1','Cliente real')");
+ await recordPresence('22222222-2222-4222-8222-222222222222',session,'Tienda');
+ await recordPresence('33333333-3333-4333-8333-333333333333',session,'Tienda');
+ await recordPresence('44444444-4444-4444-8444-444444444444',null,'Tienda');
+ let value=await recentPresence();assert.equal(value.total,2);assert.equal(value.identified,1);assert.equal(value.visitors,1);assert.equal(value.users[0].name,'Cliente real');assert.equal(value.users[0].devices,2);
+ await db.exec("UPDATE rahy_presence SET last_seen=NOW()-INTERVAL '3 minutes'");assert.equal((await recentPresence()).total,0);
+ await recordPresence('22222222-2222-4222-8222-222222222222',session,'Pedidos');
+ await db.query('DELETE FROM rahy_device_sessions WHERE id=$1',[session]);
+ value=await recentPresence();assert.equal(value.identified,0);assert.equal(value.visitors,1);
+ await db.close();
+});
+test('connected names are available only to the owner',async()=>{
+ let allowed=false,reads=0;
+ globalThis.presenceApiMocks={ownerRequest:async()=>allowed,recentPresence:async()=>{reads++;return {users:[{name:'Privado'}]};}};
+ const source=await readFile(new URL('../app/api/owner/presence/route.ts',import.meta.url),'utf8');
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*['"][^'"]+['"];?/g,(_,names)=>`const {${names}}=globalThis.presenceApiMocks;`);
+ const {GET}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+ const request=new Request('https://example.test/api/owner/presence');
+ const denied=await GET(request);assert.equal(denied.status,403);assert.equal(reads,0);assert.doesNotMatch(await denied.text(),/Privado/);
+ allowed=true;const response=await GET(request);assert.equal(response.status,200);assert.match(response.headers.get('cache-control'),/private, no-store/);
+});

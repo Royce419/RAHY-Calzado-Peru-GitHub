@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: anonymous users cannot read tracking or upload a receipt, even with a DNI
+ok 1 - anonymous users cannot read tracking or upload a receipt, even with a DNI
+  ---
+  duration_ms: 71.485333
+  type: 'test'
+  ...
+# Subtest: a customer querying another DNI gets an account mismatch without reading orders
+ok 2 - a customer querying another DNI gets an account mismatch without reading orders
+  ---
+  duration_ms: 6.0905
+  type: 'test'
+  ...
+# Subtest: tracking still checks the signed-in customer against the order DNI
+ok 3 - tracking still checks the signed-in customer against the order DNI
+  ---
+  duration_ms: 2.932041
+  type: 'test'
+  ...
+# Subtest: authorized staff can find manually registered orders without a customer account
+ok 4 - authorized staff can find manually registered orders without a customer account
+  ---
+  duration_ms: 3.640667
+  type: 'test'
+  ...
+# Subtest: admin session takes precedence over an unrelated customer session and reads latest changes
+ok 5 - admin session takes precedence over an unrelated customer session and reads latest changes
+  ---
+  duration_ms: 1.640208
+  type: 'test'
+  ...
+# Subtest: the buyer can track manually registered orders using their own DNI
+ok 6 - the buyer can track manually registered orders using their own DNI
+  ---
+  duration_ms: 0.846625
+  type: 'test'
+  ...
+# Subtest: invalid DNIs do not query the database even for staff
+ok 7 - invalid DNIs do not query the database even for staff
+  ---
+  duration_ms: 0.583041
+  type: 'test'
+  ...
+# Subtest: confirmed delivery is returned to the buyer without disclosing an unconfirmed pickup code
+ok 8 - confirmed delivery is returned to the buyer without disclosing an unconfirmed pickup code
+  ---
+  duration_ms: 0.93375
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1361.722625

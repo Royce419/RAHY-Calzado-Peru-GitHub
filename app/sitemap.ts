@@ -7,6 +7,11 @@ import type { MetadataRoute } from "next";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
+      url: "https://rahy-peru.com/descubre",
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: "https://rahy-peru.com",
       lastModified: new Date(),
       changeFrequency: "weekly",

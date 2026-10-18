@@ -2,6 +2,7 @@
  * FUNCIÓN PRINCIPAL: Valida el acceso, carga los pedidos del servidor y monta el encabezado y el panel.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
+import PushSettings from '../administrador/PushSettings';
 import {staffFromRequest} from "../../lib/staff-auth";
 import Link from "next/link";
 import AdminBrand from "../components/AdminBrand";
@@ -43,7 +44,8 @@ export default async function AdminPedidosPage({searchParams}:{searchParams:Prom
       <div className="ordersHeaderTop"><AdminBrand inverse compact label="PANEL DE PEDIDOS" /><div className="ordersSession"><Link href="/admin-pedidos/seguridad">Dispositivos y sesiones</Link><form action="/api/admin/logout" method="post"><button type="submit">Cerrar sesión ↗</button></form></div></div>
       <div className="ordersHeaderIntro"><div><small>RAHY PEDIDOS</small><h1>Tu negocio, todo en orden.</h1><p>Gestiona tus ventas, pagos y entregas en un solo lugar.</p></div><span className="ordersWorkspaceLabel">Panel de pedidos</span></div>
     </header>
-    <div className="ordersReturnLinks" role="navigation" aria-label="Navegación entre paneles"><Link href="/admin-pedidos/movil">Pedidos en el celular →</Link><Link href="/">← Volver a RAHY Perú</Link><Link prefetch={true} href="/admin-pedidos/historial">Historial y anulaciones</Link><Link href="/administrador/postventa">Cambios y devoluciones → <small>Propietario</small></Link><Link href="/administrador/utilidad">Utilidad por pedido → <small>Propietario</small></Link><Link href="/administrador/cotizaciones">Cotizaciones → <small>Acceso del propietario</small></Link><Link prefetch={true} href="/administrador#clientes">Ver clientes registrados → <small>Acceso del propietario</small></Link></div>
+    <div className="ordersReturnLinks" role="navigation" aria-label="Navegación entre paneles">{(!staff || staff.role === "manager") && <Link href="/administrador/calzados">Agregar y gestionar calzados →</Link>}<Link href="/admin-pedidos/movil">Pedidos en el celular →</Link><Link href="/">← Volver a RAHY Perú</Link><Link prefetch={true} href="/admin-pedidos/historial">Historial y anulaciones</Link><Link href="/administrador/postventa">Cambios y devoluciones → <small>Propietario</small></Link><Link href="/administrador/utilidad">Utilidad por pedido → <small>Propietario</small></Link><Link href="/administrador/cotizaciones">Cotizaciones → <small>Acceso del propietario</small></Link><Link prefetch={true} href="/administrador#clientes">Ver clientes registrados → <small>Acceso del propietario</small></Link></div>
+    <section className="ordersPushSettings"><PushSettings/></section>
     <Suspense fallback={<OrdersLoading />}><OrdersContent canManage={!staff||staff.role==="manager"} initialOrderId={initialOrderId} /></Suspense>
   </main>;
 }

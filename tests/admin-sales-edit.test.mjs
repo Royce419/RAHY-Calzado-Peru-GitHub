@@ -2,7 +2,7 @@ import * as securityLogMocks from "../lib/security-log.ts";
 import * as securityRequestMocks from "../lib/request-security.ts";
 import * as securityReceiptMocks from "../lib/receipt-validation.ts";
 import * as securityDownloadMocks from "../lib/receipt-download.ts";
-globalThis.securityRequestMocks={...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
+globalThis.securityRequestMocks={scheduleOwnerPush:()=>{},...securityRequestMocks,...securityLogMocks};globalThis.securityReceiptMocks=securityReceiptMocks;globalThis.securityDownloadMocks=securityDownloadMocks;
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';

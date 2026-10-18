@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import type {PublishedProduct} from '../../../lib/dynamic-catalog';
 import type {CatalogSetting} from '../../../lib/catalog-management';
+import {notifyCatalogChanged} from '../../../lib/catalog-sync';
 type Product = PublishedProduct & {featured?: boolean; deleted?: boolean};
 export default function ProductManagement({products, onChange, onDuplicate, disabled = false}: {disabled?: boolean; onDuplicate: (product: Product) => void; products: Product[]; onChange: (products: Product[]) => void}) {
   const [search, setSearch] = useState(''), [editing, setEditing] = useState<number | null>(null);
@@ -12,11 +13,11 @@ export default function ProductManagement({products, onChange, onDuplicate, disa
     try {
       const response = await fetch('/api/owner/catalog/manage', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(setting)});
       const result = await response.json(); if (!response.ok) throw new Error(result.error || 'No se guardaron los cambios.');
-      onChange(result.products); setEditing(null); setNotice('Cambios guardados. La tienda se actualizará al abrirla o volver a ella.');
+      onChange(result.products); notifyCatalogChanged(); setEditing(null); setNotice('Cambios guardados. La tienda abierta consulta las actualizaciones automáticamente cada 30 segundos.');
     } catch (cause) {setError((cause as Error).message);} finally {setBusy(false);}
   }
   const filtered = products.filter(product => `${product.model} ${product.code} ${product.gender}`.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es')));
-  return <section className="catalogPublished"><h2>Administrar calzados <span>({products.filter(p => !p.deleted).length})</span></h2>
+  return <section id="gestionar" className="catalogPublished"><h2>Administrar calzados <span>({products.filter(p => !p.deleted).length})</span></h2>
     <p>Edita los precios y elige qué modelos aparecen en Destacados RAHY. Eliminar retira el modelo de la venta y conserva los pedidos anteriores.</p>
     <label>Buscar modelo o código<input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Nombre, código o género"/></label>
     {error && <p className="catalogError" role="alert">{error}</p>}{notice && <p className="catalogSuccess" role="status">{notice}</p>}

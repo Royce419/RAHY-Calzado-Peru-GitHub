@@ -1,5 +1,6 @@
 "use client";
 
+import PushSettings from '../../administrador/PushSettings';
 import Link from "next/link";
 import PhotoSearchButton from "../../components/PhotoSearchButton";
 import { useMemo, useRef, useState } from "react";
@@ -62,6 +63,7 @@ export default function MobileOrders({ initialOrders }: { initialOrders: AdminOr
   return <main className={styles.page}>
     <div className={styles.topbar}><Link href="/admin-pedidos" className={styles.brand}>RAHY <span>PERÚ</span></Link><Link href="/admin-pedidos/seguridad">Sesiones</Link><form action="/api/admin/logout" method="post"><button type="submit">Salir ↗</button></form></div>
     <div className={styles.heading}><small>CONTROL DESDE TU CELULAR</small><h1>Mis pedidos</h1><p>Abre un pedido y actualiza su envío o pago.</p></div>
+    <section className={styles.pushSettings}><PushSettings/></section>
     <div className={styles.sync}><span aria-live="polite"><i />{saving ? "Guardando cambio…" : refreshing ? "Actualizando…" : refreshError ? "No se pudo actualizar" : lastUpdated ? `Actualizado a las ${clockFormat.format(lastUpdated)}` : "Conectado al registro"}</span><button type="button" disabled={Boolean(saving) || refreshing} onClick={() => {setError(""); void refresh();}}>Actualizar ↻</button></div>
     <div className={styles.filters}>
       <PhotoSearchButton label="Buscar pedidos por foto" onSelect={({product})=>{setSearch(product.model);resetPage();}}/>

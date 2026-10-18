@@ -122,7 +122,7 @@ export default function Team({members}: {members: Member[]}) {
         </form>
         <ul className="teamHints">
           <li><b>Trabajador:</b> consulta, registra y actualiza pedidos y pagos.</li>
-          <li><b>Encargado:</b> además anula pedidos, modifica inventario y exporta datos.</li>
+          <li><b>Encargado:</b> además agrega y gestiona calzados, anula pedidos, modifica inventario y exporta datos.</li>
         </ul>
       </section>
 

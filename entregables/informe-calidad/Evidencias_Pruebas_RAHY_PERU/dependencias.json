@@ -1,0 +1,6 @@
+{
+  "next": "16.4.0",
+  "react": "19.2.6",
+  "typescript": "5.9.3",
+  "@electric-sql/pglite": "0.5.8"
+}

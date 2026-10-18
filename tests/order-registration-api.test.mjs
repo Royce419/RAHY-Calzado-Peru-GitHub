@@ -26,6 +26,7 @@ function setup({prior=[],recent=[],stock=3,authorized=true,conflict=false}={}){
  sql.transaction=async()=>{transactions++;return [conflict?[]:[{id:'702000'}],[]];};
  const exports={};
  vm.runInNewContext(code,{exports,Response,URL,Request,FormData,File,crypto,console,process:{env:{}},require:name=>{
+ if(name.endsWith('/schedule-owner-push'))return {scheduleOwnerPush:()=>{}};
  if(name.endsWith('/request-security'))return securityRequestMocks;
  if(name.endsWith('/security-log'))return securityLogMocks;
  if(name.endsWith('/receipt-validation'))return securityReceiptMocks;

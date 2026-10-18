@@ -14,7 +14,7 @@ import { staffAllowed } from '../lib/staff-permissions.ts';
 const original = {id:'701500', shipping_status:'Empacado', status:'Debe', items_json:'[]', preparation:{version:2}, total_cents:17900, balance_cents:12900, payments:[{amount:5000}], cancelled_at:null};
 function setup({authorized=true,row=original,race=false,fail=false}={}) {
   const queries=[];
-  let reads=0;
+  let reads=0,pushes=0;
   const adminOrderData=rows=>rows.map(order=>({...order,shippingStatus:order.shipping_status,paymentStatus:order.status}));
   const sql=async (parts,...values)=>{
     queries.push({text:parts.join('?'),values});
@@ -22,12 +22,12 @@ function setup({authorized=true,row=original,race=false,fail=false}={}) {
     if(race)return [];
     return [{...row,shipping_status:values[0],status:values[1],balance_cents:values[4]?0:row.balance_cents}];
   };
-  const dependencies={findOrder:async()=>{reads++;return row;},isAdminRequest:async()=>authorized,auditedOrderDb:async()=>sql,adminOrderData,validMobileStatusChange};
+  const dependencies={scheduleOwnerPush:()=>{pushes++;},findOrder:async()=>{reads++;return row;},isAdminRequest:async()=>authorized,auditedOrderDb:async()=>sql,adminOrderData,validMobileStatusChange};
   const source=readFileSync(new URL('../app/api/admin/orders/mobile-status/route.ts',import.meta.url),'utf8');
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
   const exports={};vm.runInNewContext(code,{exports,require:name=>name.endsWith('/request-security')?securityRequestMocks:dependencies,URL,Response,crypto});
   const patch=(body={kind:'shipping',value:'Enviado',expectedShipping:'Empacado',expectedPayment:'Debe'},id='701500')=>exports.PATCH(new Request(`https://example.test/api/admin/orders/mobile-status?id=${encodeURIComponent(id)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
-  return {patch,queries,get reads(){return reads;}};
+  return {patch,queries,get reads(){return reads;},get pushes(){return pushes;}};
 }
 const change=(kind,value)=>({kind,value,expectedShipping:'Empacado',expectedPayment:'Debe'});
 
@@ -48,7 +48,7 @@ test('unauthorized and invalid requests never read or change a record',async()=>
 test('mobile can record each observed shipping state directly without fabricating preparation',async()=>{
   for(const value of mobileShippingStatuses){
     const endpoint=setup();const response=await endpoint.patch(change('shipping',value));assert.equal(response.status,200);
-    assert.match(response.headers.get('cache-control'),/no-store/);
+    assert.match(response.headers.get('cache-control'),/no-store/);assert.equal(endpoint.pushes,0);
     const {order}=await response.json();assert.equal(order.shippingStatus,value);assert.equal(order.paymentStatus,'Debe');
     assert.equal(order.balance_cents,12900);assert.equal(order.total_cents,17900);assert.deepEqual(order.payments,original.payments);
     if(value==='Empacado')assert.equal(endpoint.queries.length,0);
@@ -57,6 +57,7 @@ test('mobile can record each observed shipping state directly without fabricatin
 });
 test('payment completion clears the shared balance without changing the sale total',async()=>{
   const endpoint=setup();const {order}=await (await endpoint.patch(change('payment','Pago concluido'))).json();
+  assert.equal(endpoint.pushes,1);
   assert.equal(order.paymentStatus,'Pago concluido');assert.equal(order.shippingStatus,'Empacado');assert.equal(order.balance_cents,0);assert.equal(order.total_cents,17900);
   const query=endpoint.queries[0];assert.equal(query.values[2],false);assert.equal(query.values[3],'Pago: Pago concluido');
   assert.doesNotMatch(query.text,/\btotal_cents\s*=/);

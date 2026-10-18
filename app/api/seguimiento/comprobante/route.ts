@@ -1,3 +1,4 @@
+import {scheduleOwnerPush} from '../../../../lib/schedule-owner-push';
 import { logServerError } from "../../../../lib/security-log";
 import { checkMutationRequest, readFormBody } from "../../../../lib/request-security";
 import { validReceiptImage } from "../../../../lib/receipt-validation";
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
     uploadedKey = `saldo/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${extension}`;
     const blob = await putReceipt(uploadedKey, proof);
     await sql`UPDATE rahy_orders SET balance_proof_url = ${blob.url}, balance_proof_key = ${uploadedKey}, balance_proof_type = ${proof.type}, balance_status = 'En revisión' WHERE id = ${order.id}`;
+    scheduleOwnerPush(order.id,'receipt');
     if (order.balance_proof_key) await deleteReceipt(order.balance_proof_key, order.balance_proof_url).catch(() => undefined);
     return Response.json({ ok: true });
   } catch (cause) {

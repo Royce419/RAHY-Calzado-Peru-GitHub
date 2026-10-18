@@ -8,7 +8,9 @@ import { catalogCategories, type PublishedProduct } from "../../../lib/dynamic-c
 import {catalogCodeErrors, chooseCatalogCover, duplicateCatalogFields, type SavedCatalogDraft} from "../../../lib/catalog-draft";
 import {loadCatalogDraft, saveCatalogDraft, deleteCatalogDraft} from "../../../lib/catalog-draft-storage";
 import ProductManagement from "./ProductManagement";
+import PromotionsManager from "./PromotionsManager";
 import PhotoEditor from "./PhotoEditor";
+import {notifyCatalogChanged} from "../../../lib/catalog-sync";
 
 type Fields = {model: string; code: string; gender: "Hombre" | "Dama"; category: string; originalPrice: string; price: string; description: string};
 type Photo = Fields & {id: string; file: File; original: File; preview: string; name: string; hex: string};
@@ -108,6 +110,7 @@ export default function Catalog({initialProducts}: {initialProducts: PublishedPr
       if (conflicts.some(Boolean)) throw new Error("Hay códigos repetidos. Corrígelos antes de publicar.");
       const response = await fetch("/api/owner/catalog", {method: "POST", body: form});
       const result = await response.json(); if (!response.ok) throw new Error(result.error || "No se pudo publicar.");
+      notifyCatalogChanged();
       const refreshed = await fetch("/api/owner/catalog/manage", {cache: "no-store"}).then(response => response.ok ? response.json() : null).catch(() => null);
       setProducts(refreshed?.products || [...products, ...result.products.filter((product: PublishedProduct) => !products.some(existing => existing.id === product.id))]); setNotice(`${models.length === 1 ? "Modelo publicado" : `${models.length} modelos publicados`}. Ya puedes seleccionarlos en la tienda, pedidos y cotizaciones.`);
       photos.forEach(photo => {URL.revokeObjectURL(photo.preview); previews.current.delete(photo.preview);});
@@ -115,10 +118,10 @@ export default function Catalog({initialProducts}: {initialProducts: PublishedPr
       try {if (draftInUse.current) {await deleteCatalogDraft(); setSavedDraft(null); draftInUse.current = false;}} catch {setError("El modelo se publicó, pero no se pudo borrar el borrador guardado. Elimínalo para evitar volver a usarlo.");}
     } catch (cause) {setError((cause as Error).message);} finally {setBusy("");}
   }
-  return <div className="catalogManager"><header><small>CATÁLOGO RAHY</small><h1>Gestionar calzados</h1><p>Agrega modelos, edita precios y administra los destacados de tu tienda.</p></header>
+  return <div className="catalogManager"><header><small>CATÁLOGO RAHY</small><h1>Gestionar calzados</h1><p>Agrega modelos, edita precios y administra los destacados de tu tienda.</p><a href="#promociones">Gestionar promociones de 24 horas ↓</a></header>
     {error && <p className="catalogError" role="alert">{error}</p>}{notice && <p className="catalogSuccess" role="status">{notice}</p>}
     <section className="catalogDraftTools" aria-label="Borrador de calzados"><h2>Continuar después</h2><p>Guarda los datos incompletos y las fotos sin publicarlos. El borrador queda en este navegador y dispositivo; no se comparte entre equipos y se pierde si borras los datos del sitio.</p>{savedDraft && <p>Último guardado: {new Date(savedDraft.savedAt).toLocaleString("es-PE", {timeZone: "America/Lima"})} · {savedDraft.photos.length} fotos</p>}<div className="catalogEditorActions"><button type="button" disabled={!draftReady || Boolean(busy) || Boolean(pending.length)} onClick={() => void saveDraft()}>{busy === "draft" ? "Guardando…" : savedDraft ? "Actualizar borrador" : "Guardar borrador"}</button>{savedDraft && <><button type="button" disabled={Boolean(busy) || Boolean(pending.length)} onClick={restoreDraft}>Recuperar borrador</button><button type="button" disabled={Boolean(busy)} onClick={() => void discardDraft()}>Eliminar borrador guardado</button></>}</div>{pending.length > 0 && <p>Termina de ajustar o cancela las fotos pendientes antes de guardar el borrador.</p>}</section>
-    <form ref={draftForm} onSubmit={publish}><fieldset disabled={Boolean(busy)} className="catalogForm">
+    <form id="publicar" ref={draftForm} onSubmit={publish}><fieldset disabled={Boolean(busy)} className="catalogForm">
       <section><h2>1. Organiza los modelos</h2><div className="catalogMode"><label><input type="radio" name="group" checked={mode === "single"} onChange={() => {resetId(); setMode("single");}}/>Un solo modelo, varios colores<span>Comparten nombre, código y precios.</span></label><label><input type="radio" name="group" checked={mode === "multiple"} onChange={() => {resetId(); setMode("multiple");}}/>Son modelos distintos<span>Cada foto tendrá sus propios datos.</span></label></div></section>
       {mode === "single" && <section><h2>2. Datos del modelo</h2><ModelFields codeError={codeErrors[0]} value={shared} change={change => {resetId(); setShared(current => ({...current, ...change}));}}/></section>}
       <section><h2>{mode === "single" ? "3" : "2"}. Fotos con fondo blanco</h2><p>Ajusta cada foto antes de añadirla. Puedes limpiar un fondo uniforme, centrar el calzado y cambiar su tamaño. Revisa que conserve todos sus detalles.</p>
@@ -135,6 +138,7 @@ export default function Catalog({initialProducts}: {initialProducts: PublishedPr
       })}</div></section>}
       <section className="catalogPublish">{hasCodeErrors && <p className="catalogError" role="alert">Corrige los códigos repetidos para añadir fotos o publicar.</p>}<label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} required/>Revisé las fotos: tienen fondo blanco, el calzado se ve completo y los colores corresponden al producto.</label><p>{photos.length} fotos · {photos.length ? mode === "single" ? 1 : photos.length : 0} {photos.length && (mode === "single" || photos.length === 1) ? "modelo" : "modelos"}. El precio con descuento será el precio de venta; usa el mismo importe en ambos campos si no hay descuento.</p><button disabled={!photos.length || !confirmed || Boolean(busy) || Boolean(pending.length) || hasCodeErrors} type="submit">{busy === "publish" ? "Publicando…" : `Publicar ${mode === "single" ? "modelo" : "modelos"}`}</button></section>
     </fieldset></form>{busy === "photos" && <p role="status">Revisando y preparando fotos…</p>}
+    <PromotionsManager products={products} onChange={setProducts} disabled={Boolean(busy) || Boolean(pending.length)}/>
     <ProductManagement products={products} onChange={setProducts} onDuplicate={duplicateModel} disabled={Boolean(busy) || Boolean(pending.length)}/>
   </div>;
 }

@@ -1,3 +1,4 @@
+import {scheduleOwnerPush} from '../../../lib/schedule-owner-push';
 import { checkMutationRequest, readFormBody } from "../../../lib/request-security";
 import { validReceiptImage } from "../../../lib/receipt-validation";
 /**
@@ -14,6 +15,7 @@ import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
 import { customerIdFromRequest } from "../../../lib/customer-auth";
 import { isValidShoeSize } from "../../../lib/shoe-size";
 import { catalogInputColorName, inventoryColorKey } from "../../../lib/catalog-color";
+import {promotionPrice} from '../../../lib/promotions';
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -30,7 +32,7 @@ function error(message: string, status = 400) {
 type SubmittedItem = {
   productId?: unknown; model?: unknown; size?: unknown; color?: unknown;
   colorHex?: unknown; gender?: unknown; category?: unknown; image?: unknown;
-  quantity?: unknown;
+  quantity?: unknown; price?: unknown;
 };
 
 function text(value: unknown, maxLength: number) {
@@ -50,7 +52,9 @@ function validatedItems(value: string, published: PublishedProduct[], settings: 
     const variant = dynamic?.colors[productId - dynamic.id];
     const setting = settings.find(setting => setting.id === baseProductId(productId));
     if (setting?.deleted) throw new Error("Este modelo fue retirado de la tienda. Quítalo del carrito.");
-    const price = setting?.price ?? (dynamic ? dynamic.price : catalogPrice(productId));
+    const regularPrice = setting?.price ?? (dynamic ? dynamic.price : catalogPrice(productId));
+    const colorName = variant?.name ?? catalogInputColorName(productId,text(item.color, 60));
+    const price = regularPrice === undefined ? undefined : promotionPrice(regularPrice, setting?.promotion, Date.now(), {color: colorName, size: Number(item.size)});
     if (productId >= 1_000_000 && (!dynamic || !variant || variant.name !== item.color)) throw new Error("El modelo o color cambió. Quita el producto y vuelve a seleccionarlo en la tienda.");
     const quantity = Number(item.quantity);
     const size = Number(item.size);
@@ -60,6 +64,8 @@ function validatedItems(value: string, published: PublishedProduct[], settings: 
       throw new Error("La cantidad de un producto no es válida.");
     if (!isValidShoeSize(size))
       throw new Error("La talla de un producto no es válida.");
+    if (item.price !== undefined && (!Number.isFinite(Number(item.price)) || Math.round(Number(item.price) * 100) !== Math.round(price * 100)))
+      throw new Error('El precio de un producto cambió o su promoción terminó. Actualiza la tienda y revisa tu bolsa antes de confirmar.');
     return {
       productId: dynamic?.id ?? productId, code: dynamic?.code, model: dynamic?.model ?? text(item.model, 120), size, color: variant?.name ?? catalogInputColorName(productId,text(item.color, 60)),
       colorHex: variant?.hex ?? (/^#[0-9a-f]{3,8}$/i.test(text(item.colorHex, 9)) ? text(item.colorHex, 9) : "#111111"),
@@ -140,6 +146,7 @@ export async function POST(request: Request) {
     const results=await sql.transaction(queries);
     const inserted = results[0] as Array<{id:string}>;
     if (!inserted.length) { await deleteReceipt(proofKey).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>; if (!existing.length) return error("No se pudo confirmar este intento. Actualiza la página y vuelve a registrar el pedido.", 409); return Response.json({orderCode:existing[0].id,duplicate:true}); }
+    scheduleOwnerPush(inserted[0].id,'order');
     return Response.json({ orderCode: inserted[0].id }, { status: 201 });
   } catch (cause) {
     const rawCode = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";

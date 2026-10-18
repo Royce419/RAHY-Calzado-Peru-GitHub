@@ -11,7 +11,7 @@ export function tsLoader(overrides = {}) {
     if (cache.has(filename)) return cache.get(filename);
     const exports = {}; cache.set(filename, exports);
     const code = ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
-    vm.runInNewContext(code, { exports, module: { exports }, process, Buffer, Request, Response, Headers, FormData, File, URL, AbortSignal, TextDecoder, ReadableStream, setTimeout, clearTimeout, crypto, console,
+    vm.runInNewContext(code, { exports, module: { exports }, process, Buffer, Request, Response, Headers, FormData, File, URL, AbortSignal, TextEncoder, TextDecoder, ReadableStream, setTimeout, clearTimeout, crypto, console, fetch: (...args) => globalThis.fetch(...args),
       require(name) {
         if (Object.hasOwn(overrides, name)) return overrides[name];
         if (name.endsWith("/db") && Object.hasOwn(overrides, "db")) return overrides.db;

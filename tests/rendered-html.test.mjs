@@ -12,6 +12,7 @@ test('production layout renders Spanish content and uses a lightweight favicon',
  vm.runInNewContext(code,{exports,URL,require:name=>{
   if(name==='react/jsx-runtime')return jsx;
   if(name.endsWith('.css'))return {};
+  if(name.endsWith('/PresenceHeartbeat'))return {default:()=>null};
   if(name.endsWith('/PhotoSearch'))return {default:()=>null};
   throw new Error(name);
  }});

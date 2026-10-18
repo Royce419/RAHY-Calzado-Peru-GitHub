@@ -1,3 +1,4 @@
+import {scheduleOwnerPush} from '../../../../lib/schedule-owner-push';
 import { logServerError } from "../../../../lib/security-log";
 import { checkMutationRequest, readJsonBody, readFormBody } from "../../../../lib/request-security";
 import { validReceiptImage } from "../../../../lib/receipt-validation";
@@ -177,6 +178,7 @@ export async function POST(request: Request) {
       return order ? Response.json({order,replayed:true}) : Response.json({error:"Este formulario ya fue registrado. Revisa el listado de pedidos.",duplicateRequest:true},{status:409});
     }
     const itemSummary = items.map((item)=>`${item.quantity}× ${item.model}`).join(", ");
+    scheduleOwnerPush(inserted[0].id,'order');
     return Response.json({ order: { id: inserted[0].id, createdAt: new Date().toISOString(), fullName, dni, phone, shalomAgency, items:itemSummary, products:items, total:totalCents/100, paymentStatus, shippingStatus, balance: balanceCents / 100, pickupCode: "", balanceProofReceived: false, balanceStatus: "Pendiente", trackingNumber: "", statusHistory: [{ status: `Pedido registrado · ${paymentStatus} · ${shippingStatus}`, at: new Date().toISOString() }], adminNotes: "", seller, payments, initialProofReceived:true, preparation:{} } }, { status: 201 });
   } catch (cause) {
     await Promise.all(uploadedKeys.map(key=>deleteReceipt(key).catch(()=>undefined)));
@@ -207,6 +209,7 @@ async function patchOrder(request: Request) {
     const label=`Importes corregidos · Total S/ ${(totalCents/100).toFixed(2)} · Recibido S/ ${(receivedCents/100).toFixed(2)} · Saldo S/ ${(balanceCents/100).toFixed(2)}`;
     rows=await sql`UPDATE rahy_orders SET total_cents=${totalCents},balance_cents=${balanceCents},status=CASE WHEN ${balanceCents}=0 THEN 'Pago concluido' ELSE 'Debe' END,status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${label}::text,'at',NOW()::text)) WHERE id=${id} AND cancelled_at IS NULL AND total_cents=${previousTotal} AND balance_cents=${previousBalance} RETURNING *` as OrderRow[];
     if(!rows.length)return Response.json({error:"El pedido cambió, fue anulado o ya no existe. Actualiza los pedidos antes de corregir los importes."},{status:409});
+    scheduleOwnerPush(id);
     return Response.json({order:adminOrderData(rows)[0]});
   }
   if (body?.edit) {
@@ -273,6 +276,7 @@ async function patchOrder(request: Request) {
       status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text))
       WHERE id=${id} AND cancelled_at IS NULL AND status<>'Anulado' RETURNING *` as OrderRow[];
     if (!rows.length) return Response.json({error:"El pedido no existe o está anulado."},{status:409});
+    scheduleOwnerPush(id);
     return Response.json({ok:true,order:adminOrderData(rows)[0]});
   } else if (body?.shippingStatus && SHIPPING_STATUSES.has(body.shippingStatus)) {
     const previous = await findOrder(id);
@@ -312,6 +316,7 @@ async function patchOrder(request: Request) {
     rows = await sql`UPDATE rahy_orders SET payments=COALESCE(payments,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('id',${crypto.randomUUID()}::text,'amount',${paymentCents/100}::numeric,'kind','Abono','at',NOW())),balance_cents=balance_cents-${paymentCents},status=CASE WHEN balance_cents-${paymentCents}<=0 THEN 'Pago concluido' ELSE 'Debe' END,balance_status='Confirmado',status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND balance_cents>=${paymentCents} AND cancelled_at IS NULL RETURNING *` as OrderRow[];
     if (!rows.length) return Response.json({error:"El pedido no tiene saldo pendiente o no existe."},{status:400});
     const order=rows[0];
+    scheduleOwnerPush(id);
     return Response.json({ok:true,balance:order.balance_cents/100,paymentStatus:order.status,statusHistory:Array.isArray(order.status_history)?order.status_history:[]});
   } else if (typeof body?.pickupCode === "string") {
     const pickupCode = body.pickupCode.trim().slice(0, 80);
@@ -354,6 +359,7 @@ async function patchOrder(request: Request) {
   }
 
   if (!rows.length) return Response.json({ error: "Pedido no encontrado" }, { status: 404 });
+  if(body?.balanceStatus||typeof body?.balance==='number')scheduleOwnerPush(id);
   return Response.json({ ok: true });
 }
 

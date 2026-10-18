@@ -1,0 +1,28 @@
+{
+  "group": "integracion",
+  "command": [
+    "/Users/rk/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--import",
+    "./tests/helpers/register-ts.mjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=2",
+    "tests/catalog.integration.mjs",
+    "tests/order-numbering.integration.mjs",
+    "tests/payment-completion.integration.mjs",
+    "tests/quotes.integration.mjs",
+    "tests/order-audit.integration.mjs",
+    "tests/device-sessions.integration.mjs"
+  ],
+  "started_utc": "2026-10-18T16:06:42.224883+00:00",
+  "ended_utc": "2026-10-18T16:07:02.784284+00:00",
+  "exit_code": 0,
+  "files": [
+    "catalog.integration.mjs",
+    "order-numbering.integration.mjs",
+    "payment-completion.integration.mjs",
+    "quotes.integration.mjs",
+    "order-audit.integration.mjs",
+    "device-sessions.integration.mjs"
+  ]
+}

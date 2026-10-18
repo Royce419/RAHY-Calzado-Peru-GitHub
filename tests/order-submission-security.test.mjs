@@ -18,10 +18,11 @@ function endpoint({customer='buyer',owner='buyer',race=false}={}) {
   };
   sql.transaction=async queries=>{transactions++;await Promise.all(queries);return [[]];};
   const route=tsLoader({
+    '../../../lib/schedule-owner-push':{scheduleOwnerPush:()=>{}},
     db:{getDb:()=>sql,ensureCustomersTable:async()=>{},ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{}},
     '../../../lib/customer-auth':{customerIdFromRequest:async()=>customer},
     '../../../lib/request-security':{checkMutationRequest:()=>null,readFormBody:async request=>{reads++;return request.formData();}},
-    '../../../db/catalog':{publishedCatalog:async()=>[]},
+    '../../../db/catalog':{publishedCatalog:async()=>[],catalogSettings:async()=>[]},
     '../../../lib/receipt-storage':{putReceipt:async()=>{uploads++;return {url:'https://private.example/receipt'};},deleteReceipt:async()=>{deletes++;}},
     '../../../lib/receipt-validation':{validReceiptImage:async()=>true},
   })('app/api/orders/route.ts');

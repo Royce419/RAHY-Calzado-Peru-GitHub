@@ -73,3 +73,9 @@ La instalación diaria se actualizó con el helper de transporte empaquetado y e
 Referencia del transporte: [driver oficial de Neon](https://github.com/neondatabase/serverless/blob/main/CONFIG.md). La automatización sigue dependiendo de la disponibilidad de esta Mac y de Internet.
 
 La primera ejecución automática actualizada finalizó con código 0, sin errores: respaldo rahy-2026-10-09T21-33-32.389Z.dump.aes, restauración de 14 tablas y 977 pedidos, copia remota verificada y acceso anónimo 403. La tarea quedó cargada para su siguiente ejecución diaria.
+
+## Verificación del 17 de octubre de 2026
+
+Se creó un nuevo respaldo cifrado y se verificó su restauración local: 19 tablas y 991 pedidos. La copia en Vercel privado se descargó y verificó por SHA-256; el acceso anónimo devolvió 403. La tarea diaria existente mantiene un intervalo de 86400 segundos y su última ejecución automática finalizó con código 0. Sigue dependiendo de la disponibilidad de esta Mac y de Internet.
+
+El panel del propietario incluye ahora `Almacenamiento`, con consulta del tamaño real de esta base y avisos visuales al 70 % y 85 %. La referencia autorizada es 1 GB provisional, sin confirmar la cuota contratada. La variable opcional `DATABASE_STORAGE_QUOTA_GB` permite configurar una cuota verificada, en GB decimales. El indicador se actualiza cada 5 minutos mientras el panel está visible; no envía correos ni realiza ampliaciones de pago. El tamaño SQL no incluye el almacenamiento externo de fotografías o comprobantes, ni necesariamente todos los recursos facturados por el proveedor.

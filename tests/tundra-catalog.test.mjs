@@ -1,3 +1,4 @@
+import {activePromotion,parsePromotion,PROMOTION_DURATION_MS} from "../lib/promotions.ts";
 import {manualOrderCatalog} from "../lib/manual-order-catalog.ts";
 import {catalogPrice,baseProductId} from "../lib/catalog-prices.ts";
 import assert from "node:assert/strict";
@@ -125,10 +126,17 @@ test("Tacoma offers all four requested colors with distinct photos and valid che
 test("storefront colors, codes and images agree with registration for the corrected models", () => {
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
-  const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
-  const context = {...Object.assign({},...Object.values(dependencies)),...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
+  const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor, pricedProduct};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
+  const context = {activePromotion,...Object.assign({},...Object.values(dependencies)),...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
   vm.runInNewContext(code, context);
-  const {ps, productCode, customerColor, variantsFor} = context.result;
+  const {ps, productCode, customerColor, variantsFor, pricedProduct} = context.result;
+  const k3=ps.find(p=>p.id===186);
+  const promotion=parsePromotion({price:149,colors:["Negro"],sizes:[38]},manualOrderCatalog.find(p=>p.id===186));
+  const promoVariants=variantsFor({...k3,regularPrice:169,promotion});
+  const black=promoVariants.find(p=>customerColor(p)==="Negro");
+  const other=promoVariants.find(p=>customerColor(p)!=="Negro");
+  assert.equal(pricedProduct(black,38).p,149);assert.equal(pricedProduct(black,39).p,169);assert.equal(pricedProduct(other,38).p,169);
+  assert.equal(pricedProduct(black,38,Date.parse(promotion.endsAt)).p,169);
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
   assert.equal(new Set(ps.map(p=>p.id)).size, ps.length, "Storefront variant IDs must be unique");
   for (const id of [3,5,8,30,181,183,184,185,186,53,111,172]) {

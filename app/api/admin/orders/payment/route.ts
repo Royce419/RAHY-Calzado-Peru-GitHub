@@ -1,3 +1,4 @@
+import {scheduleOwnerPush} from '../../../../../lib/schedule-owner-push';
 import { logServerError } from "../../../../../lib/security-log";
 import { checkMutationRequest, readFormBody } from "../../../../../lib/request-security";
 import { validReceiptImage } from "../../../../../lib/receipt-validation";
@@ -32,6 +33,7 @@ export async function POST(request:Request){
     const event={kind:"Abono",id:paymentId,amount:cents/100,at:new Date().toISOString(),...attachments[0],proofs:attachments};const label=`Pago parcial recibido: S/ ${amount.toFixed(2)}`;
     const rows=await sql`UPDATE rahy_orders SET balance_cents=balance_cents-${cents},status=CASE WHEN balance_cents-${cents}=0 THEN 'Pago concluido' ELSE 'Debe' END,balance_status='Confirmado',payments=COALESCE(payments,'[]'::jsonb)||${JSON.stringify(event)}::jsonb,status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${label}::text,'at',NOW()::text)) WHERE id=${orderId} AND balance_cents>=${cents} AND cancelled_at IS NULL RETURNING *` as OrderRow[];
     if(!rows.length){await Promise.all(uploadedKeys.map(key=>deleteReceipt(key).catch(()=>undefined)));return Response.json({error:"El saldo cambió o el pedido fue anulado. Actualiza antes de registrar el abono."},{status:409});}
+    scheduleOwnerPush(orderId);
     const row=rows[0];return Response.json({balance:row.balance_cents/100,paymentStatus:row.status,statusHistory:row.status_history,payments:row.payments});
   }catch(cause){await Promise.all(uploadedKeys.map(key=>deleteReceipt(key).catch(()=>undefined)));logServerError("Unable to register payment",cause);return Response.json({error:"No se pudo registrar el abono."},{status:500});}
 }

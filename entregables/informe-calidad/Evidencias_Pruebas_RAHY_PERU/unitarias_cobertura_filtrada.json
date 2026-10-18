@@ -1,0 +1,33 @@
+{
+  "group": "unitarias",
+  "command": [
+    "/Users/rk/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--import",
+    "./tests/helpers/register-ts.mjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=2",
+    "--experimental-test-coverage",
+    "--test-coverage-include=lib/**",
+    "--test-coverage-exclude=tests/**",
+    "tests/catalog-search.test.mjs",
+    "tests/catalog-management.test.mjs",
+    "tests/order-registration.test.mjs",
+    "tests/order-operations.test.mjs",
+    "tests/staff-permissions.test.mjs",
+    "tests/private-pdf-link.test.mjs",
+    "tests/quotes.test.mjs"
+  ],
+  "started_utc": "2026-10-18T16:07:17.409081+00:00",
+  "ended_utc": "2026-10-18T16:07:19.164974+00:00",
+  "exit_code": 0,
+  "files": [
+    "catalog-search.test.mjs",
+    "catalog-management.test.mjs",
+    "order-registration.test.mjs",
+    "order-operations.test.mjs",
+    "staff-permissions.test.mjs",
+    "private-pdf-link.test.mjs",
+    "quotes.test.mjs"
+  ]
+}

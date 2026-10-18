@@ -1,3 +1,4 @@
+import {scheduleOwnerPush} from '../../../../../lib/schedule-owner-push';
 import { checkMutationRequest, readJsonBody } from "../../../../../lib/request-security";
 import { findOrder, type OrderRow } from "../../../../../db";
 import { isAdminRequest } from "../../../../../lib/admin-auth";
@@ -38,6 +39,7 @@ export async function PATCH(request: Request) {
       AND items_json=${previous.items_json} AND COALESCE((preparation->>'version')::integer,0)=${previous.preparation?.version || 0}
       AND cancelled_at IS NULL RETURNING *` as OrderRow[];
     if (!rows.length) return reply({ error: "El pedido cambió mientras guardabas. Actualiza la lista y vuelve a elegir." }, 409);
+    if(body.kind==='payment')scheduleOwnerPush(previous.id);
     return reply({ order: adminOrderData(rows)[0] });
   } catch (cause) {
     if ((cause as {constraint?:string})?.constraint === "rahy_post_sale_order_lock") return reply({error:"El pedido tiene una postventa resuelta. Gestiona el cambio desde Cambios y devoluciones."},409);

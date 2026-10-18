@@ -41,7 +41,8 @@ export async function fullCatalog() { return managedCatalog(); }
 
 export async function ensureCatalogSettingsTable() {
   const sql = getDb();
-  if (process.env.DATABASE_SCHEMA_MODE === 'provisioned') {await sql`SELECT product_id,settings FROM rahy_catalog_settings LIMIT 0`; return;}
+  try {await sql`SELECT product_id,settings FROM rahy_catalog_settings LIMIT 0`; return;}
+  catch (cause) {if (process.env.DATABASE_SCHEMA_MODE === 'provisioned' || (cause as {code?: string}).code !== '42P01') throw cause;}
   await sql`CREATE TABLE IF NOT EXISTS rahy_catalog_settings(product_id INTEGER PRIMARY KEY,settings JSONB NOT NULL DEFAULT '{}'::jsonb)`;
 }
 export async function catalogSettings(): Promise<import('../lib/catalog-management').CatalogSetting[]> {

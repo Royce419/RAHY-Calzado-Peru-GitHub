@@ -1,4 +1,7 @@
+import {ensureOwnerPush} from '../lib/push-notifications';
+import {ensureCatalogAudit} from '../lib/catalog-audit';
 /** Offline administrative migration. Never imported into the Worker. */
+import {PRESENCE_SCHEMA} from '../db/presence';
 import {provisionBusinessTables} from './provision-business';
 import {ensureOrdersTable,ensureInventoryTable,ensureCustomersTable,getDb} from '../db/index';
 import {ensureCatalogTable,ensureCatalogSettingsTable} from '../db/catalog';
@@ -12,8 +15,13 @@ export async function provisionDatabase() {
  if(process.env.DATABASE_SCHEMA_MODE==='provisioned')throw new Error('Usa una conexión administrativa para migrar.');
  await verifyDatabaseSchema();
  const sql=getDb();
+ await sql.query(PRESENCE_SCHEMA);
+ await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_team_push,public.rahy_owner_push TO rahy_web_runtime; END IF; END $$`;
+ await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT ON public.rahy_catalog_audit TO rahy_web_runtime; END IF; END $$`;
+ await sql`CREATE INDEX IF NOT EXISTS rahy_presence_last_seen ON rahy_presence(last_seen)`;
+ await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_presence TO rahy_web_runtime; END IF; END $$`;
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE ON public.rahy_catalog_settings TO rahy_web_runtime; END IF; END $$`;
 }
 export async function verifyDatabaseSchema() {
- for(const ensure of [ensureOrdersTable,ensureInventoryTable,ensureCustomersTable,ensureCatalogTable,ensureCatalogSettingsTable,ensureQuotesTable,ensureStaff,ensureDeviceSessions,ensureOrderTrackingArchive,ensureComplaintsTable,ensureOrderAudit,provisionBusinessTables])await ensure();
+ for(const ensure of [ensureOrdersTable,ensureInventoryTable,ensureCustomersTable,ensureCatalogTable,ensureCatalogSettingsTable,ensureCatalogAudit,ensureQuotesTable,ensureStaff,ensureDeviceSessions,ensureOwnerPush,ensureOrderTrackingArchive,ensureComplaintsTable,ensureOrderAudit,provisionBusinessTables])await ensure();
 }
