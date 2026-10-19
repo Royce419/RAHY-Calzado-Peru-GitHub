@@ -9,20 +9,24 @@ type Report=ReturnType<typeof replenishmentReport>;
 
 export default function Replenishment({refreshToken}:{refreshToken:number}) {
   const [open,setOpen]=useState(false),[days,setDays]=useState(30),[coverage,setCoverage]=useState(14);
-  const [report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(false),[retry,setRetry]=useState(0);
+  const [retry,setRetry]=useState(0);
+  const requestKey=JSON.stringify([days,coverage,retry,refreshToken]);
+  const [result,setResult]=useState<{key:string;report:Report|null;error:string}|null>(null);
+  const loading=open&&result?.key!==requestKey;
+  const report=result?.key===requestKey?result.report:null;
+  const error=result?.key===requestKey?result.error:"";
   useEffect(()=>{
     if (!open) return;
-    const controller=new AbortController();setLoading(true);setError("");setReport(null);
+    const controller=new AbortController();
     void (async()=>{
       try {
         const response=await fetch(`/api/admin/inventory/replenishment?days=${days}&coverage=${coverage}`,{cache:"no-store",signal:controller.signal});
-        const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo cargar la reposición.");
-        if(!controller.signal.aborted)setReport(result);
-      }catch(cause){if(!controller.signal.aborted)setError(cause instanceof Error?cause.message:"No se pudo cargar la reposición.");}
-      finally{if(!controller.signal.aborted)setLoading(false);}
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo cargar la reposición.");
+        if(!controller.signal.aborted)setResult({key:requestKey,report:data,error:""});
+      }catch(cause){if(!controller.signal.aborted)setResult({key:requestKey,report:null,error:cause instanceof Error?cause.message:"No se pudo cargar la reposición."});}
     })();return()=>controller.abort();
-  },[open,days,coverage,retry,refreshToken]);
-  return <section className="dailyCashPanel replenishmentPanel"><div className="dailyCashHeading"><div><h2>Lista de reposición</h2><p>Compara los pares vendidos con el stock registrado por modelo, color y talla.</p></div><button type="button" aria-expanded={open} onClick={()=>setOpen(value=>!value)}>{open?"Ocultar reposición":"Ver qué reponer"}</button></div>
+  },[open,days,coverage,requestKey]);
+  return <section className="dailyCashPanel replenishmentPanel"><div className="dailyCashHeading"><div><h2>Lista de reposición</h2><p>Compara los pares vendidos con el stock registrado por modelo, color y talla.</p></div><button type="button" aria-expanded={open} onClick={()=>{setOpen(value=>!value);setRetry(value=>value+1);}}>{open?"Ocultar reposición":"Ver qué reponer"}</button></div>
     {open&&<><div className="saleDateControls"><label>Ventas de los últimos<select value={days} onChange={event=>setDays(Number(event.target.value))}>{[7,30,60,90].map(value=><option key={value} value={value}>{value} días</option>)}</select></label><label>Días de stock a cubrir<input type="number" min={1} max={90} value={coverage} onChange={event=>setCoverage(Math.max(1,Math.min(90,Math.round(Number(event.target.value))||1)))}/></label><button type="button" disabled={loading} onClick={()=>setRetry(value=>value+1)}>Actualizar reposición</button></div>
       <p>La sugerencia usa el promedio de ventas del periodo y descuenta el stock disponible. No incluye pedidos anulados ni retornados. Si falta registrar stock, se indica sin suponer que sea cero.</p>
       {loading&&<p role="status">Calculando reposición…</p>}{error&&<p role="alert">{error}</p>}

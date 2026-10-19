@@ -12,7 +12,7 @@ export function useOrdersRefresh(onOrders: (orders: AdminOrder[]) => void, pause
   const [refreshError, setRefreshError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const active = useRef<AbortController | null>(null);
-  const lastActivity = useRef(Date.now());
+  const lastActivity = useRef(0);
 
   const refresh = useCallback(async () => {
     if (paused || active.current || document.visibilityState === "hidden") return;
@@ -43,6 +43,8 @@ export function useOrdersRefresh(onOrders: (orders: AdminOrder[]) => void, pause
 
   useEffect(() => {
     if (paused) return;
+    // Starting the network subscription also exposes its pending state to the panel.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     const interval = window.setInterval(() => {
       if (Date.now() - lastActivity.current < 300_000) {

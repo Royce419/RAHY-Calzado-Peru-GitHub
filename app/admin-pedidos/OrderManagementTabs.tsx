@@ -3,11 +3,15 @@
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
 "use client";
-import { Children, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Children, useId, useRef, useState, type ReactNode } from "react";
 
 export default function OrderManagementTabs({children,initialTab=0}: {children: ReactNode;initialTab?:number}) {
   const [active, setActive] = useState(initialTab);
-  useEffect(()=>setActive(initialTab),[initialTab]);
+  const [previousInitialTab, setPreviousInitialTab] = useState(initialTab);
+  if (initialTab !== previousInitialTab) {
+    setPreviousInitialTab(initialTab);
+    setActive(initialTab);
+  }
   const id = useId();
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const labels = ["Pedido", "Pagos", "Envío"];

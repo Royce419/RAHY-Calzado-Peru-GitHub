@@ -31,7 +31,7 @@ export default function PromotionsManager({products, onChange, disabled}: {produ
     if ((limitColors && !colors.length) || (limitSizes && !sizes.length)) {setError('Selecciona al menos un color o talla, o desactiva la limitación.');return;}
     const date = scheduled ? new Date(`${start}:00-05:00`) : null;
     if (date && !Number.isFinite(date.getTime())) {setError('Revisa la fecha y hora de inicio.');return;}
-    if (product.promotion && Date.parse(product.promotion.endsAt) > Date.now() && !window.confirm(`¿Reemplazar la promoción de ${product.model} por una nueva de 24 horas?`)) return;
+    if (product.promotion && Date.parse(product.promotion.endsAt) > now && !window.confirm(`¿Reemplazar la promoción de ${product.model} por una nueva de 24 horas?`)) return;
     void send({id:product.id,price:Number(price),startsAt:date?.toISOString() ?? null,colors:limitColors ? colors : [],sizes:limitSizes ? sizes : []});
   }
   return <section id="promociones" className={styles.manager} aria-labelledby="manage-promotions-title"><div className={styles.heading}><small>CAMPAÑAS RAHY</small><h2 id="manage-promotions-title">Promociones de 24 horas</h2><p>Selecciona un modelo existente o publícalo primero en «Datos del modelo». La cuenta regresiva aparecerá en la landing y la tienda; el precio normal regresa automáticamente al finalizar.</p><a href="/descubre#promociones" target="_blank" rel="noopener noreferrer">Ver la landing ↗</a></div>

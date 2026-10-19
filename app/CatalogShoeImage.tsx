@@ -20,10 +20,10 @@ const chelse084Profiles = new Set([6, 2120, 2121, 2122, 2123, 2124, 2125]
 const compactChelseProfiles = new Set([...chelse084Profiles, ...chelse050Colors.map(color => catalogDisplayImage(color.image))]);
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
-export default function CatalogShoeImage({ src, alt, unoptimized = false, priority = false }: {
+export default function CatalogShoeImage({ src: source, alt, unoptimized = false, priority = false }: {
   src: string; alt: string; unoptimized?: boolean; priority?: boolean;
 }) {
-  src = catalogDisplayImage(src);
+  const src = catalogDisplayImage(source);
   const [lastLoaded, setLastLoaded] = useState<{src: string; alt: string; unoptimized: boolean} | null>(null);
   if (priority) {
     const retainPrevious = lastLoaded !== null && lastLoaded.src !== src;

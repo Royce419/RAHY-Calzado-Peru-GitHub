@@ -1,25 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import "./welcome-intro.css";
 import { getWelcomeTheme } from "../../lib/welcome-theme";
 
 const SESSION_KEY = "rahy-welcome-seen-v1";
 
+const subscribe = () => () => {};
+function welcomeSnapshot(): "day" | "night" | "" {
+  const params=new URLSearchParams(window.location.search);
+  if (["producto","genero","categoria"].some(key=>params.has(key)))return "";
+  try {if(sessionStorage.getItem(SESSION_KEY))return "";} catch { /* Optional persistence. */ }
+  return getWelcomeTheme();
+}
+
 export default function WelcomeIntro() {
-  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [theme, setTheme] = useState<"day" | "night">("night");
+  const theme = useSyncExternalStore(subscribe,welcomeSnapshot,()=>"" as const);
+  const visible = !dismissed && theme !== "";
   const skipButton = useRef<HTMLButtonElement>(null);
   const intro = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (["producto", "genero", "categoria"].some(key => params.has(key))) return;
-    try { if (sessionStorage.getItem(SESSION_KEY)) return; } catch { /* Storage may be unavailable in private browsers. */ }
-    setTheme(getWelcomeTheme());
-    setVisible(true);
-  }, []);
 
   const finish = () => {
     setLeaving(true);
@@ -29,7 +30,7 @@ export default function WelcomeIntro() {
     if (!leaving) return;
     const timer = window.setTimeout(() => {
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* Optional persistence. */ }
-      setVisible(false);
+      setDismissed(true);
     }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750);
     return () => window.clearTimeout(timer);
   }, [leaving]);

@@ -1,4 +1,0 @@
-{
-  "node": "v24.19.0",
-  "scope": "Snapshot local; PGlite y servicios simulados; sin .env ni credenciales de producción"
-}

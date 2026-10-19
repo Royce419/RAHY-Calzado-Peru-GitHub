@@ -33,7 +33,8 @@ sql.transaction=async queries=>{
 };
 let allowed=true;
 const catalog=[{id:178,code:'020',model:'TUNDRA',price:189,gender:'Hombre',category:'Botines',image:'/test.jpg',colors:[{name:'Nuez',hex:'#654321'},{name:'Marrón',hex:'#432100'}]}];
-globalThis.warehouseMocks={...catalogColors,
+const scheduledPushes=[];
+globalThis.warehouseMocks={scheduleOwnerPush:(id,kind='payment')=>scheduledPushes.push({id,kind}),...catalogColors,
  validReviewQuantities,dispatchReady,getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>false,
  customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,fullCatalog:async()=>catalog,
@@ -103,7 +104,7 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   form.append('yapeProof',new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])],'second.png',{type:'image/png'}));
   const response=await admin.POST(new Request('http://localhost/api/admin/orders',{method:'POST',body:form}));
   assert.equal(response.status,201,await response.clone().text());
-  const {order}=await response.json();assert.equal(order.balance,99.10);assert.equal(order.initialProofReceived,true);
+  const {order}=await response.json();assert.deepEqual(scheduledPushes.at(-1),{id:order.id,kind:"order"});assert.equal(order.balance,99.10);assert.equal(order.initialProofReceived,true);
   const row=await read(order.id);assert.equal(row.payments[0].kind,'Adelanto');assert.equal(row.payments[0].amount,89.90);assert.equal(row.payments[0].proofs.length,2);assert.notEqual(row.payments[0].proofs[0].proofKey,row.payments[0].proofs[1].proofKey);assert.equal(row.proof_key,row.payments[0].proofs[0].proofKey);
   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima'}).format(new Date());
   assert.equal(dailyCash([row],day).total,8990);

@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
     return config;
   },
   images: {
+    qualities: [75, 100],
     localPatterns: [
       {
         pathname: "/portada-rahy-rocas.png",

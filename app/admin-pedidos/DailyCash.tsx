@@ -15,29 +15,34 @@ const time = new Intl.DateTimeFormat("es-PE",{timeZone:"America/Lima",hour:"2-di
 export default function DailyCash({selectedDate,refreshToken}:{selectedDate:string;refreshToken:number}) {
   const [open,setOpen] = useState(false);
   const [day,setDay] = useState(selectedDate || orderSaleDate(new Date()));
-  const [report,setReport] = useState<CashReport|null>(null);
-  const [error,setError] = useState("");
-  const [loading,setLoading] = useState(false);
+  const [previousDate,setPreviousDate] = useState(selectedDate);
+  if (selectedDate !== previousDate) {
+    setPreviousDate(selectedDate);
+    setDay(selectedDate || orderSaleDate(new Date()));
+  }
   const [retry,setRetry] = useState(0);
-  useEffect(()=>{setDay(selectedDate || orderSaleDate(new Date()));},[selectedDate]);
+  const requestKey = JSON.stringify([day,refreshToken,retry]);
+  const [result,setResult] = useState<{key:string;report:CashReport|null;error:string} | null>(null);
+  const loading = open && result?.key !== requestKey;
+  const report = result?.key === requestKey ? result.report : null;
+  const error = result?.key === requestKey ? result.error : "";
   useEffect(()=>{
     if (!open || !day) return;
     const controller = new AbortController();
-    setLoading(true); setError(""); setReport(null);
     void (async()=>{
       try {
         const response = await fetch(`/api/admin/orders/cash?date=${encodeURIComponent(day)}`,{cache:"no-store",signal:controller.signal});
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "No se pudo cargar el cierre.");
-        if (!controller.signal.aborted) setReport(result);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "No se pudo cargar el cierre.");
+        if (!controller.signal.aborted) setResult({key:requestKey,report:data,error:""});
       } catch (cause) {
-        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No se pudo cargar el cierre.");
-      } finally { if (!controller.signal.aborted) setLoading(false); }
+        if (!controller.signal.aborted) setResult({key:requestKey,report:null,error:cause instanceof Error ? cause.message : "No se pudo cargar el cierre."});
+      }
     })();
     return ()=>controller.abort();
-  },[open,day,refreshToken,retry]);
+  },[open,day,requestKey]);
   return <section className="dailyCashPanel">
-    <div className="dailyCashHeading"><div><h2>Resumen y cierre del día</h2><p>Consulta los cobros por fecha de pago, incluidos los abonos de pedidos anteriores.</p></div><button type="button" aria-expanded={open} onClick={()=>setOpen(value=>!value)}>{open?"Ocultar cierre":"Ver cierre de caja"}</button></div>
+    <div className="dailyCashHeading"><div><h2>Resumen y cierre del día</h2><p>Consulta los cobros por fecha de pago, incluidos los abonos de pedidos anteriores.</p></div><button type="button" aria-expanded={open} onClick={()=>{setOpen(value=>!value);setRetry(value=>value+1);}}>{open?"Ocultar cierre":"Ver cierre de caja"}</button></div>
     {open && <><div className="saleDateControls"><label>Fecha del pago<input type="date" value={day} onChange={event=>setDay(event.target.value)}/></label><button type="button" onClick={()=>setDay(orderSaleDate(new Date()))}>Hoy</button><button type="button" disabled={loading} onClick={()=>setRetry(value=>value+1)}>Actualizar caja</button></div>
       {loading && <p role="status">Cargando movimientos…</p>}{error && <p role="alert">{error}</p>}
       {report && <><div className="cashTotals"><article><span>Cobros de ventas</span><strong>{money(report.total)}</strong><small>{report.entries.length} movimientos del día</small></article><article><span>Ventas registradas ese día</span><strong>{money(report.salesCents)}</strong><small>{report.salesCount} pedidos</small></article><article><span>Saldo de las ventas del día</span><strong>{money(report.balanceCents)}</strong><small>Pendiente de cobro actualmente</small></article><article><span>Pedidos por enviar</span><strong>{report.pendingShipping}</strong><small>Ventas del día aún empacadas</small></article></div>

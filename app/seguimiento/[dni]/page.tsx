@@ -1,7 +1,7 @@
-/**
- * FUNCIÓN PRINCIPAL: Reutiliza la pantalla de seguimiento para la ruta con DNI.
- * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
- */
-"use client";
+import TrackingPage from "../../seguimiento-pedido/TrackingPage";
 
-export { default } from "../../seguimiento-pedido/page";
+export default async function SeguimientoPorDni({params}:{params:Promise<{dni:string}>}) {
+  const {dni}=await params;
+  const initialDni=dni.replace(/\D/g,"").slice(0,8);
+  return <TrackingPage key={initialDni} initialDni={initialDni}/>;
+}

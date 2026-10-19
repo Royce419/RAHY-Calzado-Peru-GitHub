@@ -42,7 +42,7 @@ import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
 import CatalogShoeImage from "./CatalogShoeImage";
 import { catalogDisplayImage, catalogHasProfile } from "../lib/catalog-display-image";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
 import PhotoSearchButton from "./components/PhotoSearchButton";
@@ -1729,6 +1729,10 @@ const productTone = (p: P) => {
     );
   return variantColor(p, index);
 };
+const displayedColor = (p: P) => {
+  const tone=productTone(p);
+  return /^Color \d+$/.test(tone.name) ? `Variante ${tone.name.slice(6)} · confirmar color` : tone.name;
+};
 const customerGender = (p: P) =>
   p.c === "Originales CAT" ? "CAT Original" : p.g;
 const customerColor = (p: P) => {
@@ -1831,7 +1835,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
     url.hash = "";
     window.history[mode === "replace" ? "replaceState" : "pushState"]({}, "", `${url.pathname}${url.search}`);
   };
-  const applyStoreUrl = () => {
+  const applyStoreUrl = useEffectEvent(() => {
     const params = new URLSearchParams(window.location.search);
     const productId = Number(params.get("producto"));
     const linkedModel = productId ? ps.find((product) => product.id === (productId === 30 ? 2600 : productId)) : null;
@@ -1862,7 +1866,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
       setCat("Todos");
       setHasCatalogSelection(false);
     }
-  };
+  });
   useEffect(() => {
     // CustomerAccount loads the session and publishes login/logout changes.
     const syncCustomer = (event: Event) => {
@@ -1902,6 +1906,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
     if (!cartLoaded) return;
     window.localStorage.setItem("rahy-cart", JSON.stringify(cart));
   }, [cart, cartLoaded]);
+  const closeProductOnEscape = useEffectEvent(() => closeProduct());
   useEffect(() => {
     const hasDialog = Boolean(sel || guide || check || open);
     if (!hasDialog) return;
@@ -1909,7 +1914,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
       if (event.key !== "Escape") return;
       if (guide) setGuide(false);
       else if (check) setCheck(false);
-      else if (sel) closeProduct();
+      else if (sel) closeProductOnEscape();
       else setOpen(false);
     };
     window.addEventListener("keydown", closeOnEscape);
@@ -2408,7 +2413,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 key={modelKey(p)}
               >
                 <div className="maleCardHead">
-                  <span>COLOR: {productTone(p).name.toUpperCase()}</span>
+                  <span>COLOR: {displayedColor(p).toUpperCase()}</span>
                   <small>{p.c}</small>
                 </div>
                 <h3>{modelName(p).toLocaleUpperCase("es-PE")}</h3>
@@ -2666,7 +2671,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 <div className="selectionTitle">
                   <label>ELIGE TU COLOR</label>
                   <span>
-                    {customerColor(sel)} · {variants.length} disponibles
+                    {displayedColor(sel)} · {variants.length} disponibles
                   </span>
                 </div>
                 <div className="colorRail">
@@ -2695,15 +2700,15 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                             setColor(tone.hex);
                             updateStoreUrl({ product: v.id }, "replace");
                           }}
-                          title={`${modelName(v)} · ${tone.name}`}
-                          aria-label={`Ver ${modelName(v)} color ${tone.name}`}
+                          title={`${modelName(v)} · ${displayedColor(v)}`}
+                          aria-label={`Ver ${modelName(v)} color ${displayedColor(v)}`}
                         >
                           <CatalogShoeImage unoptimized={Boolean(v.published)}
                             src={v.im}
-                            alt={`${modelName(v)} color ${tone.name}`}
+                            alt={`${modelName(v)} color ${displayedColor(v)}`}
                           />
                           <i style={{ background: tone.hex }} />
-                          <small>{tone.name}</small>
+                          <small>{displayedColor(v)}</small>
                         </button>
                       );
                     })}
@@ -2893,7 +2898,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 <b>{x.n.toLocaleUpperCase("es-PE")}</b>
                 <div className="cartSpecs">
                   <span>
-                    <i style={{ background: x.co }} /> {x.cn}
+                    <i style={{ background: x.co }} /> {/^Tono #|^Color \d+$/.test(x.cn) ? displayedColor(x) : x.cn}
                   </span>
                   <span>Talla {x.s}</span>
                 </div>
@@ -3104,7 +3109,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                             {customerGender(x)} · {x.c}
                           </span>
                           <small>
-                            <i style={{ background: x.co }} /> Color: {x.cn} ·
+                            <i style={{ background: x.co }} /> Color: {/^Tono #|^Color \d+$/.test(x.cn) ? displayedColor(x) : x.cn} ·
                             Talla {x.s} · Cantidad {x.q}
                           </small>
                         </div>

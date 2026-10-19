@@ -28,7 +28,7 @@ import ProofPreviews from "./ProofPreviews";
 import AmountVisibilityToggle from "../components/AmountVisibilityToggle";
 import { useAmountVisibility } from "../../lib/use-amount-visibility";
 
-import { type DragEvent, type FormEvent, useRef, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { type DragEvent, type FormEvent, useRef, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { matchesOrderNumber, orderNumberFromMessage, normalizeOrderSearch, paginateOrders, orderAttention, matchesOrderFilter, orderSaleDate, matchesOperationalPeriod, warehouseSummary, orderMissingData } from "../../lib/admin-order-view";
 import PanelIcon from "./PanelIcon";
 import { useOrdersRefresh } from "./useOrdersRefresh";
@@ -110,6 +110,23 @@ function prepareProof(id: string) {
   image.src = `/api/admin/orders/proof?id=${encodeURIComponent(id)}`;
 }
 
+let cachedDelayRaw: string | null = null;
+let cachedDelayDays: {warehouse:number;transit:number} | null = null;
+function readDelayDays() {
+  try {
+    const raw=localStorage.getItem("rahy-delay-days");
+    if(raw===cachedDelayRaw)return cachedDelayDays;
+    cachedDelayRaw=raw;cachedDelayDays=null;
+    const saved=JSON.parse(raw||"null");
+    if(saved&&Number.isInteger(saved.warehouse)&&saved.warehouse>=1&&saved.warehouse<=90&&Number.isInteger(saved.transit)&&saved.transit>=1&&saved.transit<=90)cachedDelayDays=saved;
+  } catch {cachedDelayDays=null;}
+  return cachedDelayDays;
+}
+function subscribeDelayDays(onChange:()=>void) {
+  window.addEventListener("storage",onChange);
+  return ()=>window.removeEventListener("storage",onChange);
+}
+
 export default function AdminOrders({ orders, canManage=true, initialOrderId="" }: { orders: AdminOrder[]; canManage?:boolean; initialOrderId?:string }) {
   const {hidden:amountsHidden,toggle:toggleAmounts}=useAmountVisibility();
   const {catalog: manualOrderCatalog, error: catalogError} = useCatalog();
@@ -120,9 +137,11 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const [search, setSearch] = useState(initialOrderId);
   const [shoeCodeFilter, setShoeCodeFilter] = useState("");
   const [now,setNow]=useState(()=>Date.now());
-  const [warehouseDays,setWarehouseDays]=useState(2),[transitDays,setTransitDays]=useState(5);
+  const savedDelayDays = useSyncExternalStore(subscribeDelayDays,readDelayDays,()=>null);
+  const [delayOverride,setDelayOverride]=useState<{warehouse:number;transit:number}|null>(null);
+  const delayDays = delayOverride ?? savedDelayDays;
+  const warehouseDays=delayDays?.warehouse ?? 2, transitDays=delayDays?.transit ?? 5;
   useEffect(()=>{
-    try {const saved=JSON.parse(localStorage.getItem("rahy-delay-days")||"null");if(saved&&Number.isInteger(saved.warehouse)&&saved.warehouse>=1&&saved.warehouse<=90&&Number.isInteger(saved.transit)&&saved.transit>=1&&saved.transit<=90){setWarehouseDays(saved.warehouse);setTransitDays(saved.transit);}}catch{}
     const updateNow = () => setNow(Date.now());
     const timer = window.setInterval(updateNow, 60000);
     window.addEventListener("focus", updateNow);
@@ -136,7 +155,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   function changeDelay(stage:"warehouse"|"transit",value:number){
     const days=Math.max(1,Math.min(90,Math.round(value)||1));
     const settings={warehouse:stage==="warehouse"?days:warehouseDays,transit:stage==="transit"?days:transitDays};
-    setWarehouseDays(settings.warehouse);setTransitDays(settings.transit);setPageNumber(1);
+    setDelayOverride(settings);setPageNumber(1);
     try{localStorage.setItem("rahy-delay-days",JSON.stringify(settings));}catch{}
   }
   const [saleDate, setSaleDate] = useState("");
@@ -159,6 +178,11 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   const [manageTab,setManageTab] = useState(0);
   const [codeSearch, setCodeSearch] = useState("");
   const [productId, setProductId] = useState("");
+  const [stockSelection,setStockSelection]=useState({showCreate,productId});
+  if(stockSelection.showCreate!==showCreate||stockSelection.productId!==productId){
+    setStockSelection({showCreate,productId});
+    setStockView({id:"",rows:[],loading:false,error:""});
+  }
   const [color, setColor] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [manualPrice, setManualPrice] = useState("");
@@ -238,13 +262,12 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
   useEffect(()=>{
     if (!showCreate || !productId) return;
     const controller=new AbortController();
-    setStockView({id:productId,rows:[],loading:true,error:""});
     void fetch(`/api/admin/inventory?productId=${productId}`,{cache:"no-store",signal:controller.signal}).then(async response=>{
       const result=await responseData<{inventory?:InventoryRow[];error?:string}>(response);
       if(!response.ok)throw new Error(result.error || "No se pudo consultar el stock.");
       if(!controller.signal.aborted)setStockView({id:productId,rows:result.inventory || [],loading:false,error:""});
     }).catch(cause=>{if(!controller.signal.aborted)setStockView({id:productId,rows:[],loading:false,error:cause instanceof Error?cause.message:"No se pudo consultar el stock."});});
-    return()=>controller.abort();
+    return()=>{controller.abort();};
   },[showCreate,productId]);
   const stockLoaded=stockView.id===productId&&!stockView.loading&&!stockView.error;
   const variantStock=stockLoaded?stockView.rows.filter(row=>row.color===color):[];

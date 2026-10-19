@@ -34,7 +34,8 @@ sql.transaction=async queries=>{
 };
 let allowed=true,owner=true,uploaded=0,deleted=0,afterUpload=null;
 const catalog=[{id:178,code:'020',model:'TUNDRA',price:189,gender:'Hombre',category:'Botines',image:'/test.jpg',colors:[{name:'Nuez',hex:'#654321'},{name:'Marrón',hex:'#432100'}]}];
-globalThis.quotationMocks={...catalogColors,
+const scheduledPushes=[];
+globalThis.quotationMocks={scheduleOwnerPush:(id,kind='payment')=>scheduledPushes.push({id,kind}),...catalogColors,
  ...quoteHelpers,validReviewQuantities,dispatchReady,getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>owner,
  customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,fullCatalog:async()=>catalog,
@@ -90,6 +91,7 @@ test('quotations persist separately and convert atomically into ordinary orders'
   owner=false;assert.equal((await convert(accepted)).status,403);owner=true;
   const response=await convert(accepted);assert.equal(response.status,201,await response.clone().text());
   const order=(await response.json()).order;
+  assert.deepEqual(scheduledPushes.at(-1),{id:order.id,kind:"order"});
   assert.equal(order.total,299.80);assert.equal(order.balance,249.80);assert.equal(order.products[0].price,149.90);assert.equal(order.products[0].quantity,2);assert.equal(order.products[0].color,'Nuez');
   const saved=await quoteDb.findQuote(accepted.id);assert.equal(saved.status,'Convertida');assert.equal(saved.orderId,order.id);
   assert.equal((await sql`SELECT stock FROM rahy_inventory WHERE product_id=178`)[0].stock,8);
