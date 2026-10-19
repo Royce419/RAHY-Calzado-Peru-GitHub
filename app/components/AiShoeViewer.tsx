@@ -30,7 +30,7 @@ export default function AiShoeViewer({ name, gender, atlas, original, onPhotos }
     <div className="imageBadge"><span>VISTA IA</span><b>{gender}</b></div>
     <div className="aiGalleryTabs"><button type="button" aria-pressed="true" onClick={() => setPosition(0)}>Vistas del calzado</button><button type="button" onClick={onPhotos}>Fotografías</button></div>
     <div className="aiTurntable fixedPosition" role="group" aria-label={label}>
-      {tile === 0 ? <Image src={original} alt={`${name}: vista principal del catálogo`} width={1200} height={800} className="aiOriginalPhoto" quality={100} sizes="(max-width: 900px) 90vw, 58vh"/> : ready ? <div className="aiShoeSprite aiFixedFrame aiHdFrame" key={tile} role="img" aria-label={`${name}: ${label}, generado con IA`} style={frameStyle(tile)}/>
+      {tile === 0 ? <Image src={original} alt={`${name}: vista principal del catálogo`} width={1200} height={800} className="aiOriginalPhoto" quality={100} sizes="(max-width: 900px) 90vw, 58vh"/> : ready ? <div className="aiFrameCanvas aiFixedFrame" key={tile}><div className="aiShoeSprite aiHdFrame" role="img" aria-label={`${name}: ${label}, generado con IA`} style={frameStyle(tile)}/></div>
         : <p>{failed ? "No se pudo cargar la vista. Puedes abrir las fotografías." : "Cargando vista ilustrativa…"}</p>}
 
     </div>

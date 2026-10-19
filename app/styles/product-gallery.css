@@ -58,3 +58,7 @@
 .productModal .aiPositionViews .aiContainedThumb{display:grid;place-items:center;background:white}
 .productModal .aiContainedThumb .aiHdThumb{display:block;min-width:0;max-width:100%;max-height:100%;background-repeat:no-repeat}
 .productModal .aiTurntable .aiOriginalPhoto{position:static!important;width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important;max-height:none!important;transform:none!important;filter:none!important}
+/* Resolve crop percentages against a fixed square, independently of Grid's
+   intrinsic aspect-ratio sizing (especially wide sole views on mobile Safari). */
+.productModal .aiTurntable .aiFrameCanvas{position:absolute;inset:0;min-width:0;min-height:0;overflow:hidden}
+.productModal .aiTurntable .aiFrameCanvas>.aiHdFrame{position:absolute;left:50%;top:50%;min-width:0;min-height:0;max-width:100%;max-height:100%;transform:translate(-50%,-50%)}
