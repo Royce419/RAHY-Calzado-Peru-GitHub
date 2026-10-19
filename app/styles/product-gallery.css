@@ -36,7 +36,7 @@
 /* Keep atlas cells square so each angle displays exactly one complete boot. */
 @media(min-width:901px){.productModal .aiTurntable{flex:none;width:min(100%,58vh);aspect-ratio:1;align-self:center}.productModal .aiShoeSprite{height:100%;max-height:none}}
 .productModal .aiPositionViews{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative;z-index:2;width:min(100%,420px);align-self:center}
-.productModal .aiPositionViews button{position:relative;display:grid;gap:6px;border:1px solid #ccc;background:white;padding:5px;font-size:9px;cursor:pointer}
+.productModal .aiPositionViews button{position:relative;display:grid;min-width:0;overflow:hidden;gap:6px;border:1px solid #ccc;background:white;padding:5px;font-size:9px;cursor:pointer}
 .productModal .aiPositionViews button[aria-pressed="true"]{border:2px solid #173f49;background:#eaf4f3}
 .productModal .ai360Mark{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#173f49e8;color:white;padding:5px 7px;white-space:nowrap;font-size:10px;border-radius:3px}
 .productModal .aiTurntable.fixedPosition{cursor:default}
@@ -56,5 +56,5 @@
 .productModal .aiTurntable .aiHdFrame,.productModal .aiPositionViews .aiHdThumb{background-size:200% 200%;padding:0}
 .productModal .aiPositionViews .aiOriginalThumb{background-size:contain;background-position:center}
 .productModal .aiPositionViews .aiContainedThumb{display:grid;place-items:center;background:white}
-.productModal .aiContainedThumb .aiHdThumb{display:block;background-repeat:no-repeat}
+.productModal .aiContainedThumb .aiHdThumb{display:block;min-width:0;max-width:100%;max-height:100%;background-repeat:no-repeat}
 .productModal .aiTurntable .aiOriginalPhoto{position:static!important;width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important;max-height:none!important;transform:none!important;filter:none!important}

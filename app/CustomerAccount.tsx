@@ -9,6 +9,17 @@ import {FormEvent,useEffect,useState} from "react";
 type Customer={name:string;email:string;isOwner?:boolean};type Mode="login"|"register"|"recover"|"reset";
 export default function CustomerAccount(){
  const [showPassword,setShowPassword]=useState(false),[open,setOpen]=useState(false),[mode,setMode]=useState<Mode>("login"),[customer,setCustomer]=useState<Customer|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[working,setWorking]=useState(false),[recoveryEmail,setRecoveryEmail]=useState("");
+ useEffect(()=>{
+  const openAccount=()=>setOpen(true);
+  window.addEventListener("rahy:open-account",openAccount);
+  return ()=>window.removeEventListener("rahy:open-account",openAccount);
+ },[]);
+ useEffect(()=>{
+  if(!open)return;
+  const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(false)};
+  window.addEventListener("keydown",closeOnEscape);
+  return ()=>window.removeEventListener("keydown",closeOnEscape);
+ },[open]);
  useEffect(()=>{fetch("/api/customer/me",{cache:"no-store"}).then(async r=>{const data=await readApiJson(r);if(!r.ok)throw new Error(data.error||"No pudimos consultar tu cuenta.");return data;}).then(r=>{setCustomer(r.customer||null);window.dispatchEvent(new CustomEvent("rahy:customer-changed",{detail:{customer:r.customer||null}}))}).catch(()=>setError("No pudimos consultar tu sesión. Inténtalo nuevamente en unos minutos."))},[]);
  function changeMode(next:Mode){if(working)return;setShowPassword(false);setMode(next);setError("");setNotice("")}
  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setWorking(true);setError("");setNotice("");const form=event.currentTarget,data=Object.fromEntries(new FormData(form));try{
