@@ -1,3 +1,4 @@
+import { botin028HombreCatalog, botin028DamaCatalog } from "./botin-028-catalog";
 import { timTbrDamaCatalog } from "./tim-tbr-dama-catalog";
 import { intruderBlancoRojo } from "./intruder-blanco-rojo";
 import { oufusenCatalog } from "./oufusen-catalog";
@@ -38,6 +39,8 @@ const item = (id: number, code: string, model: string, gender: "Hombre" | "Dama"
   ({ id, code, model, gender, category, price, image, colors: productColors });
 
 const catalog: ManualCatalogProduct[] = [
+  item(botin028DamaCatalog.id,botin028DamaCatalog.code,botin028DamaCatalog.model,"Dama",botin028DamaCatalog.price,botin028DamaCatalog.colors[0].image,botin028DamaCatalog.colors,"Trekking dama"),
+  item(botin028HombreCatalog.id,botin028HombreCatalog.code,botin028HombreCatalog.model,"Hombre",botin028HombreCatalog.price,botin028HombreCatalog.colors[0].image,botin028HombreCatalog.colors,"Construcción"),
   item(timTbrDamaCatalog.id,timTbrDamaCatalog.code,timTbrDamaCatalog.model,"Dama",timTbrDamaCatalog.price,timTbrDamaCatalog.colors[0].image,timTbrDamaCatalog.colors),
   item(versage525Catalog.id,versage525Catalog.code,versage525Catalog.model,"Hombre",versage525Catalog.price,versage525Catalog.colors[0].image,versage525Catalog.colors,"Sport"),
   item(k3Catalog.id,k3Catalog.code,k3Catalog.model,"Hombre",k3Catalog.price,k3Catalog.colors[0].image,k3Catalog.colors,"Sport"),
@@ -105,6 +108,8 @@ const damaSportPages: Record<number, [number, number]> = {37:[20,6],38:[21,6],39
 const damaIndustrialPages: Record<number, [number, number]> = {46:[2,4],47:[4,7],48:[5,6],49:[6,5],50:[7,5],51:[8,3],52:[10,5]};
 const technicalIndividual: Record<number, [number, number[]]> = {2:[3,[9,11,13,15,17,19]],3:[4,[7]],4:[5,[5,11]],5:[7,[5,7,9,11,13,15,17]],7:[9,[3,5,7,9,13]],8:[11,[3,5,7,9,11]],9:[12,[3,9,11,13]],10:[14,[5,6,7,9,10]],11:[15,[5,6,7,8,9,10]],12:[16,[5,7]],13:[17,[3,5,6,7,8]],17:[22,[5,6,7,8]],18:[23,[1,3]]};
 const specialImages: Record<number, string[]> = {
+  [botin028DamaCatalog.id]: botin028DamaCatalog.colors.map(color => color.image),
+  [botin028HombreCatalog.id]: botin028HombreCatalog.colors.map(color => color.image),
   [timTbrDamaCatalog.id]: timTbrDamaCatalog.colors.map(color => color.image),
   5: chelse050Colors.map(color => color.image),
   37: [...Array.from({length:6},(_,i)=>`/catalog/dama-sport-white/p20-v${i + 1}.webp`), intruderBlancoRojo.image],

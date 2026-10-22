@@ -35,6 +35,7 @@ import PromotionShowcase from './components/PromotionShowcase';
 import PromotionCountdown from './components/PromotionCountdown';
 import type { PublishedProduct } from "../lib/dynamic-catalog";
 import { ecot485Catalog } from "../lib/ecot-485-catalog";
+import { botin028HombreCatalog, botin028DamaCatalog } from "../lib/botin-028-catalog";
 import { tundraCatalog } from "../lib/tundra-catalog";
 import { raptorDamaCatalog } from "../lib/raptor-dama-catalog";
 import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
@@ -71,6 +72,12 @@ type PublicStock = { product_id: number; color: string; size: number; stock: num
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 // CATÁLOGO BASE: productos de la tienda y sus datos comerciales.
 const baseProducts: P[] = [
+  {
+    id: botin028HombreCatalog.id, n: botin028HombreCatalog.model, b: "RAHY", g: "Hombre", c: "Construcción",
+    p: botin028HombreCatalog.price, op: botin028HombreCatalog.originalPrice, r: 0,
+    im: botin028HombreCatalog.colors[0].image,
+    d: "Botín con cordones, cuello acolchado y suela bicolor. Disponible en siete colores.",
+  },
   {
     id: k3Catalog.id, n: k3Catalog.model, b: "RAHY", g: "Hombre", c: "Sport",
     p: k3Catalog.price, op: k3Catalog.originalPrice, r: 0, im: k3Catalog.colors[0].image,
@@ -676,6 +683,12 @@ const baseProducts: P[] = [
 ];
 const damaIndustrial: P[] = [
   {
+    id: botin028DamaCatalog.id, n: botin028DamaCatalog.model, b: "RAHY", g: "Dama", c: "Trekking dama",
+    p: botin028DamaCatalog.price, op: botin028DamaCatalog.originalPrice, r: 0,
+    im: botin028DamaCatalog.colors[0].image,
+    d: "Botín con cordones, cuello acolchado y suela bicolor. Disponible en siete colores.",
+  },
+  {
     id: raptorProDamaCatalog.id,
     n: raptorProDamaCatalog.model,
     b: "CARUBI",
@@ -786,6 +799,7 @@ const damaIndustrial: P[] = [
 ];
 const catOriginal: P[] = catOriginalProducts;
 const maleVariantImages: Record<number, string[]> = {
+  [botin028HombreCatalog.id]: botin028HombreCatalog.colors.map(color => color.image),
   [k3Catalog.id]: k3Catalog.colors.map(color => color.image),
   [keneddyCatalog.id]: keneddyCatalog.colors.map(color => color.image),
   [botinVersage556Catalog.id]: botinVersage556Catalog.colors.map(color => color.image),
@@ -1303,6 +1317,7 @@ const damaPaths = (page: number, count: number) =>
     (_, i) => `/catalog/dama-white/p${page}-v${i + 1}.webp`,
   );
 const damaVariantImages: Record<number, string[]> = {
+  [botin028DamaCatalog.id]: botin028DamaCatalog.colors.map(color => color.image),
   [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
   [raptorDamaCatalog.id]: raptorDamaCatalog.colors.map(color => color.image),
   46: damaPaths(2, 4),
@@ -1394,6 +1409,8 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
+  baseProductId(p.id) === botin028HombreCatalog.id ? botin028HombreCatalog.code :
+  baseProductId(p.id) === botin028DamaCatalog.id ? botin028DamaCatalog.code :
   baseProductId(p.id) === k3Catalog.id ? k3Catalog.code :
   baseProductId(p.id) === keneddyCatalog.id ? keneddyCatalog.code :
   baseProductId(p.id) === botinVersage556Catalog.id ? botinVersage556Catalog.code :
@@ -1621,6 +1638,7 @@ const raptorColors = [
   { name: "Verde olivo", hex: "#797652" },
 ];
 const variantColor = (p: P, i: number) => {
+  if (baseProductId(p.id) === botin028HombreCatalog.id || baseProductId(p.id) === botin028DamaCatalog.id) return botin028HombreCatalog.colors[i % botin028HombreCatalog.colors.length];
   if (!p.published && p.n === timTbrDamaCatalog.model) return timTbrDamaCatalog.colors.find(color => color.image === p.im) || timTbrDamaCatalog.colors[0];
   if (p.im === intruderBlancoRojo.image) return intruderBlancoRojo;
   const intruderDamaColor = !p.published && p.n === "Intruder Dama" ? intruderDamaPhotoColor(p.im) : undefined;

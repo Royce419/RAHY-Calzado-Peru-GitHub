@@ -1,3 +1,4 @@
+import { botin028HombreCatalog, botin028DamaCatalog } from "./botin-028-catalog";
 import { timTbrDamaCatalog } from "./tim-tbr-dama-catalog";
 import { maxusCatalog } from "./maxus-catalog";
 import { versage525Catalog } from "./versage-525-catalog";
@@ -14,6 +15,8 @@ import { raptorDamaCatalog } from "./raptor-dama-catalog";
 import { raptorProDamaCatalog } from "./raptor-pro-dama-catalog";
 
 const prices = new Map<number, number>([
+  [botin028HombreCatalog.id, botin028HombreCatalog.price],
+  [botin028DamaCatalog.id, botin028DamaCatalog.price],
   [timTbrDamaCatalog.id, timTbrDamaCatalog.price],
   [k3Catalog.id, k3Catalog.price],
   [keneddyCatalog.id, keneddyCatalog.price],
@@ -45,6 +48,7 @@ const prices = new Map<number, number>([
 ]);
 
 export function baseProductId(id: number) {
+  if (id >= 2000 + botin028HombreCatalog.id * 20 && id < 2000 + (botin028HombreCatalog.id + 1) * 20) return botin028HombreCatalog.id;
   if (id >= 2000 + k3Catalog.id * 20 && id < 2000 + (k3Catalog.id + 1) * 20) return k3Catalog.id;
   if (id >= 2000 + keneddyCatalog.id * 20 && id < 2000 + (keneddyCatalog.id + 1) * 20) return keneddyCatalog.id;
   if (id >= 2000 + botinVersage556Catalog.id * 20 && id < 2000 + (botinVersage556Catalog.id + 1) * 20) return botinVersage556Catalog.id;
