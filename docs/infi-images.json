@@ -1,0 +1,16 @@
+{
+  "tool": "image_gen (built-in)",
+  "prompt": "One faithful ecommerce catalog photo of the exact source shoe. Horizontal outer side profile, toe pointing LEFT, sole level, centered on pure white #ffffff background. Preserve original colors, materials, stitching, laces, eyelets, toe cap, outsole and existing branding. Remove hands, people, packaging and extra shoes. No added text or redesign.",
+  "assets": {
+    "azul.webp": "11.49.39",
+    "caramelo.webp": "11.49.51",
+    "negro.webp": "11.50.09",
+    "gris.webp": "11.50.24",
+    "marron.webp": "11.50.33"
+  },
+  "duplicateSources": {
+    "11.50.02": "marron",
+    "11.50.15": "marron",
+    "11.50.45": "caramelo"
+  }
+}

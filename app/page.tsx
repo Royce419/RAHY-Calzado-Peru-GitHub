@@ -1,4 +1,5 @@
 "use client";
+import { infiCatalog } from "../lib/infi-catalog";
 import Link from "next/link";
 import MenuShoeCarousel from "./components/MenuShoeCarousel";
 import ProductGallery from "./components/ProductGallery";
@@ -72,6 +73,11 @@ type PublicStock = { product_id: number; color: string; size: number; stock: num
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 // CATÁLOGO BASE: productos de la tienda y sus datos comerciales.
 const baseProducts: P[] = [
+  {
+    id: infiCatalog.id, n: infiCatalog.model, b: "GOLDPIERS", g: "Hombre", c: "Sport",
+    p: infiCatalog.price, op: infiCatalog.originalPrice, r: 0, im: infiCatalog.colors[0].image,
+    d: "Calzado INFI con cordones, costuras laterales y suela de relieve. Disponible en distintos colores.",
+  },
   {
     id: botin028HombreCatalog.id, n: botin028HombreCatalog.model, b: "RAHY", g: "Hombre", c: "Construcción",
     p: botin028HombreCatalog.price, op: botin028HombreCatalog.originalPrice, r: 0,
@@ -799,6 +805,7 @@ const damaIndustrial: P[] = [
 ];
 const catOriginal: P[] = catOriginalProducts;
 const maleVariantImages: Record<number, string[]> = {
+  [infiCatalog.id]: infiCatalog.colors.map(color => color.image),
   [botin028HombreCatalog.id]: botin028HombreCatalog.colors.map(color => color.image),
   [k3Catalog.id]: k3Catalog.colors.map(color => color.image),
   [keneddyCatalog.id]: keneddyCatalog.colors.map(color => color.image),
@@ -1409,6 +1416,7 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
+  baseProductId(p.id) === infiCatalog.id ? infiCatalog.code :
   baseProductId(p.id) === botin028HombreCatalog.id ? botin028HombreCatalog.code :
   baseProductId(p.id) === botin028DamaCatalog.id ? botin028DamaCatalog.code :
   baseProductId(p.id) === k3Catalog.id ? k3Catalog.code :
@@ -1650,6 +1658,7 @@ const variantColor = (p: P, i: number) => {
   const timAjaDColor = !p.published && p.n === "TIM AJA D" ? timAjaDPhotoColor(p.im) : undefined;
   if (timAjaDColor) return timAjaDColor;
   if (baseProductId(p.id) === k3Catalog.id) return k3Catalog.colors[i % k3Catalog.colors.length];
+  if (baseProductId(p.id) === infiCatalog.id) return infiCatalog.colors[i % infiCatalog.colors.length];
   if (baseProductId(p.id) === keneddyCatalog.id) return keneddyCatalog.colors[i % keneddyCatalog.colors.length];
   if (baseProductId(p.id) === botinVersage556Catalog.id) return botinVersage556Catalog.colors[i % botinVersage556Catalog.colors.length];
   if (baseProductId(p.id) === versage525Catalog.id) return versage525Catalog.colors[i % versage525Catalog.colors.length];

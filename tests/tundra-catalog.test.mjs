@@ -18,7 +18,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load("../lib/tundra-catalog.ts");
-const dependencies = { "./botin-028-catalog": load("../lib/botin-028-catalog.ts"), "./k3-catalog": load("../lib/k3-catalog.ts"), "./keneddy-catalog": load("../lib/keneddy-catalog.ts"), "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
+const dependencies = { "./infi-catalog": load("../lib/infi-catalog.ts"), "./botin-028-catalog": load("../lib/botin-028-catalog.ts"), "./k3-catalog": load("../lib/k3-catalog.ts"), "./keneddy-catalog": load("../lib/keneddy-catalog.ts"), "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
 for (const file of ["tim-tbr-dama-catalog","catalog-color","oufusen-catalog","invader-colors","flex-hombre-colors","crail-low-colors","tim-tbr-colors","botin-intruder-colors","chelse-083-colors","chelse-050-colors","intruder-blanco-rojo"]) dependencies["./"+file]=await import("../lib/"+file+".ts");
 
 
@@ -139,7 +139,7 @@ test("storefront colors, codes and images agree with registration for the correc
   assert.equal(pricedProduct(black,38,Date.parse(promotion.endsAt)).p,169);
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
   assert.equal(new Set(ps.map(p=>p.id)).size, ps.length, "Storefront variant IDs must be unique");
-  for (const id of [3,5,8,30,181,183,184,185,186,188,189,53,111,172]) {
+  for (const id of [3,5,8,30,181,183,184,185,186,188,189,190,53,111,172]) {
     const product = manualOrderCatalog.find(p=>p.id === id);
     const variants = variantsFor(ps.find(p=>baseProductId(p.id) === id)).filter(variant=>baseProductId(variant.id)===id);
     const expectedColors=id===30?product.colors.slice(1):product.colors;
@@ -240,4 +240,21 @@ for (const [moduleName, exportName, code, model, price, originalPrice, count = 7
     assert.ok(entry?.vector.length && entry?.shapeVector.length);
     assert.ok(details[color.image]?.length && colors[color.image]?.length);
   }
+});
+
+
+test("INFI keeps five distinct colors and the discounted price across checkout variants", () => {
+  const source = dependencies["./infi-catalog"].infiCatalog;
+  const product = manualOrderCatalog.find(p => p.code === "INFI");
+  assert.equal(product.id, source.id);
+  assert.equal(product.price, 119);
+  assert.equal(source.originalPrice, 229);
+  assert.equal(product.colors.length, 5);
+  assert.equal(new Set(product.colors.map(c => c.image)).size, 5);
+  product.colors.forEach((color, index) => {
+    const id = index === 0 ? source.id : 2000 + source.id * 20 + index - 1;
+    assert.equal(baseProductId(id), source.id);
+    assert.equal(catalogPrice(id), 119);
+    assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)));
+  });
 });

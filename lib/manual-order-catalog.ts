@@ -1,3 +1,4 @@
+import { infiCatalog } from "./infi-catalog";
 import { botin028HombreCatalog, botin028DamaCatalog } from "./botin-028-catalog";
 import { timTbrDamaCatalog } from "./tim-tbr-dama-catalog";
 import { intruderBlancoRojo } from "./intruder-blanco-rojo";
@@ -39,6 +40,7 @@ const item = (id: number, code: string, model: string, gender: "Hombre" | "Dama"
   ({ id, code, model, gender, category, price, image, colors: productColors });
 
 const catalog: ManualCatalogProduct[] = [
+  item(infiCatalog.id,infiCatalog.code,infiCatalog.model,"Hombre",infiCatalog.price,infiCatalog.colors[0].image,infiCatalog.colors,"Sport"),
   item(botin028DamaCatalog.id,botin028DamaCatalog.code,botin028DamaCatalog.model,"Dama",botin028DamaCatalog.price,botin028DamaCatalog.colors[0].image,botin028DamaCatalog.colors,"Trekking dama"),
   item(botin028HombreCatalog.id,botin028HombreCatalog.code,botin028HombreCatalog.model,"Hombre",botin028HombreCatalog.price,botin028HombreCatalog.colors[0].image,botin028HombreCatalog.colors,"Construcción"),
   item(timTbrDamaCatalog.id,timTbrDamaCatalog.code,timTbrDamaCatalog.model,"Dama",timTbrDamaCatalog.price,timTbrDamaCatalog.colors[0].image,timTbrDamaCatalog.colors),
@@ -118,6 +120,7 @@ const specialImages: Record<number, string[]> = {
   45: timAjaDImages,
   [versage525Catalog.id]: versage525Catalog.colors.map(color => color.image),
   [k3Catalog.id]: k3Catalog.colors.map(color => color.image),
+  [infiCatalog.id]: infiCatalog.colors.map(color => color.image),
   [keneddyCatalog.id]: keneddyCatalog.colors.map(color => color.image),
   [botinVersage556Catalog.id]: botinVersage556Catalog.colors.map(color => color.image),
   [maxusCatalog.id]: maxusCatalog.colors.map(color => color.image),
