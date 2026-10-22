@@ -39,9 +39,7 @@ export default function WelcomeIntro() {
     if (!visible) return;
     const storefront = document.getElementById("inicio");
     const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
     const previousInert = storefront?.inert ?? false;
-    document.body.style.overflow = "hidden";
     if (storefront) storefront.inert = true;
     const focusTarget = skipButton.current?.getClientRects().length ? skipButton.current : intro.current;
     focusTarget?.focus({ preventScroll: true });
@@ -51,7 +49,6 @@ export default function WelcomeIntro() {
     }, reducedMotion ? 1400 : 5000);
     return () => {
       window.clearTimeout(timer);
-      document.body.style.overflow = previousOverflow;
       if (storefront) storefront.inert = previousInert;
       if (previousFocus instanceof HTMLElement && previousFocus !== document.body && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
     };

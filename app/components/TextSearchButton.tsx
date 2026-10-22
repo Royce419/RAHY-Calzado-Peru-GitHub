@@ -16,13 +16,10 @@ export default function TextSearchButton({ query, onSearch }: { query: string; o
       dialog.current?.style.setProperty("--search-viewport-height", `${viewport?.height ?? window.innerHeight}px`);
       dialog.current?.style.setProperty("--search-viewport-top", `${viewport?.offsetTop ?? 0}px`);
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     updateViewport();
     viewport?.addEventListener("resize", updateViewport);
     viewport?.addEventListener("scroll", updateViewport);
     return () => {
-      document.body.style.overflow = previousOverflow;
       viewport?.removeEventListener("resize", updateViewport);
       viewport?.removeEventListener("scroll", updateViewport);
     };

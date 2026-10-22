@@ -1812,7 +1812,7 @@ export default function Home() {
   const now = usePromotionTime(settings.map(setting=>setting.promotion));
   const products = useMemo(() => [...ps, ...published.flatMap(publishedVariants)].filter(product => !settings.find(setting => setting.id === baseProductId(product.id))?.deleted).map(product => {
     const setting = settings.find(setting => setting.id === baseProductId(product.id));
-    return pricedProduct({...product, regularPrice:setting?.price ?? product.p, regularOriginalPrice:setting?.originalPrice ?? product.op, promotion:setting?.promotion, featured: setting?.featured ?? [183, 2, 182, 180, 178].includes(baseProductId(product.id)), published: product.published ? {...product.published, price: setting?.price ?? product.p, originalPrice: setting?.originalPrice ?? product.published.originalPrice} : undefined}, undefined, now);
+    return pricedProduct({...product, regularPrice:setting?.price ?? product.p, regularOriginalPrice:setting?.originalPrice ?? product.op, promotion:setting?.promotion, featured: setting?.featured ?? [infiDamaCatalog.id, botin028HombreCatalog.id, k3Catalog.id, keneddyCatalog.id, botinVersage556Catalog.id].includes(baseProductId(product.id)), published: product.published ? {...product.published, price: setting?.price ?? product.p, originalPrice: setting?.originalPrice ?? product.published.originalPrice} : undefined}, undefined, now);
   }), [published, settings, now]);
   return <><WelcomeIntro /><StoreHome products={products} catalogError={catalogError} promotionSection={!catalogError && <PromotionShowcase products={[...manualOrderCatalog,...published]} settings={settings} now={now}/>}/></>;
 }
@@ -2107,7 +2107,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
   }, [g, cat, isSearching, list.length]);
   const variants = sel ? variantsFor(sel) : [];
   const featuredProducts = useMemo(() => {
-    const preferred = ["/catalog/versage-525/amarillo.webp", "/catalog/hombre-white/rayker-white.png", "/catalog/maxus-900/marron-malla.png", "/catalog/raptor-pro-dama/lila.png", "/catalog/tundra/amarillo.png"];
+    const preferred = ["/catalog/infi/azul.webp", "/catalog/botin-028/06-beige.webp", "/catalog/k3/habano.webp", "/catalog/keneddy-perfil/caramelo.webp", "/catalog/botin-versage-556/verde-olivo.webp"];
     const selected = new Map<number, P>();
     for (const image of preferred) {const product = ps.find(product => product.featured && product.im.split("?")[0] === image); if (product) selected.set(baseProductId(product.id), product);}
     for (const product of ps) if (product.featured && !selected.has(baseProductId(product.id))) selected.set(baseProductId(product.id), cardProduct(product));

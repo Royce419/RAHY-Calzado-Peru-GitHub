@@ -1,0 +1,15 @@
+/* Keep the page width stable when its scrollbar disappears. */
+html { scrollbar-gutter: stable; }
+html[data-overlay-scroll-locked] { overflow: hidden !important; }
+
+/* Scrolling inside a panel must stop at its boundaries. */
+dialog,
+[aria-modal="true"],
+[aria-modal="true"] *,
+.cart.show,
+.cart.show *,
+.categoryMegaMenu,
+.categoryMegaMenu *,
+header.mobileMenuOpen nav {
+  overscroll-behavior: contain !important;
+}
