@@ -139,7 +139,7 @@ test("storefront colors, codes and images agree with registration for the correc
   assert.equal(pricedProduct(black,38,Date.parse(promotion.endsAt)).p,169);
   assert.equal(ps.some(p=>baseProductId(p.id) === 29), false);
   assert.equal(new Set(ps.map(p=>p.id)).size, ps.length, "Storefront variant IDs must be unique");
-  for (const id of [3,5,8,30,181,183,184,185,186,188,189,190,53,111,172]) {
+  for (const id of [3,5,8,30,181,183,184,185,186,188,189,190,191,53,111,172]) {
     const product = manualOrderCatalog.find(p=>p.id === id);
     const variants = variantsFor(ps.find(p=>baseProductId(p.id) === id)).filter(variant=>baseProductId(variant.id)===id);
     const expectedColors=id===30?product.colors.slice(1):product.colors;
@@ -245,7 +245,7 @@ for (const [moduleName, exportName, code, model, price, originalPrice, count = 7
 
 test("INFI keeps five distinct colors and the discounted price across checkout variants", () => {
   const source = dependencies["./infi-catalog"].infiCatalog;
-  const product = manualOrderCatalog.find(p => p.code === "INFI");
+  const product = manualOrderCatalog.find(p => p.code === "INFI" && p.gender === "Hombre");
   assert.equal(product.id, source.id);
   assert.equal(product.price, 119);
   assert.equal(source.originalPrice, 229);
@@ -256,5 +256,22 @@ test("INFI keeps five distinct colors and the discounted price across checkout v
     assert.equal(baseProductId(id), source.id);
     assert.equal(catalogPrice(id), 119);
     assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)));
+  });
+});
+
+
+test("INFI dama shares photos and prices while keeping separate inventory IDs", () => {
+  const { infiCatalog, infiDamaCatalog } = dependencies["./infi-catalog"];
+  const product = manualOrderCatalog.find(p => p.id === infiDamaCatalog.id);
+  assert.equal(product.gender, "Dama");
+  assert.equal(product.code, "INFI");
+  assert.equal(product.price, 119);
+  assert.equal(infiDamaCatalog.originalPrice, 229);
+  assert.deepEqual(Array.from(product.colors, c => c.image), Array.from(infiCatalog.colors, c => c.image));
+  product.colors.forEach((color, index) => {
+    const id = index === 0 ? product.id : 3000 + product.id * 20 + index - 1;
+    assert.equal(baseProductId(id), product.id);
+    assert.notEqual(baseProductId(id), infiCatalog.id);
+    assert.equal(catalogPrice(id), 119);
   });
 });

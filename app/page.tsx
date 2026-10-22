@@ -1,5 +1,5 @@
 "use client";
-import { infiCatalog } from "../lib/infi-catalog";
+import { infiCatalog, infiDamaCatalog } from "../lib/infi-catalog";
 import Link from "next/link";
 import MenuShoeCarousel from "./components/MenuShoeCarousel";
 import ProductGallery from "./components/ProductGallery";
@@ -73,6 +73,11 @@ type PublicStock = { product_id: number; color: string; size: number; stock: num
 const co = ["#111", "#75452f", "#d1ad7d", "#415d76", "#aaa69d"];
 // CATÁLOGO BASE: productos de la tienda y sus datos comerciales.
 const baseProducts: P[] = [
+  {
+    id: infiDamaCatalog.id, n: infiDamaCatalog.model, b: "GOLDPIERS", g: "Dama", c: "Sport",
+    p: infiDamaCatalog.price, op: infiDamaCatalog.originalPrice, r: 0, im: infiDamaCatalog.colors[0].image,
+    d: "Calzado INFI para dama con cordones, costuras laterales y suela de relieve. Disponible en cinco colores.",
+  },
   {
     id: infiCatalog.id, n: infiCatalog.model, b: "GOLDPIERS", g: "Hombre", c: "Sport",
     p: infiCatalog.price, op: infiCatalog.originalPrice, r: 0, im: infiCatalog.colors[0].image,
@@ -1270,6 +1275,7 @@ const damaSportPaths = (page: number, count: number) =>
     (_, i) => `/catalog/dama-sport-white/p${page}-v${i + 1}.webp`,
   );
 const damaSportVariantImages: Record<number, string[]> = {
+  [infiDamaCatalog.id]: infiDamaCatalog.colors.map(color => color.image),
   [timTbrDamaCatalog.id]: timTbrDamaCatalog.colors.map(color => color.image),
   37: [...damaSportPaths(20, 6), intruderBlancoRojo.image],
   38: damaSportPaths(21, 6),
@@ -1416,6 +1422,7 @@ const hombreCodes: Record<string, string> = {
   "BOTIN INTRUDER": "250",
 };
 const productCode = (p: P) =>
+  baseProductId(p.id) === infiDamaCatalog.id ? infiDamaCatalog.code :
   baseProductId(p.id) === infiCatalog.id ? infiCatalog.code :
   baseProductId(p.id) === botin028HombreCatalog.id ? botin028HombreCatalog.code :
   baseProductId(p.id) === botin028DamaCatalog.id ? botin028DamaCatalog.code :
@@ -1658,6 +1665,7 @@ const variantColor = (p: P, i: number) => {
   const timAjaDColor = !p.published && p.n === "TIM AJA D" ? timAjaDPhotoColor(p.im) : undefined;
   if (timAjaDColor) return timAjaDColor;
   if (baseProductId(p.id) === k3Catalog.id) return k3Catalog.colors[i % k3Catalog.colors.length];
+  if (baseProductId(p.id) === infiDamaCatalog.id) return infiDamaCatalog.colors[i % infiDamaCatalog.colors.length];
   if (baseProductId(p.id) === infiCatalog.id) return infiCatalog.colors[i % infiCatalog.colors.length];
   if (baseProductId(p.id) === keneddyCatalog.id) return keneddyCatalog.colors[i % keneddyCatalog.colors.length];
   if (baseProductId(p.id) === botinVersage556Catalog.id) return botinVersage556Catalog.colors[i % botinVersage556Catalog.colors.length];

@@ -13,3 +13,6 @@ export const infiCatalog = {
     { name: "Marrón", hex: "#624a3e", file: "marron" },
   ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/infi/${file}.webp` })),
 };
+
+/** Identidad propia para conservar el inventario y los pedidos de dama. */
+export const infiDamaCatalog = { ...infiCatalog, id: 191 };
