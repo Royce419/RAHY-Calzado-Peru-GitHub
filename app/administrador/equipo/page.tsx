@@ -31,11 +31,11 @@ export default async function TeamPage() {
         <Link className="ownerBrand" href="/">RAHY<span>PERÚ</span></Link>
         <small>ESPACIO DEL PROPIETARIO</small>
         <div className="ownerMenu"><Link href="/administrador/actividad">▤ <span>Actividad y caja</span></Link>
-          <Link prefetch={true} href="/administrador#resumen">▦ <span>Resumen general</span></Link>
-          <Link prefetch={true} href="/administrador#ranking">↗ <span>Compradores destacados</span></Link>
-          <Link prefetch={true} href="/administrador#clientes">◎ <span>Clientes registrados</span></Link>
-          <Link prefetch={true} className="ownerMenuCurrent" href="/administrador/equipo">♙ <span>Equipo y permisos</span></Link>
-          <Link href="/administrador/calzados">◈ <span>Calzados</span></Link><Link href="/administrador/cotizaciones">▧ <span>Cotizaciones</span></Link><Link prefetch={true} href="/admin-pedidos">▤ <span>Gestionar pedidos</span></Link>
+          <Link prefetch={false} href="/administrador#resumen">▦ <span>Resumen general</span></Link>
+          <Link prefetch={false} href="/administrador#ranking">↗ <span>Compradores destacados</span></Link>
+          <Link prefetch={false} href="/administrador#clientes">◎ <span>Clientes registrados</span></Link>
+          <Link prefetch={false} className="ownerMenuCurrent" href="/administrador/equipo">♙ <span>Equipo y permisos</span></Link>
+          <Link href="/administrador/calzados">◈ <span>Calzados</span></Link><Link href="/administrador/cotizaciones">▧ <span>Cotizaciones</span></Link><Link prefetch={false} href="/admin-pedidos">▤ <span>Gestionar pedidos</span></Link>
         </div>
         <div className="ownerSidebarBottom"><span className="ownerAvatar">R</span><div><b>Propietario</b><small>Administración RAHY</small></div></div>
         <Link className="ownerBack" href="/">← Volver a la tienda</Link>
@@ -48,7 +48,7 @@ export default async function TeamPage() {
             <h1>Equipo y permisos</h1>
             <span>Crea, edita, desactiva o elimina el acceso de cada trabajador.</span>
           </div>
-          <Link prefetch={true} className="ownerAction" href="/administrador">Volver al resumen <span aria-hidden="true">←</span></Link>
+          <Link prefetch={false} className="ownerAction" href="/administrador">Volver al resumen <span aria-hidden="true">←</span></Link>
         </div>
         <Team members={rows} />
       </div>

@@ -95,6 +95,6 @@ export default function MobileOrders({ initialOrders }: { initialOrders: AdminOr
       </div>}
     </article>)}</div>
     {paginated.pageCount > 1 && <div className={styles.pagination} aria-label="Páginas de pedidos"><button type="button" disabled={paginated.page <= 1 || Boolean(saving)} onClick={() => {setPage(paginated.page - 1); setExpanded(null);}}>← Anterior</button><span>{paginated.page} / {paginated.pageCount}</span><button type="button" disabled={paginated.page >= paginated.pageCount || Boolean(saving)} onClick={() => {setPage(paginated.page + 1); setExpanded(null);}}>Siguiente →</button></div>}
-    <div className={styles.footer}><p>Los cambios se comparten con el sistema de registro. La lista se actualiza automáticamente cada 15 segundos.</p><Link href="/admin-pedidos">Abrir panel completo →</Link></div>
+    <div className={styles.footer}><p>Los cambios se comparten con el sistema de registro. La lista se actualiza cada 2 minutos mientras la usas. Se pausa tras 2 minutos sin interacción; puedes usar Actualizar en cualquier momento.</p><Link href="/admin-pedidos">Abrir panel completo →</Link></div>
   </main>;
 }

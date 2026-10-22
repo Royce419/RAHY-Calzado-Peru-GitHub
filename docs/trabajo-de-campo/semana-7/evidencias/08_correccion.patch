@@ -1,0 +1,12 @@
+diff --git a/lib/shoe-size.ts b/lib/shoe-size.ts
+index bc9c7cd..ee54433 100644
+--- a/lib/shoe-size.ts
++++ b/lib/shoe-size.ts
+@@ -3,6 +3,7 @@
+  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+  */
+ export function isValidShoeSize(value: unknown): boolean {
++  if (typeof value !== "number" && typeof value !== "string") return false;
+   const size = Number(value);
+   return Number.isFinite(size) && size >= 30 && size <= 50 && Number.isInteger(size * 2);
+ }

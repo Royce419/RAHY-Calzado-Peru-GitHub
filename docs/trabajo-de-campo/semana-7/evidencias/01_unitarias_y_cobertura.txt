@@ -1,0 +1,57 @@
+✔ U07-01 talla admitida 30 (2.291667ms)
+✔ U07-02 talla admitida 30.5 (0.203417ms)
+✔ U07-03 talla admitida 40 (0.376625ms)
+✔ U07-04 talla admitida 49.5 (0.112333ms)
+✔ U07-05 talla admitida 50 (0.101833ms)
+✔ U07-06 talla admitida "40.5" (0.156875ms)
+✔ U07-07 talla rechazada 29.5 (0.283417ms)
+✔ U07-08 talla rechazada 50.5 (0.229208ms)
+✔ U07-09 talla rechazada 40.25 (0.183625ms)
+✔ U07-10 talla rechazada NaN (0.086042ms)
+✔ U07-11 talla rechazada Infinity (0.149959ms)
+✔ U07-12 talla rechazada -Infinity (0.300917ms)
+✔ U07-13 talla rechazada null (0.090833ms)
+✔ U07-14 talla rechazada undefined (0.087875ms)
+✔ U07-15 talla rechazada  (0.080292ms)
+✔ U07-16 talla rechazada cuarenta (0.115792ms)
+✔ U07-17 talla rechazada true (0.075958ms)
+✔ U07-18 talla rechazada 0 (0.135166ms)
+✔ U07-19 el orden de productos no cambia la identidad del pedido (23.126041ms)
+✔ U07-20 repetir una variante equivale a acumular su cantidad (0.368583ms)
+✔ U07-21 cambiar productId distingue el pedido (0.273542ms)
+✔ U07-22 cambiar color distingue el pedido (0.108125ms)
+✔ U07-23 cambiar size distingue el pedido (0.091708ms)
+✔ U07-24 cambiar quantity distingue el pedido (0.127375ms)
+✔ U07-25 JSON y arreglo representan el mismo pedido (0.223333ms)
+✔ U07-26 entradas incompletas o malformadas no generan identidad válida (0.287709ms)
+✔ U07-27 construir la identidad no modifica el borrador original (1.330208ms)
+✔ U07-28 las variantes de distinto color no se fusionan (0.123291ms)
+✔ U07-29 sin selección previa se conserva el stock (0.127916ms)
+✔ U07-30 se descuentan todas las cantidades de la misma variante (0.140875ms)
+✔ U07-31 otro producto color o talla no consume esta disponibilidad (0.095375ms)
+✔ U07-32 reservar exactamente el stock devuelve cero (0.077541ms)
+✔ U07-33 superar el stock nunca produce disponibilidad negativa (0.077291ms)
+✔ U07-34 stock cero permanece agotado (0.071292ms)
+✔ U07-35 consultar disponibilidad no modifica el borrador (0.120166ms)
+✔ U07-36 un arreglo no debe aceptarse como talla (0.069625ms)
+✔ U07-37 un objeto con conversión numérica no debe aceptarse como talla (0.138083ms)
+✔ U07-38 un símbolo debe rechazarse sin lanzar una excepción (0.070958ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 615.846792
+ℹ start of coverage report
+ℹ -----------------------------------------------------------------------
+ℹ file                   | line % | branch % | funcs % | uncovered lines
+ℹ -----------------------------------------------------------------------
+ℹ lib                    |        |          |         | 
+ℹ  order-registration.ts | 100.00 |   100.00 |  100.00 | 
+ℹ  shoe-size.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ -----------------------------------------------------------------------
+ℹ all files              | 100.00 |   100.00 |  100.00 | 
+ℹ -----------------------------------------------------------------------
+ℹ end of coverage report

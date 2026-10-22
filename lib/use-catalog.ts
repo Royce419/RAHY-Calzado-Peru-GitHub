@@ -4,6 +4,8 @@
  */
 "use client";
 import { useEffect, useState, useMemo } from "react";
+import {watchBrowserActivity} from "./browser-activity";
+import {loadPublishedCatalog} from "./published-catalog-client";
 import { manualOrderCatalog } from "./manual-order-catalog";
 import {applyCatalogSettings, type CatalogSetting} from "./catalog-management";
 import type { PublishedProduct } from "./dynamic-catalog";
@@ -16,32 +18,33 @@ export function usePublishedCatalog() {
   useEffect(() => {
     const controller = new AbortController();
     let running = false;
-    const refresh = async () => {
-      if (running || document.visibilityState !== 'visible' || document.querySelector('.photoSearchDialog[open]')) return;
+    let lastLoaded = 0;
+    let needsFresh = false;
+    const activity = watchBrowserActivity(() => void refresh());
+    const refresh = async (force = false) => {
+      if (!force && Date.now() - lastLoaded < 300_000) return;
+      if (running || !activity.isActive() || document.querySelector('.photoSearchDialog[open]')) return;
       running = true;
-      const requestController = new AbortController();
-      const abort = () => requestController.abort();
-      controller.signal.addEventListener('abort', abort, {once: true});
-      const timeout = setTimeout(abort, 10000);
+      const fresh = force || needsFresh;
+      needsFresh = false;
       try {
-        const response = await fetch("/api/catalog", {cache: "no-store", signal: requestController.signal});
-        if (!response.ok) throw new Error();
-        const data = await response.json();
-        if (!Array.isArray(data.products)) throw new Error();
+        const data = await loadPublishedCatalog(fresh);
         if (controller.signal.aborted) return;
+        lastLoaded = Date.now();
         setSettings(current => JSON.stringify(current) === JSON.stringify(data.settings || []) ? current : data.settings || []);
         setProducts(current => JSON.stringify(current) === JSON.stringify(data.products) ? current : data.products); setError(""); setLoaded(true);
       } catch { if (!controller.signal.aborted) setError("No se cargaron los modelos nuevos. Actualiza la página para volver a intentarlo."); }
-      finally {running = false; clearTimeout(timeout); controller.signal.removeEventListener('abort', abort);}
+      finally {running = false; if (needsFresh && !controller.signal.aborted && activity.isActive()) void refresh(true);}
     };
     const onFocus = () => { if (!document.querySelector(".photoSearchDialog[open]")) void refresh(); };
-    const onStorage = (event: StorageEvent) => {if (event.key === CATALOG_CHANGED_KEY) onFocus();};
+    const onChanged = () => { lastLoaded = 0; needsFresh = true; void refresh(true); };
+    const onStorage = (event: StorageEvent) => {if (event.key === CATALOG_CHANGED_KEY) onChanged();};
     void refresh(); window.addEventListener("focus", onFocus);
-    const timer = setInterval(onFocus, 30000);
+    const timer = setInterval(onFocus, 300_000);
     document.addEventListener('visibilitychange', onFocus);
-    window.addEventListener(CATALOG_CHANGED_EVENT, onFocus);
+    window.addEventListener(CATALOG_CHANGED_EVENT, onChanged);
     window.addEventListener('storage', onStorage);
-    return () => {controller.abort(); clearInterval(timer); window.removeEventListener("focus", onFocus); document.removeEventListener('visibilitychange', onFocus); window.removeEventListener(CATALOG_CHANGED_EVENT, onFocus); window.removeEventListener('storage', onStorage);};
+    return () => {activity.dispose(); controller.abort(); clearInterval(timer); window.removeEventListener("focus", onFocus); document.removeEventListener('visibilitychange', onFocus); window.removeEventListener(CATALOG_CHANGED_EVENT, onChanged); window.removeEventListener('storage', onStorage);};
   }, []);
   return {products, settings, error, loaded};
 }

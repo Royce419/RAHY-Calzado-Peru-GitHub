@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {manualOrderCatalog,type ManualCatalogProduct} from '../../lib/manual-order-catalog';
 import {catalogDisplayImage} from '../../lib/catalog-display-image';
+import {loadPublishedCatalog} from '../../lib/published-catalog-client';
 import PhotoCrop from "./PhotoCrop";
 import PhotoZoom from "./PhotoZoom";
 import {combinePhotoMatches,similarityPercent,type VisualMatch} from '../../lib/visual-search/core';
@@ -50,9 +51,7 @@ export default function PhotoSearchDialog({request,onClose}:{request:PhotoSearch
    if(!catalogAttempted.current){
     catalogAttempted.current=true;
     try{
-     const response=await fetch('/api/catalog',{cache:'no-store',signal:AbortSignal.timeout(20000)});
-     if(!response.ok)throw new Error('Catálogo no disponible');
-     const data=await response.json();if(!Array.isArray(data.products))throw new Error('Catálogo inválido');
+     const data=await loadPublishedCatalog();
      products=[...products,...data.products];
     }catch{if(alive.current)setCatalogWarning('No se pudieron cargar los modelos nuevos. Se usará el catálogo base durante esta búsqueda.');}
     cachedCatalog.current=products;

@@ -17,12 +17,12 @@ function setup({paused=false,fetcher=async()=>({ok:true,json:async()=>({orders:[
  const cleanups=effects.map(fn=>fn());
  return {advance:ms=>{now+=ms;},hook,intervals,listeners,updates,document,get calls(){return calls;},cleanup:()=>cleanups.forEach(fn=>fn?.())};
 }
-test('both panels refresh on entry, every minute, and when connectivity returns',async()=>{
- const state=setup();await flush();assert.equal(state.calls,1);assert.equal(state.updates[0][0].shippingStatus,'Enviado');assert.equal(state.intervals[0].delay,60000);
- state.intervals[0].fn();await flush();assert.equal(state.calls,2);
- state.listeners.get('online')();await flush();assert.equal(state.calls,3);
- state.document.visibilityState='hidden';state.intervals[0].fn();await flush();assert.equal(state.calls,3);
- state.document.visibilityState='visible';state.listeners.get('visibilitychange')();await flush();assert.equal(state.calls,4);
+test('server-provided orders avoid a duplicate entry request; automatic requests are throttled',async()=>{
+ const state=setup();await flush();assert.equal(state.calls,0);assert.equal(state.intervals[0].delay,120000);
+ state.advance(110000);state.listeners.get('pointerdown')();state.advance(10000);state.intervals[0].fn();await flush();assert.equal(state.calls,1);
+ state.listeners.get('online')();state.listeners.get('visibilitychange')();await flush();assert.equal(state.calls,1);
+ state.document.visibilityState='hidden';state.advance(120000);state.intervals[0].fn();await flush();assert.equal(state.calls,1);
+ state.document.visibilityState='visible';state.listeners.get('visibilitychange')();await flush();assert.equal(state.calls,2);
  state.cleanup();assert.equal(state.listeners.size,0);
 });
 test('saving pauses automatic and manual refreshes',async()=>{
@@ -30,19 +30,17 @@ test('saving pauses automatic and manual refreshes',async()=>{
 });
 test('a cancelled list request cannot overwrite a status saved while it was loading',async()=>{
  let resolve;const response=new Promise(done=>{resolve=done;});
- const state=setup({fetcher:()=>response});assert.equal(state.calls,1);
+ const state=setup({fetcher:()=>response});void state.hook.refresh();assert.equal(state.calls,1);
  state.cleanup();resolve({ok:true,json:async()=>({orders:[{id:'701500',shippingStatus:'Empacado'}]})});await flush();
  assert.equal(state.updates.length,0);
 });
 
 test('idle panel stops polling and resumes on interaction; manual refresh remains available',async()=>{
  const state=setup();await flush();
- for(let i=0;i<4;i++){state.advance(60000);state.intervals[0].fn();await flush();}
- assert.equal(state.calls,5);
- state.advance(60000);state.intervals[0].fn();await flush();assert.equal(state.calls,5);
- state.advance(60000);state.intervals[0].fn();await flush();assert.equal(state.calls,5);
- state.listeners.get('pointerdown')();await flush();assert.equal(state.calls,6);
- state.advance(60000);state.intervals[0].fn();await flush();assert.equal(state.calls,7);
- state.advance(300000);await state.hook.refresh();assert.equal(state.calls,8);
+ state.advance(120000);state.intervals[0].fn();await flush();assert.equal(state.calls,0);
+ state.listeners.get('pointerdown')();await flush();assert.equal(state.calls,1);
+ state.advance(120000);state.intervals[0].fn();await flush();assert.equal(state.calls,1);
+ state.listeners.get('keydown')();await flush();assert.equal(state.calls,2);
+ await state.hook.refresh();assert.equal(state.calls,3);
  state.cleanup();assert.equal(state.listeners.size,0);
 });

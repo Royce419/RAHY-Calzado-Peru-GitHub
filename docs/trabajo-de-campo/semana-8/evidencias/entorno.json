@@ -1,0 +1,16 @@
+{
+  "fechaUTC": "2026-10-22T05:04:54.282002+00:00",
+  "fechaPeru": "jueves, 22 de octubre de 2026, 12:04 a. m.",
+  "node": "v24.19.0",
+  "selenium": "4.37.0",
+  "chrome": "155.0.8059.86",
+  "chromedriver": "155.0.8059.84 (5869fe313571d75152b77813cf0a4ee26a4e6df0-refs/branch-heads/8059@{#1303})",
+  "buildId": "jRMnNYpxjRmY0Wo5nCOgQ",
+  "commitBase": "0189ee23c6e3368b84a896b236828375c6fb8f40",
+  "cambiosLocales": true,
+  "scope": "Interfaz RAHY real; sesión catálogo inventario y confirmación de API simulados en localhost",
+  "interfaz": "http://127.0.0.1:3109",
+  "aplicacion": "http://127.0.0.1:3108",
+  "status": "APROBADO",
+  "pasosAprobados": 8
+}

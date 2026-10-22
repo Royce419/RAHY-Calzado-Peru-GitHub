@@ -34,7 +34,7 @@ export function catalogProduct(row: Record<string, unknown>): PublishedProduct {
 }
 export async function publishedCatalog() {
   // Public reads never create tables. The first owner publication initializes them.
-  try { const sql = getDb(); return (await sql`SELECT * FROM rahy_catalog_products ORDER BY created_at DESC,id`).map(catalogProduct); }
+  try { const sql = getDb(); return (await sql`SELECT id,code,model,gender,category,price_cents,original_price_cents,description,colors FROM rahy_catalog_products ORDER BY created_at DESC,id`).map(catalogProduct); }
   catch (cause) { if ((cause as {code?:string}).code === "42P01") return []; throw cause; }
 }
 export async function fullCatalog() { return managedCatalog(); }

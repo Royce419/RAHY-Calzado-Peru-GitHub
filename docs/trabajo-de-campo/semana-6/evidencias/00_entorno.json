@@ -1,0 +1,14 @@
+{
+  "fechaUTC": "2026-10-22T04:51:57.016Z",
+  "fechaPeru": "miércoles, 21 de octubre de 2026, 11:51 p. m.",
+  "repositorio": "https://github.com/Royce419/RAHY-Calzado-Peru-GitHub",
+  "rama": "main",
+  "commitBase": "0189ee23c6e3368b84a896b236828375c6fb8f40",
+  "cambiosLocales": true,
+  "node": "v24.19.0",
+  "next": "16.4.0",
+  "react": "19.2.6",
+  "typescript": "5.9.3",
+  "pglite": "0.5.8",
+  "aislamiento": "Base PGlite nueva en memoria; autenticación, catálogo, almacenamiento y notificaciones sustituidos por fixtures; no usa Neon ni Vercel Blob reales."
+}

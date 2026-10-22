@@ -1,0 +1,4 @@
+
+> rahy-calzado-peru@0.1.0 typecheck
+> tsc --noEmit --incremental false
+
