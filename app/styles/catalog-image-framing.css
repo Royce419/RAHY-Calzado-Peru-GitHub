@@ -1,4 +1,10 @@
 /* Size the visible shoe rather than the source photo's white canvas. */
+/* INFI follows the catalog's right-facing profiles, including optimized URLs. */
+img[src*="/catalog/infi/"],
+img[src*="%2Fcatalog%2Finfi%2F"] {
+  scale: -1 1;
+  transform-origin: center !important;
+}
 .catalogShoeSwap { display: grid; width: 100%; }
 .catalogShoeSwap > * { grid-area: 1 / 1; min-width: 0; }
 .catalogShoePrevious { pointer-events: none; }
