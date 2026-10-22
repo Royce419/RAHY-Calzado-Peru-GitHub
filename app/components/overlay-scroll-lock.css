@@ -2,14 +2,18 @@
 html { scrollbar-gutter: stable; }
 html[data-overlay-scroll-locked] { overflow: hidden !important; }
 
-/* Scrolling inside a panel must stop at its boundaries. */
+/* Contain only overlay boundaries. Applying this to every descendant traps
+   wheel/touch gestures in non-overflowing rails and hidden image crops. */
 dialog,
 [aria-modal="true"],
-[aria-modal="true"] *,
 .cart.show,
-.cart.show *,
 .categoryMegaMenu,
-.categoryMegaMenu *,
 header.mobileMenuOpen nav {
   overscroll-behavior: contain !important;
+}
+
+/* Inner content can hand vertical scrolling to its containing panel. */
+[aria-modal="true"] :is(.modelColors, .catalogShoeCrop, .galleryPhoto),
+.cart.show .items {
+  overscroll-behavior-y: auto !important;
 }
