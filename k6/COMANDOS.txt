@@ -1,0 +1,26 @@
+PRUEBA DE RENDIMIENTO LOCAL DE RAHY PERU
+
+Ejecuta desde la raiz del proyecto. Mantén una sola prueba k6 activa.
+
+TERMINAL 1: aplicación (requiere compilación existente)
+npm run start -- --hostname 127.0.0.1 --port 3108
+
+TERMINAL 2: proxy local con cache pública
+node k6/rahy-k6-proxy.mjs
+
+TERMINAL 3: prueba con 1500 usuarios virtuales
+k6 run --no-usage-report -e USERS=1500 k6/rahy-k6-navegacion.js
+
+Para 3000 usuarios:
+k6 run --no-usage-report -e USERS=3000 k6/rahy-k6-navegacion.js
+
+No vuelvas a iniciar aplicación o proxy si ya están activos en esos puertos.
+USERS indica usuarios virtuales concurrentes; cada uno repite solicitudes.
+Subida gradual: 30 segundos. Carga sostenida: 120 segundos. Bajada: 15 segundos.
+
+ALCANCE
+Consulta portada, catálogo, inventario, enlaces de modelos e imágenes optimizadas.
+No automatiza clics de navegador ni registra compras o pagos.
+El proxy es temporal y local; no es un despliegue ni un cambio de la aplicación.
+Los resultados con cache no demuestran la capacidad del sitio publicado.
+Los umbrales aplican a la fase sostenida: revisar también los fallos totales.
