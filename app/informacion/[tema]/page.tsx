@@ -16,10 +16,12 @@ const pages: Record<string, { title: string; sections: [string, string][] }> = {
   privacidad: {title: "Política de privacidad", sections: [
     ["Datos para tu compra", "La tienda solicita los datos que proporcionas al registrar una cuenta, pedido o reclamación, como nombre, documento, teléfono, correo, destino y comprobante de pago. Se utilizan para gestionar tu solicitud, validar el pago, coordinar el envío y atender consultas."],
     ["Coordinación del servicio", "El envío se coordina con la agencia elegida. Al usar WhatsApp o un servicio externo, también se aplican las condiciones de ese proveedor. Evita incluir información que no sea necesaria para tu pedido en los comprobantes o mensajes."],
+    ["Analítica de la tienda", "Usamos Google Analytics 4 para medir visitas, productos consultados y acciones de compra en la tienda pública. Google recibe datos técnicos del navegador e interacciones con productos. No enviamos desde esta integración nombres, documentos, teléfonos, correos, direcciones ni comprobantes. La medición no se instala en las páginas de administración o seguimiento. Puedes conocer cómo Google utiliza estos datos en policies.google.com/technologies/partner-sites."],
     ["Consultas sobre tus datos", "Para consultar sobre el uso de tus datos o solicitar acceso, corrección o eliminación, contacta a RAHY Perú mediante WhatsApp al 912 512 980. Indica tu solicitud y los datos necesarios para identificarla."],
   ]},
   cookies: {title: "Cookies y almacenamiento", sections: [
     ["Sesión y bolsa de compra", "La tienda utiliza cookies de sesión para mantener el acceso a tu cuenta y almacenamiento local del navegador para recordar tu bolsa de compra."],
+    ["Cookies de Analytics", "Google Analytics puede utilizar cookies para distinguir navegadores y medir sesiones e interacciones en la tienda. No activamos las señales de Google ni la personalización publicitaria. Puedes bloquear estas cookies desde tu navegador o utilizar el complemento de inhabilitación de Google Analytics disponible en tools.google.com/dlpage/gaoptout."],
     ["Administrar el almacenamiento", "Puedes borrar las cookies y los datos de este sitio desde la configuración de tu navegador. Al hacerlo, es posible que debas iniciar sesión nuevamente y que se borre la bolsa guardada. Si bloqueas las cookies de sesión, algunas funciones de cuenta pueden dejar de funcionar."],
   ]},
   uso: {title: "Uso del sitio", sections: [

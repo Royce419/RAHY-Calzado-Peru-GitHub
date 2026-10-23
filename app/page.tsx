@@ -1,6 +1,8 @@
 "use client";
 import { infiCatalog, infiDamaCatalog } from "../lib/infi-catalog";
 import Link from "next/link";
+import GoogleAnalytics from "./components/GoogleAnalytics";
+import { analyticsItem, trackEvent } from "../lib/analytics";
 import MenuShoeCarousel from "./components/MenuShoeCarousel";
 import ProductGallery from "./components/ProductGallery";
 import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "../lib/catalog-color";
@@ -1851,6 +1853,14 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
     [authMessage, setAuthMessage] = useState("");
   const sel = selectedProduct ? (() => {const current=ps.find(p=>p.id===selectedProduct.id);return current ? pricedProduct(current,size) : null;})() : null;
   const cart = useMemo(()=>storedCart.map(item=>{const current=ps.find(p=>p.id===item.id);return current ? {...item,...pricedProduct(current,item.s)} : item;}),[storedCart,ps]);
+  const viewedAnalyticsProduct = useRef<number | null>(null);
+  useEffect(() => {
+    const product = selectedProduct;
+    if (product && viewedAnalyticsProduct.current !== product.id) {
+      trackEvent("view_item", { currency: "PEN", value: product.p, items: [analyticsItem(product)] });
+    }
+    viewedAnalyticsProduct.current = product?.id ?? null;
+  }, [selectedProduct]);
   const [customer, setCustomer] = useState<{ name: string; email: string } | null>(null);
   const [publicStock, setPublicStock] = useState<PublicStock[]>([]);
   const [visibleCount, setVisibleCount] = useState(24);
@@ -2121,6 +2131,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
     if (p.p <= 0) return;
     const inventory = inventoryFor(p,size);
     if (inventory && inventory.stock <= 0) { setAddNotice("Esta talla y color están agotados"); window.setTimeout(()=>setAddNotice(""),3200); return; }
+    trackEvent("add_to_cart", { currency: "PEN", value: p.p, items: [analyticsItem(p, size, customerColor(p))] });
     setCart((a) => {
       const i = a.findIndex(
         (x) => x.id === p.id && x.s === size && x.co === color,
@@ -2199,6 +2210,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
   }
   return (
     <main id="inicio">
+      <GoogleAnalytics/>
       {catalogError && <p role="alert">{catalogError}</p>}
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
       <header className={mobileMenuOpen ? "mobileMenuOpen" : ""} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setMenuGender(null); }} onKeyDown={(event) => { if (event.key === "Escape") { setMenuGender(null); setMobileMenuOpen(false); } }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenuGender(null); }}>
@@ -2262,7 +2274,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
         </div>
         {menuGender && <div className="categoryMegaMenu" id="category-mega-menu" key={menuGender}>
           <div className="megaMenuColumns" onClick={(event) => { if ((event.target as HTMLElement).closest(".megaMenuColumn a, .megaMenuColumn button, .megaMenuFeature")) setMobileMenuOpen(false); }}>
-            <div className="megaMenuColumn"><h2>Descubre {menuGender === "Dama" ? "Mujer" : "Hombre"}</h2><button type="button" onClick={() => { chooseCollection(menuGender, "Todos"); }}>Todo el calzado</button><button type="button" onClick={() => { showGenderCategories(menuGender); setMenuGender(null); }}>Todas las categorías</button><a href="/seguimiento-pedido">Seguir mi pedido</a><a href="#ayuda" onClick={() => setMenuGender(null)}>Ayuda para comprar</a></div>
+            <div className="megaMenuColumn"><h2>Descubre {menuGender === "Dama" ? "Mujer" : "Hombre"}</h2><button type="button" onClick={() => { chooseCollection(menuGender, "Todos"); }}>Todo el calzado</button><button type="button" onClick={() => { showGenderCategories(menuGender); setMenuGender(null); }}>Todas las categorías</button><Link href="/compra-rapida">Compra rápida · sin cuenta</Link><a href="/seguimiento-pedido">Seguir mi pedido</a><a href="#ayuda" onClick={() => setMenuGender(null)}>Ayuda para comprar</a></div>
             <div className="megaMenuColumn"><h2>Categorías</h2>{Array.from(new Set(ps.filter(product => belongsToGender(product, menuGender) && product.c !== "Originales CAT").map(product => product.c))).map(category => <button type="button" key={category} onClick={() => chooseCollection(menuGender, category)}>{category}</button>)}</div>
             <div className="megaMenuColumn"><h2>Modelos destacados</h2>{menuShoes.map(product => <button type="button" key={modelKey(product)} onClick={() => { setMenuGender(null); showProduct(product); }}>{modelName(product)}</button>)}</div>
             <MenuShoeCarousel key={menuGender} shoes={menuShoes.map(product => ({id: String(product.id), name: modelName(product), image: catalogDisplayImage(product.im), category: product.c}))} onSelect={id => { const product = menuShoes.find(product => String(product.id) === id); if (product) { setMenuGender(null); showProduct(product); } }}/>
@@ -2783,7 +2795,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                       key={s}
                       className={size === s ? "pick" : ""}
                       disabled={inventoryFor(sel,s)?.stock === 0}
-                      onClick={() => setSize(s)}
+                      onClick={() => { setSize(s); trackEvent("select_size", { items: [analyticsItem(sel, s, customerColor(sel))] }); }}
                       title={inventoryFor(sel,s)?.stock===0?"Talla agotada":undefined}
                     >
                       {s}
@@ -3011,6 +3023,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                   return;
                 }
                 setAuthMessage("");
+                trackEvent("begin_checkout", { currency: "PEN", value: total, items: cart.map(x => analyticsItem(x, x.s, x.cn, x.q)) });
                 setCheck(true);
               }}
             >
@@ -3071,6 +3084,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                   throw new Error(
                     result.error || "No se pudo guardar el pedido",
                   );
+                if (result.orderCode) trackEvent("order_submitted", { transaction_id: result.orderCode, currency: "PEN", value: total, items: cart.map(x => analyticsItem(x, x.s, x.cn, x.q)) });
                 setOrderSuccess(result.orderCode || "Pedido registrado");
                 setCart([]);
                 setOpen(false);

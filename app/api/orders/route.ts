@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { reserveLoginAttempt } from "../../../lib/login-rate-limit";
+import { quickOrderItems } from "../../../lib/quick-purchase";
 import {scheduleOwnerPush} from '../../../lib/schedule-owner-push';
 import { checkMutationRequest, readFormBody } from "../../../lib/request-security";
 import { validReceiptImage } from "../../../lib/receipt-validation";
@@ -81,22 +84,28 @@ export async function POST(request: Request) {
   let stage = "form";
   const reference = crypto.randomUUID().slice(0, 8);
   try {
-    const customerId = await customerIdFromRequest(request);
-    if (!customerId) return error("Tu sesión venció. Inicia sesión nuevamente antes de guardar el pedido.", 401);
+    const quick = new URL(request.url).pathname === "/api/orders/quick";
+    const customerId = quick ? null : await customerIdFromRequest(request);
+    if (!quick && !customerId) return error("Tu sesión venció. Inicia sesión nuevamente antes de guardar el pedido.", 401);
+    if (quick) {
+      const rate = await reserveLoginAttempt(request, "quick-order");
+      if (rate.blocked) return Response.json({error:"Has realizado varios intentos. Espera cinco minutos antes de volver a intentar."}, {status:429,headers:{"Retry-After":String(rate.retryAfter),"Cache-Control":"no-store"}});
+    }
     const form = await readFormBody(request);
+    if (quick && field(form,"website",200)) return error("No se pudo registrar la solicitud.");
     let fullName = field(form, "fullName", 120);
     let dni = field(form, "dni", 8);
     let phone = field(form, "phone", 15);
     const shalomAgency = field(form, "shalomAgency", 160);
     const itemsJson = field(form, "items", 80_000);
-    const requestKey = field(form, "requestKey", 80);
+    let requestKey = field(form, "requestKey", 80);
     const proof = form.get("yapeProof");
 
     stage = "database";
     if (!process.env.BLOB_PRIVATE_READ_WRITE_TOKEN?.trim()) return error("No está disponible la subida del comprobante. Comunícate con la tienda.", 503);
     await Promise.all([ensureCustomersTable(), ensureOrdersTable(), ensureInventoryTable()]);
-    const customerRows = await getDb()`SELECT full_name,dni,phone FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string;phone:string}>;
-    if (!customerRows[0]) return error("No encontramos tu cuenta. Inicia sesión nuevamente.", 401);
+    const customerRows = quick ? [] : await getDb()`SELECT full_name,dni,phone FROM rahy_customers WHERE id=${customerId} LIMIT 1` as Array<{full_name:string;dni:string;phone:string}>;
+    if (!quick && !customerRows[0]) return error("No encontramos tu cuenta. Inicia sesión nuevamente.", 401);
     if (customerRows[0]) ({ full_name:fullName, dni, phone } = customerRows[0]);
     if (fullName.length < 3) return error("Ingresa el nombre completo.");
     if (!/^\d{8}$/.test(dni)) return error("El DNI debe tener 8 números.");
@@ -104,8 +113,17 @@ export async function POST(request: Request) {
     if (shalomAgency.length < 3) return error("Ingresa la agencia de envío.");
     if (!itemsJson) return error("El pedido no contiene productos.");
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return error("Actualiza la página e intenta registrar nuevamente.");
+    if (quick) {
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) return error("Actualiza la página e intenta nuevamente.");
+      requestKey = "q-" + createHash("sha256").update(`${requestKey}|${dni}|${phone}`).digest("hex");
+    }
     let items;
-    try { items = validatedItems(itemsJson, await publishedCatalog(), await catalogSettings()); }
+    try {
+      const published = await publishedCatalog(), settings = await catalogSettings();
+      const canonical = quick ? quickOrderItems(itemsJson, published, settings) : null;
+      const submitted = canonical ? JSON.stringify(canonical) : itemsJson;
+      items = validatedItems(submitted, published, settings).map((item,index)=>canonical ? {...item,code:canonical[index].code} : item);
+    }
     catch (cause) { return error(cause instanceof Error ? cause.message : "El pedido es inválido."); }
     if (!(proof instanceof File) || proof.size === 0) return error("Adjunta la foto del pago por Yape.");
     if (!ACCEPTED_PROOF_TYPES.has(proof.type)) return error("La foto debe ser JPG, PNG o WEBP.");
@@ -118,7 +136,7 @@ export async function POST(request: Request) {
     proofKey = `yape/${new Date().toISOString().slice(0, 10)}/${id}.${extension}`;
 
     const sql = getDb();
-    const previous = await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>;
+    const previous = quick ? await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id IS NULL LIMIT 1` : await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>;
     if (previous.length) return Response.json({ orderCode:previous[0].id, duplicate:true }, { status:200 });
 
     stage = "receipt";
@@ -138,14 +156,14 @@ export async function POST(request: Request) {
     const stockRecords: Array<{ productId: number; color: string; size: number; quantity: number; tracked: boolean }> = [];
     for (const item of stockMap.values()) { const stockRows=await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>; if(stockRows.length&&stockRows[0].stock<item.quantity){await deleteReceipt(proofKey).catch(()=>undefined);proofKey="";return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`);} stockRecords.push({...item,tracked:Boolean(stockRows.length)}); }
     const initialPayments = JSON.stringify([{id:crypto.randomUUID(),kind:"Adelanto",amount:(totalCents-balanceCents)/100,at:new Date().toISOString(),proofKey,proofUrl:blob.url,proofType:proof.type}]);
-    const initialHistory = JSON.stringify([{ status: "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
+    const initialHistory = JSON.stringify([{ status: quick ? "Pedido registrado · Compra rápida · Debe · Empacado" : "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
     const queries=[sql`INSERT INTO rahy_orders
       (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id, payments)
       VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId}, ${initialPayments}::jsonb)
       ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(item=>item.tracked).map(item=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${item.quantity} THEN stock-${item.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
     const results=await sql.transaction(queries);
     const inserted = results[0] as Array<{id:string}>;
-    if (!inserted.length) { await deleteReceipt(proofKey).catch(()=>undefined); proofKey=""; const existing=await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>; if (!existing.length) return error("No se pudo confirmar este intento. Actualiza la página y vuelve a registrar el pedido.", 409); return Response.json({orderCode:existing[0].id,duplicate:true}); }
+    if (!inserted.length) { await deleteReceipt(proofKey).catch(()=>undefined); proofKey=""; const existing=quick ? await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id IS NULL LIMIT 1` : await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>; if (!existing.length) return error("No se pudo confirmar este intento. Actualiza la página y vuelve a registrar el pedido.", 409); return Response.json({orderCode:existing[0].id,duplicate:true}); }
     scheduleOwnerPush(inserted[0].id,'order');
     return Response.json({ orderCode: inserted[0].id }, { status: 201 });
   } catch (cause) {

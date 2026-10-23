@@ -6,6 +6,7 @@ import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
+    {url:"https://rahy-peru.com/compra-rapida",changeFrequency:"weekly",priority:0.9},
     {
       url: "https://rahy-peru.com/descubre",
       changeFrequency: "weekly",
