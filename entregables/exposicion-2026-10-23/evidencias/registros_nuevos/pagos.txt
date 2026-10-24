@@ -1,0 +1,19 @@
+COMANDO: node --import ./tests/helpers/register-ts.mjs --test tests/payment-completion.integration.mjs
+
+▶ payment completion persists in PostgreSQL for desktop and mobile
+  ✔ desktop: paid balance becomes zero, cash gains only the remaining 89, retries do not duplicate payment (69.494042ms)
+  ✔ desktop: explicitly confirming an older inconsistent order settles its balance (2.935916ms)
+  ✔ desktop: cancelled and unauthorized orders cannot be settled (4.896958ms)
+  ✔ mobile: paid balance becomes zero, cash gains only the remaining 89, retries do not duplicate payment (5.920666ms)
+  ✔ mobile: explicitly confirming an older inconsistent order settles its balance (2.604584ms)
+  ✔ mobile: cancelled and unauthorized orders cannot be settled (1.993042ms)
+  ✔ concurrent confirmations record the outstanding payment only once (4.173959ms)
+✔ payment completion persists in PostgreSQL for desktop and mobile (94.797791ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2386.209875

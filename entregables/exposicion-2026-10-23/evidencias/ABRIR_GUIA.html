@@ -1,0 +1,601 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Evidencias por diapositiva - RAHY</title><style>body{font:18px/1.55 system-ui;max-width:1100px;margin:40px auto;padding:0 24px;color:#17272a}h1{font-size:34px}h2{margin-top:45px;border-top:2px solid #ddd;padding-top:22px}img{max-width:100%;max-height:650px;object-fit:contain;border:1px solid #ddd}pre{white-space:pre-wrap;background:#f3f5f5;padding:18px;font:14px/1.5 monospace}aside{background:#fff4dc;padding:18px}a{color:#13636e}details{margin:12px 0}figcaption{font-size:15px}nav a{margin-right:12px}</style><h1>Evidencias para las 18 diapositivas</h1><p>Preparado el 23 de octubre de 2026. Presentacion original conservada. El programa no se modifica.</p><aside>Las capturas de interfaz provienen de la ejecucion historica de Selenium guardada en semana 10. Usan datos ficticios y API simulada. Los registros de registros_nuevos se ejecutan durante esta preparacion. Las capturas k6, si estan disponibles, son las proporcionadas por el usuario.</aside><p>Rendimiento: 3.000 usuarios pasaron los criterios de fase sostenida con p95=1,35 s y 0/359.758 solicitudes fallidas, pero hubo 7 errores en el ensayo total. Con 3.500, p95=2,37 s y 148 fallos en 303.640 solicitudes sostenidas: no paso el criterio de latencia. Son capturas de pruebas HTTP locales con proxy/cache. No prueban compras ni capacidad publicada.</p><p><b>Pruebas ejecutadas para este paquete:</b> 38 unitarias, 11 de registro de compra, 9 de seguridad y 8 de pagos: 66 aprobadas, cero fallidas, contando las pruebas contenedoras del ejecutor. Cobertura de lineas, ramas y funciones del 100 % solo en lib/shoe-size.ts y lib/order-registration.ts.</p><nav><a href="#s1">01</a><a href="#s2">02</a><a href="#s3">03</a><a href="#s4">04</a><a href="#s5">05</a><a href="#s6">06</a><a href="#s7">07</a><a href="#s8">08</a><a href="#s9">09</a><a href="#s10">10</a><a href="#s11">11</a><a href="#s12">12</a><a href="#s13">13</a><a href="#s14">14</a><a href="#s15">15</a><a href="#s16">16</a><a href="#s17">17</a><a href="#s18">18</a></nav><section id="s1"><h2>01. Portada</h2><p><b>Que insertar:</b> Usa la captura del modelo como imagen contextual.</p><p><b>Alcance:</b> La imagen corresponde a una prueba funcional anterior, con producto ficticio.</p><figure><a href="capturas/01_talla_seleccionada.png"><img src="capturas/01_talla_seleccionada.png" loading="lazy"></a><figcaption>01_talla_seleccionada.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure></section><section id="s2"><h2>02. Contexto del proyecto</h2><p><b>Que insertar:</b> Mostrar variante, bolsa y formulario para explicar el proceso comercial.</p><p><b>Alcance:</b> No contamos aqui con capturas de panel privado ni de envios reales.</p><figure><a href="capturas/01_talla_seleccionada.png"><img src="capturas/01_talla_seleccionada.png" loading="lazy"></a><figcaption>01_talla_seleccionada.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure><figure><a href="capturas/02_bolsa_dos_pares.png"><img src="capturas/02_bolsa_dos_pares.png" loading="lazy"></a><figcaption>02_bolsa_dos_pares.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure><figure><a href="capturas/03_formulario_completo.png"><img src="capturas/03_formulario_completo.png" loading="lazy"></a><figcaption>03_formulario_completo.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure></section><section id="s3"><h2>03. Realidad problematica</h2><p><b>Que insertar:</b> Mostrar validaciones de compra y prevencion de duplicados.</p><p><b>Alcance:</b> Son riesgos evaluados y controles existentes, no defectos confirmados.</p><details><summary>Codigo: tests/field-practice-06.integration.mjs</summary><a href="codigo/idempotencia.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-06.integration.mjs
+LINEAS: 40-56
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  40   }
+  41   const count=async()=&gt;Number((await db.query(&#x27;SELECT count(*) AS n FROM rahy_orders&#x27;)).rows[0].n);
+  42   const stock=async()=&gt;Number((await db.query(&#x27;SELECT stock FROM rahy_inventory&#x27;)).rows[0].stock);
+  43   let saved;
+  44   await t.test(&#x27;S06-01 registro válido devuelve 201 y persiste pedido importes identidad y stock&#x27;,async()=&gt;{
+  45    const r=await post();assert.equal(r.status,201);saved=(await r.json()).orderCode;assert.match(saved,/^RAHY-[A-F0-9]{8}$/);
+  46    const order=(await db.query(&#x27;SELECT * FROM rahy_orders&#x27;)).rows[0];
+  47    assert.equal(order.full_name,fixture.customer.full_name);assert.equal(order.dni,fixture.customer.dni);
+  48    assert.equal(order.total_cents,fixture.esperado.totalCentimos);assert.equal(order.balance_cents,fixture.esperado.saldoCentimos);
+  49    assert.equal(order.status,&#x27;Debe&#x27;);assert.equal(order.shipping_status,&#x27;Empacado&#x27;);assert.equal(await stock(),3);assert.equal(uploads,1);assert.equal(pushes,1);
+  50   });
+  51   await t.test(&#x27;S06-02 reintento devuelve el mismo código sin duplicar pedido comprobante ni stock&#x27;,async()=&gt;{
+  52    const r=await post();assert.equal(r.status,200);const data=await r.json();assert.equal(data.orderCode,saved);assert.equal(data.duplicate,true);
+  53    assert.equal(await count(),1);assert.equal(await stock(),3);assert.equal(uploads,1);
+  54   });
+  55   await t.test(&#x27;S06-03 sesión ausente rechazada con 401&#x27;,async()=&gt;{customer=null;try{assert.equal((await post()).status,401);}finally{customer=fixture.customer.id;}assert.equal(await count(),1);});
+  56   await t.test(&#x27;S06-04 agencia vacía rechazada con 400&#x27;,async()=&gt;{assert.equal((await post({agency:&#x27;&#x27;})).status,400);});
+</pre></details><details><summary>Codigo: tests/field-practice-06.integration.mjs</summary><a href="codigo/errores_compra.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-06.integration.mjs
+LINEAS: 55-71
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  55   await t.test(&#x27;S06-03 sesión ausente rechazada con 401&#x27;,async()=&gt;{customer=null;try{assert.equal((await post()).status,401);}finally{customer=fixture.customer.id;}assert.equal(await count(),1);});
+  56   await t.test(&#x27;S06-04 agencia vacía rechazada con 400&#x27;,async()=&gt;{assert.equal((await post({agency:&#x27;&#x27;})).status,400);});
+  57   await t.test(&#x27;S06-05 comprobante ausente rechazado con 400&#x27;,async()=&gt;{assert.equal((await post({proof:false})).status,400);});
+  58   await t.test(&#x27;S06-06 PDF e imagen mayor de 5 MB rechazados con 400&#x27;,async()=&gt;{
+  59    for(const proof of [new File([&#x27;PDF ficticio&#x27;],&#x27;test.pdf&#x27;,{type:&#x27;application/pdf&#x27;}),new File([new Uint8Array(5*1024*1024+1)],&#x27;grande.png&#x27;,{type:&#x27;image/png&#x27;})])assert.equal((await post({proof})).status,400);
+  60   });
+  61   await t.test(&#x27;S06-07 precio anterior rechazado sin insertar ni subir archivo&#x27;,async()=&gt;{assert.equal((await post({items:[{...fixture.order.items[0],price:1}]})).status,400);assert.equal(uploads,1);assert.equal(await count(),1);});
+  62   await t.test(&#x27;S06-08 stock insuficiente rechaza pedido y limpia comprobante simulado&#x27;,async()=&gt;{
+  63    assert.equal((await post({key:&#x27;semana06-stock-insuficiente&#x27;,items:[{...fixture.order.items[0],quantity:4}]})).status,400);
+  64    assert.equal(await count(),1);assert.equal(await stock(),3);assert.equal(deleted,1);
+  65   });
+  66   await t.test(&#x27;S06-09 origen externo rechazado con 403&#x27;,async()=&gt;{assert.equal((await post({origin:&#x27;https://origen-invalido.test&#x27;})).status,403);});
+  67   await t.test(&#x27;S06-10 fallo de almacenamiento no genera pedido ni descuenta stock&#x27;,async()=&gt;{
+  68    failUpload=true;try{assert.equal((await post({key:&#x27;semana06-fallo-almacenamiento&#x27;})).status,500);}finally{failUpload=false;}
+  69    assert.equal(await count(),1);assert.equal(await stock(),3);
+  70   });
+  71  });
+</pre></details><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p></section><section id="s4"><h2>04. Pregunta general</h2><p><b>Que insertar:</b> Usar la matriz y el registro de integracion como respuesta metodologica.</p><p><b>Alcance:</b> La prueba de compra usa PGlite aislado y servicios externos simulados.</p><details><summary>Codigo: tests/field-practice-06.integration.mjs</summary><a href="codigo/idempotencia.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-06.integration.mjs
+LINEAS: 40-56
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  40   }
+  41   const count=async()=&gt;Number((await db.query(&#x27;SELECT count(*) AS n FROM rahy_orders&#x27;)).rows[0].n);
+  42   const stock=async()=&gt;Number((await db.query(&#x27;SELECT stock FROM rahy_inventory&#x27;)).rows[0].stock);
+  43   let saved;
+  44   await t.test(&#x27;S06-01 registro válido devuelve 201 y persiste pedido importes identidad y stock&#x27;,async()=&gt;{
+  45    const r=await post();assert.equal(r.status,201);saved=(await r.json()).orderCode;assert.match(saved,/^RAHY-[A-F0-9]{8}$/);
+  46    const order=(await db.query(&#x27;SELECT * FROM rahy_orders&#x27;)).rows[0];
+  47    assert.equal(order.full_name,fixture.customer.full_name);assert.equal(order.dni,fixture.customer.dni);
+  48    assert.equal(order.total_cents,fixture.esperado.totalCentimos);assert.equal(order.balance_cents,fixture.esperado.saldoCentimos);
+  49    assert.equal(order.status,&#x27;Debe&#x27;);assert.equal(order.shipping_status,&#x27;Empacado&#x27;);assert.equal(await stock(),3);assert.equal(uploads,1);assert.equal(pushes,1);
+  50   });
+  51   await t.test(&#x27;S06-02 reintento devuelve el mismo código sin duplicar pedido comprobante ni stock&#x27;,async()=&gt;{
+  52    const r=await post();assert.equal(r.status,200);const data=await r.json();assert.equal(data.orderCode,saved);assert.equal(data.duplicate,true);
+  53    assert.equal(await count(),1);assert.equal(await stock(),3);assert.equal(uploads,1);
+  54   });
+  55   await t.test(&#x27;S06-03 sesión ausente rechazada con 401&#x27;,async()=&gt;{customer=null;try{assert.equal((await post()).status,401);}finally{customer=fixture.customer.id;}assert.equal(await count(),1);});
+  56   await t.test(&#x27;S06-04 agencia vacía rechazada con 400&#x27;,async()=&gt;{assert.equal((await post({agency:&#x27;&#x27;})).status,400);});
+</pre></details><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p><p><a href="evidencia_historica/matriz_casos.json">Matriz de casos con historias y criterios</a> · <a href="evidencia_historica/reporte_semana10.csv">Reporte historico tabular</a></p></section><section id="s5"><h2>05. Ishikawa</h2><p><b>Que insertar:</b> Relacionar identidad y stock, persistencia y acceso con fragmentos concretos.</p><p><b>Alcance:</b> Los fragmentos ilustran controles. No prueban por si solos causas reales de incidentes.</p><details><summary>Codigo: lib/order-registration.ts</summary><a href="codigo/variantes_stock.txt">Abrir fragmento</a><pre>FUENTE: lib/order-registration.ts
+LINEAS: 5-23
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   5  export type RegistrationItem = {productId:number; color:string; size:number; quantity:number};
+   6  
+   7  export function registrationItemsKey(value: unknown): string {
+   8    try {
+   9      const items = typeof value === &quot;string&quot; ? JSON.parse(value) : value;
+  10      if (!Array.isArray(items) || !items.length) return &quot;&quot;;
+  11      const quantities = new Map&lt;string,number&gt;();
+  12      for (const item of items) {
+  13        if (!item || !Number.isInteger(Number(item.productId)) || !item.color || !Number.isFinite(Number(item.size)) || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) &lt;= 0) return &quot;&quot;;
+  14        const key = JSON.stringify([Number(item.productId), String(item.color), Number(item.size)]);
+  15        quantities.set(key, (quantities.get(key) || 0) + Number(item.quantity));
+  16      }
+  17      return JSON.stringify([...quantities].sort(([a],[b])=&gt;a.localeCompare(b)));
+  18    } catch { return &quot;&quot;; }
+  19  }
+  20  
+  21  export function availableForRegistration(stock:number, item:Omit&lt;RegistrationItem,&quot;quantity&quot;&gt;, draft:RegistrationItem[]) {
+  22    return Math.max(0, stock - draft.filter(entry=&gt;entry.productId===item.productId &amp;&amp; entry.color===item.color &amp;&amp; entry.size===item.size).reduce((sum,entry)=&gt;sum+entry.quantity,0));
+  23  }
+</pre></details><details><summary>Codigo: tests/field-practice-06.integration.mjs</summary><a href="codigo/idempotencia.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-06.integration.mjs
+LINEAS: 40-56
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  40   }
+  41   const count=async()=&gt;Number((await db.query(&#x27;SELECT count(*) AS n FROM rahy_orders&#x27;)).rows[0].n);
+  42   const stock=async()=&gt;Number((await db.query(&#x27;SELECT stock FROM rahy_inventory&#x27;)).rows[0].stock);
+  43   let saved;
+  44   await t.test(&#x27;S06-01 registro válido devuelve 201 y persiste pedido importes identidad y stock&#x27;,async()=&gt;{
+  45    const r=await post();assert.equal(r.status,201);saved=(await r.json()).orderCode;assert.match(saved,/^RAHY-[A-F0-9]{8}$/);
+  46    const order=(await db.query(&#x27;SELECT * FROM rahy_orders&#x27;)).rows[0];
+  47    assert.equal(order.full_name,fixture.customer.full_name);assert.equal(order.dni,fixture.customer.dni);
+  48    assert.equal(order.total_cents,fixture.esperado.totalCentimos);assert.equal(order.balance_cents,fixture.esperado.saldoCentimos);
+  49    assert.equal(order.status,&#x27;Debe&#x27;);assert.equal(order.shipping_status,&#x27;Empacado&#x27;);assert.equal(await stock(),3);assert.equal(uploads,1);assert.equal(pushes,1);
+  50   });
+  51   await t.test(&#x27;S06-02 reintento devuelve el mismo código sin duplicar pedido comprobante ni stock&#x27;,async()=&gt;{
+  52    const r=await post();assert.equal(r.status,200);const data=await r.json();assert.equal(data.orderCode,saved);assert.equal(data.duplicate,true);
+  53    assert.equal(await count(),1);assert.equal(await stock(),3);assert.equal(uploads,1);
+  54   });
+  55   await t.test(&#x27;S06-03 sesión ausente rechazada con 401&#x27;,async()=&gt;{customer=null;try{assert.equal((await post()).status,401);}finally{customer=fixture.customer.id;}assert.equal(await count(),1);});
+  56   await t.test(&#x27;S06-04 agencia vacía rechazada con 400&#x27;,async()=&gt;{assert.equal((await post({agency:&#x27;&#x27;})).status,400);});
+</pre></details><details><summary>Codigo: tests/staff-permissions.test.mjs</summary><a href="codigo/roles.txt">Abrir fragmento</a><pre>FUENTE: tests/staff-permissions.test.mjs
+LINEAS: 1-24
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import test from &quot;node:test&quot;;
+   2  import assert from &quot;node:assert/strict&quot;;
+   3  import {staffAllowed} from &quot;../lib/staff-permissions.ts&quot;;
+   4  test(&quot;workers can perform routine order tasks&quot;,()=&gt;{
+   5   for(const [method,path] of [[&quot;GET&quot;,&quot;/admin-pedidos&quot;],[&quot;POST&quot;,&quot;/api/seguimiento&quot;],[&quot;GET&quot;,&quot;/api/admin/orders/list&quot;],[&quot;POST&quot;,&quot;/api/admin/orders&quot;],[&quot;PATCH&quot;,&quot;/api/admin/orders&quot;],[&quot;POST&quot;,&quot;/api/admin/orders/payment&quot;]])assert.equal(staffAllowed(&quot;operator&quot;,method,path),true);
+   6  });
+   7  test(&quot;workers cannot delete, export or change inventory even by calling the API&quot;,()=&gt;{
+   8   for(const [method,path] of [[&quot;DELETE&quot;,&quot;/api/admin/orders&quot;],[&quot;GET&quot;,&quot;/api/admin/orders/export&quot;],[&quot;POST&quot;,&quot;/api/admin/inventory&quot;],[&quot;PATCH&quot;,&quot;/api/admin/inventory&quot;],[&quot;DELETE&quot;,&quot;/api/admin/inventory&quot;],[&quot;POST&quot;,&quot;/api/owner/team&quot;]])assert.equal(staffAllowed(&quot;operator&quot;,method,path),false);
+   9  });
+  10  test(&quot;unknown roles fail closed; managers can manage inventory and deletion&quot;,()=&gt;{
+  11   assert.equal(staffAllowed(&quot;unknown&quot;,&quot;GET&quot;,&quot;/admin-pedidos&quot;),false);
+  12   assert.equal(staffAllowed(&quot;manager&quot;,&quot;DELETE&quot;,&quot;/api/admin/orders&quot;),true);
+  13   assert.equal(staffAllowed(&quot;manager&quot;,&quot;POST&quot;,&quot;/api/admin/inventory&quot;),true);
+  14  });
+  15  test(&quot;operators can separate orders while cash reporting is reserved for managers&quot;,()=&gt;{
+  16   assert.equal(staffAllowed(&quot;operator&quot;,&quot;PATCH&quot;,&quot;/api/admin/orders/preparation&quot;),true);
+  17   assert.equal(staffAllowed(&quot;operator&quot;,&quot;GET&quot;,&quot;/api/admin/orders/cash&quot;),false);
+  18   assert.equal(staffAllowed(&quot;manager&quot;,&quot;GET&quot;,&quot;/api/admin/orders/cash&quot;),true);
+  19  });
+  20  
+  21  test(&quot;replenishment estimates are limited to managers&quot;,()=&gt;{
+  22   assert.equal(staffAllowed(&quot;operator&quot;,&quot;GET&quot;,&quot;/api/admin/inventory/replenishment&quot;),false);
+  23   assert.equal(staffAllowed(&quot;manager&quot;,&quot;GET&quot;,&quot;/api/admin/inventory/replenishment&quot;),true);
+  24  });
+</pre></details></section><section id="s6"><h2>06. Problemas especificos</h2><p><b>Que insertar:</b> Producto/precio: compra. Reintentos: idempotencia. Acceso: roles y documentos. Calidad: registros y k6.</p><p><b>Alcance:</b> No se encontro pipeline CI en .github; no declararlo implementado.</p><details><summary>Codigo: tests/field-practice-06.integration.mjs</summary><a href="codigo/errores_compra.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-06.integration.mjs
+LINEAS: 55-71
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  55   await t.test(&#x27;S06-03 sesión ausente rechazada con 401&#x27;,async()=&gt;{customer=null;try{assert.equal((await post()).status,401);}finally{customer=fixture.customer.id;}assert.equal(await count(),1);});
+  56   await t.test(&#x27;S06-04 agencia vacía rechazada con 400&#x27;,async()=&gt;{assert.equal((await post({agency:&#x27;&#x27;})).status,400);});
+  57   await t.test(&#x27;S06-05 comprobante ausente rechazado con 400&#x27;,async()=&gt;{assert.equal((await post({proof:false})).status,400);});
+  58   await t.test(&#x27;S06-06 PDF e imagen mayor de 5 MB rechazados con 400&#x27;,async()=&gt;{
+  59    for(const proof of [new File([&#x27;PDF ficticio&#x27;],&#x27;test.pdf&#x27;,{type:&#x27;application/pdf&#x27;}),new File([new Uint8Array(5*1024*1024+1)],&#x27;grande.png&#x27;,{type:&#x27;image/png&#x27;})])assert.equal((await post({proof})).status,400);
+  60   });
+  61   await t.test(&#x27;S06-07 precio anterior rechazado sin insertar ni subir archivo&#x27;,async()=&gt;{assert.equal((await post({items:[{...fixture.order.items[0],price:1}]})).status,400);assert.equal(uploads,1);assert.equal(await count(),1);});
+  62   await t.test(&#x27;S06-08 stock insuficiente rechaza pedido y limpia comprobante simulado&#x27;,async()=&gt;{
+  63    assert.equal((await post({key:&#x27;semana06-stock-insuficiente&#x27;,items:[{...fixture.order.items[0],quantity:4}]})).status,400);
+  64    assert.equal(await count(),1);assert.equal(await stock(),3);assert.equal(deleted,1);
+  65   });
+  66   await t.test(&#x27;S06-09 origen externo rechazado con 403&#x27;,async()=&gt;{assert.equal((await post({origin:&#x27;https://origen-invalido.test&#x27;})).status,403);});
+  67   await t.test(&#x27;S06-10 fallo de almacenamiento no genera pedido ni descuenta stock&#x27;,async()=&gt;{
+  68    failUpload=true;try{assert.equal((await post({key:&#x27;semana06-fallo-almacenamiento&#x27;})).status,500);}finally{failUpload=false;}
+  69    assert.equal(await count(),1);assert.equal(await stock(),3);
+  70   });
+  71  });
+</pre></details><details><summary>Codigo: tests/staff-permissions.test.mjs</summary><a href="codigo/roles.txt">Abrir fragmento</a><pre>FUENTE: tests/staff-permissions.test.mjs
+LINEAS: 1-24
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import test from &quot;node:test&quot;;
+   2  import assert from &quot;node:assert/strict&quot;;
+   3  import {staffAllowed} from &quot;../lib/staff-permissions.ts&quot;;
+   4  test(&quot;workers can perform routine order tasks&quot;,()=&gt;{
+   5   for(const [method,path] of [[&quot;GET&quot;,&quot;/admin-pedidos&quot;],[&quot;POST&quot;,&quot;/api/seguimiento&quot;],[&quot;GET&quot;,&quot;/api/admin/orders/list&quot;],[&quot;POST&quot;,&quot;/api/admin/orders&quot;],[&quot;PATCH&quot;,&quot;/api/admin/orders&quot;],[&quot;POST&quot;,&quot;/api/admin/orders/payment&quot;]])assert.equal(staffAllowed(&quot;operator&quot;,method,path),true);
+   6  });
+   7  test(&quot;workers cannot delete, export or change inventory even by calling the API&quot;,()=&gt;{
+   8   for(const [method,path] of [[&quot;DELETE&quot;,&quot;/api/admin/orders&quot;],[&quot;GET&quot;,&quot;/api/admin/orders/export&quot;],[&quot;POST&quot;,&quot;/api/admin/inventory&quot;],[&quot;PATCH&quot;,&quot;/api/admin/inventory&quot;],[&quot;DELETE&quot;,&quot;/api/admin/inventory&quot;],[&quot;POST&quot;,&quot;/api/owner/team&quot;]])assert.equal(staffAllowed(&quot;operator&quot;,method,path),false);
+   9  });
+  10  test(&quot;unknown roles fail closed; managers can manage inventory and deletion&quot;,()=&gt;{
+  11   assert.equal(staffAllowed(&quot;unknown&quot;,&quot;GET&quot;,&quot;/admin-pedidos&quot;),false);
+  12   assert.equal(staffAllowed(&quot;manager&quot;,&quot;DELETE&quot;,&quot;/api/admin/orders&quot;),true);
+  13   assert.equal(staffAllowed(&quot;manager&quot;,&quot;POST&quot;,&quot;/api/admin/inventory&quot;),true);
+  14  });
+  15  test(&quot;operators can separate orders while cash reporting is reserved for managers&quot;,()=&gt;{
+  16   assert.equal(staffAllowed(&quot;operator&quot;,&quot;PATCH&quot;,&quot;/api/admin/orders/preparation&quot;),true);
+  17   assert.equal(staffAllowed(&quot;operator&quot;,&quot;GET&quot;,&quot;/api/admin/orders/cash&quot;),false);
+  18   assert.equal(staffAllowed(&quot;manager&quot;,&quot;GET&quot;,&quot;/api/admin/orders/cash&quot;),true);
+  19  });
+  20  
+  21  test(&quot;replenishment estimates are limited to managers&quot;,()=&gt;{
+  22   assert.equal(staffAllowed(&quot;operator&quot;,&quot;GET&quot;,&quot;/api/admin/inventory/replenishment&quot;),false);
+  23   assert.equal(staffAllowed(&quot;manager&quot;,&quot;GET&quot;,&quot;/api/admin/inventory/replenishment&quot;),true);
+  24  });
+</pre></details><details><summary>Codigo: tests/private-pdf-link.test.mjs</summary><a href="codigo/documentos.txt">Abrir fragmento</a><pre>FUENTE: tests/private-pdf-link.test.mjs
+LINEAS: 1-16
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import assert from &quot;node:assert/strict&quot;;
+   2  import test from &quot;node:test&quot;;
+   3  import { createPdfLink, validPdfLink } from &quot;../lib/private-pdf-link.ts&quot;;
+   4  
+   5  test(&quot;private PDF links expire and cannot grant access to another file&quot;, () =&gt; {
+   6    const now = Date.now(), key = &quot;order-pdf/2026-10-09/RAHY-123-abcdef.pdf&quot;;
+   7    const params = createPdfLink(key, &quot;test-secret&quot;, now);
+   8    assert.equal(validPdfLink(params, &quot;test-secret&quot;, now), true);
+   9    assert.equal(validPdfLink(params, &quot;other-secret&quot;, now), false);
+  10    assert.equal(validPdfLink(params, &quot;test-secret&quot;, now + 86400000), false);
+  11    for (const [name, value] of [[&quot;key&quot;, &quot;order-pdf/2026-10-09/OTHER.pdf&quot;], [&quot;key&quot;, &quot;yape/secret.jpg&quot;], [&quot;expires&quot;, String(Math.floor(now / 1000) + 86401)], [&quot;signature&quot;, &quot;0&quot;.repeat(64)]]) {
+  12      const altered = new URLSearchParams(params); altered.set(name, value);
+  13      assert.equal(validPdfLink(altered, &quot;test-secret&quot;, now), false);
+  14    }
+  15    assert.throws(() =&gt; createPdfLink(&quot;../secret.pdf&quot;, &quot;test-secret&quot;));
+  16  });
+</pre></details><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p><p><a href="registros_nuevos/seguridad.txt">Registro nuevo: seguridad</a></p></section><section id="s7"><h2>07. Justificacion</h2><p><b>Que insertar:</b> Mostrar control de stock y restricciones por rol.</p><p><b>Alcance:</b> WCAG 2.2, ODS e ISO son marcos de referencia. No se acredita certificacion ni conformidad global.</p><details><summary>Codigo: lib/order-registration.ts</summary><a href="codigo/variantes_stock.txt">Abrir fragmento</a><pre>FUENTE: lib/order-registration.ts
+LINEAS: 5-23
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   5  export type RegistrationItem = {productId:number; color:string; size:number; quantity:number};
+   6  
+   7  export function registrationItemsKey(value: unknown): string {
+   8    try {
+   9      const items = typeof value === &quot;string&quot; ? JSON.parse(value) : value;
+  10      if (!Array.isArray(items) || !items.length) return &quot;&quot;;
+  11      const quantities = new Map&lt;string,number&gt;();
+  12      for (const item of items) {
+  13        if (!item || !Number.isInteger(Number(item.productId)) || !item.color || !Number.isFinite(Number(item.size)) || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) &lt;= 0) return &quot;&quot;;
+  14        const key = JSON.stringify([Number(item.productId), String(item.color), Number(item.size)]);
+  15        quantities.set(key, (quantities.get(key) || 0) + Number(item.quantity));
+  16      }
+  17      return JSON.stringify([...quantities].sort(([a],[b])=&gt;a.localeCompare(b)));
+  18    } catch { return &quot;&quot;; }
+  19  }
+  20  
+  21  export function availableForRegistration(stock:number, item:Omit&lt;RegistrationItem,&quot;quantity&quot;&gt;, draft:RegistrationItem[]) {
+  22    return Math.max(0, stock - draft.filter(entry=&gt;entry.productId===item.productId &amp;&amp; entry.color===item.color &amp;&amp; entry.size===item.size).reduce((sum,entry)=&gt;sum+entry.quantity,0));
+  23  }
+</pre></details><details><summary>Codigo: tests/staff-permissions.test.mjs</summary><a href="codigo/roles.txt">Abrir fragmento</a><pre>FUENTE: tests/staff-permissions.test.mjs
+LINEAS: 1-24
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import test from &quot;node:test&quot;;
+   2  import assert from &quot;node:assert/strict&quot;;
+   3  import {staffAllowed} from &quot;../lib/staff-permissions.ts&quot;;
+   4  test(&quot;workers can perform routine order tasks&quot;,()=&gt;{
+   5   for(const [method,path] of [[&quot;GET&quot;,&quot;/admin-pedidos&quot;],[&quot;POST&quot;,&quot;/api/seguimiento&quot;],[&quot;GET&quot;,&quot;/api/admin/orders/list&quot;],[&quot;POST&quot;,&quot;/api/admin/orders&quot;],[&quot;PATCH&quot;,&quot;/api/admin/orders&quot;],[&quot;POST&quot;,&quot;/api/admin/orders/payment&quot;]])assert.equal(staffAllowed(&quot;operator&quot;,method,path),true);
+   6  });
+   7  test(&quot;workers cannot delete, export or change inventory even by calling the API&quot;,()=&gt;{
+   8   for(const [method,path] of [[&quot;DELETE&quot;,&quot;/api/admin/orders&quot;],[&quot;GET&quot;,&quot;/api/admin/orders/export&quot;],[&quot;POST&quot;,&quot;/api/admin/inventory&quot;],[&quot;PATCH&quot;,&quot;/api/admin/inventory&quot;],[&quot;DELETE&quot;,&quot;/api/admin/inventory&quot;],[&quot;POST&quot;,&quot;/api/owner/team&quot;]])assert.equal(staffAllowed(&quot;operator&quot;,method,path),false);
+   9  });
+  10  test(&quot;unknown roles fail closed; managers can manage inventory and deletion&quot;,()=&gt;{
+  11   assert.equal(staffAllowed(&quot;unknown&quot;,&quot;GET&quot;,&quot;/admin-pedidos&quot;),false);
+  12   assert.equal(staffAllowed(&quot;manager&quot;,&quot;DELETE&quot;,&quot;/api/admin/orders&quot;),true);
+  13   assert.equal(staffAllowed(&quot;manager&quot;,&quot;POST&quot;,&quot;/api/admin/inventory&quot;),true);
+  14  });
+  15  test(&quot;operators can separate orders while cash reporting is reserved for managers&quot;,()=&gt;{
+  16   assert.equal(staffAllowed(&quot;operator&quot;,&quot;PATCH&quot;,&quot;/api/admin/orders/preparation&quot;),true);
+  17   assert.equal(staffAllowed(&quot;operator&quot;,&quot;GET&quot;,&quot;/api/admin/orders/cash&quot;),false);
+  18   assert.equal(staffAllowed(&quot;manager&quot;,&quot;GET&quot;,&quot;/api/admin/orders/cash&quot;),true);
+  19  });
+  20  
+  21  test(&quot;replenishment estimates are limited to managers&quot;,()=&gt;{
+  22   assert.equal(staffAllowed(&quot;operator&quot;,&quot;GET&quot;,&quot;/api/admin/inventory/replenishment&quot;),false);
+  23   assert.equal(staffAllowed(&quot;manager&quot;,&quot;GET&quot;,&quot;/api/admin/inventory/replenishment&quot;),true);
+  24  });
+</pre></details><p><a href="registros_nuevos/seguridad.txt">Registro nuevo: seguridad</a></p></section><section id="s8"><h2>08. Objetivo general</h2><p><b>Que insertar:</b> Mostrar confirmacion de interfaz junto al registro de integracion.</p><p><b>Alcance:</b> La confirmacion de Selenium es simulada. El registro de backend es una evidencia complementaria aislada.</p><figure><a href="capturas/04_confirmacion_simulada.png"><img src="capturas/04_confirmacion_simulada.png" loading="lazy"></a><figcaption>04_confirmacion_simulada.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p></section><section id="s9"><h2>09. Objetivos especificos</h2><p><b>Que insertar:</b> Mostrar unitarias, Selenium y matriz. Para rendimiento: captura k6 de 3.000 y comparacion 3.500.</p><p><b>Alcance:</b> TDD historico no demostrado para request_key. Compatibilidad Firefox y auditoria WCAG pendientes.</p><figure><a href="capturas/02_bolsa_dos_pares.png"><img src="capturas/02_bolsa_dos_pares.png" loading="lazy"></a><figcaption>02_bolsa_dos_pares.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure><figure><a href="capturas/k6_3000.png"><img src="capturas/k6_3000.png" loading="lazy"></a><figcaption>k6_3000.png · Captura del usuario de una prueba k6 local.</figcaption></figure><details><summary>Codigo: tests/field-practice-07.test.mjs</summary><a href="codigo/unitarias.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-07.test.mjs
+LINEAS: 1-38
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import assert from &#x27;node:assert/strict&#x27;;
+   2  import test from &#x27;node:test&#x27;;
+   3  import {isValidShoeSize} from &#x27;../lib/shoe-size.ts&#x27;;
+   4  import {registrationItemsKey,availableForRegistration} from &#x27;../lib/order-registration.ts&#x27;;
+   5  
+   6  // Expected values follow the size range and the identity/stock rules of registration.
+   7  const validSizes=[30,30.5,40,49.5,50,&#x27;40.5&#x27;];
+   8  for(const [index,value] of validSizes.entries())test(`U07-${String(index+1).padStart(2,&#x27;0&#x27;)} talla admitida ${JSON.stringify(value)}`,()=&gt;{
+   9   assert.equal(isValidShoeSize(value),true);
+  10  });
+  11  const invalidSizes=[29.5,50.5,40.25,NaN,Infinity,-Infinity,null,undefined,&#x27;&#x27;,&#x27;cuarenta&#x27;,true,0];
+  12  for(const [index,value] of invalidSizes.entries())test(`U07-${String(index+7).padStart(2,&#x27;0&#x27;)} talla rechazada ${String(value)}`,()=&gt;{
+  13   assert.equal(isValidShoeSize(value),false);
+  14  });
+  15  const item={productId:1000000,color:&#x27;Negro&#x27;,size:40,quantity:1};
+  16  test(&#x27;U07-19 el orden de productos no cambia la identidad del pedido&#x27;,()=&gt;{
+  17   const other={...item,color:&#x27;Arena&#x27;};
+  18   assert.equal(registrationItemsKey([item,other]),registrationItemsKey([other,item]));
+  19  });
+  20  test(&#x27;U07-20 repetir una variante equivale a acumular su cantidad&#x27;,()=&gt;{
+  21   assert.equal(registrationItemsKey([item,item]),registrationItemsKey([{...item,quantity:2}]));
+  22  });
+  23  for(const [index,change] of [{productId:1000100},{color:&#x27;Arena&#x27;},{size:40.5},{quantity:2}].entries())test(`U07-${index+21} cambiar ${Object.keys(change)[0]} distingue el pedido`,()=&gt;{
+  24   assert.notEqual(registrationItemsKey([item]),registrationItemsKey([{...item,...change}]));
+  25  });
+  26  test(&#x27;U07-25 JSON y arreglo representan el mismo pedido&#x27;,()=&gt;{
+  27   assert.equal(registrationItemsKey(JSON.stringify([item])),registrationItemsKey([item]));
+  28  });
+  29  test(&#x27;U07-26 entradas incompletas o malformadas no generan identidad válida&#x27;,()=&gt;{
+  30   const invalid=[&#x27;{malformado&#x27;,&#x27;{}&#x27;,&#x27;null&#x27;,null,[],[null],[{...item,productId:1.5}],[{...item,color:&#x27;&#x27;}],[{...item,size:NaN}],[{...item,quantity:0}],[{...item,quantity:-1}],[{...item,quantity:1.5}],[{...item,quantity:Infinity}],[{...item,productId:Symbol(&#x27;inválido&#x27;)}]];
+  31   for(const value of invalid)assert.equal(registrationItemsKey(value),&#x27;&#x27;);
+  32  });
+  33  test(&#x27;U07-27 construir la identidad no modifica el borrador original&#x27;,()=&gt;{
+  34   const draft=[{...item},{...item,quantity:2}];const before=structuredClone(draft);
+  35   registrationItemsKey(draft);assert.deepEqual(draft,before);
+  36  });
+  37  test(&#x27;U07-28 las variantes de distinto color no se fusionan&#x27;,()=&gt;{
+  38   assert.notEqual(registrationItemsKey([item,{...item,color:&#x27;Arena&#x27;}]),registrationItemsKey([{...item,quantity:2}]));
+</pre></details><p><a href="registros_nuevos/unitarias_cobertura.txt">Registro nuevo: unitarias_cobertura</a></p><p><a href="evidencia_historica/matriz_casos.json">Matriz de casos con historias y criterios</a> · <a href="evidencia_historica/reporte_semana10.csv">Reporte historico tabular</a></p></section><section id="s10"><h2>10. Requisitos funcionales</h2><p><b>Que insertar:</b> Seleccion de talla y bolsa para catalogo/pedido. Pruebas de pagos y permisos como evidencia complementaria.</p><p><b>Alcance:</b> Las capturas no acreditan pagos bancarios reales ni cotizaciones/envios de produccion.</p><figure><a href="capturas/01_talla_seleccionada.png"><img src="capturas/01_talla_seleccionada.png" loading="lazy"></a><figcaption>01_talla_seleccionada.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure><figure><a href="capturas/02_bolsa_dos_pares.png"><img src="capturas/02_bolsa_dos_pares.png" loading="lazy"></a><figcaption>02_bolsa_dos_pares.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure><details><summary>Codigo: tests/payment-completion.integration.mjs</summary><a href="codigo/pagos.txt">Abrir fragmento</a><pre>FUENTE: tests/payment-completion.integration.mjs
+LINEAS: 30-64
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  30  const endpoints=[[&#x27;desktop&#x27;,endpoint(&#x27;../app/api/admin/orders/route.ts&#x27;)],[&#x27;mobile&#x27;,endpoint(&#x27;../app/api/admin/orders/mobile-status/route.ts&#x27;)]];
+  31  const request=(id,mode,status=&#x27;Pago concluido&#x27;,expected=&#x27;Debe&#x27;)=&gt;new Request(`https://example.test/api/admin/orders?id=${id}`,{method:&#x27;PATCH&#x27;,body:JSON.stringify(mode===&#x27;desktop&#x27;?{paymentStatus:status}:{kind:&#x27;payment&#x27;,value:status,expectedPayment:expected,expectedShipping:&#x27;Empacado&#x27;})});
+  32  
+  33  test(&#x27;payment completion persists in PostgreSQL for desktop and mobile&#x27;,async t=&gt;{
+  34   try{
+  35    for(const [mode,patch] of endpoints){
+  36     await t.test(`${mode}: paid balance becomes zero, cash gains only the remaining 89, retries do not duplicate payment`,async()=&gt;{
+  37      await sql`INSERT INTO rahy_orders(id,payments) VALUES(${mode},${JSON.stringify([{amount:50,kind:&#x27;Adelanto&#x27;,at:new Date().toISOString()}])}::jsonb)`;
+  38      const response=await patch(request(mode,mode));assert.equal(response.status,200);
+  39      const {order}=await response.json();assert.equal(order.total,139);assert.equal(order.balance,0);assert.equal(order.paymentStatus,&#x27;Pago concluido&#x27;);
+  40      assert.equal(order.payments.length,2);assert.equal(order.payments[1].amount,89);
+  41      const saved=await dependencies.findOrder(mode);assert.equal(saved.balance_cents,0);
+  42      assert.equal(dailyCash([saved],limaDay(new Date())).total,13900);
+  43      assert.equal((await patch(request(mode,mode,&#x27;Pago concluido&#x27;,&#x27;Pago concluido&#x27;))).status,200);
+  44      assert.equal((await dependencies.findOrder(mode)).payments.length,2);
+  45     });
+  46     await t.test(`${mode}: explicitly confirming an older inconsistent order settles its balance`,async()=&gt;{
+  47      const id=mode+&#x27;-old&#x27;;await sql`INSERT INTO rahy_orders(id,status) VALUES(${id},&#x27;Pago concluido&#x27;)`;
+  48      assert.equal((await patch(request(id,mode,&#x27;Pago concluido&#x27;,&#x27;Pago concluido&#x27;))).status,200);
+  49      const saved=await dependencies.findOrder(id);assert.equal(saved.balance_cents,0);assert.equal(saved.payments[0].amount,89);
+  50     });
+  51     await t.test(`${mode}: cancelled and unauthorized orders cannot be settled`,async()=&gt;{
+  52      const id=mode+&#x27;-cancel&#x27;;await sql`INSERT INTO rahy_orders(id,status,cancelled_at) VALUES(${id},&#x27;Anulado&#x27;,NOW())`;
+  53      assert.equal((await patch(request(id,mode))).status,409);
+  54      assert.equal((await dependencies.findOrder(id)).balance_cents,8900);
+  55      authorized=false;assert.equal((await patch(request(mode,mode))).status,403);authorized=true;
+  56     });
+  57    }
+  58    await t.test(&#x27;concurrent confirmations record the outstanding payment only once&#x27;,async()=&gt;{
+  59     await sql`INSERT INTO rahy_orders(id) VALUES(&#x27;concurrent&#x27;)`;
+  60     await Promise.all([endpoints[0][1](request(&#x27;concurrent&#x27;,&#x27;desktop&#x27;)),endpoints[0][1](request(&#x27;concurrent&#x27;,&#x27;desktop&#x27;))]);
+  61     const saved=await dependencies.findOrder(&#x27;concurrent&#x27;);assert.equal(saved.balance_cents,0);assert.equal(saved.payments.length,1);assert.equal(saved.payments[0].amount,89);
+  62    });
+  63   }finally{await db.close();}
+  64  });
+</pre></details><details><summary>Codigo: tests/staff-permissions.test.mjs</summary><a href="codigo/roles.txt">Abrir fragmento</a><pre>FUENTE: tests/staff-permissions.test.mjs
+LINEAS: 1-24
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import test from &quot;node:test&quot;;
+   2  import assert from &quot;node:assert/strict&quot;;
+   3  import {staffAllowed} from &quot;../lib/staff-permissions.ts&quot;;
+   4  test(&quot;workers can perform routine order tasks&quot;,()=&gt;{
+   5   for(const [method,path] of [[&quot;GET&quot;,&quot;/admin-pedidos&quot;],[&quot;POST&quot;,&quot;/api/seguimiento&quot;],[&quot;GET&quot;,&quot;/api/admin/orders/list&quot;],[&quot;POST&quot;,&quot;/api/admin/orders&quot;],[&quot;PATCH&quot;,&quot;/api/admin/orders&quot;],[&quot;POST&quot;,&quot;/api/admin/orders/payment&quot;]])assert.equal(staffAllowed(&quot;operator&quot;,method,path),true);
+   6  });
+   7  test(&quot;workers cannot delete, export or change inventory even by calling the API&quot;,()=&gt;{
+   8   for(const [method,path] of [[&quot;DELETE&quot;,&quot;/api/admin/orders&quot;],[&quot;GET&quot;,&quot;/api/admin/orders/export&quot;],[&quot;POST&quot;,&quot;/api/admin/inventory&quot;],[&quot;PATCH&quot;,&quot;/api/admin/inventory&quot;],[&quot;DELETE&quot;,&quot;/api/admin/inventory&quot;],[&quot;POST&quot;,&quot;/api/owner/team&quot;]])assert.equal(staffAllowed(&quot;operator&quot;,method,path),false);
+   9  });
+  10  test(&quot;unknown roles fail closed; managers can manage inventory and deletion&quot;,()=&gt;{
+  11   assert.equal(staffAllowed(&quot;unknown&quot;,&quot;GET&quot;,&quot;/admin-pedidos&quot;),false);
+  12   assert.equal(staffAllowed(&quot;manager&quot;,&quot;DELETE&quot;,&quot;/api/admin/orders&quot;),true);
+  13   assert.equal(staffAllowed(&quot;manager&quot;,&quot;POST&quot;,&quot;/api/admin/inventory&quot;),true);
+  14  });
+  15  test(&quot;operators can separate orders while cash reporting is reserved for managers&quot;,()=&gt;{
+  16   assert.equal(staffAllowed(&quot;operator&quot;,&quot;PATCH&quot;,&quot;/api/admin/orders/preparation&quot;),true);
+  17   assert.equal(staffAllowed(&quot;operator&quot;,&quot;GET&quot;,&quot;/api/admin/orders/cash&quot;),false);
+  18   assert.equal(staffAllowed(&quot;manager&quot;,&quot;GET&quot;,&quot;/api/admin/orders/cash&quot;),true);
+  19  });
+  20  
+  21  test(&quot;replenishment estimates are limited to managers&quot;,()=&gt;{
+  22   assert.equal(staffAllowed(&quot;operator&quot;,&quot;GET&quot;,&quot;/api/admin/inventory/replenishment&quot;),false);
+  23   assert.equal(staffAllowed(&quot;manager&quot;,&quot;GET&quot;,&quot;/api/admin/inventory/replenishment&quot;),true);
+  24  });
+</pre></details><p><a href="registros_nuevos/pagos.txt">Registro nuevo: pagos</a></p><p><a href="registros_nuevos/seguridad.txt">Registro nuevo: seguridad</a></p></section><section id="s11"><h2>11. Requisitos no funcionales</h2><p><b>Que insertar:</b> Mostrar pruebas de sesiones/documentos y resultados k6.</p><p><b>Alcance:</b> No afirmar Chrome y Firefox o resoluciones 390x844/1366x768 como verificados. Las capturas Selenium existentes son de 1440x1100.</p><figure><a href="capturas/k6_3000.png"><img src="capturas/k6_3000.png" loading="lazy"></a><figcaption>k6_3000.png · Captura del usuario de una prueba k6 local.</figcaption></figure><details><summary>Codigo: tests/device-sessions.integration.mjs</summary><a href="codigo/sesiones.txt">Abrir fragmento</a><pre>FUENTE: tests/device-sessions.integration.mjs
+LINEAS: 16-47
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  16  test(&#x27;PostgreSQL creates session schema, stores hashes and enforces expiry and revocation by account&#x27;,async t=&gt;{
+  17   const {db,api,ids,request}=await fixture(t);
+  18   assert.equal(await api.deviceSessionFromRequest(request(&#x27;f&#x27;.repeat(64)),&#x27;customer&#x27;),null);
+  19   const tokens=[];for(const id of [ids[0],ids[0],ids[1]])tokens.push(await api.createDeviceSession(&#x27;customer&#x27;,id,2592000,request(&#x27;&#x27;)));
+  20   const rows=(await db.query(&#x27;SELECT * FROM rahy_device_sessions&#x27;)).rows;
+  21   assert.equal(rows.length,3);assert.ok(rows.every(r=&gt;!tokens.includes(r.token_hash)));
+  22   assert.equal(rows[0].token_hash,createHash(&#x27;sha256&#x27;).update(tokens[0]).digest(&#x27;hex&#x27;));
+  23   assert.ok(new Date(rows[0].expires_at).getTime()-Date.now()&gt;29*86400000);
+  24   const current=await api.deviceSessionFromRequest(request(tokens[0]),&#x27;customer&#x27;),foreign=await api.deviceSessionFromRequest(request(tokens[2]),&#x27;customer&#x27;);
+  25   assert.equal((await api.listDeviceSessions(current)).length,2);
+  26   assert.equal((await api.revokeDeviceSessions(current,foreign.id)).length,0);
+  27   await api.revokeDeviceSessions(current,&#x27;others&#x27;);
+  28   assert.ok(await api.deviceSessionFromRequest(request(tokens[0]),&#x27;customer&#x27;));
+  29   assert.equal(await api.deviceSessionFromRequest(request(tokens[1]),&#x27;customer&#x27;),null);
+  30   assert.ok(await api.deviceSessionFromRequest(request(tokens[2]),&#x27;customer&#x27;));
+  31   await db.query(&quot;UPDATE rahy_device_sessions SET expires_at=NOW()-INTERVAL &#x27;1 second&#x27; WHERE id=$1&quot;,[current.id]);
+  32   assert.equal(await api.deviceSessionFromRequest(request(tokens[0]),&#x27;customer&#x27;),null);
+  33   await api.revokeSubjectSessions(&#x27;customer&#x27;,ids[1]);
+  34   assert.equal(await api.deviceSessionFromRequest(request(tokens[2]),&#x27;customer&#x27;),null);
+  35  });
+  36  test(&#x27;PostgreSQL rejects sessions after password change, account deletion and staff deactivation&#x27;,async t=&gt;{
+  37   const {db,api,ids,request}=await fixture(t);
+  38   const customer=await api.createDeviceSession(&#x27;customer&#x27;,ids[0],60);
+  39   await db.query(&#x27;UPDATE rahy_customers SET password_hash=$1 WHERE id=$2&#x27;,[&#x27;changed-hash&#x27;,ids[0]]);
+  40   assert.equal(await api.deviceSessionFromRequest(request(customer),&#x27;customer&#x27;),null);
+  41   await assert.rejects(api.createDeviceSession(&#x27;customer&#x27;,ids[0],60,undefined,&#x27;verified-hash&#x27;),/credenciales cambiaron/);
+  42   const another=await api.createDeviceSession(&#x27;customer&#x27;,ids[1],60);
+  43   await db.query(&#x27;DELETE FROM rahy_customers WHERE id=$1&#x27;,[ids[1]]);
+  44   assert.equal(await api.deviceSessionFromRequest(request(another),&#x27;customer&#x27;),null);
+  45   const staffId=randomUUID();await db.query(&#x27;INSERT INTO rahy_staff VALUES($1,$2,TRUE)&#x27;,[staffId,&#x27;staff-hash&#x27;]);
+  46   const staff=await api.createDeviceSession(&#x27;staff&#x27;,staffId,60);
+  47   assert.ok(await api.deviceSessionFromRequest(request(staff,&#x27;staff&#x27;),&#x27;staff&#x27;));
+</pre></details><details><summary>Codigo: tests/private-pdf-link.test.mjs</summary><a href="codigo/documentos.txt">Abrir fragmento</a><pre>FUENTE: tests/private-pdf-link.test.mjs
+LINEAS: 1-16
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import assert from &quot;node:assert/strict&quot;;
+   2  import test from &quot;node:test&quot;;
+   3  import { createPdfLink, validPdfLink } from &quot;../lib/private-pdf-link.ts&quot;;
+   4  
+   5  test(&quot;private PDF links expire and cannot grant access to another file&quot;, () =&gt; {
+   6    const now = Date.now(), key = &quot;order-pdf/2026-10-09/RAHY-123-abcdef.pdf&quot;;
+   7    const params = createPdfLink(key, &quot;test-secret&quot;, now);
+   8    assert.equal(validPdfLink(params, &quot;test-secret&quot;, now), true);
+   9    assert.equal(validPdfLink(params, &quot;other-secret&quot;, now), false);
+  10    assert.equal(validPdfLink(params, &quot;test-secret&quot;, now + 86400000), false);
+  11    for (const [name, value] of [[&quot;key&quot;, &quot;order-pdf/2026-10-09/OTHER.pdf&quot;], [&quot;key&quot;, &quot;yape/secret.jpg&quot;], [&quot;expires&quot;, String(Math.floor(now / 1000) + 86401)], [&quot;signature&quot;, &quot;0&quot;.repeat(64)]]) {
+  12      const altered = new URLSearchParams(params); altered.set(name, value);
+  13      assert.equal(validPdfLink(altered, &quot;test-secret&quot;, now), false);
+  14    }
+  15    assert.throws(() =&gt; createPdfLink(&quot;../secret.pdf&quot;, &quot;test-secret&quot;));
+  16  });
+</pre></details><details><summary>Codigo: app/CatalogShoeImage.tsx</summary><a href="codigo/accesibilidad_codigo.txt">Abrir fragmento</a><pre>FUENTE: app/CatalogShoeImage.tsx
+LINEAS: 57-80
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  57    return (
+  58      &lt;div className={`catalogShoeFrame${compactChelseProfiles.has(key) ? &quot; catalogChelseCompact&quot; : &quot;&quot;}`} aria-busy={status === &quot;loading&quot;} style={{ &quot;--shoe-ratio&quot;: displayRatio,
+  59        ...(retainPrevious &amp;&amp; status !== &quot;loaded&quot; ? {background: &quot;transparent&quot;} : {}),
+  60      } as CSSProperties}&gt;
+  61        {status === &quot;error&quot; &amp;&amp; !priority &amp;&amp; &lt;span className=&quot;catalogImageStatus&quot;&gt;Imagen no disponible&lt;/span&gt;}
+  62        {status === &quot;error&quot; &amp;&amp; priority &amp;&amp; &lt;button className=&quot;catalogImageStatus&quot; type=&quot;button&quot; onClick={(event) =&gt; {
+  63          event.stopPropagation();
+  64          setStatus(&quot;loading&quot;);
+  65          setAttempt(value =&gt; value + 1);
+  66        }}&gt;Reintentar imagen&lt;/button&gt;}
+  67        &lt;div className={uniformHolton ? &quot;catalogHoltonBox&quot; : &quot;catalogShoeContents&quot;}&gt;
+  68          &lt;div className={`catalogShoeCrop${measured ? &quot;&quot; : &quot; catalogShoeUnmeasured&quot;}`}&gt;
+  69            &lt;Image key={`${useOriginal}-${attempt}`} src={src} alt={alt} width={760} height={760} loading={priority ? undefined : &quot;lazy&quot;} priority={priority}
+  70              unoptimized={useOriginal}
+  71              onLoad={() =&gt; { setStatus(&quot;loaded&quot;); onReady?.(); }}
+  72              onError={() =&gt; {
+  73                if (!useOriginal) setUseOriginal(true);
+  74                else setStatus(&quot;error&quot;);
+  75              }}
+  76              sizes={priority ? &quot;(max-width: 900px) 100vw, 55vw&quot; : &quot;(max-width: 540px) 90vw, (max-width: 900px) 50vw, 25vw&quot;}
+  77              style={{ visibility: status === &quot;loaded&quot; ? &quot;visible&quot; : &quot;hidden&quot;, &quot;--source-width&quot;: `${100 / width}%`, &quot;--source-height&quot;: `${100 / height}%`,
+  78                &quot;--source-left&quot;: `${-100 * x / width}%`, &quot;--source-top&quot;: `${-100 * y / height}%` } as CSSProperties} /&gt;
+  79          &lt;/div&gt;
+  80        &lt;/div&gt;
+</pre></details><p><a href="registros_nuevos/seguridad.txt">Registro nuevo: seguridad</a></p></section><section id="s12"><h2>12. Metodologia</h2><p><b>Que insertar:</b> Matriz de casos, unitarias con cobertura, integracion y script Selenium.</p><p><b>Alcance:</b> La automatizacion local no acredita CI. La cobertura se limita a los archivos seleccionados.</p><details><summary>Codigo: tests/field-practice-07.test.mjs</summary><a href="codigo/unitarias.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-07.test.mjs
+LINEAS: 1-38
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import assert from &#x27;node:assert/strict&#x27;;
+   2  import test from &#x27;node:test&#x27;;
+   3  import {isValidShoeSize} from &#x27;../lib/shoe-size.ts&#x27;;
+   4  import {registrationItemsKey,availableForRegistration} from &#x27;../lib/order-registration.ts&#x27;;
+   5  
+   6  // Expected values follow the size range and the identity/stock rules of registration.
+   7  const validSizes=[30,30.5,40,49.5,50,&#x27;40.5&#x27;];
+   8  for(const [index,value] of validSizes.entries())test(`U07-${String(index+1).padStart(2,&#x27;0&#x27;)} talla admitida ${JSON.stringify(value)}`,()=&gt;{
+   9   assert.equal(isValidShoeSize(value),true);
+  10  });
+  11  const invalidSizes=[29.5,50.5,40.25,NaN,Infinity,-Infinity,null,undefined,&#x27;&#x27;,&#x27;cuarenta&#x27;,true,0];
+  12  for(const [index,value] of invalidSizes.entries())test(`U07-${String(index+7).padStart(2,&#x27;0&#x27;)} talla rechazada ${String(value)}`,()=&gt;{
+  13   assert.equal(isValidShoeSize(value),false);
+  14  });
+  15  const item={productId:1000000,color:&#x27;Negro&#x27;,size:40,quantity:1};
+  16  test(&#x27;U07-19 el orden de productos no cambia la identidad del pedido&#x27;,()=&gt;{
+  17   const other={...item,color:&#x27;Arena&#x27;};
+  18   assert.equal(registrationItemsKey([item,other]),registrationItemsKey([other,item]));
+  19  });
+  20  test(&#x27;U07-20 repetir una variante equivale a acumular su cantidad&#x27;,()=&gt;{
+  21   assert.equal(registrationItemsKey([item,item]),registrationItemsKey([{...item,quantity:2}]));
+  22  });
+  23  for(const [index,change] of [{productId:1000100},{color:&#x27;Arena&#x27;},{size:40.5},{quantity:2}].entries())test(`U07-${index+21} cambiar ${Object.keys(change)[0]} distingue el pedido`,()=&gt;{
+  24   assert.notEqual(registrationItemsKey([item]),registrationItemsKey([{...item,...change}]));
+  25  });
+  26  test(&#x27;U07-25 JSON y arreglo representan el mismo pedido&#x27;,()=&gt;{
+  27   assert.equal(registrationItemsKey(JSON.stringify([item])),registrationItemsKey([item]));
+  28  });
+  29  test(&#x27;U07-26 entradas incompletas o malformadas no generan identidad válida&#x27;,()=&gt;{
+  30   const invalid=[&#x27;{malformado&#x27;,&#x27;{}&#x27;,&#x27;null&#x27;,null,[],[null],[{...item,productId:1.5}],[{...item,color:&#x27;&#x27;}],[{...item,size:NaN}],[{...item,quantity:0}],[{...item,quantity:-1}],[{...item,quantity:1.5}],[{...item,quantity:Infinity}],[{...item,productId:Symbol(&#x27;inválido&#x27;)}]];
+  31   for(const value of invalid)assert.equal(registrationItemsKey(value),&#x27;&#x27;);
+  32  });
+  33  test(&#x27;U07-27 construir la identidad no modifica el borrador original&#x27;,()=&gt;{
+  34   const draft=[{...item},{...item,quantity:2}];const before=structuredClone(draft);
+  35   registrationItemsKey(draft);assert.deepEqual(draft,before);
+  36  });
+  37  test(&#x27;U07-28 las variantes de distinto color no se fusionan&#x27;,()=&gt;{
+  38   assert.notEqual(registrationItemsKey([item,{...item,color:&#x27;Arena&#x27;}]),registrationItemsKey([{...item,quantity:2}]));
+</pre></details><details><summary>Codigo: tests/functional/field_practice_10_selenium.py</summary><a href="codigo/selenium.txt">Abrir fragmento</a><pre>FUENTE: tests/functional/field_practice_10_selenium.py
+LINEAS: 95-145
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  95    if args.chrome_binary:options.binary_location=args.chrome_binary
+  96    for value in [&#x27;--headless=new&#x27;,&#x27;--window-size=1440,1100&#x27;,&#x27;--disable-background-networking&#x27;,&#x27;--disable-sync&#x27;,&#x27;--no-first-run&#x27;]:
+  97     options.add_argument(value)
+  98    options.add_argument(&#x27;--host-resolver-rules=MAP * 0.0.0.0, EXCLUDE localhost, EXCLUDE 127.0.0.1&#x27;)
+  99    driver=webdriver.Chrome(options=options);driver.set_page_load_timeout(60)
+ 100    result[&#x27;browser&#x27;]=driver.capabilities.get(&#x27;browserName&#x27;);result[&#x27;browserVersion&#x27;]=driver.capabilities.get(&#x27;browserVersion&#x27;)
+ 101    result[&#x27;driverVersion&#x27;]=driver.capabilities.get(&#x27;chrome&#x27;,{}).get(&#x27;chromedriverVersion&#x27;)
+ 102    wait=WebDriverWait(driver,35)
+ 103    driver.get(f&#x27;http://127.0.0.1:{args.fixture_port}/?producto=1000000&#x27;)
+ 104    add=wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR,&#x27;.detail .detailAdd&#x27;)))
+ 105    assert &#x27;CALZADO PRUEBA S08&#x27; in driver.find_element(By.CSS_SELECTOR,&#x27;.detail&#x27;).text.upper()
+ 106    record(&#x27;01&#x27;,&#x27;Detalle del producto ficticio visible en la interfaz real&#x27;)
+ 107    size=wait.until(EC.element_to_be_clickable((By.XPATH,&quot;//div[contains(@class,&#x27;detail&#x27;)]//div[@class=&#x27;sizes&#x27;]/button[normalize-space()=&#x27;40&#x27;]&quot;)))
+ 108    size.click();assert &#x27;pick&#x27; in size.get_attribute(&#x27;class&#x27;);screenshot(&#x27;01_talla_seleccionada.png&#x27;)
+ 109    record(&#x27;02&#x27;,&#x27;Talla 40 seleccionada&#x27;)
+ 110    add.click();wait.until(EC.invisibility_of_element_located((By.CSS_SELECTOR,&#x27;.detail&#x27;)))
+ 111    wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR,&#x27;.storefrontBag&#x27;))).click()
+ 112    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,&#x27;.cart.show&#x27;)))
+ 113    assert &#x27;Talla 40&#x27; in driver.find_element(By.CSS_SELECTOR,&#x27;.cart.show&#x27;).text
+ 114    assert &#x27;S/ 100.00&#x27; in driver.find_element(By.CSS_SELECTOR,&#x27;.cartTotal&#x27;).text
+ 115    record(&#x27;03&#x27;,&#x27;Bolsa con un par y total S/100.00&#x27;)
+ 116    driver.find_element(By.CSS_SELECTOR,&quot;.cart.show button[aria-label=&#x27;Sumar una unidad&#x27;]&quot;).click()
+ 117    wait.until(lambda d:&#x27;S/ 200.00&#x27; in d.find_element(By.CSS_SELECTOR,&#x27;.cartTotal&#x27;).text)
+ 118    assert driver.find_element(By.CSS_SELECTOR,&#x27;.cart.show .qty strong&#x27;).text==&#x27;2&#x27;
+ 119    screenshot(&#x27;02_bolsa_dos_pares.png&#x27;);record(&#x27;04&#x27;,&#x27;Cantidad 2 y total S/200.00&#x27;)
+ 120    wait.until(EC.element_to_be_clickable((By.XPATH,&quot;//aside[contains(@class,&#x27;show&#x27;)]//button[contains(.,&#x27;CONTINUAR CON EL PEDIDO&#x27;)]&quot;))).click()
+ 121    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,&#x27;form.checkout&#x27;)))
+ 122    for key,value in FIXTURE[&#x27;cliente&#x27;].items():
+ 123     if key!=&#x27;email&#x27;:driver.find_element(By.NAME,key).send_keys(value)
+ 124    driver.find_element(By.CSS_SELECTOR,&#x27;.checkoutSubmit&#x27;).click()
+ 125    assert driver.find_element(By.NAME,&#x27;yapeProof&#x27;).get_property(&#x27;validity&#x27;)[&#x27;valueMissing&#x27;]
+ 126    assert len(submissions)==0
+ 127    record(&#x27;05&#x27;,&#x27;Sin archivo obligatorio no se envía el formulario&#x27;)
+ 128    driver.find_element(By.NAME,&#x27;yapeProof&#x27;).send_keys(str(png.resolve()))
+ 129    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,&#x27;.proofUpload.hasPreview&#x27;)))
+ 130    screenshot(&#x27;03_formulario_completo.png&#x27;);record(&#x27;06&#x27;,&#x27;Datos ficticios completos y archivo de prueba seleccionado&#x27;)
+ 131    driver.find_element(By.CSS_SELECTOR,&#x27;.checkoutSubmit&#x27;).click()
+ 132    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,&#x27;.orderSuccess&#x27;)))
+ 133    wait.until(EC.text_to_be_present_in_element((By.CSS_SELECTOR,&#x27;.orderSuccess strong&#x27;),FIXTURE[&#x27;codigoSimulado&#x27;]))
+ 134    assert len(submissions)==1
+ 135    screenshot(&#x27;04_confirmacion_simulada.png&#x27;);record(&#x27;07&#x27;,&#x27;Código RAHY-TEST-S08 mostrado tras respuesta simulada HTTP 201&#x27;)
+ 136    driver.find_element(By.XPATH,&quot;//div[@class=&#x27;orderSuccess&#x27;]//button[contains(.,&#x27;FINALIZAR&#x27;)]&quot;).click()
+ 137    wait.until(lambda d:d.find_element(By.CSS_SELECTOR,&#x27;.storefrontBag .cartCount&#x27;).text==&#x27;0&#x27;)
+ 138    driver.find_element(By.CSS_SELECTOR,&#x27;.storefrontBag&#x27;).click()
+ 139    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,&#x27;.cart.show .empty&#x27;)))
+ 140    assert &#x27;Tu bolsa está vacía&#x27; in driver.find_element(By.CSS_SELECTOR,&#x27;.cart.show .empty&#x27;).text
+ 141    screenshot(&#x27;05_bolsa_vacia.png&#x27;);record(&#x27;08&#x27;,&#x27;La bolsa queda vacía al finalizar el recorrido&#x27;)
+ 142    inventory_stock[0]=0
+ 143    driver.get(f&#x27;http://127.0.0.1:{args.fixture_port}/?producto=1000000&#x27;)
+ 144    zero=wait.until(EC.presence_of_element_located((By.XPATH,&quot;//div[contains(@class,&#x27;detail&#x27;)]//div[@class=&#x27;sizes&#x27;]/button[normalize-space()=&#x27;40&#x27;]&quot;)))
+ 145    wait.until(lambda d: not zero.is_enabled())
+</pre></details><p><a href="registros_nuevos/unitarias_cobertura.txt">Registro nuevo: unitarias_cobertura</a></p><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p><p><a href="evidencia_historica/matriz_casos.json">Matriz de casos con historias y criterios</a> · <a href="evidencia_historica/reporte_semana10.csv">Reporte historico tabular</a></p></section><section id="s13"><h2>13. TDD Rojo Verde Refactor</h2><p><b>Que insertar:</b> Usar idempotencia como caso ilustrativo y el log actual como comprobacion del comportamiento.</p><p><b>Alcance:</b> No existe aqui una secuencia historica rojo-verde-refactor para request_key. Hay logs historicos de correccion de tallas: eso no acredita por si solo TDD completo.</p><details><summary>Codigo: tests/field-practice-06.integration.mjs</summary><a href="codigo/idempotencia.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-06.integration.mjs
+LINEAS: 40-56
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  40   }
+  41   const count=async()=&gt;Number((await db.query(&#x27;SELECT count(*) AS n FROM rahy_orders&#x27;)).rows[0].n);
+  42   const stock=async()=&gt;Number((await db.query(&#x27;SELECT stock FROM rahy_inventory&#x27;)).rows[0].stock);
+  43   let saved;
+  44   await t.test(&#x27;S06-01 registro válido devuelve 201 y persiste pedido importes identidad y stock&#x27;,async()=&gt;{
+  45    const r=await post();assert.equal(r.status,201);saved=(await r.json()).orderCode;assert.match(saved,/^RAHY-[A-F0-9]{8}$/);
+  46    const order=(await db.query(&#x27;SELECT * FROM rahy_orders&#x27;)).rows[0];
+  47    assert.equal(order.full_name,fixture.customer.full_name);assert.equal(order.dni,fixture.customer.dni);
+  48    assert.equal(order.total_cents,fixture.esperado.totalCentimos);assert.equal(order.balance_cents,fixture.esperado.saldoCentimos);
+  49    assert.equal(order.status,&#x27;Debe&#x27;);assert.equal(order.shipping_status,&#x27;Empacado&#x27;);assert.equal(await stock(),3);assert.equal(uploads,1);assert.equal(pushes,1);
+  50   });
+  51   await t.test(&#x27;S06-02 reintento devuelve el mismo código sin duplicar pedido comprobante ni stock&#x27;,async()=&gt;{
+  52    const r=await post();assert.equal(r.status,200);const data=await r.json();assert.equal(data.orderCode,saved);assert.equal(data.duplicate,true);
+  53    assert.equal(await count(),1);assert.equal(await stock(),3);assert.equal(uploads,1);
+  54   });
+  55   await t.test(&#x27;S06-03 sesión ausente rechazada con 401&#x27;,async()=&gt;{customer=null;try{assert.equal((await post()).status,401);}finally{customer=fixture.customer.id;}assert.equal(await count(),1);});
+  56   await t.test(&#x27;S06-04 agencia vacía rechazada con 400&#x27;,async()=&gt;{assert.equal((await post({agency:&#x27;&#x27;})).status,400);});
+</pre></details><details><summary>Codigo: lib/shoe-size.ts</summary><a href="codigo/tallas.txt">Abrir fragmento</a><pre>FUENTE: lib/shoe-size.ts
+LINEAS: 1-9
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  /**
+   2   * FUNCIÓN PRINCIPAL: Validación compartida de tallas enteras y medias tallas.
+   3   * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+   4   */
+   5  export function isValidShoeSize(value: unknown): boolean {
+   6    if (typeof value !== &quot;number&quot; &amp;&amp; typeof value !== &quot;string&quot;) return false;
+   7    const size = Number(value);
+   8    return Number.isFinite(size) &amp;&amp; size &gt;= 30 &amp;&amp; size &lt;= 50 &amp;&amp; Number.isInteger(size * 2);
+   9  }
+</pre></details><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p><p><a href="evidencia_historica/rojo_historico_tallas.txt">Fallo historico de tallas</a> · <a href="evidencia_historica/verde_historico_tallas.txt">Resultado historico posterior</a>. No confundir este ejemplo con un historial TDD de idempotencia.</p></section><section id="s14"><h2>14. Matriz de trazabilidad</h2><p><b>Que insertar:</b> Abrir evidencia_historica/matriz_casos.json: requisito/historia, pasos, criterio, resultado y evidencia.</p><p><b>Alcance:</b> La matriz conserva sus estados historicos; no cambiar fechas ni presentarlos como ejecuciones de hoy.</p><p><a href="evidencia_historica/matriz_casos.json">Matriz de casos con historias y criterios</a> · <a href="evidencia_historica/reporte_semana10.csv">Reporte historico tabular</a></p></section><section id="s15"><h2>15. Calidad accesibilidad y metricas</h2><p><b>Que insertar:</b> Mostrar cobertura acotada y contraste de k6 con 3.000/3.500 usuarios.</p><p><b>Alcance:</b> No extrapolar cobertura a todo el sistema. No hay auditoria WCAG global. k6 mide HTTP local con proxy, no compras.</p><figure><a href="capturas/k6_3000.png"><img src="capturas/k6_3000.png" loading="lazy"></a><figcaption>k6_3000.png · Captura del usuario de una prueba k6 local.</figcaption></figure><figure><a href="capturas/k6_3500.png"><img src="capturas/k6_3500.png" loading="lazy"></a><figcaption>k6_3500.png · Captura del usuario de una prueba k6 local.</figcaption></figure><p><a href="registros_nuevos/unitarias_cobertura.txt">Registro nuevo: unitarias_cobertura</a></p></section><section id="s16"><h2>16. Caso hipotetico de reintento</h2><p><b>Que insertar:</b> Usar la prueba S06-02: mismo codigo, un pedido y stock sin segundo descuento.</p><p><b>Alcance:</b> El caso de negocio es ilustrativo. La prueba automatizada actual si se ejecuto; no es una incidencia real de un cliente.</p><figure><a href="capturas/04_confirmacion_simulada.png"><img src="capturas/04_confirmacion_simulada.png" loading="lazy"></a><figcaption>04_confirmacion_simulada.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure><details><summary>Codigo: tests/field-practice-06.integration.mjs</summary><a href="codigo/idempotencia.txt">Abrir fragmento</a><pre>FUENTE: tests/field-practice-06.integration.mjs
+LINEAS: 40-56
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  40   }
+  41   const count=async()=&gt;Number((await db.query(&#x27;SELECT count(*) AS n FROM rahy_orders&#x27;)).rows[0].n);
+  42   const stock=async()=&gt;Number((await db.query(&#x27;SELECT stock FROM rahy_inventory&#x27;)).rows[0].stock);
+  43   let saved;
+  44   await t.test(&#x27;S06-01 registro válido devuelve 201 y persiste pedido importes identidad y stock&#x27;,async()=&gt;{
+  45    const r=await post();assert.equal(r.status,201);saved=(await r.json()).orderCode;assert.match(saved,/^RAHY-[A-F0-9]{8}$/);
+  46    const order=(await db.query(&#x27;SELECT * FROM rahy_orders&#x27;)).rows[0];
+  47    assert.equal(order.full_name,fixture.customer.full_name);assert.equal(order.dni,fixture.customer.dni);
+  48    assert.equal(order.total_cents,fixture.esperado.totalCentimos);assert.equal(order.balance_cents,fixture.esperado.saldoCentimos);
+  49    assert.equal(order.status,&#x27;Debe&#x27;);assert.equal(order.shipping_status,&#x27;Empacado&#x27;);assert.equal(await stock(),3);assert.equal(uploads,1);assert.equal(pushes,1);
+  50   });
+  51   await t.test(&#x27;S06-02 reintento devuelve el mismo código sin duplicar pedido comprobante ni stock&#x27;,async()=&gt;{
+  52    const r=await post();assert.equal(r.status,200);const data=await r.json();assert.equal(data.orderCode,saved);assert.equal(data.duplicate,true);
+  53    assert.equal(await count(),1);assert.equal(await stock(),3);assert.equal(uploads,1);
+  54   });
+  55   await t.test(&#x27;S06-03 sesión ausente rechazada con 401&#x27;,async()=&gt;{customer=null;try{assert.equal((await post()).status,401);}finally{customer=fixture.customer.id;}assert.equal(await count(),1);});
+  56   await t.test(&#x27;S06-04 agencia vacía rechazada con 400&#x27;,async()=&gt;{assert.equal((await post({agency:&#x27;&#x27;})).status,400);});
+</pre></details><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p></section><section id="s17"><h2>17. Resultados esperados y limites</h2><p><b>Que insertar:</b> Mostrar logs nuevos y captura k6, separando evidencia actual, historica y pendiente.</p><p><b>Alcance:</b> La diapositiva dice que no aporta porcentajes finales. Si se incorporan resultados, indicar fecha, escenario y alcance.</p><figure><a href="capturas/k6_3000.png"><img src="capturas/k6_3000.png" loading="lazy"></a><figcaption>k6_3000.png · Captura del usuario de una prueba k6 local.</figcaption></figure><figure><a href="capturas/k6_3500.png"><img src="capturas/k6_3500.png" loading="lazy"></a><figcaption>k6_3500.png · Captura del usuario de una prueba k6 local.</figcaption></figure><p><a href="registros_nuevos/unitarias_cobertura.txt">Registro nuevo: unitarias_cobertura</a></p><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p><p><a href="registros_nuevos/seguridad.txt">Registro nuevo: seguridad</a></p><p><a href="registros_nuevos/pagos.txt">Registro nuevo: pagos</a></p></section><section id="s18"><h2>18. Conclusion</h2><p><b>Que insertar:</b> La confirmacion simulada puede cerrar el relato visual, respaldada por registros de pruebas.</p><p><b>Alcance:</b> Afirmacion defendible: existen pruebas reproducibles de aspectos seleccionados; no se acredita calidad total ni capacidad de produccion.</p><figure><a href="capturas/04_confirmacion_simulada.png"><img src="capturas/04_confirmacion_simulada.png" loading="lazy"></a><figcaption>04_confirmacion_simulada.png · Captura historica de interfaz real con datos y API simulados.</figcaption></figure><p><a href="registros_nuevos/compra_integracion.txt">Registro nuevo: compra_integracion</a></p></section></html>

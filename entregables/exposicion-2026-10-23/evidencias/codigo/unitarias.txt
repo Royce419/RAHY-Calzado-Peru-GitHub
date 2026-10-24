@@ -1,0 +1,42 @@
+FUENTE: tests/field-practice-07.test.mjs
+LINEAS: 1-38
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import assert from 'node:assert/strict';
+   2  import test from 'node:test';
+   3  import {isValidShoeSize} from '../lib/shoe-size.ts';
+   4  import {registrationItemsKey,availableForRegistration} from '../lib/order-registration.ts';
+   5  
+   6  // Expected values follow the size range and the identity/stock rules of registration.
+   7  const validSizes=[30,30.5,40,49.5,50,'40.5'];
+   8  for(const [index,value] of validSizes.entries())test(`U07-${String(index+1).padStart(2,'0')} talla admitida ${JSON.stringify(value)}`,()=>{
+   9   assert.equal(isValidShoeSize(value),true);
+  10  });
+  11  const invalidSizes=[29.5,50.5,40.25,NaN,Infinity,-Infinity,null,undefined,'','cuarenta',true,0];
+  12  for(const [index,value] of invalidSizes.entries())test(`U07-${String(index+7).padStart(2,'0')} talla rechazada ${String(value)}`,()=>{
+  13   assert.equal(isValidShoeSize(value),false);
+  14  });
+  15  const item={productId:1000000,color:'Negro',size:40,quantity:1};
+  16  test('U07-19 el orden de productos no cambia la identidad del pedido',()=>{
+  17   const other={...item,color:'Arena'};
+  18   assert.equal(registrationItemsKey([item,other]),registrationItemsKey([other,item]));
+  19  });
+  20  test('U07-20 repetir una variante equivale a acumular su cantidad',()=>{
+  21   assert.equal(registrationItemsKey([item,item]),registrationItemsKey([{...item,quantity:2}]));
+  22  });
+  23  for(const [index,change] of [{productId:1000100},{color:'Arena'},{size:40.5},{quantity:2}].entries())test(`U07-${index+21} cambiar ${Object.keys(change)[0]} distingue el pedido`,()=>{
+  24   assert.notEqual(registrationItemsKey([item]),registrationItemsKey([{...item,...change}]));
+  25  });
+  26  test('U07-25 JSON y arreglo representan el mismo pedido',()=>{
+  27   assert.equal(registrationItemsKey(JSON.stringify([item])),registrationItemsKey([item]));
+  28  });
+  29  test('U07-26 entradas incompletas o malformadas no generan identidad válida',()=>{
+  30   const invalid=['{malformado','{}','null',null,[],[null],[{...item,productId:1.5}],[{...item,color:''}],[{...item,size:NaN}],[{...item,quantity:0}],[{...item,quantity:-1}],[{...item,quantity:1.5}],[{...item,quantity:Infinity}],[{...item,productId:Symbol('inválido')}]];
+  31   for(const value of invalid)assert.equal(registrationItemsKey(value),'');
+  32  });
+  33  test('U07-27 construir la identidad no modifica el borrador original',()=>{
+  34   const draft=[{...item},{...item,quantity:2}];const before=structuredClone(draft);
+  35   registrationItemsKey(draft);assert.deepEqual(draft,before);
+  36  });
+  37  test('U07-28 las variantes de distinto color no se fusionan',()=>{
+  38   assert.notEqual(registrationItemsKey([item,{...item,color:'Arena'}]),registrationItemsKey([{...item,quantity:2}]));

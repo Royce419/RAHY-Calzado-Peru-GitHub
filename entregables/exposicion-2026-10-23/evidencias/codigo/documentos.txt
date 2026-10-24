@@ -1,0 +1,20 @@
+FUENTE: tests/private-pdf-link.test.mjs
+LINEAS: 1-16
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  import assert from "node:assert/strict";
+   2  import test from "node:test";
+   3  import { createPdfLink, validPdfLink } from "../lib/private-pdf-link.ts";
+   4  
+   5  test("private PDF links expire and cannot grant access to another file", () => {
+   6    const now = Date.now(), key = "order-pdf/2026-10-09/RAHY-123-abcdef.pdf";
+   7    const params = createPdfLink(key, "test-secret", now);
+   8    assert.equal(validPdfLink(params, "test-secret", now), true);
+   9    assert.equal(validPdfLink(params, "other-secret", now), false);
+  10    assert.equal(validPdfLink(params, "test-secret", now + 86400000), false);
+  11    for (const [name, value] of [["key", "order-pdf/2026-10-09/OTHER.pdf"], ["key", "yape/secret.jpg"], ["expires", String(Math.floor(now / 1000) + 86401)], ["signature", "0".repeat(64)]]) {
+  12      const altered = new URLSearchParams(params); altered.set(name, value);
+  13      assert.equal(validPdfLink(altered, "test-secret", now), false);
+  14    }
+  15    assert.throws(() => createPdfLink("../secret.pdf", "test-secret"));
+  16  });

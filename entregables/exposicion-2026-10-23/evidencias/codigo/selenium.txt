@@ -1,0 +1,55 @@
+FUENTE: tests/functional/field_practice_10_selenium.py
+LINEAS: 95-145
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  95    if args.chrome_binary:options.binary_location=args.chrome_binary
+  96    for value in ['--headless=new','--window-size=1440,1100','--disable-background-networking','--disable-sync','--no-first-run']:
+  97     options.add_argument(value)
+  98    options.add_argument('--host-resolver-rules=MAP * 0.0.0.0, EXCLUDE localhost, EXCLUDE 127.0.0.1')
+  99    driver=webdriver.Chrome(options=options);driver.set_page_load_timeout(60)
+ 100    result['browser']=driver.capabilities.get('browserName');result['browserVersion']=driver.capabilities.get('browserVersion')
+ 101    result['driverVersion']=driver.capabilities.get('chrome',{}).get('chromedriverVersion')
+ 102    wait=WebDriverWait(driver,35)
+ 103    driver.get(f'http://127.0.0.1:{args.fixture_port}/?producto=1000000')
+ 104    add=wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR,'.detail .detailAdd')))
+ 105    assert 'CALZADO PRUEBA S08' in driver.find_element(By.CSS_SELECTOR,'.detail').text.upper()
+ 106    record('01','Detalle del producto ficticio visible en la interfaz real')
+ 107    size=wait.until(EC.element_to_be_clickable((By.XPATH,"//div[contains(@class,'detail')]//div[@class='sizes']/button[normalize-space()='40']")))
+ 108    size.click();assert 'pick' in size.get_attribute('class');screenshot('01_talla_seleccionada.png')
+ 109    record('02','Talla 40 seleccionada')
+ 110    add.click();wait.until(EC.invisibility_of_element_located((By.CSS_SELECTOR,'.detail')))
+ 111    wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR,'.storefrontBag'))).click()
+ 112    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,'.cart.show')))
+ 113    assert 'Talla 40' in driver.find_element(By.CSS_SELECTOR,'.cart.show').text
+ 114    assert 'S/ 100.00' in driver.find_element(By.CSS_SELECTOR,'.cartTotal').text
+ 115    record('03','Bolsa con un par y total S/100.00')
+ 116    driver.find_element(By.CSS_SELECTOR,".cart.show button[aria-label='Sumar una unidad']").click()
+ 117    wait.until(lambda d:'S/ 200.00' in d.find_element(By.CSS_SELECTOR,'.cartTotal').text)
+ 118    assert driver.find_element(By.CSS_SELECTOR,'.cart.show .qty strong').text=='2'
+ 119    screenshot('02_bolsa_dos_pares.png');record('04','Cantidad 2 y total S/200.00')
+ 120    wait.until(EC.element_to_be_clickable((By.XPATH,"//aside[contains(@class,'show')]//button[contains(.,'CONTINUAR CON EL PEDIDO')]"))).click()
+ 121    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,'form.checkout')))
+ 122    for key,value in FIXTURE['cliente'].items():
+ 123     if key!='email':driver.find_element(By.NAME,key).send_keys(value)
+ 124    driver.find_element(By.CSS_SELECTOR,'.checkoutSubmit').click()
+ 125    assert driver.find_element(By.NAME,'yapeProof').get_property('validity')['valueMissing']
+ 126    assert len(submissions)==0
+ 127    record('05','Sin archivo obligatorio no se envía el formulario')
+ 128    driver.find_element(By.NAME,'yapeProof').send_keys(str(png.resolve()))
+ 129    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,'.proofUpload.hasPreview')))
+ 130    screenshot('03_formulario_completo.png');record('06','Datos ficticios completos y archivo de prueba seleccionado')
+ 131    driver.find_element(By.CSS_SELECTOR,'.checkoutSubmit').click()
+ 132    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,'.orderSuccess')))
+ 133    wait.until(EC.text_to_be_present_in_element((By.CSS_SELECTOR,'.orderSuccess strong'),FIXTURE['codigoSimulado']))
+ 134    assert len(submissions)==1
+ 135    screenshot('04_confirmacion_simulada.png');record('07','Código RAHY-TEST-S08 mostrado tras respuesta simulada HTTP 201')
+ 136    driver.find_element(By.XPATH,"//div[@class='orderSuccess']//button[contains(.,'FINALIZAR')]").click()
+ 137    wait.until(lambda d:d.find_element(By.CSS_SELECTOR,'.storefrontBag .cartCount').text=='0')
+ 138    driver.find_element(By.CSS_SELECTOR,'.storefrontBag').click()
+ 139    wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,'.cart.show .empty')))
+ 140    assert 'Tu bolsa está vacía' in driver.find_element(By.CSS_SELECTOR,'.cart.show .empty').text
+ 141    screenshot('05_bolsa_vacia.png');record('08','La bolsa queda vacía al finalizar el recorrido')
+ 142    inventory_stock[0]=0
+ 143    driver.get(f'http://127.0.0.1:{args.fixture_port}/?producto=1000000')
+ 144    zero=wait.until(EC.presence_of_element_located((By.XPATH,"//div[contains(@class,'detail')]//div[@class='sizes']/button[normalize-space()='40']")))
+ 145    wait.until(lambda d: not zero.is_enabled())

@@ -1,0 +1,21 @@
+FUENTE: tests/field-practice-06.integration.mjs
+LINEAS: 40-56
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  40   }
+  41   const count=async()=>Number((await db.query('SELECT count(*) AS n FROM rahy_orders')).rows[0].n);
+  42   const stock=async()=>Number((await db.query('SELECT stock FROM rahy_inventory')).rows[0].stock);
+  43   let saved;
+  44   await t.test('S06-01 registro válido devuelve 201 y persiste pedido importes identidad y stock',async()=>{
+  45    const r=await post();assert.equal(r.status,201);saved=(await r.json()).orderCode;assert.match(saved,/^RAHY-[A-F0-9]{8}$/);
+  46    const order=(await db.query('SELECT * FROM rahy_orders')).rows[0];
+  47    assert.equal(order.full_name,fixture.customer.full_name);assert.equal(order.dni,fixture.customer.dni);
+  48    assert.equal(order.total_cents,fixture.esperado.totalCentimos);assert.equal(order.balance_cents,fixture.esperado.saldoCentimos);
+  49    assert.equal(order.status,'Debe');assert.equal(order.shipping_status,'Empacado');assert.equal(await stock(),3);assert.equal(uploads,1);assert.equal(pushes,1);
+  50   });
+  51   await t.test('S06-02 reintento devuelve el mismo código sin duplicar pedido comprobante ni stock',async()=>{
+  52    const r=await post();assert.equal(r.status,200);const data=await r.json();assert.equal(data.orderCode,saved);assert.equal(data.duplicate,true);
+  53    assert.equal(await count(),1);assert.equal(await stock(),3);assert.equal(uploads,1);
+  54   });
+  55   await t.test('S06-03 sesión ausente rechazada con 401',async()=>{customer=null;try{assert.equal((await post()).status,401);}finally{customer=fixture.customer.id;}assert.equal(await count(),1);});
+  56   await t.test('S06-04 agencia vacía rechazada con 400',async()=>{assert.equal((await post({agency:''})).status,400);});

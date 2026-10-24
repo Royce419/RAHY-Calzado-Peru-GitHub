@@ -1,0 +1,72 @@
+GUIA PARA LA EXPOSICION DE RAHY PERU
+Guardado: 23 de octubre de 2026, America/Lima.
+
+MATERIALES
+RAHY_PERU_CON_EVIDENCIAS.pptx: diapositivas editables con evidencias.
+RAHY_PERU_CON_EVIDENCIAS.pdf: version exportada desde PowerPoint.
+evidencias/ABRIR_GUIA.html: evidencias organizadas por las 18 diapositivas.
+evidencias/capturas/: capturas historicas de Selenium y capturas k6 del usuario.
+evidencias/registros_nuevos/: ejecuciones seleccionadas de pruebas.
+codigo_k6/: copia de los scripts y comandos de rendimiento.
+referencia_selenium/: copias de referencia para mostrar el codigo.
+original/: presentacion original conservada.
+
+SELENIUM: QUE EXPLICAR
+Tenemos dos archivos porque corresponden a distintas entregas. La semana 8 automatiza el recorrido de compra. La semana 10 conserva ese recorrido y agrega la comprobacion de talla agotada. Para exponer, usar la semana 10.
+1. Carga un cliente y un producto ficticios y abre Chrome.
+2. Entra al calzado y selecciona la talla 40.
+3. Lo agrega a la bolsa, aumenta a dos pares y verifica S/200.
+4. Comprueba que no se envie el pedido sin comprobante.
+5. Adjunta un archivo ficticio y verifica la confirmacion esperada.
+6. Comprueba que la bolsa quede vacia.
+7. Simula stock cero y verifica que la talla 40 quede deshabilitada.
+Selenium realiza acciones de usuario; assert comprueba resultados; las esperas sincronizan los pasos; las capturas y registros conservan la evidencia.
+La interfaz es real, pero sesion, catalogo, inventario y respuesta de pedido se simulan. No realiza pagos ni compras reales. El Chrome del script se ejecuta oculto.
+
+SELENIUM: EJECUCION
+Ejecutar desde la raiz ORIGINAL del proyecto, no desde referencia_selenium: los scripts dependen de la ubicacion de sus carpetas.
+Servidor, si no esta iniciado:
+npm run start -- --hostname 127.0.0.1 --port 3108
+Con Python que tenga Selenium instalado y Chrome disponible:
+python3 tests/functional/field_practice_10_selenium.py
+Dependencias:
+python3 -m pip install -r tests/functional/requirements-semana8.txt
+Preferir un entorno virtual para instalar dependencias.
+Esta ejecucion guarda o actualiza capturas y registros en docs/trabajo-de-campo/semana-10/evidencias/interfaz, y escribe el comprobante ficticio del escenario.
+
+K6: QUE EXPLICAR
+Selenium comprueba el recorrido visual. k6 mide solicitudes HTTP bajo carga.
+USERS indica usuarios virtuales concurrentes, no compras ni solicitudes totales. Cada usuario repite consultas a portada, catalogo, inventario, enlace del modelo e imagen optimizada.
+El escenario sube durante 30 segundos, sostiene la carga dos minutos y baja durante 15 segundos.
+Los umbrales se evaluan en fase sostenida: menos del 1 por ciento de fallos; p95 menor de dos segundos; mas del 99 por ciento de comprobaciones correctas. Revisar tambien fallos en transiciones.
+Ejecutar una sola prueba k6 a la vez. Aplicacion y generador comparten recursos en el equipo local. La cache/proxy no se ha desplegado al sitio publicado.
+
+K6: COMANDOS DESDE LA RAIZ DEL PROYECTO
+Terminal 1, si la aplicacion no esta activa:
+npm run start -- --hostname 127.0.0.1 --port 3108
+Terminal 2, si el proxy no esta activo:
+node k6/rahy-k6-proxy.mjs
+Terminal 3:
+k6 run --no-usage-report -e USERS=1500 k6/rahy-k6-navegacion.js
+Para cambiar la carga, sustituir 1500 por la cantidad deseada.
+
+RESULTADOS DE LAS CAPTURAS DEL USUARIO
+3.000 usuarios: fase sostenida 359.758 solicitudes, cero fallidas, p95=1,35 s. Ensayo completo 457.130 solicitudes, siete respuestas HTTP distintas de 200.
+3.500 usuarios: fase sostenida 303.640 solicitudes, 148 fallidas, p95=2,37 s. Incumple el criterio de latencia de dos segundos.
+Estos resultados corresponden a ensayos locales especificos con proxy y cache; no establecen capacidad maxima ni compras simultaneas. Conviene repetirlos para comprobar estabilidad.
+
+PRUEBAS UNITARIAS E INTEGRACION
+Unitarias: comprueban funciones o reglas por separado.
+Integracion: verifica la interaccion de componentes; la prueba de compra usa PGlite aislado y servicios externos simulados.
+Ejecutadas para el paquete: 38 unitarias, 11 de registro de compra, nueve de seguridad y ocho de pagos, todas aprobadas. El conteo incluye pruebas contenedoras del ejecutor.
+Cobertura del 100 por ciento solo en lib/shoe-size.ts y lib/order-registration.ts; no es cobertura del sistema completo.
+Comando para demostrar integracion de compra:
+node --import ./tests/helpers/register-ts.mjs --test tests/field-practice-06.integration.mjs
+El mensaje order_save_failed en el ultimo caso es un fallo externo inyectado intencionalmente que la prueba verifica.
+
+TDD Y LIMITES
+TDD: escribir una prueba que falle, implementar lo necesario para que pase y refactorizar sin romperla. La diapositiva de request_key es ilustrativa; no se conserva una secuencia historica completa que acredite TDD para ese caso.
+No declarar certificacion ISO, conformidad global WCAG, pruebas Firefox completas ni pipeline CI como verificados por este paquete.
+
+ESTADO DEL PROYECTO
+Los scripts k6 estan guardados en la carpeta k6 del proyecto. Los scripts Selenium ejecutables permanecen en tests/functional. Esta entrega conserva copias para consulta. No se modifico la logica de la tienda al preparar este material.

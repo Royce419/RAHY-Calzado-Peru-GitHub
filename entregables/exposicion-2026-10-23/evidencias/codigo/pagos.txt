@@ -1,0 +1,39 @@
+FUENTE: tests/payment-completion.integration.mjs
+LINEAS: 30-64
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  30  const endpoints=[['desktop',endpoint('../app/api/admin/orders/route.ts')],['mobile',endpoint('../app/api/admin/orders/mobile-status/route.ts')]];
+  31  const request=(id,mode,status='Pago concluido',expected='Debe')=>new Request(`https://example.test/api/admin/orders?id=${id}`,{method:'PATCH',body:JSON.stringify(mode==='desktop'?{paymentStatus:status}:{kind:'payment',value:status,expectedPayment:expected,expectedShipping:'Empacado'})});
+  32  
+  33  test('payment completion persists in PostgreSQL for desktop and mobile',async t=>{
+  34   try{
+  35    for(const [mode,patch] of endpoints){
+  36     await t.test(`${mode}: paid balance becomes zero, cash gains only the remaining 89, retries do not duplicate payment`,async()=>{
+  37      await sql`INSERT INTO rahy_orders(id,payments) VALUES(${mode},${JSON.stringify([{amount:50,kind:'Adelanto',at:new Date().toISOString()}])}::jsonb)`;
+  38      const response=await patch(request(mode,mode));assert.equal(response.status,200);
+  39      const {order}=await response.json();assert.equal(order.total,139);assert.equal(order.balance,0);assert.equal(order.paymentStatus,'Pago concluido');
+  40      assert.equal(order.payments.length,2);assert.equal(order.payments[1].amount,89);
+  41      const saved=await dependencies.findOrder(mode);assert.equal(saved.balance_cents,0);
+  42      assert.equal(dailyCash([saved],limaDay(new Date())).total,13900);
+  43      assert.equal((await patch(request(mode,mode,'Pago concluido','Pago concluido'))).status,200);
+  44      assert.equal((await dependencies.findOrder(mode)).payments.length,2);
+  45     });
+  46     await t.test(`${mode}: explicitly confirming an older inconsistent order settles its balance`,async()=>{
+  47      const id=mode+'-old';await sql`INSERT INTO rahy_orders(id,status) VALUES(${id},'Pago concluido')`;
+  48      assert.equal((await patch(request(id,mode,'Pago concluido','Pago concluido'))).status,200);
+  49      const saved=await dependencies.findOrder(id);assert.equal(saved.balance_cents,0);assert.equal(saved.payments[0].amount,89);
+  50     });
+  51     await t.test(`${mode}: cancelled and unauthorized orders cannot be settled`,async()=>{
+  52      const id=mode+'-cancel';await sql`INSERT INTO rahy_orders(id,status,cancelled_at) VALUES(${id},'Anulado',NOW())`;
+  53      assert.equal((await patch(request(id,mode))).status,409);
+  54      assert.equal((await dependencies.findOrder(id)).balance_cents,8900);
+  55      authorized=false;assert.equal((await patch(request(mode,mode))).status,403);authorized=true;
+  56     });
+  57    }
+  58    await t.test('concurrent confirmations record the outstanding payment only once',async()=>{
+  59     await sql`INSERT INTO rahy_orders(id) VALUES('concurrent')`;
+  60     await Promise.all([endpoints[0][1](request('concurrent','desktop')),endpoints[0][1](request('concurrent','desktop'))]);
+  61     const saved=await dependencies.findOrder('concurrent');assert.equal(saved.balance_cents,0);assert.equal(saved.payments.length,1);assert.equal(saved.payments[0].amount,89);
+  62    });
+  63   }finally{await db.close();}
+  64  });

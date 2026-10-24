@@ -1,0 +1,23 @@
+COMANDO: node --import ./tests/helpers/register-ts.mjs --test tests/field-practice-06.integration.mjs
+
+▶ S06 CU-01 registro completo con PostgreSQL aislado y servicios externos simulados
+  ✔ S06-01 registro válido devuelve 201 y persiste pedido importes identidad y stock (27.162959ms)
+  ✔ S06-02 reintento devuelve el mismo código sin duplicar pedido comprobante ni stock (5.497375ms)
+  ✔ S06-03 sesión ausente rechazada con 401 (1.493584ms)
+  ✔ S06-04 agencia vacía rechazada con 400 (2.79575ms)
+  ✔ S06-05 comprobante ausente rechazado con 400 (1.652292ms)
+  ✔ S06-06 PDF e imagen mayor de 5 MB rechazados con 400 (10.750333ms)
+  ✔ S06-07 precio anterior rechazado sin insertar ni subir archivo (3.454583ms)
+  ✔ S06-08 stock insuficiente rechaza pedido y limpia comprobante simulado (4.999875ms)
+  ✔ S06-09 origen externo rechazado con 403 (0.707209ms)
+order_save_failed { reference: 'ac3bbf22', stage: 'receipt', code: 'BLOB_UNCLASSIFIED' }
+  ✔ S06-10 fallo de almacenamiento no genera pedido ni descuenta stock (14.639834ms)
+✔ S06 CU-01 registro completo con PostgreSQL aislado y servicios externos simulados (2140.442708ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2693.403583

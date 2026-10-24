@@ -1,0 +1,51 @@
+[
+  {
+    "nombre": "unitarias_cobertura",
+    "codigo_salida": 0,
+    "comando": [
+      "node",
+      "--experimental-test-coverage",
+      "--test-coverage-include=lib/shoe-size.ts",
+      "--test-coverage-include=lib/order-registration.ts",
+      "--import",
+      "./tests/helpers/register-ts.mjs",
+      "--test",
+      "tests/field-practice-07.test.mjs"
+    ]
+  },
+  {
+    "nombre": "compra_integracion",
+    "codigo_salida": 0,
+    "comando": [
+      "node",
+      "--import",
+      "./tests/helpers/register-ts.mjs",
+      "--test",
+      "tests/field-practice-06.integration.mjs"
+    ]
+  },
+  {
+    "nombre": "seguridad",
+    "codigo_salida": 0,
+    "comando": [
+      "node",
+      "--import",
+      "./tests/helpers/register-ts.mjs",
+      "--test",
+      "tests/staff-permissions.test.mjs",
+      "tests/private-pdf-link.test.mjs",
+      "tests/device-sessions.integration.mjs"
+    ]
+  },
+  {
+    "nombre": "pagos",
+    "codigo_salida": 0,
+    "comando": [
+      "node",
+      "--import",
+      "./tests/helpers/register-ts.mjs",
+      "--test",
+      "tests/payment-completion.integration.mjs"
+    ]
+  }
+]

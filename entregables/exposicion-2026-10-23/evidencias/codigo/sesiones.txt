@@ -1,0 +1,36 @@
+FUENTE: tests/device-sessions.integration.mjs
+LINEAS: 16-47
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  16  test('PostgreSQL creates session schema, stores hashes and enforces expiry and revocation by account',async t=>{
+  17   const {db,api,ids,request}=await fixture(t);
+  18   assert.equal(await api.deviceSessionFromRequest(request('f'.repeat(64)),'customer'),null);
+  19   const tokens=[];for(const id of [ids[0],ids[0],ids[1]])tokens.push(await api.createDeviceSession('customer',id,2592000,request('')));
+  20   const rows=(await db.query('SELECT * FROM rahy_device_sessions')).rows;
+  21   assert.equal(rows.length,3);assert.ok(rows.every(r=>!tokens.includes(r.token_hash)));
+  22   assert.equal(rows[0].token_hash,createHash('sha256').update(tokens[0]).digest('hex'));
+  23   assert.ok(new Date(rows[0].expires_at).getTime()-Date.now()>29*86400000);
+  24   const current=await api.deviceSessionFromRequest(request(tokens[0]),'customer'),foreign=await api.deviceSessionFromRequest(request(tokens[2]),'customer');
+  25   assert.equal((await api.listDeviceSessions(current)).length,2);
+  26   assert.equal((await api.revokeDeviceSessions(current,foreign.id)).length,0);
+  27   await api.revokeDeviceSessions(current,'others');
+  28   assert.ok(await api.deviceSessionFromRequest(request(tokens[0]),'customer'));
+  29   assert.equal(await api.deviceSessionFromRequest(request(tokens[1]),'customer'),null);
+  30   assert.ok(await api.deviceSessionFromRequest(request(tokens[2]),'customer'));
+  31   await db.query("UPDATE rahy_device_sessions SET expires_at=NOW()-INTERVAL '1 second' WHERE id=$1",[current.id]);
+  32   assert.equal(await api.deviceSessionFromRequest(request(tokens[0]),'customer'),null);
+  33   await api.revokeSubjectSessions('customer',ids[1]);
+  34   assert.equal(await api.deviceSessionFromRequest(request(tokens[2]),'customer'),null);
+  35  });
+  36  test('PostgreSQL rejects sessions after password change, account deletion and staff deactivation',async t=>{
+  37   const {db,api,ids,request}=await fixture(t);
+  38   const customer=await api.createDeviceSession('customer',ids[0],60);
+  39   await db.query('UPDATE rahy_customers SET password_hash=$1 WHERE id=$2',['changed-hash',ids[0]]);
+  40   assert.equal(await api.deviceSessionFromRequest(request(customer),'customer'),null);
+  41   await assert.rejects(api.createDeviceSession('customer',ids[0],60,undefined,'verified-hash'),/credenciales cambiaron/);
+  42   const another=await api.createDeviceSession('customer',ids[1],60);
+  43   await db.query('DELETE FROM rahy_customers WHERE id=$1',[ids[1]]);
+  44   assert.equal(await api.deviceSessionFromRequest(request(another),'customer'),null);
+  45   const staffId=randomUUID();await db.query('INSERT INTO rahy_staff VALUES($1,$2,TRUE)',[staffId,'staff-hash']);
+  46   const staff=await api.createDeviceSession('staff',staffId,60);
+  47   assert.ok(await api.deviceSessionFromRequest(request(staff,'staff'),'staff'));

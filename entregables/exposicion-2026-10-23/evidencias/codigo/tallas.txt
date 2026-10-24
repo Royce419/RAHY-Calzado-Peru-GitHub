@@ -1,0 +1,13 @@
+FUENTE: lib/shoe-size.ts
+LINEAS: 1-9
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   1  /**
+   2   * FUNCIÓN PRINCIPAL: Validación compartida de tallas enteras y medias tallas.
+   3   * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
+   4   */
+   5  export function isValidShoeSize(value: unknown): boolean {
+   6    if (typeof value !== "number" && typeof value !== "string") return false;
+   7    const size = Number(value);
+   8    return Number.isFinite(size) && size >= 30 && size <= 50 && Number.isInteger(size * 2);
+   9  }

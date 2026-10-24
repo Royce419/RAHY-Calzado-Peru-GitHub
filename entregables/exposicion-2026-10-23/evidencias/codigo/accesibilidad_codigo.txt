@@ -1,0 +1,28 @@
+FUENTE: app/CatalogShoeImage.tsx
+LINEAS: 57-80
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+  57    return (
+  58      <div className={`catalogShoeFrame${compactChelseProfiles.has(key) ? " catalogChelseCompact" : ""}`} aria-busy={status === "loading"} style={{ "--shoe-ratio": displayRatio,
+  59        ...(retainPrevious && status !== "loaded" ? {background: "transparent"} : {}),
+  60      } as CSSProperties}>
+  61        {status === "error" && !priority && <span className="catalogImageStatus">Imagen no disponible</span>}
+  62        {status === "error" && priority && <button className="catalogImageStatus" type="button" onClick={(event) => {
+  63          event.stopPropagation();
+  64          setStatus("loading");
+  65          setAttempt(value => value + 1);
+  66        }}>Reintentar imagen</button>}
+  67        <div className={uniformHolton ? "catalogHoltonBox" : "catalogShoeContents"}>
+  68          <div className={`catalogShoeCrop${measured ? "" : " catalogShoeUnmeasured"}`}>
+  69            <Image key={`${useOriginal}-${attempt}`} src={src} alt={alt} width={760} height={760} loading={priority ? undefined : "lazy"} priority={priority}
+  70              unoptimized={useOriginal}
+  71              onLoad={() => { setStatus("loaded"); onReady?.(); }}
+  72              onError={() => {
+  73                if (!useOriginal) setUseOriginal(true);
+  74                else setStatus("error");
+  75              }}
+  76              sizes={priority ? "(max-width: 900px) 100vw, 55vw" : "(max-width: 540px) 90vw, (max-width: 900px) 50vw, 25vw"}
+  77              style={{ visibility: status === "loaded" ? "visible" : "hidden", "--source-width": `${100 / width}%`, "--source-height": `${100 / height}%`,
+  78                "--source-left": `${-100 * x / width}%`, "--source-top": `${-100 * y / height}%` } as CSSProperties} />
+  79          </div>
+  80        </div>

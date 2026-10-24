@@ -1,0 +1,23 @@
+FUENTE: lib/order-registration.ts
+LINEAS: 5-23
+ALCANCE: fragmento literal del repositorio; su existencia no acredita por si sola una ejecucion.
+
+   5  export type RegistrationItem = {productId:number; color:string; size:number; quantity:number};
+   6  
+   7  export function registrationItemsKey(value: unknown): string {
+   8    try {
+   9      const items = typeof value === "string" ? JSON.parse(value) : value;
+  10      if (!Array.isArray(items) || !items.length) return "";
+  11      const quantities = new Map<string,number>();
+  12      for (const item of items) {
+  13        if (!item || !Number.isInteger(Number(item.productId)) || !item.color || !Number.isFinite(Number(item.size)) || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0) return "";
+  14        const key = JSON.stringify([Number(item.productId), String(item.color), Number(item.size)]);
+  15        quantities.set(key, (quantities.get(key) || 0) + Number(item.quantity));
+  16      }
+  17      return JSON.stringify([...quantities].sort(([a],[b])=>a.localeCompare(b)));
+  18    } catch { return ""; }
+  19  }
+  20  
+  21  export function availableForRegistration(stock:number, item:Omit<RegistrationItem,"quantity">, draft:RegistrationItem[]) {
+  22    return Math.max(0, stock - draft.filter(entry=>entry.productId===item.productId && entry.color===item.color && entry.size===item.size).reduce((sum,entry)=>sum+entry.quantity,0));
+  23  }

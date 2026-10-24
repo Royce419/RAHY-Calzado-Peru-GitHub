@@ -1,0 +1,19 @@
+COMANDO: node --import ./tests/helpers/register-ts.mjs --test tests/staff-permissions.test.mjs tests/private-pdf-link.test.mjs tests/device-sessions.integration.mjs
+
+✔ PostgreSQL creates session schema, stores hashes and enforces expiry and revocation by account (1712.467666ms)
+✔ PostgreSQL rejects sessions after password change, account deletion and staff deactivation (1132.059458ms)
+✔ PostgreSQL atomically admits only five concurrent login attempts, then resets after the block (1150.132542ms)
+✔ private PDF links expire and cannot grant access to another file (2.312208ms)
+✔ workers can perform routine order tasks (0.808167ms)
+✔ workers cannot delete, export or change inventory even by calling the API (0.27875ms)
+✔ unknown roles fail closed; managers can manage inventory and deletion (0.209959ms)
+✔ operators can separate orders while cash reporting is reserved for managers (0.1205ms)
+✔ replenishment estimates are limited to managers (0.111625ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4518.493916

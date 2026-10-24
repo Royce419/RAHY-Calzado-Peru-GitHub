@@ -1,0 +1,4 @@
+Abre ABRIR_GUIA.html en tu navegador. La guia sigue las 18 diapositivas.
+Las capturas estan en capturas/, los fragmentos literales en codigo/, los logs recien ejecutados en registros_nuevos/ y los antecedentes en evidencia_historica/.
+No se modifica el PPTX ni el programa. No hay auditoria WCAG ni Firefox ni pipeline CI acreditados en este paquete.
+Los scripts k6 y proxy son copias del entorno temporal de esta conversacion. No forman parte del despliegue de produccion.
