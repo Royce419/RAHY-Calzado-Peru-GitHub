@@ -23,3 +23,12 @@ test('validity uses Peru dates and does not change converted or rejected status'
  for(const status of ['Convertida','Rechazada'])assert.equal(quoteState({status,validUntil:'2026-09-12'},'2026-09-13'),status);
  assert.equal(validQuoteDate('2026-02-30'),false);assert.equal(quoteId('anything'),'');
 });
+test('custom products and services can be quoted without catalog, color or size',()=>{
+ const custom={kind:'custom',model:'Servicio de bordado',unit:'servicio',code:'B-01',quantity:2,price:25.50,image:'https://untrusted.test/photo.jpg',productId:178};
+ const result=parseQuote({...input,items:[custom]},[],'2026-09-12');
+ assert.equal(result.totalCents,5100);
+ assert.equal(result.items[0].kind,'custom');assert.equal(result.items[0].unit,'servicio');
+ assert.equal(result.items[0].image,'');assert.equal(result.items[0].productId,0);
+ assert.equal(parseQuote({...input,items:[...input.items,custom]},catalog,'2026-09-12').totalCents,50070);
+ for(const invalid of [{model:''},{unit:''},{quantity:0},{quantity:1.5},{price:0},{price:1.001}])assert.throws(()=>parseQuote({...input,items:[{...custom,...invalid}]},[],'2026-09-12'));
+});

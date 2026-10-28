@@ -1,0 +1,39 @@
+{
+  "inicioUTC": "2026-10-25T03:04:22.077Z",
+  "finUTC": "2026-10-25T03:04:22.436Z",
+  "fechaLima": "sábado, 24 de octubre de 2026, 10:04:22 p. m.",
+  "node": "v24.19.0",
+  "plataforma": "darwin",
+  "arquitectura": "arm64",
+  "estado": "APROBADO",
+  "codigoSalida": 0,
+  "error": null,
+  "pruebas": 38,
+  "aprobadas": 38,
+  "fallidas": 0,
+  "omitidas": 0,
+  "comando": [
+    "/usr/local/bin/node",
+    "--experimental-test-coverage",
+    "--test-coverage-include=lib/shoe-size.ts",
+    "--test-coverage-include=lib/order-registration.ts",
+    "--import",
+    "./tests/helpers/register-ts.mjs",
+    "--test",
+    "tests/semana-7/codigo/unitarias.test.mjs"
+  ],
+  "archivosMedidos": [
+    "lib/shoe-size.ts",
+    "lib/order-registration.ts"
+  ],
+  "coberturaSalidaNode": [
+    "ℹ  order-registration.ts | 100.00 |   100.00 |  100.00 | ",
+    "ℹ  shoe-size.ts          | 100.00 |   100.00 |  100.00 | "
+  ],
+  "sha256": {
+    "lib/shoe-size.ts": "4b40fbef4905009ba81c8cd237beb572aeb23788555664caf7dae57cc087bb0b",
+    "lib/order-registration.ts": "943cc47c1bb8ababe2e40d63b07af04b583e259cce3a17558c2cb060fc585896",
+    "tests/semana-7/codigo/unitarias.test.mjs": "73a79e5e593fcaf270dc23a4d901630e1143c652a4ebe5d1b1053c7cd3f280c4"
+  },
+  "alcance": "Tres funciones puras. Sin navegador, red, base de datos ni credenciales."
+}

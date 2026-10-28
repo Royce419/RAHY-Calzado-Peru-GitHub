@@ -1,0 +1,27 @@
+{
+  "inicioUTC": "2026-10-25T03:12:01.479756+00:00",
+  "finUTC": "2026-10-25T03:12:02.232039+00:00",
+  "fechaLima": "2026-10-24T22:12:01.479756-05:00",
+  "python": "3.14.7",
+  "herramienta": "Python unittest",
+  "estado": "APROBADO",
+  "pruebas": 38,
+  "aprobadas": 38,
+  "fallidas": 0,
+  "errores": 0,
+  "omitidas": 0,
+  "alcance": "Aserciones Python sobre tres funciones TypeScript reales mediante adaptador Node.js",
+  "coberturaFuncional": {
+    "tallas": 21,
+    "identidad": 10,
+    "disponibilidad": 7
+  },
+  "coberturaCodigo": "No medida por esta ejecución Python; el porcentaje de Node.js anterior es histórico",
+  "sha256": {
+    "tests/semana-7/codigo/test_unitarias.py": "dd1658f822e117344fca2dcbd20819e721b57990ded76918131c02694e7b4f69",
+    "tests/semana-7/codigo/puente_rahy.mjs": "ff486356e1f4b23b505cb9e6592b8cc3d4ec402bf2d10d4272338e2f73b98e80",
+    "tests/semana-7/codigo/ejecutar.py": "7ae87f3291d1de1f0a32eff3f2ed3195de85a778142d373f33c4c0398eb0b66c",
+    "lib/shoe-size.ts": "4b40fbef4905009ba81c8cd237beb572aeb23788555664caf7dae57cc087bb0b",
+    "lib/order-registration.ts": "943cc47c1bb8ababe2e40d63b07af04b583e259cce3a17558c2cb060fc585896"
+  }
+}

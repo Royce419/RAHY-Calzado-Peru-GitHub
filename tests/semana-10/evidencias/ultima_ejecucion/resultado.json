@@ -1,0 +1,57 @@
+{
+  "case": "PF-08-01",
+  "startedUTC": "2026-10-25T02:22:21.126061+00:00",
+  "scope": "Interfaz RAHY real; sesión catálogo inventario y confirmación de API simulados en localhost",
+  "steps": [
+    {
+      "step": "01",
+      "status": "APROBADO",
+      "observed": "Detalle del producto ficticio visible en la interfaz real"
+    },
+    {
+      "step": "02",
+      "status": "APROBADO",
+      "observed": "Talla 40 seleccionada"
+    },
+    {
+      "step": "03",
+      "status": "APROBADO",
+      "observed": "Bolsa con un par y total S/100.00"
+    },
+    {
+      "step": "04",
+      "status": "APROBADO",
+      "observed": "Cantidad 2 y total S/200.00"
+    },
+    {
+      "step": "05",
+      "status": "APROBADO",
+      "observed": "Sin archivo obligatorio no se envía el formulario"
+    },
+    {
+      "step": "06",
+      "status": "APROBADO",
+      "observed": "Datos ficticios completos y archivo de prueba seleccionado"
+    },
+    {
+      "step": "07",
+      "status": "APROBADO",
+      "observed": "Código RAHY-TEST-S08 mostrado tras respuesta simulada HTTP 201"
+    },
+    {
+      "step": "08",
+      "status": "APROBADO",
+      "observed": "La bolsa queda vacía al finalizar el recorrido"
+    },
+    {
+      "step": "09",
+      "status": "APROBADO",
+      "observed": "CP09-13 talla 40 con stock cero deshabilitada y bolsa sin incremento"
+    }
+  ],
+  "browser": "chrome",
+  "browserVersion": "155.0.8059.86",
+  "driverVersion": "155.0.8059.84 (5869fe313571d75152b77813cf0a4ee26a4e6df0-refs/branch-heads/8059@{#1303})",
+  "status": "APROBADO",
+  "finishedUTC": "2026-10-25T02:22:32.804254+00:00"
+}

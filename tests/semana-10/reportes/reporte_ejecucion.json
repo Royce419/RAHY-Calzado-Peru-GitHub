@@ -1,0 +1,435 @@
+{
+  "version": "2.0",
+  "fecha_registro": "2026-10-22",
+  "proyecto": "RAHY Perú",
+  "caso_uso": "CU-01 Registrar un pedido de calzado",
+  "herramienta": "Plantilla estructurada local con exportación JSON CSV y HTML",
+  "reglas_prioridad": {
+    "P1 Alta": "Registro, importes, integridad, acceso o flujo completo.",
+    "P2 Media": "Selección, datos obligatorios o presentación de resultados."
+  },
+  "casos": [
+    {
+      "id": "CP09-01",
+      "titulo": "Seleccionar una variante y añadirla a la bolsa",
+      "prioridad": "P2 Media",
+      "historia_usuario": "HU-01 y HU-03",
+      "nivel": "Interfaz con API simulada",
+      "precondiciones": "Aplicación local y servidor de escenario disponibles; sesión y catálogo ficticios; bolsa vacía.",
+      "datos_prueba": "Modelo TEST-S08, ID 1000000; Negro; talla 40; un par a S/100.",
+      "pasos": [
+        "Abrir el enlace local del modelo con producto=1000000.",
+        "Elegir talla 40, pulsar Añadir a la bolsa y abrirla."
+      ],
+      "resultado_esperado": "El modelo está visible; talla 40 seleccionada; la bolsa muestra talla 40 y S/100.",
+      "criterio_aceptacion": "Se acepta si las aserciones del modelo, selección de talla y total S/100 se cumplen.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "Modelo visible, talla 40 seleccionada y un par en bolsa con total S/100.",
+      "evidencia": [
+        "evidencias/interfaz/resultado.json",
+        "evidencias/02_selenium.txt"
+      ],
+      "automatizacion": "tests/functional/field_practice_08_selenium.py pasos 01 a 03",
+      "ejecucion": "Selenium pasos 01 a 03",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-02",
+      "titulo": "Actualizar la cantidad y el total de la bolsa",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-04",
+      "nivel": "Interfaz con API simulada",
+      "precondiciones": "Caso CP09-01 completado; bolsa con un par a S/100.",
+      "datos_prueba": "Misma variante; incrementar de una a dos unidades.",
+      "pasos": [
+        "Pulsar Sumar una unidad en la bolsa.",
+        "Consultar la cantidad y el importe total."
+      ],
+      "resultado_esperado": "Cantidad 2 y total visible S/200.00.",
+      "criterio_aceptacion": "Se acepta si la cantidad es exactamente 2 y el total visible es S/200.00.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "Cantidad 2 y total S/200.00.",
+      "evidencia": [
+        "evidencias/interfaz/resultado.json",
+        "evidencias/02_selenium.txt"
+      ],
+      "automatizacion": "tests/functional/field_practice_08_selenium.py paso 04",
+      "ejecucion": "Selenium paso 04",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-03",
+      "titulo": "Rechazar el registro sin sesión válida",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-05",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Pedido base de CP09-07 ya registrado; ambiente PGlite preparado e identidad de sesión sustituida por null.",
+      "datos_prueba": "Formulario base de semana 6 y sesión ausente.",
+      "pasos": [
+        "Configurar ausencia de sesión en la prueba.",
+        "Invocar POST /api/orders con el formulario base."
+      ],
+      "resultado_esperado": "HTTP 401 y ninguna creación adicional de pedido.",
+      "criterio_aceptacion": "Se acepta si la respuesta es 401 y el conteo de pedidos permanece en 1 respecto del pedido de preparación.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 401; el conteo de pedidos permanece en 1.",
+      "evidencia": [
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-03",
+      "ejecucion": "API S06-03",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-04",
+      "titulo": "Rechazar la agencia de envío vacía",
+      "prioridad": "P2 Media",
+      "historia_usuario": "HU-05",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Sesión simulada válida; formularios procesados en el ambiente aislado.",
+      "datos_prueba": "Agencia vacía; los demás datos conservan el formulario base.",
+      "pasos": [
+        "Enviar el formulario con shalomAgency vacío.",
+        "Consultar el código de respuesta."
+      ],
+      "resultado_esperado": "La petición se rechaza con HTTP 400.",
+      "criterio_aceptacion": "Se acepta si la solicitud con agencia vacía devuelve HTTP 400.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 400 por agencia vacía.",
+      "evidencia": [
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-04",
+      "ejecucion": "API S06-04",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-05",
+      "titulo": "Rechazar un pedido sin comprobante",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-05",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Sesión y datos de entrega válidos en el ambiente aislado.",
+      "datos_prueba": "Formulario base sin el campo yapeProof.",
+      "pasos": [
+        "Omitir el archivo del formulario.",
+        "Enviar POST /api/orders y consultar la respuesta."
+      ],
+      "resultado_esperado": "La petición se rechaza con HTTP 400.",
+      "criterio_aceptacion": "Se acepta si el registro sin comprobante devuelve HTTP 400.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 400 sin comprobante; el navegador también impide el envío sin archivo.",
+      "evidencia": [
+        "evidencias/interfaz/resultado.json",
+        "evidencias/02_selenium.txt",
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-05; Selenium paso 05",
+      "ejecucion": "API S06-05 y Selenium paso 05",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-06",
+      "titulo": "Rechazar archivos de comprobante no admitidos",
+      "prioridad": "P2 Media",
+      "historia_usuario": "HU-05",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Sesión y datos de entrega válidos; ejecutar cada variante por separado.",
+      "datos_prueba": "Variante A: archivo PDF. Variante B: PNG de 5 MiB más 1 byte (5 242 881 bytes).",
+      "pasos": [
+        "Enviar el formulario con el PDF.",
+        "Repetir con la imagen que supera el límite de tamaño.",
+        "Consultar ambas respuestas."
+      ],
+      "resultado_esperado": "HTTP 400 en las dos variantes.",
+      "criterio_aceptacion": "Se acepta únicamente si las dos ejecuciones rechazan los archivos con HTTP 400.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 400 para PDF y para PNG de 5 MiB más 1 byte.",
+      "evidencia": [
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-06",
+      "ejecucion": "API S06-06",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-07",
+      "titulo": "Registrar un pedido válido y descontar stock",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-06",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Base PGlite nueva; sesión y catálogo simulados; almacenamiento de comprobantes sustituido.",
+      "datos_prueba": "Cliente sintético de semana 6; ID 1000000, Negro, talla 40, dos pares a S/100; stock 5; PNG ficticio.",
+      "pasos": [
+        "Preparar las tablas y cargar los datos sintéticos.",
+        "Enviar el formulario válido.",
+        "Consultar el pedido y el inventario aislados."
+      ],
+      "resultado_esperado": "HTTP 201; código RAHY; total S/200; saldo S/150; stock 3; estados Debe y Empacado.",
+      "criterio_aceptacion": "Se acepta si se guarda el pedido con esos importes y estados, y el stock pasa de 5 a 3.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 201; pedido persistido en PGlite, total S/200, saldo S/150, stock 5 a 3; estados Debe y Empacado.",
+      "evidencia": [
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-01",
+      "ejecucion": "API S06-01",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-08",
+      "titulo": "Evitar duplicados al reenviar el mismo intento",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-06",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Pedido de CP09-07 ya registrado; stock 3; conservar su requestKey.",
+      "datos_prueba": "Mismo formulario y clave semana06-pedido-prueba-0001.",
+      "pasos": [
+        "Reenviar la solicitud ya registrada con la misma clave.",
+        "Comparar código, conteo de pedidos, subidas y stock."
+      ],
+      "resultado_esperado": "HTTP 200; mismo código; duplicate verdadero; un pedido y una subida; stock 3.",
+      "criterio_aceptacion": "Se acepta si no se genera otro pedido, otra subida ni otro descuento de existencias.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 200, mismo código y duplicate verdadero; un pedido, una subida y stock 3.",
+      "evidencia": [
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-02",
+      "ejecucion": "API S06-02",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-09",
+      "titulo": "Rechazar un precio distinto del vigente",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-04",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Precio vigente S/100 en el catálogo simulado; pedido de preparación existente.",
+      "datos_prueba": "Enviar precio S/1 para la variante que cuesta S/100.",
+      "pasos": [
+        "Alterar el precio del artículo en el formulario de prueba.",
+        "Enviar el pedido y comprobar respuesta, subidas y conteo."
+      ],
+      "resultado_esperado": "HTTP 400; sin nueva subida ni nuevo pedido.",
+      "criterio_aceptacion": "Se acepta si se rechaza el precio alterado y se conservan una subida y un pedido en el escenario.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 400 al enviar precio S/1 en lugar de S/100; sin pedido ni subida adicionales.",
+      "evidencia": [
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-07",
+      "ejecucion": "API S06-07",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-10",
+      "titulo": "Rechazar una cantidad superior al stock",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-03",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Pedido base ya registrado; quedan tres unidades de la variante.",
+      "datos_prueba": "Negro, talla 40; cantidad solicitada 4; nueva clave de intento.",
+      "pasos": [
+        "Solicitar cuatro unidades cuando quedan tres.",
+        "Consultar respuesta, número de pedidos, stock y limpieza del archivo simulado."
+      ],
+      "resultado_esperado": "HTTP 400; permanece un pedido; stock 3; se elimina el comprobante simulado sobrante.",
+      "criterio_aceptacion": "Se acepta si no hay registro ni descuento adicional y se ejecuta la limpieza comprobada del archivo simulado.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 400 al solicitar 4 unidades con stock 3; sin nuevo pedido, stock 3 y limpieza del archivo simulado.",
+      "evidencia": [
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-08",
+      "ejecucion": "API S06-08",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-11",
+      "titulo": "Mostrar confirmación y vaciar la bolsa",
+      "prioridad": "P2 Media",
+      "historia_usuario": "HU-06",
+      "nivel": "Interfaz con API simulada",
+      "precondiciones": "Formulario de Selenium completo con datos ficticios y archivo de prueba.",
+      "datos_prueba": "Dos pares, total S/200; código de respuesta simulado RAHY-TEST-S08.",
+      "pasos": [
+        "Confirmar el formulario válido.",
+        "Esperar el código en la confirmación.",
+        "Pulsar Finalizar y abrir de nuevo la bolsa."
+      ],
+      "resultado_esperado": "Un envío capturado; código simulado visible; contador cero y mensaje de bolsa vacía.",
+      "criterio_aceptacion": "Se acepta si el código coincide, existe una sola solicitud y la bolsa queda vacía.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "Código simulado RAHY-TEST-S08 visible; una solicitud y bolsa vacía al finalizar.",
+      "evidencia": [
+        "evidencias/interfaz/resultado.json",
+        "evidencias/02_selenium.txt"
+      ],
+      "automatizacion": "tests/functional/field_practice_08_selenium.py pasos 07 y 08",
+      "ejecucion": "Selenium pasos 07 y 08",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-12",
+      "titulo": "Rechazar solicitudes desde otro origen",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-06 Seguridad del registro",
+      "nivel": "API con PostgreSQL aislado",
+      "precondiciones": "Endpoint bajo prueba con sus comprobaciones reales de origen.",
+      "datos_prueba": "Origin https://origen-invalido.test frente a https://example.test.",
+      "pasos": [
+        "Enviar POST /api/orders con el origen ajeno al endpoint.",
+        "Consultar el estado de respuesta."
+      ],
+      "resultado_esperado": "HTTP 403.",
+      "criterio_aceptacion": "Se acepta si la solicitud desde el origen externo se rechaza con HTTP 403.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "HTTP 403 para origen externo.",
+      "evidencia": [
+        "evidencias/01_api.txt"
+      ],
+      "automatizacion": "tests/field-practice-06.integration.mjs S06-09",
+      "ejecucion": "API S06-09",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-13",
+      "titulo": "Impedir la selección de una talla agotada",
+      "prioridad": "P2 Media",
+      "historia_usuario": "HU-03",
+      "nivel": "Interfaz con datos controlados",
+      "precondiciones": "Entorno de interfaz separado; API de inventario configurada con stock cero para una talla.",
+      "datos_prueba": "Producto ficticio Negro; talla 40; stock registrado 0.",
+      "pasos": [
+        "Abrir el detalle y esperar la carga del inventario.",
+        "Intentar seleccionar talla 40 y añadir esa variante a la bolsa."
+      ],
+      "resultado_esperado": "Talla agotada deshabilitada; esa variante no se añade.",
+      "criterio_aceptacion": "Se acepta si no se puede activar la talla con stock cero ni añadirla, y el contador no aumenta.",
+      "estado": "APROBADO",
+      "resultado_obtenido": "Talla 40 deshabilitada con stock cero; contador de bolsa en 0.",
+      "evidencia": [
+        "evidencias/interfaz/resultado.json",
+        "evidencias/02_selenium.txt"
+      ],
+      "automatizacion": "Por implementar o ejecutar manualmente en entorno de prueba",
+      "ejecucion": "Selenium paso 09",
+      "defecto": "Ninguno observado"
+    },
+    {
+      "id": "CP09-14",
+      "titulo": "Completar el flujo con autenticación y persistencia integradas",
+      "prioridad": "P1 Alta",
+      "historia_usuario": "HU-01 a HU-06",
+      "nivel": "Funcional de extremo a extremo en pruebas",
+      "precondiciones": "Entorno integrado de pruebas con cuenta real de prueba, base separada y almacenamiento de prueba; sin datos de producción.",
+      "datos_prueba": "Cuenta sintética; producto de prueba con stock 5; dos pares a S/100; archivo marcado como ficticio.",
+      "pasos": [
+        "Iniciar sesión en el entorno integrado y seleccionar el producto.",
+        "Completar bolsa, entrega y archivo; confirmar.",
+        "Consultar el pedido persistido y el stock, y contrastarlos con la interfaz."
+      ],
+      "resultado_esperado": "Un código coincidente entre interfaz y base; total S/200; saldo S/150; stock 3; bolsa vacía.",
+      "criterio_aceptacion": "Se acepta si autenticación, interfaz, persistencia y almacenamiento de prueba completan el mismo pedido sin sustituir sus servicios.",
+      "estado": "BLOQUEADO",
+      "resultado_obtenido": "No ejecutado: falta un ambiente integrado separado con cuenta, base y almacenamiento de pruebas configurados y verificados.",
+      "evidencia": [],
+      "automatizacion": "Requiere ambiente integrado y automatización adicional",
+      "ejecucion": "Sin ejecución por precondiciones de ambiente",
+      "defecto": "INC10-01 limitación de ambiente"
+    }
+  ],
+  "conjuntos_datos": {
+    "D01_API": {
+      "descripcion": "Datos exclusivamente sintéticos para pruebas locales de CU-01",
+      "customer": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "full_name": "Cliente Sintético Semana Seis",
+        "dni": "00000000",
+        "phone": "999000000"
+      },
+      "product": {
+        "id": 1000000,
+        "code": "TEST-S06",
+        "model": "Calzado de prueba semana 6",
+        "gender": "Hombre",
+        "category": "Prueba",
+        "price": 100,
+        "originalPrice": 100,
+        "description": "Producto ficticio sin venta real",
+        "image": "/test.png",
+        "colors": [
+          {
+            "name": "Negro",
+            "hex": "#000000",
+            "image": "/test.png"
+          }
+        ]
+      },
+      "order": {
+        "shalomAgency": "Agencia ficticia de pruebas",
+        "requestKey": "semana06-pedido-prueba-0001",
+        "items": [
+          {
+            "productId": 1000000,
+            "color": "Negro",
+            "size": 40,
+            "quantity": 2,
+            "price": 100
+          }
+        ]
+      },
+      "stockInicial": 5,
+      "esperado": {
+        "totalCentimos": 20000,
+        "saldoCentimos": 15000,
+        "stockFinal": 3,
+        "estadoPago": "Debe",
+        "estadoEnvio": "Empacado"
+      }
+    },
+    "D02_Interfaz": {
+      "caso": "PF-08-01",
+      "cliente": {
+        "fullName": "Cliente Sintético Semana Ocho",
+        "dni": "00000000",
+        "phone": "999000000",
+        "email": "cliente-s08@example.test",
+        "shalomAgency": "Agencia ficticia de pruebas"
+      },
+      "producto": {
+        "id": 1000000,
+        "code": "TEST-S08",
+        "model": "CALZADO PRUEBA S08",
+        "gender": "Hombre",
+        "category": "Botines",
+        "price": 100,
+        "originalPrice": 100,
+        "description": "Producto ficticio para la práctica de Selenium",
+        "image": "/catalog/botin-versage-556/negro.webp",
+        "colors": [
+          {
+            "name": "Negro",
+            "hex": "#000000",
+            "image": "/catalog/botin-versage-556/negro.webp"
+          }
+        ]
+      },
+      "talla": 40,
+      "cantidad": 2,
+      "totalEsperado": 200,
+      "codigoSimulado": "RAHY-TEST-S08"
+    }
+  },
+  "fecha_ejecucion_utc": "2026-10-22T05:15:17.198643+00:00",
+  "resumen": {
+    "registrados": 14,
+    "aprobados": 13,
+    "fallidos": 0,
+    "bloqueados": 1,
+    "no_ejecutados": 1,
+    "defectos_producto_confirmados": 0
+  },
+  "alcance": "API real con PGlite y dependencias simuladas; interfaz del build local existente con API simulada. No acredita extremo a extremo integrado ni producción."
+}

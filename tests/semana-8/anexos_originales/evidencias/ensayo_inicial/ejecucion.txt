@@ -1,0 +1,14 @@
+APROBADO 01: Detalle del producto ficticio visible en la interfaz real
+APROBADO 02: Talla 40 seleccionada
+APROBADO 03: Bolsa con un par y total S/100.00
+APROBADO 04: Cantidad 2 y total S/200.00
+APROBADO 05: Sin archivo obligatorio no se envía el formulario
+APROBADO 06: Datos ficticios completos y archivo de prueba seleccionado
+Traceback (most recent call last):
+  File "/Users/rk/Desktop/PROYECTOS DE SOTFWARE/RAHY-Calzado-Peru-GitHub/tests/functional/field_practice_08_selenium.py", line 153, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/Users/rk/Desktop/PROYECTOS DE SOTFWARE/RAHY-Calzado-Peru-GitHub/tests/functional/field_practice_08_selenium.py", line 132, in main
+    assert FIXTURE['codigoSimulado'] in driver.find_element(By.CSS_SELECTOR,'.orderSuccess').text
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

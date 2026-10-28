@@ -1,0 +1,9 @@
+APROBADO 01: Detalle del producto ficticio visible en la interfaz real
+APROBADO 02: Talla 40 seleccionada
+APROBADO 03: Bolsa con un par y total S/100.00
+APROBADO 04: Cantidad 2 y total S/200.00
+APROBADO 05: Sin archivo obligatorio no se envía el formulario
+APROBADO 06: Datos ficticios completos y archivo de prueba seleccionado
+APROBADO 07: Código RAHY-TEST-S08 mostrado tras respuesta simulada HTTP 201
+APROBADO 08: La bolsa queda vacía al finalizar el recorrido
+APROBADO 09: CP09-13 talla 40 con stock cero deshabilitada y bolsa sin incremento

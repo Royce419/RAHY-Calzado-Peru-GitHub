@@ -39,3 +39,9 @@ test('four, eight and thirty products keep totals and payment methods on a singl
   assert.ok(text.includes('TOTAL S/'));assert.ok(text.includes('INTERBANK'));assert.ok(text.includes('924 158 306'));
  }
 });
+test('custom services render description and unit without shoe sizes',()=>{
+ const service={...quote,items:[{kind:'custom',model:'Bordado',unit:'servicio',code:'SRV',quantity:2,price:25.50,image:'',size:0}],totalCents:5100};
+ const text=Buffer.from(exports.buildQuotePdf(service)).toString('latin1');
+ for(const value of ['Bordado','Unidad: servicio','51.00'])assert.ok(text.includes(value),value);
+ assert.doesNotMatch(text,/Talla 0/);
+});

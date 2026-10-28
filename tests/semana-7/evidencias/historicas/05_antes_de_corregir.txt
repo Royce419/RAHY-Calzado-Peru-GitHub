@@ -1,0 +1,103 @@
+✔ U07-01 talla admitida 30 (4.01725ms)
+✔ U07-02 talla admitida 30.5 (0.228042ms)
+✔ U07-03 talla admitida 40 (0.130167ms)
+✔ U07-04 talla admitida 49.5 (0.105333ms)
+✔ U07-05 talla admitida 50 (0.127375ms)
+✔ U07-06 talla admitida "40.5" (0.100708ms)
+✔ U07-07 talla rechazada 29.5 (0.153916ms)
+✔ U07-08 talla rechazada 50.5 (0.092166ms)
+✔ U07-09 talla rechazada 40.25 (0.155375ms)
+✔ U07-10 talla rechazada NaN (0.229416ms)
+✔ U07-11 talla rechazada Infinity (0.132209ms)
+✔ U07-12 talla rechazada -Infinity (0.093166ms)
+✔ U07-13 talla rechazada null (0.075875ms)
+✔ U07-14 talla rechazada undefined (0.864916ms)
+✔ U07-15 talla rechazada  (0.679292ms)
+✔ U07-16 talla rechazada cuarenta (0.094667ms)
+✔ U07-17 talla rechazada true (0.061583ms)
+✔ U07-18 talla rechazada 0 (0.055666ms)
+✔ U07-19 el orden de productos no cambia la identidad del pedido (35.050917ms)
+✔ U07-20 repetir una variante equivale a acumular su cantidad (0.198167ms)
+✔ U07-21 cambiar productId distingue el pedido (0.235875ms)
+✔ U07-22 cambiar color distingue el pedido (0.08125ms)
+✔ U07-23 cambiar size distingue el pedido (0.097042ms)
+✔ U07-24 cambiar quantity distingue el pedido (0.072708ms)
+✔ U07-25 JSON y arreglo representan el mismo pedido (0.129125ms)
+✔ U07-26 entradas incompletas o malformadas no generan identidad válida (0.266459ms)
+✔ U07-27 construir la identidad no modifica el borrador original (1.2115ms)
+✔ U07-28 las variantes de distinto color no se fusionan (0.148292ms)
+✔ U07-29 sin selección previa se conserva el stock (0.152875ms)
+✔ U07-30 se descuentan todas las cantidades de la misma variante (0.14ms)
+✔ U07-31 otro producto color o talla no consume esta disponibilidad (0.106667ms)
+✔ U07-32 reservar exactamente el stock devuelve cero (0.0875ms)
+✔ U07-33 superar el stock nunca produce disponibilidad negativa (0.102542ms)
+✔ U07-34 stock cero permanece agotado (0.073833ms)
+✔ U07-35 consultar disponibilidad no modifica el borrador (0.137083ms)
+✖ U07-36 un arreglo no debe aceptarse como talla (1.334334ms)
+✖ U07-37 un objeto con conversión numérica no debe aceptarse como talla (0.285875ms)
+✖ U07-38 un símbolo debe rechazarse sin lanzar una excepción (0.149959ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 35
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 459.110875
+
+✖ failing tests:
+
+test at tests/field-practice-07.test.mjs:65:1
+✖ U07-36 un arreglo no debe aceptarse como talla (1.334334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/rk/Desktop/PROYECTOS%20DE%20SOTFWARE/RAHY-Calzado-Peru-GitHub/tests/field-practice-07.test.mjs:66:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/field-practice-07.test.mjs:68:1
+✖ U07-37 un objeto con conversión numérica no debe aceptarse como talla (0.285875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/rk/Desktop/PROYECTOS%20DE%20SOTFWARE/RAHY-Calzado-Peru-GitHub/tests/field-practice-07.test.mjs:69:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/field-practice-07.test.mjs:71:1
+✖ U07-38 un símbolo debe rechazarse sin lanzar una excepción (0.149959ms)
+  TypeError: Cannot convert a Symbol value to a number
+      at Number (<anonymous>)
+      at isValidShoeSize (file:///Users/rk/Desktop/PROYECTOS%20DE%20SOTFWARE/RAHY-Calzado-Peru-GitHub/lib/shoe-size.ts:6:16)
+      at TestContext.<anonymous> (file:///Users/rk/Desktop/PROYECTOS%20DE%20SOTFWARE/RAHY-Calzado-Peru-GitHub/tests/field-practice-07.test.mjs:72:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

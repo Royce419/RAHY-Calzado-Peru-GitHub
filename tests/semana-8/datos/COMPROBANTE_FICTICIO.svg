@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<rect width="900" height="1200" fill="#f1f5f9"/>
+<rect x="50" y="40" width="800" height="1120" rx="24" fill="white" stroke="#cbd5e1" stroke-width="2"/>
+<rect x="50" y="40" width="800" height="165" rx="24" fill="#153e49"/>
+<path d="M50 180h800v25H50z" fill="#153e49"/>
+<g font-family="Arial, sans-serif" text-anchor="middle">
+<text x="450" y="105" font-size="32" fill="white" font-weight="bold">RAHY PERÚ</text>
+<text x="450" y="157" font-size="24" fill="white">PRÁCTICA DE CAMPO 8</text>
+<text x="450" y="265" font-size="29" fill="#172b35" font-weight="bold">COMPROBANTE FICTICIO</text>
+<rect x="90" y="300" width="720" height="115" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+<text x="450" y="345" font-size="30" fill="#9f1239" font-weight="bold">SOLO PRUEBAS</text>
+<text x="450" y="386" font-size="27" fill="#9f1239" font-weight="bold">SIN VALIDEZ DE PAGO</text>
+<text x="450" y="477" font-size="23" fill="#64748b">IMPORTE SIMULADO DE ADELANTO</text>
+<text x="450" y="552" font-size="64" fill="#153e49" font-weight="bold">S/ 50.00</text>
+</g>
+<g font-family="Arial, sans-serif" fill="#334155" font-size="24">
+<text x="105" y="635">Fecha del escenario</text><text x="795" y="635" text-anchor="end">24/10/2026</text>
+<text x="105" y="695">Cliente</text><text x="795" y="695" text-anchor="end">Cliente sintético S08</text>
+<text x="105" y="755">Destino de prueba</text><text x="795" y="755" text-anchor="end">RAHY DEMO</text>
+<text x="105" y="815">Referencia ficticia</text><text x="795" y="815" text-anchor="end">PRUEBA-S08-0001</text>
+<text x="105" y="875">Total del pedido</text><text x="795" y="875" text-anchor="end">S/ 200.00</text>
+<text x="105" y="935">Saldo del escenario</text><text x="795" y="935" text-anchor="end">S/ 150.00</text>
+</g>
+<path d="M100 980h700" stroke="#cbd5e1" stroke-width="2"/>
+<g font-family="Arial, sans-serif" text-anchor="middle" fill="#475569" font-size="22">
+<text x="450" y="1030">Archivo para probar la carga de imágenes con Selenium.</text>
+<text x="450" y="1070">No acredita una transferencia ni un pago real.</text>
+<text x="450" y="1110" font-weight="bold">DATOS FICTICIOS PARA PRUEBAS LOCALES</text>
+</g></svg>

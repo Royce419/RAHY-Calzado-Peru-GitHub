@@ -64,6 +64,7 @@ export async function POST(request: Request) {
       if(!quoteId(requestedQuote))return Response.json({error:"Cotización inválida."},{status:400});
       quote=await findQuote(requestedQuote);
       if(!quote)return Response.json({error:"Cotización no encontrada."},{status:404});
+      if(quote.items.some(item=>item.kind==="custom"))return Response.json({error:"Solo las cotizaciones de calzado del catálogo se pueden convertir en pedidos."},{status:400});
       if(quote.orderId)return Response.json({error:`La cotización ya tiene el pedido ${quote.orderId}.`,orderId:quote.orderId},{status:409});
       if(quoteState(quote)!=="Aceptada"||quote.version!==Number(formText(form,"quoteVersion",12)))return Response.json({error:"La cotización debe estar aceptada, vigente y actualizada antes de convertirla."},{status:409});
     }

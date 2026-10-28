@@ -60,7 +60,7 @@ export function buildQuotePdf(quote:Quote,images:ReadonlyMap<string,PdfProductIm
     const descriptionX=91+imageWidth;
     const availableWidth=337-descriptionX-7;
     const chars=Math.floor(availableWidth/(rowFont*0.57));
-    const model=wrap(item.model,chars),details=wrap(`${item.color} · Talla ${item.size}`,chars),codes=wrap(item.code,9);
+    const model=wrap(item.model,chars),details=wrap(item.kind==="custom"?`Unidad: ${item.unit}`:`${item.color} · Talla ${item.size}`,chars),codes=wrap(item.code,9);
     const rowHeight=Math.max(dense?22:compact?34:52,9+(model.length+details.length)*leading,codes.length*leading+9);
     for(let i=0;i<5;i++)box(columns[i],y,columns[i+1]-columns[i],rowHeight);
     codes.forEach((line,i)=>text(34,y+leading+4+i*leading,rowFont,line,true));
@@ -97,6 +97,6 @@ export function buildQuotePdf(quote:Quote,images:ReadonlyMap<string,PdfProductIm
   return serializePdf([content+"\n"+ops.join("\n")],[height],width,embedded,images);
 }
 export async function downloadQuotePdf(quote:Quote){
-  const images=await loadPdfProductImages([...quote.items,{image:logo,model:"RAHY",color:"",size:"",quantity:1}]);
+  const images=await loadPdfProductImages([...quote.items.filter(item=>item.image),{image:logo,model:"RAHY",color:"",size:"",quantity:1}]);
   downloadPdfFile(new File([buildQuotePdf(quote,images)],`${quote.number}-v${quote.version}-con-fotos.pdf`,{type:"application/pdf"}));
 }

@@ -4,7 +4,7 @@
  */
 import type { ManualCatalogProduct } from "./manual-order-catalog";
 
-export type QuoteItem = {productId:number;code:string;model:string;gender:string;category:string;color:string;colorHex:string;image:string;size:number;quantity:number;price:number};
+export type QuoteItem = {kind?:"custom";unit?:string;productId:number;code:string;model:string;gender:string;category:string;color:string;colorHex:string;image:string;size:number;quantity:number;price:number};
 export type QuoteState = "Borrador"|"Enviada"|"Aceptada"|"Rechazada"|"Convertida";
 export type Quote = {id:string;number:string;createdAt:string;updatedAt:string;clientName:string;document:string;phone:string;agency:string;validUntil:string;notes:string;items:QuoteItem[];totalCents:number;status:QuoteState;version:number;orderId:string|null};
 export type QuoteDraft = Pick<Quote,"clientName"|"document"|"phone"|"agency"|"validUntil"|"notes"|"items"|"totalCents">;
@@ -31,8 +31,15 @@ export function parseQuote(input:unknown,catalog:ManualCatalogProduct[],today=qu
   if(document&&!/^\d{8}$|^\d{11}$/.test(document))throw new Error("El documento debe tener 8 dígitos (DNI) u 11 (RUC).");
   if(phone&&!/^\+?\d[\d\s-]{7,14}$/.test(phone))throw new Error("Revisa el teléfono del cliente.");
   if(!validQuoteDate(body.validUntil)||body.validUntil<today)throw new Error("La vigencia debe ser hoy o una fecha posterior.");
-  if(!Array.isArray(body.items)||body.items.length<1||body.items.length>30)throw new Error("Agrega entre 1 y 30 calzados.");
+  if(!Array.isArray(body.items)||body.items.length<1||body.items.length>30)throw new Error("Agrega entre 1 y 30 productos o servicios.");
   const items=body.items.map((item:Record<string,unknown>)=>{
+    if(!item||typeof item!=="object")throw new Error("Revisa cada producto o servicio.");
+    if(item.kind==="custom"){
+      const model=text(item.model,200),unit=text(item.unit,30),quantity=Number(item.quantity),raw=String(item.price??"");
+      if(!model||!unit||!Number.isInteger(quantity)||quantity<1||quantity>100)throw new Error("Completa la descripción, unidad y cantidad (1 a 100).");
+      if(!/^\d{1,5}(\.\d{1,2})?$/.test(raw)||Number(raw)<=0)throw new Error("Cada precio debe ser mayor que cero y tener como máximo dos decimales.");
+      return {kind:"custom" as const,unit,productId:0,code:text(item.code,30),model,gender:"",category:"",color:"",colorHex:"",image:"",size:0,quantity,price:Math.round(Number(raw)*100)/100};
+    }
     const product=catalog.find(product=>product.id===Number(item?.productId));
     const variant=product?.colors.find(color=>color.name===item?.color);
     const size=Number(item?.size),quantity=Number(item?.quantity),raw=String(item?.price??"");

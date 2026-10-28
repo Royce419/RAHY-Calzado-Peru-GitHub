@@ -1,0 +1,56 @@
+{
+  "events": [
+    {
+      "method": "GET",
+      "path": "/api/customer/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/inventory"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog"
+    },
+    {
+      "method": "POST",
+      "path": "/api/presence"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders"
+    }
+  ],
+  "orders": [
+    {
+      "fields": {
+        "fullName": "Cliente Sintético Semana Ocho",
+        "dni": "00000000",
+        "phone": "999000000",
+        "shalomAgency": "Agencia ficticia de pruebas",
+        "requestKey": "a8196754-c59a-4220-83ea-877b4db2b6db",
+        "items": "[{\"productId\":1000000,\"model\":\"CALZADO PRUEBA S08\",\"size\":40,\"color\":\"Negro\",\"colorHex\":\"#000000\",\"gender\":\"Hombre\",\"category\":\"Botines\",\"image\":\"/catalog/raptor-pro-dama/lila.png\",\"quantity\":2,\"price\":100}]",
+        "total": "200.00"
+      },
+      "items": [
+        {
+          "productId": 1000000,
+          "model": "CALZADO PRUEBA S08",
+          "size": 40,
+          "color": "Negro",
+          "colorHex": "#000000",
+          "gender": "Hombre",
+          "category": "Botines",
+          "image": "/catalog/raptor-pro-dama/lila.png",
+          "quantity": 2,
+          "price": 100
+        }
+      ],
+      "proof": {
+        "name": "COMPROBANTE_FICTICIO.png",
+        "bytes": 68,
+        "mime": "image/png"
+      }
+    }
+  ]
+}

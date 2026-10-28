@@ -1,0 +1,16 @@
+{
+  "defectos_producto": [],
+  "incidencias": [
+    {
+      "id": "INC10-01",
+      "tipo": "Bloqueo de ambiente, no defecto de producto",
+      "caso": "CP09-14",
+      "estado": "Abierto",
+      "prioridad": "Alta",
+      "descripcion": "No ejecutado: falta un ambiente integrado separado con cuenta, base y almacenamiento de pruebas configurados y verificados.",
+      "impacto": "Impide comprobar el mismo pedido desde autenticación hasta persistencia y almacenamiento sin sustituciones.",
+      "accion": "Preparar y verificar un entorno separado, cargar datos sintéticos, configurar cuenta y almacenamiento de pruebas, ejecutar CP09-14 y adjuntar capturas y consulta del pedido.",
+      "criterio_cierre": "Pedido integrado persistido con código coincidente, total S/200, saldo S/150, stock 3 y bolsa vacía; evidencia sin servicios sustituidos."
+    }
+  ]
+}

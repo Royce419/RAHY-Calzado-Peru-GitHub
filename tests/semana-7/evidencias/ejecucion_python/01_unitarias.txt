@@ -1,0 +1,43 @@
+test_U07_01_talla_30 (test_unitarias.PruebasUnitariasRAHY.test_U07_01_talla_30) ... ok
+test_U07_02_talla_30.5 (test_unitarias.PruebasUnitariasRAHY.test_U07_02_talla_30.5) ... ok
+test_U07_03_talla_40 (test_unitarias.PruebasUnitariasRAHY.test_U07_03_talla_40) ... ok
+test_U07_04_talla_49.5 (test_unitarias.PruebasUnitariasRAHY.test_U07_04_talla_49.5) ... ok
+test_U07_05_talla_50 (test_unitarias.PruebasUnitariasRAHY.test_U07_05_talla_50) ... ok
+test_U07_06_talla_40.5 (test_unitarias.PruebasUnitariasRAHY.test_U07_06_talla_40.5) ... ok
+test_U07_07_talla_29.5 (test_unitarias.PruebasUnitariasRAHY.test_U07_07_talla_29.5) ... ok
+test_U07_08_talla_50.5 (test_unitarias.PruebasUnitariasRAHY.test_U07_08_talla_50.5) ... ok
+test_U07_09_talla_40.25 (test_unitarias.PruebasUnitariasRAHY.test_U07_09_talla_40.25) ... ok
+test_U07_10_talla_{'$js': 'NaN'} (test_unitarias.PruebasUnitariasRAHY.test_U07_10_talla_{'$js': 'NaN'}) ... ok
+test_U07_11_talla_{'$js': 'Infinity'} (test_unitarias.PruebasUnitariasRAHY.test_U07_11_talla_{'$js': 'Infinity'}) ... ok
+test_U07_12_talla_{'$js': '-Infinity'} (test_unitarias.PruebasUnitariasRAHY.test_U07_12_talla_{'$js': '-Infinity'}) ... ok
+test_U07_13_talla_None (test_unitarias.PruebasUnitariasRAHY.test_U07_13_talla_None) ... ok
+test_U07_14_talla_{'$js': 'undefined'} (test_unitarias.PruebasUnitariasRAHY.test_U07_14_talla_{'$js': 'undefined'}) ... ok
+test_U07_15_talla_ (test_unitarias.PruebasUnitariasRAHY.test_U07_15_talla_) ... ok
+test_U07_16_talla_cuarenta (test_unitarias.PruebasUnitariasRAHY.test_U07_16_talla_cuarenta) ... ok
+test_U07_17_talla_True (test_unitarias.PruebasUnitariasRAHY.test_U07_17_talla_True) ... ok
+test_U07_18_talla_0 (test_unitarias.PruebasUnitariasRAHY.test_U07_18_talla_0) ... ok
+test_U07_19_orden_no_cambia_identidad (test_unitarias.PruebasUnitariasRAHY.test_U07_19_orden_no_cambia_identidad) ... ok
+test_U07_20_acumula_cantidad_de_variante (test_unitarias.PruebasUnitariasRAHY.test_U07_20_acumula_cantidad_de_variante) ... ok
+test_U07_21_producto_distinto (test_unitarias.PruebasUnitariasRAHY.test_U07_21_producto_distinto) ... ok
+test_U07_22_color_distinto (test_unitarias.PruebasUnitariasRAHY.test_U07_22_color_distinto) ... ok
+test_U07_23_talla_distinta (test_unitarias.PruebasUnitariasRAHY.test_U07_23_talla_distinta) ... ok
+test_U07_24_cantidad_distinta (test_unitarias.PruebasUnitariasRAHY.test_U07_24_cantidad_distinta) ... ok
+test_U07_25_json_equivale_a_lista (test_unitarias.PruebasUnitariasRAHY.test_U07_25_json_equivale_a_lista) ... ok
+test_U07_26_rechaza_borradores_invalidos (test_unitarias.PruebasUnitariasRAHY.test_U07_26_rechaza_borradores_invalidos) ... ok
+test_U07_27_identidad_no_modifica_argumentos (test_unitarias.PruebasUnitariasRAHY.test_U07_27_identidad_no_modifica_argumentos) ... ok
+test_U07_28_colores_no_se_fusionan (test_unitarias.PruebasUnitariasRAHY.test_U07_28_colores_no_se_fusionan) ... ok
+test_U07_29_borrador_vacio_conserva_stock (test_unitarias.PruebasUnitariasRAHY.test_U07_29_borrador_vacio_conserva_stock) ... ok
+test_U07_30_descuenta_cantidades_acumuladas (test_unitarias.PruebasUnitariasRAHY.test_U07_30_descuenta_cantidades_acumuladas) ... ok
+test_U07_31_otras_variantes_no_consumen_stock (test_unitarias.PruebasUnitariasRAHY.test_U07_31_otras_variantes_no_consumen_stock) ... ok
+test_U07_32_reserva_exacta_agota_stock (test_unitarias.PruebasUnitariasRAHY.test_U07_32_reserva_exacta_agota_stock) ... ok
+test_U07_33_exceso_no_devuelve_negativo (test_unitarias.PruebasUnitariasRAHY.test_U07_33_exceso_no_devuelve_negativo) ... ok
+test_U07_34_stock_cero (test_unitarias.PruebasUnitariasRAHY.test_U07_34_stock_cero) ... ok
+test_U07_35_disponibilidad_no_modifica_argumentos (test_unitarias.PruebasUnitariasRAHY.test_U07_35_disponibilidad_no_modifica_argumentos) ... ok
+test_U07_36_arreglo_no_es_talla (test_unitarias.PruebasUnitariasRAHY.test_U07_36_arreglo_no_es_talla) ... ok
+test_U07_37_objeto_numerico_no_es_talla (test_unitarias.PruebasUnitariasRAHY.test_U07_37_objeto_numerico_no_es_talla) ... ok
+test_U07_38_simbolo_se_rechaza_sin_excepcion (test_unitarias.PruebasUnitariasRAHY.test_U07_38_simbolo_se_rechaza_sin_excepcion) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 0.600s
+
+OK

@@ -1,0 +1,25 @@
+{
+  "fechaUTC": "2026-10-22T05:10:16.846Z",
+  "fechaPeru": "jueves, 22 de octubre de 2026, 12:10 a. m.",
+  "modalidad": "Plantilla estructurada local",
+  "totalCasos": 14,
+  "estados": {
+    "Aprobado con evidencia previa": 3,
+    "Aprobado en ejecución de semana 9": 9,
+    "Pendiente de ejecución": 2
+  },
+  "prioridades": {
+    "P2 Media": 5,
+    "P1 Alta": 9
+  },
+  "camposObligatoriosCompletos": true,
+  "idsUnicos": true,
+  "resultadoIntegracion": {
+    "pruebas": 11,
+    "aprobadas": 11,
+    "fallidas": 0
+  },
+  "evidenciaInterfaz": "Previa de semana 8, no reejecutada en esta entrega",
+  "commitBase": "0189ee23c6e3368b84a896b236828375c6fb8f40",
+  "cambiosLocales": true
+}
