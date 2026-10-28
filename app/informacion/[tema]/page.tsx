@@ -7,7 +7,7 @@ const pages: Record<string, { title: string; sections: [string, string][] }> = {
     ["Compra y disponibilidad", "Selecciona modelo, color y talla y revisa el importe de tu bolsa antes de registrar el pedido. La disponibilidad y el pago se validan durante la coordinación con RAHY Perú por WhatsApp."],
     ["Separación y pago", "Separa tu pedido con S/ 50 mediante Yape, o el total si es menor, y adjunta el comprobante. El pago se valida antes del despacho. El saldo se paga cuando el pedido llegue a destino; el medio de pago se coordina contigo."],
     ["Envíos", SHIPPING_POLICY], ["Cambios", EXCHANGE_POLICY],
-    ["Comprobantes y atención", "Indica si necesitas boleta o factura y proporciona los datos correspondientes al coordinar tu compra. Para consultas, cambios o solicitudes de devolución, comunícate al WhatsApp 912 512 980. También puedes presentar un reclamo en nuestro Libro de Reclamaciones."],
+    ["Comprobantes y atención", "Indica si necesitas boleta o factura y proporciona los datos correspondientes al coordinar tu compra. Para consultas o solicitudes de cambio, comunícate al WhatsApp 912 512 980. También puedes presentar un reclamo en nuestro Libro de Reclamaciones."],
   ]},
   promociones: {title: "Condiciones de promociones", sections: [
     ["Precio y productos participantes", "Cada promoción corresponde a los modelos y variantes indicados en la tienda. Revisa el precio vigente del producto y el total antes de registrar tu pedido."],
