@@ -21,7 +21,7 @@ function sql(parts, ...values) {return query(parts.reduce((text, part, i) => tex
 sql.query=(text,values=[])=>query(text,values);
 sql.transaction = async queries => {await db.exec('BEGIN'); try {const result = []; for (const q of queries) result.push((await db.query(q.text, q.values)).rows); await db.exec('COMMIT'); return result;} catch (cause) {await db.exec('ROLLBACK'); throw cause;}};
 let owner = true, uploads = 0, deleted = 0;
-globalThis.catalogMocks = {...promotions,...management,...catalogColors,...drafts, ...photoChecks, getDb: () => sql, manualOrderCatalog: [], ownerRequest: async () => owner, catalogRequest: async () => owner, isValidShoeSize,
+globalThis.catalogMocks = {...await import("../lib/public-catalog-cache.ts"),...promotions,...management,...catalogColors,...drafts, ...photoChecks, getDb: () => sql, manualOrderCatalog: [], ownerRequest: async () => owner, catalogRequest: async () => owner, isValidShoeSize,
   put: async key => {uploads++; return {url: `https://example.test/${key}`};}, del: async urls => {deleted += urls.length;},
 };
 async function moduleAt(path, extra = '') {

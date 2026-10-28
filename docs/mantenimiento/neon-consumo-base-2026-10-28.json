@@ -1,0 +1,14 @@
+{
+  "project_id": "wispy-shape-22200085",
+  "source": "Neon describe_project (approximate monitoring metrics, not invoice)",
+  "provider_updated_at": "2026-10-28T19:35:46Z",
+  "billing_period_start": "2026-10-01T00:00:00Z",
+  "billing_period_end": "2026-11-01T00:00:00Z",
+  "compute_time_seconds": 430917,
+  "active_time_seconds": 1643347,
+  "data_transfer_bytes": 3609339633,
+  "comparison": "Compare metric deltas after 24-48 hours under similar traffic. Do not reset database statistics. Use Neon consumption history v2 to reconcile billing.",
+  "cache": "Public catalog only. Cloudflare Cache API, per data center, 60-second TTL. Local invalidation after publication, edits and promotions. Fresh requests bypass. Other data centers expire within 60 seconds; browser catalog polling remains at 5 minutes.",
+  "polling": "Notifications and attention: 5 minutes; storage: 15 minutes; online users: 2 minutes. Only the visible section in an attended visible tab polls. Manual controls remain available.",
+  "presence": "Heartbeat still every 60 seconds while active. One SQL statement per beat. Expired-row cleanup sampled on 1% of beats; existing 20-second write throttling preserved."
+}

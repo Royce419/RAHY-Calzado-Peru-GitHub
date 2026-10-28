@@ -6,11 +6,13 @@ export const PRESENCE_SCHEMA = `CREATE TABLE IF NOT EXISTS rahy_presence (
 )`;
 export async function recordPresence(visitor: string, session: string | null, area: string) {
  const sql=getDb();
- await sql`INSERT INTO rahy_presence(visitor_id,session_id,area) VALUES(${visitor}::uuid,${session}::uuid,${area})
+ // One statement per heartbeat. Expired rows are cleaned on about 1% of beats,
+ // instead of scanning for cleanup on every visitor's update.
+ await sql`WITH cleanup AS (
+ DELETE FROM rahy_presence WHERE (SELECT random() < 0.01) AND last_seen < NOW()-INTERVAL '1 day' AND visitor_id <> ${visitor}::uuid
+ ) INSERT INTO rahy_presence(visitor_id,session_id,area) VALUES(${visitor}::uuid,${session}::uuid,${area})
  ON CONFLICT(visitor_id) DO UPDATE SET session_id=EXCLUDED.session_id,area=EXCLUDED.area,last_seen=NOW()
  WHERE rahy_presence.last_seen < NOW()-INTERVAL '20 seconds' OR rahy_presence.session_id IS DISTINCT FROM EXCLUDED.session_id OR rahy_presence.area<>EXCLUDED.area`;
- // Keep only recent presence, rather than a browsing history.
- await sql`DELETE FROM rahy_presence WHERE last_seen < NOW()-INTERVAL '1 day'`;
 }
 export async function recentPresence() {
  const sql=getDb();

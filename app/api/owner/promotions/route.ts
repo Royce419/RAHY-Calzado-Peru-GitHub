@@ -1,3 +1,4 @@
+import {invalidatePublicCatalog} from "../../../../lib/public-catalog-cache";
 import {catalogRequest} from '../../../../lib/catalog-access';
 import {checkMutationRequest, readJsonBody} from '../../../../lib/request-security';
 import {parsePromotion} from '../../../../lib/promotions';
@@ -26,6 +27,7 @@ export async function PATCH(request: Request) {
       sql`INSERT INTO rahy_catalog_settings(product_id,settings) VALUES(${product.id},${JSON.stringify({promotion})}::jsonb)
         ON CONFLICT(product_id) DO UPDATE SET settings=rahy_catalog_settings.settings || EXCLUDED.settings`,
     ]);
+    await invalidatePublicCatalog(request);
     return Response.json({products: await managedCatalog(true)}, {headers: {'Cache-Control': 'private, no-store'}});
   } catch {return Response.json({error: 'No se pudo guardar la promoción. Vuelve a intentarlo.'}, {status: 503});}
 }

@@ -1,3 +1,4 @@
+import {invalidatePublicCatalog} from "../../../../lib/public-catalog-cache";
 import {ensureCatalogAudit,catalogActor} from '../../../../lib/catalog-audit';
 import { checkMutationRequest, readFormBody } from "../../../../lib/request-security";
 /**
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
         VALUES(${id}::uuid,${index},${product.code},${product.model},${product.gender},${product.category},${Math.round(product.price * 100)},${Math.round(product.originalPrice * 100)},${product.description},${JSON.stringify(product.photos.map(photo => ({name: photo.name, hex: photo.hex, image: images[photo.index]})))}::jsonb)`)
     ]);
     committed = true;
+    await invalidatePublicCatalog(request);
     return Response.json({products: await publishedCatalog()}, {status: 201});
   } catch (cause) {
     let safeToDelete = !transactionStarted;
@@ -60,6 +62,7 @@ export async function POST(request: Request) {
         const saved = JSON.stringify(rows);
         committed = uploaded.some(url => saved.includes(url));
         safeToDelete = !committed;
+        if (committed) await invalidatePublicCatalog(request);
         if (committed) return Response.json({products: await publishedCatalog(), alreadySaved: true});
       } catch { safeToDelete = false; }
     }

@@ -7,7 +7,7 @@ export default function OnlineUsers(){
  const [data,setData]=useState<Data|null>(null),[error,setError]=useState('');
  useEffect(()=>{
   let active=true,busy=false,last=0;
-  const activity=watchBrowserActivity(()=>void refresh());
+  const activity=watchBrowserActivity(()=>void refresh(),120_000,"conectados");
   async function refresh(){
    if(busy||!activity.isActive()||Date.now()-last<120000)return;busy=true;last=Date.now();
    try{const response=await fetch('/api/owner/presence',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error();const value=await response.json();if(active){setData(value);setError('');}}

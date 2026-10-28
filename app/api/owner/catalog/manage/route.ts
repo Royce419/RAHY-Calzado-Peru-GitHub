@@ -1,3 +1,4 @@
+import {invalidatePublicCatalog} from "../../../../../lib/public-catalog-cache";
 import {ensureCatalogAudit,catalogActor} from '../../../../../lib/catalog-audit';
 import {checkMutationRequest, readJsonBody} from '../../../../../lib/request-security';
 import {catalogRequest} from '../../../../../lib/catalog-access';
@@ -16,6 +17,7 @@ export async function PATCH(request: Request) {
     await ensureCatalogAudit();const actor=await catalogActor(request);
     const sql = getDb();
     await sql.transaction([sql`SELECT set_config('rahy.catalog_actor',${JSON.stringify(actor)},true)`,sql`INSERT INTO rahy_catalog_settings(product_id,settings) VALUES(${setting.id},${JSON.stringify(setting)}::jsonb) ON CONFLICT(product_id) DO UPDATE SET settings=rahy_catalog_settings.settings || EXCLUDED.settings`]);
+    await invalidatePublicCatalog(request);
     return Response.json({products: await managedCatalog(true), settings: await catalogSettings()});
   } catch {return Response.json({error: 'No se guardaron los cambios. Comprueba la conexión y la migración de la base de datos.'}, {status: 503});}
 }

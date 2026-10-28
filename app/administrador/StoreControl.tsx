@@ -29,9 +29,9 @@ export default function StoreControl({hideAmounts}: {hideAmounts: boolean}) {
   useEffect(() => {
     let active = true, running = false, sessionExpired = false, last = 0;
     const controller = new AbortController();
-    const activity = watchBrowserActivity(() => void refresh());
+    const activity = watchBrowserActivity(() => void refresh(),120_000,"notificaciones");
     async function refresh() {
-      if (running || sessionExpired || !activity.isActive() || Date.now() - last < 120000) return;
+      if (running || sessionExpired || !activity.isActive() || Date.now() - last < 300000) return;
       last = Date.now();
       running = true; setBusy(true);
       const controllerForRequest = new AbortController();
@@ -69,7 +69,7 @@ export default function StoreControl({hideAmounts}: {hideAmounts: boolean}) {
       if (account.current && (event.key === keyFor(account.current) || event.key === null)) setSeen(readSeen(account.current));
     };
     void refresh();
-    const timer = setInterval(() => void refresh(), 120000);
+    const timer = setInterval(() => void refresh(), 300000);
     document.addEventListener('visibilitychange', refresh); window.addEventListener('focus', refresh); window.addEventListener('storage', onStorage);
     return () => {
       active = false; activity.dispose(); controller.abort(); clearInterval(timer);
@@ -98,7 +98,7 @@ export default function StoreControl({hideAmounts}: {hideAmounts: boolean}) {
     <section className={`ownerSection ${styles.notifications}`} id="notificaciones" aria-labelledby="store-notifications-title">
       <div className="ownerSectionHeading"><div><p>ACTIVIDAD DE LA TIENDA</p><h2 id="store-notifications-title">Notificaciones</h2></div><span className="ownerBadge" role="status" aria-live="polite">{feed ? `${unread.length} sin revisar` : expired ? 'Sin acceso' : error ? 'Sin conexión' : 'Consultando…'}</span></div>
       <PushSettings/>
-      <p>Pedidos registrados, pagos que figuran como concluidos y nuevos clientes. Se actualiza cada 2 minutos mientras usas el panel; se pausa tras 2 minutos sin interacción.</p>
+      <p>Pedidos registrados, pagos que figuran como concluidos y nuevos clientes. Se actualiza cada 5 minutos mientras esta sección está visible y usas el panel; se pausa tras 2 minutos sin interacción.</p>
       <div className={styles.toolbar}>
         <label><input type="checkbox" checked={onlyUnread} onChange={event => setOnlyUnread(event.target.checked)}/>Solo sin revisar</label>
         <div><button type="button" disabled={busy} onClick={() => setReload(value => value + 1)}>{busy ? 'Actualizando…' : 'Actualizar'}</button><button type="button" disabled={!unread.length} onClick={() => markRead(unread.map(item => item.id))}>Marcar todas como revisadas</button></div>
