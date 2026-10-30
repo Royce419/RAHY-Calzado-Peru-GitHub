@@ -21,12 +21,12 @@ test('runtime role records numbered audited orders but cannot change schema or a
  assert.ok(functionSql);
  await db.exec(functionSql);
  await db.exec(`CREATE TRIGGER rahy_order_audit_trigger BEFORE INSERT OR UPDATE OR DELETE ON rahy_orders FOR EACH ROW EXECUTE FUNCTION rahy_audit_order()`);
- const tables=['rahy_customers','rahy_device_sessions','rahy_inventory','rahy_login_attempts','rahy_order_tracking_archive','rahy_quotes','rahy_staff','rahy_staff_sessions','rahy_catalog_batches','rahy_catalog_products','rahy_complaints','rahy_order_finances','rahy_order_cases','rahy_business_events','rahy_catalog_settings','rahy_presence','rahy_owner_push','rahy_team_push'];
+ const tables=['rahy_session_resets','rahy_customers','rahy_device_sessions','rahy_inventory','rahy_login_attempts','rahy_order_tracking_archive','rahy_quotes','rahy_staff','rahy_staff_sessions','rahy_catalog_batches','rahy_catalog_products','rahy_complaints','rahy_order_finances','rahy_order_cases','rahy_business_events','rahy_catalog_settings','rahy_presence','rahy_owner_push','rahy_team_push'];
  for(const table of tables)await db.exec(`CREATE TABLE ${table}(id int)`);
  await db.exec('CREATE TABLE rahy_catalog_audit(id bigserial PRIMARY KEY)');
  await db.exec(runtimePrivilegesSql);
  await db.exec('SET ROLE rahy_web_runtime');
- for(const sql of ['CREATE TABLE public.attack(id int)','ALTER TABLE rahy_orders ADD COLUMN attack int','DELETE FROM rahy_order_audit','UPDATE rahy_order_counter SET last_number=0','ALTER TABLE rahy_orders DISABLE TRIGGER ALL','DELETE FROM rahy_orders','UPDATE rahy_business_events SET id=1','DELETE FROM rahy_order_cases'])await assert.rejects(db.exec(sql),/permission denied|must be owner/);
+ for(const sql of ['CREATE TABLE public.attack(id int)','ALTER TABLE rahy_orders ADD COLUMN attack int','DELETE FROM rahy_order_audit','UPDATE rahy_order_counter SET last_number=0','ALTER TABLE rahy_orders DISABLE TRIGGER ALL','DELETE FROM rahy_orders','UPDATE rahy_business_events SET id=1','DELETE FROM rahy_order_cases','UPDATE rahy_session_resets SET id=1','DELETE FROM rahy_session_resets'])await assert.rejects(db.exec(sql),/permission denied|must be owner/);
  await db.exec('CREATE TEMP TABLE rahy_order_audit AS SELECT * FROM public.rahy_order_audit WITH NO DATA');
  const inserted=await db.query(`INSERT INTO rahy_orders(id,full_name) VALUES('RAHY-test','Prueba') RETURNING id`);
  assert.match(inserted.rows[0].id,/^\d+$/);

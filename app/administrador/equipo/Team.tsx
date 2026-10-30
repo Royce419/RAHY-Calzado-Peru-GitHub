@@ -137,7 +137,7 @@ export default function Team({members}: {members: Member[]}) {
           </div>
           <span className="ownerBadge">{members.length} {members.length === 1 ? "cuenta" : "cuentas"}</span>
         </div>
-        <p>Edita el perfil, pausa el acceso o elimina la cuenta. Desactivar o cambiar la contraseña cierra la sesión abierta.</p>
+        <p>Edita el perfil, pausa el acceso o retira al integrante del equipo. Al desactivar o retirar su acceso, pierde todos los permisos administrativos: registrar, agregar calzados y gestionar pedidos e inventario. Puede seguir viendo el catálogo como cliente.</p>
         <div className="teamToolbar">
           <label>Buscar integrante<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nombre o correo" /></label>
           <label>Estado<select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todos los accesos</option><option value="active">Activos</option><option value="inactive">Desactivados</option></select></label>
@@ -161,7 +161,7 @@ export default function Team({members}: {members: Member[]}) {
                   {member.active
                     ? <button type="button" disabled={busy} onClick={() => setConfirm({type: "disable", member})}>Desactivar</button>
                     : <button type="button" disabled={busy} onClick={() => setConfirm({type: "enable", member})}>Reactivar</button>}
-                  <button type="button" className="teamDanger" disabled={busy} onClick={() => setConfirm({type: "delete", member})}>Eliminar</button>
+                  <button type="button" className="teamDanger" disabled={busy} onClick={() => setConfirm({type: "delete", member})}>Retirar del equipo</button>
                 </div>
               </li>
             ))}
@@ -210,9 +210,9 @@ export default function Team({members}: {members: Member[]}) {
             </h2>
             <p className="teamConfirmCopy">
               {confirm.type === "delete"
-                ? "Se borra la cuenta. No podrá entrar otra vez hasta que crees un acceso nuevo."
+                ? "Se cierra su sesión y se elimina su acceso administrativo. Ya no podrá registrar, agregar calzados ni gestionar pedidos o inventario. Podrá ver el catálogo como cliente. Si ya tiene una cuenta de cliente, se conserva; si no, puede registrarse en la tienda."
                 : confirm.type === "disable"
-                  ? "Se cierra su sesión ahora. La cuenta queda pausada y puedes reactivarla después."
+                  ? "Se cierra su sesión y pierde todos los permisos administrativos. Solo podrá ver el catálogo como cliente. Su acceso al equipo queda pausado y puedes reactivarlo después."
                   : "Volverá a poder entrar al panel de pedidos con su correo y contraseña."}
             </p>
             <div className="teamDialogActions">

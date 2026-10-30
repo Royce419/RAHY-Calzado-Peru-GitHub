@@ -1,3 +1,4 @@
+import {SESSION_RESETS_SCHEMA} from '../db/session-resets';
 import {ensureOwnerPush} from '../lib/push-notifications';
 import {ensureCatalogAudit} from '../lib/catalog-audit';
 /** Offline administrative migration. Never imported into the Worker. */
@@ -14,6 +15,9 @@ import {ensureOrderAudit} from '../lib/order-audit';
 export async function provisionDatabase() {
  if(process.env.DATABASE_SCHEMA_MODE==='provisioned')throw new Error('Usa una conexión administrativa para migrar.');
  await verifyDatabaseSchema();
+ const sessionSql=getDb();
+ await sessionSql.query(SESSION_RESETS_SCHEMA);
+ await sessionSql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT ON public.rahy_session_resets TO rahy_web_runtime; END IF; END $$`;
  const sql=getDb();
  await sql.query(PRESENCE_SCHEMA);
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_team_push,public.rahy_owner_push TO rahy_web_runtime; END IF; END $$`;

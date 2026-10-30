@@ -30,6 +30,10 @@ export async function POST(request: Request) {
 
   if (action === "disable" || action === "enable" || action === "delete") {
     if (!id) return Response.json({error: "Cuenta inválida."}, {status: 400});
+    // Remove authorization first: even if session cleanup fails, an old token
+    // must never keep administrative access or allow a concurrent staff login.
+    const rows = await sql`UPDATE rahy_staff SET active=${action === "enable"} WHERE id=${id} RETURNING id`;
+    if (!rows.length) return Response.json({error: "No encontramos esa cuenta."}, {status: 404});
     if (action === "delete") {
       await revokeStaffSessions(id);
       const removed = await sql`DELETE FROM rahy_staff WHERE id=${id} RETURNING id`;
@@ -37,8 +41,6 @@ export async function POST(request: Request) {
       return Response.json({ok: true});
     }
     if (action === "disable") await revokeStaffSessions(id);
-    const rows = await sql`UPDATE rahy_staff SET active=${action === "enable"} WHERE id=${id} RETURNING id`;
-    if (!rows.length) return Response.json({error: "No encontramos esa cuenta."}, {status: 404});
     return Response.json({ok: true});
   }
 
