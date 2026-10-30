@@ -11,8 +11,8 @@ export function recoveryEmailConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
-export async function sendRecoveryEmail(message: { to: string; html: string; text: string }) {
-  const subject = "Código para recuperar tu cuenta RAHY";
+export async function sendRecoveryEmail(message: { to: string; html: string; text: string; subject?: string }) {
+  const subject = message.subject || "Código para recuperar tu cuenta RAHY";
   if (process.env.GMAIL_USER || process.env.GMAIL_APP_PASSWORD) {
     const user = process.env.GMAIL_USER?.trim();
     const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");

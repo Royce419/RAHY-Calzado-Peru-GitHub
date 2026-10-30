@@ -1,3 +1,5 @@
+import {CUSTOMER_ACCESS_SCHEMA} from '../db/customer-access';
+import {GOOGLE_CUSTOMERS_SCHEMA} from '../db/google-customers';
 import {SESSION_RESETS_SCHEMA} from '../db/session-resets';
 import {ensureOwnerPush} from '../lib/push-notifications';
 import {ensureCatalogAudit} from '../lib/catalog-audit';
@@ -16,6 +18,9 @@ export async function provisionDatabase() {
  if(process.env.DATABASE_SCHEMA_MODE==='provisioned')throw new Error('Usa una conexión administrativa para migrar.');
  await verifyDatabaseSchema();
  const sessionSql=getDb();
+ for(const statement of CUSTOMER_ACCESS_SCHEMA.split(';').filter(s=>s.trim()))await sessionSql.query(statement);
+ await sessionSql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_email_access_codes TO rahy_web_runtime; END IF; END $$`;
+ for(const statement of GOOGLE_CUSTOMERS_SCHEMA.split(';').filter(s=>s.trim()))await sessionSql.query(statement);
  await sessionSql.query(SESSION_RESETS_SCHEMA);
  await sessionSql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT ON public.rahy_session_resets TO rahy_web_runtime; END IF; END $$`;
  const sql=getDb();
