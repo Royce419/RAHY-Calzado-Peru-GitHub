@@ -76,7 +76,7 @@ export default function TrackingPage({initialDni=""}:{initialDni?:string}) {
 
   return <main className="trackingPage">
     <header className="trackingHeader"><Link href="/" className="trackingBrand"><strong>RAHY</strong><span>CALZADO PERÚ</span></Link><Link href="/">Volver a la tienda</Link></header>
-    <p><Link href="/consulta-pedido">¿Compraste sin cuenta? Consulta con tu número y clave privada →</Link></p>
+    <p className="trackingGuestAccess"><Link href="/consulta-pedido">¿Compraste sin cuenta? Abre tu enlace privado o usa el acceso de tu PDF →</Link></p>
     <section className="trackingHero">
       <div><small>SEGUIMIENTO DE PEDIDOS</small><h1>¿Cómo va mi pedido?</h1><p>Ingresa tu DNI y revisa el avance, tu saldo y el código de recojo cuando esté habilitado.</p></div>
       <form onSubmit={search}><label htmlFor="tracking-dni">DNI del comprador</label><div><input id="tracking-dni" value={dni} onChange={(event) => setDni(event.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" pattern="[0-9]{8}" maxLength={8} placeholder="Ingresa los 8 números" required/><button disabled={loading}>{loading ? "CONSULTANDO…" : "VER MI PEDIDO"}</button></div><small>Consulta disponible para el comprador y el personal autorizado de RAHY. <Link href="/mi-cuenta">Inicia sesión o crea tu cuenta</Link> para ver tus pedidos.</small></form>

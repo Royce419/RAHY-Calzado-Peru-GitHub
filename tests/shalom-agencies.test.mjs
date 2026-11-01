@@ -49,3 +49,19 @@ test('major Peruvian offices with international services remain available for de
   assert.ok(searchAgencies(query).length>0,query);
  }
 });
+
+test('selected office details resolve exact saved values and never guess manual text',async()=>{
+ const {agencyFromValue,agencyDirectionsUrl}=await import('../lib/shalom-agencies.ts');
+ for(const agency of shalomAgencies){
+  assert.equal(agencyFromValue(agencyValue(agency))?.id,agency.id);
+  assert.equal(agencyFromValue(`${agency.name} · ${agency.address}`.slice(0,160))?.id,agency.id);
+ }
+ for(const value of ['', 'Trujillo', 'Shalom manual', 'WICHANZAO'])assert.equal(agencyFromValue(value),null);
+ const agency=searchAgencies('HUARAZ INDEPENDENCIA')[0];
+ assert.ok(agency);
+ const url=new URL(agencyDirectionsUrl(agency));
+ assert.equal(url.origin,'https://www.google.com');assert.equal(url.pathname,'/maps/dir/');
+ assert.equal(url.searchParams.get('destination'),`${agency.latitude},${agency.longitude}`);
+ const fallback=new URL(agencyDirectionsUrl({...agency,latitude:0,longitude:0}));
+ assert.ok(fallback.searchParams.get('destination').includes(agency.address));
+});

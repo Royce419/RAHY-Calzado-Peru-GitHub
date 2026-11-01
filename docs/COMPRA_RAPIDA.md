@@ -34,3 +34,10 @@ La pantalla muestra estado, importes y agencia actuales, y permite descargar nue
 Pruebas: PostgreSQL aislado (PGlite) para consulta autorizada, clave incorrecta, pedido distinto, pedido asociado a cuenta, pedido archivado, saldo confirmado, anulación, origen cruzado, límite de consultas y reintento de registro. No se modifican pedidos reales durante las pruebas.
 
 Las claves emitidas anteriormente siguen utilizándose en la opción «Tengo una clave de una compra anterior», junto con el DNI. Un PDF anterior con clave impresa permite usar esa opción. No hace falta modificar pedidos existentes.
+
+
+## Confirmación de agencia Shalom
+
+Al elegir una agencia oficial, el selector muestra debajo del campo una ficha con nombre, dirección completa, ubicación, horario publicado por Shalom y «Cómo llegar» en Google Maps. La ficha también reconoce la versión abreviada del campo usada por Compra rápida. Si el cliente escribe una agencia manual o modifica el texto sin coincidencia exacta, no se atribuyen datos de otra oficina.
+
+El botón de indicaciones usa las coordenadas del directorio y, si no están disponibles, la dirección. Dentro del buscador, el horario y las indicaciones permanecen visibles en celular. La ficha no modifica pedidos ya registrados ni solicita acceso a la ubicación del cliente.

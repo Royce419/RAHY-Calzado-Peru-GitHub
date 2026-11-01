@@ -1,13 +1,13 @@
 {
   "source": "https://shalom.com.pe/agencias",
   "sourceApi": "https://newwebservices.shalomcontrol.com/api/v1/web/agencias/listar",
-  "updatedAt": "2026-10-13",
+  "updatedAt": "2026-11-01",
   "coverage": {
-    "sourceEntries": 560,
-    "peruEntries": 560,
-    "destinationAgencies": 499,
+    "sourceEntries": 564,
+    "peruEntries": 564,
+    "destinationAgencies": 500,
     "departments": 25,
-    "nonDestinationEntries": 61,
+    "nonDestinationEntries": 64,
     "outsidePeruEntries": 0
   },
   "agencies": [
@@ -99,6 +99,16 @@
       "latitude": -9.541547,
       "longitude": -77.531075,
       "category": "GRANDE / CO",
+      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
+    },
+    {
+      "id": 732,
+      "name": "HUARAZ INDEPENDENCIA",
+      "location": "ANCASH / HUARAZ / INDEPENDENCIA / HUARAZ INDEPENDENCIA",
+      "address": "JR. CANDELARIA VILLAR N. 631, REF. ESQUINA CON CON JR. HUAYLAS CASA DE 4 PISOS AMARILLO",
+      "latitude": -9.518168683963,
+      "longitude": -77.53261042945,
+      "category": "MICRO",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
@@ -213,8 +223,8 @@
     },
     {
       "id": 15,
-      "name": "ABANCAY",
-      "location": "APURIMAC / ABANCAY / ABANCAY / ABANCAY",
+      "name": "ABANCAY CO",
+      "location": "APURIMAC / ABANCAY / ABANCAY / ABANCAY CO",
       "address": "AV. PANAMERICANA S/N - ABANCAY - APURÍMAC, REF. A 100 METROS DE LA COMISARÍA DE BELLAVISTA, AL COSTADO DE MADERERA VEGA",
       "latitude": -13.638156277625,
       "longitude": -72.898993460113,
@@ -516,8 +526,8 @@
       "name": "AV COLONIZADORES  CO",
       "location": "AREQUIPA / CAYLLOMA / MAJES / AV COLONIZADORES  CO",
       "address": "AV. LOTE COLONIZADORES. 4 PARCELA 180, MAJES - CAYLLOMA - AREQUIPA, REF. A MEDIA CDRA. DEL GRIFO EL EJE",
-      "latitude": -16.352289700015334,
-      "longitude": -72.18092614106098,
+      "latitude": -16.352289700015,
+      "longitude": -72.180926141061,
       "category": "GRANDE / CO",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
@@ -952,6 +962,16 @@
       "hours": "LUNES A VIERNES - 8:00 AM A 7:00 PM"
     },
     {
+      "id": 34,
+      "name": "SICUANI AV CONFEDERACION CO",
+      "location": "CUSCO / CANCHIS / SICUANI / SICUANI AV CONFEDERACION CO",
+      "address": "AV. CONFEDERACION N° 659, REF. AL FRENTE DEL OVALO ENTRADA DE SICUANI / AL FRENTE DE LA COMISARIA DE TORCOMA",
+      "latitude": -14.256253760015,
+      "longitude": -71.229391837808,
+      "category": "GRANDE / CO",
+      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
+    },
+    {
       "id": 607,
       "name": "SICUANI AV MANUEL CALLO",
       "location": "CUSCO / CANCHIS / SICUANI / SICUANI AV MANUEL CALLO",
@@ -959,16 +979,6 @@
       "latitude": -14.268306864713,
       "longitude": -71.227834102622,
       "category": "MICRO",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 34,
-      "name": "SICUANI CO OVALO SAN ANDRES",
-      "location": "CUSCO / CANCHIS / SICUANI / SICUANI CO OVALO SAN ANDRES",
-      "address": "PROLONG. AV. AREQUIPA 1010  S/N, REF: AL COSTADO DEL GRIFO GUADALUPE EN EL ÓVALO SAN ANDRÉS",
-      "latitude": -14.285420707913,
-      "longitude": -71.225136970083,
-      "category": "GRANDE / CO",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
@@ -1125,9 +1135,9 @@
       "id": 680,
       "name": "OCONGATE",
       "location": "CUSCO / QUISPICANCHI / OCONGATE / OCONGATE",
-      "address": "SECT. MAYO UCJO S/N, OCONGATE - QUISPICANCHI - CUSCO, REF. A LA ESPALDA DEL TERMINAL DE BUSES DE OCONGATE / A ORILLAS DE LA CARRETA A MAZUKO",
-      "latitude": -13.627390139692,
-      "longitude": -71.388750657298,
+      "address": "AV. AUSANGATE S/N, BARRIO TÚPAC AMARU. REF: AL COSTADO DE LA CARPINTERÍA EMMANUEL. A ORILLAS DE LA CARRETERA INTEROCEÁNICA A MAZUKO.",
+      "latitude": -13.6292063857,
+      "longitude": -71.387583856822,
       "category": "GRANDE / CO",
       "hours": "LUNES A VIERNES - 8:00 AM A 7:00 PM"
     },
@@ -1328,7 +1338,7 @@
       "address": "CALLE FRANCISCO SALES SOTELO N° 298 SUB LOTE 3, LA TINGUIÑA - ICA – ICA, REF. CRUCE DE LA AV.FRNCISCO SALES SOTELO Y AV. JOSE CARLOS MARIATEGUI",
       "latitude": -14.039900990771,
       "longitude": -75.711601465608,
-      "category": "PEQUEÑA",
+      "category": "MICRO",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
@@ -1492,6 +1502,16 @@
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
+      "id": 689,
+      "name": "CHILCA CO LEONCIO PRADO",
+      "location": "JUNIN / HUANCAYO / CHILCA / CHILCA CO LEONCIO PRADO",
+      "address": "JR. LEONICO PRADO 656, CHILCA – HUANCAYO - JUNÍN REFERENCIA: ESQUINA CON JIRON JOSE OLAYA",
+      "latitude": -12.075860337839,
+      "longitude": -75.196962163462,
+      "category": "GRANDE / CO",
+      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 AM"
+    },
+    {
       "id": 214,
       "name": "CHILCA HUANCAYO",
       "location": "JUNIN / HUANCAYO / CHILCA / CHILCA HUANCAYO",
@@ -1500,16 +1520,6 @@
       "longitude": -75.202691995668,
       "category": "MINI-MICRO",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 689,
-      "name": "CHILCA LEONCIO PRADO",
-      "location": "JUNIN / HUANCAYO / CHILCA / CHILCA LEONCIO PRADO",
-      "address": "JR. LEONICO PRADO 656, CHILCA – HUANCAYO - JUNÍN REFERENCIA: ESQUINA CON JIRON JOSE OLAYA",
-      "latitude": -12.075860337839,
-      "longitude": -75.196962163462,
-      "category": "GRANDE / CO",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 AM"
     },
     {
       "id": 590,
@@ -1523,8 +1533,8 @@
     },
     {
       "id": 24,
-      "name": "AV MARISCAL CASTILLA CO PARQUE INDUSTRIAL",
-      "location": "JUNIN / HUANCAYO / EL TAMBO / AV MARISCAL CASTILLA CO PARQUE INDUSTRIAL",
+      "name": "AV MARISCAL CASTILLA  PARQ INDUSTRIAL",
+      "location": "JUNIN / HUANCAYO / EL TAMBO / AV MARISCAL CASTILLA  PARQ INDUSTRIAL",
       "address": "AV MARISCAL CASTILLA 2769  RefERENCIA : Frente al colegio Andres bello",
       "latitude": -12.0428748,
       "longitude": -75.2267209,
@@ -2756,10 +2766,10 @@
       "name": "MEGAPLAZA INDEPENDENCIA",
       "location": "LIMA / LIMA / INDEPENDENCIA / MEGAPLAZA INDEPENDENCIA",
       "address": "CENTRO COMERCIAL MEGA PLAZA AV. ALFREDO MENDIOLA 3698 LIMA - INDEPENDENCIA. REF. PRIMER PISO DE MEGA PLAZA / AL COSTADO DEL ESTACIONAMIENTO DE BICICLETA",
-      "latitude": -11.993286670554024,
-      "longitude": -77.06326926907906,
+      "latitude": -11.993286670554,
+      "longitude": -77.063269269079,
       "category": "PUNTO PRO",
-      "hours": "LUNES A VIERNES - 10:00 A.M. A 8:00 P.M."
+      "hours": "LUNES A VIERNES - 10:00 AM A 6:00 PM"
     },
     {
       "id": 256,
@@ -2808,8 +2818,8 @@
       "address": "Av la fontana 440 - La Molina (CC La Rotonda II local 1018)",
       "latitude": -12.072691,
       "longitude": -76.9548488,
-      "category": "MICRO",
-      "hours": "LUNES A VIERNES - 8AM A 8PM"
+      "category": "MINI-MICRO",
+      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
       "id": 665,
@@ -2846,10 +2856,10 @@
       "name": "PARQUE LA MOLINA",
       "location": "LIMA / LIMA / LA MOLINA / PARQUE LA MOLINA",
       "address": "AV. LA MOLINA 2448, LA MOLINA 15026, LA MOLINA - LIMA - LIMA, REF. ESTACIONAMIENTO NIVEL -3",
-      "latitude": -12.07532253461305,
-      "longitude": -76.93612151388963,
+      "latitude": -12.075322534613,
+      "longitude": -76.93612151389,
       "category": "PUNTO PRO",
-      "hours": "LUNES A VIERNES - 10:00 AM A 8:00 PM"
+      "hours": "LUNES A VIERNES - 10:00 AM A 6:00 PM"
     },
     {
       "id": 4,
@@ -3698,7 +3708,7 @@
       "address": "AV. REVOLUCIÓN MZ. J LT. 19, SECTOR TERCERO, GRUPO RESIDENCIAL 9, PUEBLO JOVEN VILLA EL SALVADOR, VILLA EL SALVADOR - LIMA - LIMA, REF. CERCA AL CRUCE CON AV. JOSE CARLOS MARIATEGUI",
       "latitude": -12.21992881072,
       "longitude": -76.932644770566,
-      "category": "",
+      "category": "PEQUEÑA",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
@@ -3726,10 +3736,10 @@
       "name": "ÓVALO MARIÁTEGUI",
       "location": "LIMA / LIMA / VILLA EL SALVADOR / ÓVALO MARIÁTEGUI",
       "address": "AV. PASTOR SEVILLA SECT. 6 - GP 7 - MZ. A - LOTE 05  - V.E.S., REF. A 2 CUADRAS DEL ÓVALO MARIÁTEGUI CON 3 DE OCTUBRE",
-      "latitude": -12.222771994775695,
-      "longitude": -76.94317697476002,
+      "latitude": -12.222771994776,
+      "longitude": -76.94317697476,
       "category": "PEQUEÑA",
-      "hours": "LUNES A VIERNES - 8AM A 8PM"
+      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
       "id": 215,
@@ -3758,7 +3768,7 @@
       "address": "AV. PACHACÚTEC N° 4465, MZ. 36, LT. 18 ZONA NUEVA ESPERANZA - P.J. CÉSAR VALLEJO - VILLA MARÍA DEL TRIUNFO - LIMA - LIMA, REF. AL FRENTE DEL CRUCE CON AV. 01 DE MAYO",
       "latitude": -12.187781031186,
       "longitude": -76.938656958167,
-      "category": "",
+      "category": "PEQUEÑA",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
@@ -4748,7 +4758,7 @@
       "address": "CIUDAD NUEVA MZ 46 LT 12 COMITÉ 10 CIUDAD NUEVA - TACNA, REF. A UNA CDRA. DE LA PLAZA JOSÉ OLAYA DE CIUDAD NUEVA",
       "latitude": -17.984471588057,
       "longitude": -70.236055095903,
-      "category": "MICRO",
+      "category": "MINI-MICRO",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {

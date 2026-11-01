@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
-import { agencyValue, hasAgencyCoordinates, searchAgencies, type ShalomAgency } from "../../lib/shalom-agencies";
+import { agencyValue, agencyFromValue, agencyDirectionsUrl, searchAgencies, type ShalomAgency } from "../../lib/shalom-agencies";
 import ShalomAgencyMap from "./ShalomAgencyMap";
 import styles from "./ShalomAgencyInput.module.css";
 
@@ -67,7 +67,7 @@ function AgencyPicker({ initialValue, onChoose, onClose }: { initialValue: strin
           </button>)}
           {!showAll && results.length > visible.length && <button type="button" className={styles.showAll} onClick={() => setShowAll(true)}>Ver todas ({results.length})</button>}
         </div>
-        {selected && <div className={styles.details}><b>{selected.name}</b><p>{selected.address}</p>{selected.hours && <small>{selected.hours}</small>}{hasAgencyCoordinates(selected) && <a href={`https://www.google.com/maps/search/?api=1&query=${selected.latitude},${selected.longitude}`} target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a>}<button type="button" className={styles.confirm} onClick={() => choose(agencyValue(selected))}>Elegir esta agencia</button></div>}
+        {selected && <div className={styles.details}><b>{selected.name}</b><p>{selected.address}</p>{selected.hours && <small>Horario informado por Shalom: {selected.hours}</small>}<a href={agencyDirectionsUrl(selected)} target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a><button type="button" className={styles.confirm} onClick={() => choose(agencyValue(selected))}>Elegir esta agencia</button></div>}
       </section>
       <section className={styles.mapPanel} aria-label="Mapa de agencias Shalom"><ShalomAgencyMap agencies={results} selected={selected} onSelect={select} active={mobileView === "map"}/><span className={styles.mapHint}>Selecciona una agencia en la lista o en el mapa</span></section>
     </div>
@@ -76,8 +76,14 @@ function AgencyPicker({ initialValue, onChoose, onClose }: { initialValue: strin
 }
 export default function ShalomAgencyInput({ onValueChange, ...props }: Props) {
   const [open, setOpen] = useState(false);
+  const [typedValue,setTypedValue]=useState(String(props.defaultValue??""));
+  const value=String(props.value??typedValue);
+  const selected=useMemo(()=>agencyFromValue(value),[value]);
+  const detailsId=useId();
+  function updateValue(next:string){setTypedValue(next);onValueChange(next);}
   return <>
-    <span className={styles.field}><input placeholder="Empresa de transporte y agencia" minLength={3} maxLength={160} {...props} onChange={event => onValueChange(event.target.value)} autoComplete="off"/><button type="button" onClick={() => setOpen(true)} className={styles.open} aria-label="Buscar agencias Shalom en el mapa" aria-haspopup="dialog" title="Buscar una agencia Shalom" disabled={props.disabled}><Pin/></button></span>
-    {open && <AgencyPicker initialValue={String(props.value ?? "")} onChoose={value => { onValueChange(value); setOpen(false); }} onClose={() => setOpen(false)}/>}
+    <span className={styles.field}><input placeholder="Empresa de transporte y agencia" minLength={3} maxLength={160} {...props} onChange={event => updateValue(event.target.value)} aria-describedby={[props["aria-describedby"],selected?detailsId:undefined].filter(Boolean).join(" ")||undefined} autoComplete="off"/><button type="button" onClick={() => setOpen(true)} className={styles.open} aria-label="Buscar agencias Shalom en el mapa" aria-haspopup="dialog" title="Buscar una agencia Shalom" disabled={props.disabled}><Pin/></button></span>
+    {selected&&<span className={styles.chosenAgency} id={detailsId} role="group" aria-label="Agencia Shalom seleccionada"><strong>{selected.name}</strong><span className={styles.chosenAddress}>{selected.address}</span><span className={styles.chosenLocation}>{selected.location}</span>{selected.hours&&<span className={styles.chosenHours}>Horario informado por Shalom: {selected.hours}</span>}<a className={styles.directions} href={agencyDirectionsUrl(selected)} target="_blank" rel="noopener noreferrer" aria-label={`Cómo llegar a Shalom ${selected.name} en Google Maps`}>Cómo llegar ↗</a><small>Confirma la dirección de retiro antes de continuar.</small></span>}
+    {open && <AgencyPicker initialValue={value} onChoose={value => { updateValue(value); setOpen(false); }} onClose={() => setOpen(false)}/>}
   </>;
 }

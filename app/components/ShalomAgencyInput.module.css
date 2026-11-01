@@ -85,7 +85,7 @@
   .body[data-mobile-view="map"] .results { display:none; }
   .details { grid-row:3; grid-column:1; padding:10px 16px; }
   .details p { max-height:54px; overflow:auto; font-size:12px; line-height:1.5; margin:4px 0; }
-  .details small { display:none; }
+  .details small { display:block; font-size:11px; line-height:1.4; }
   .details a { margin-top:2px; min-height:24px; }
   .confirm { margin-top:6px; min-height:46px; padding:12px; font-size:14px; }
   .footer { flex-shrink:0; padding:8px 16px max(8px,env(safe-area-inset-bottom)); font-size:11px; gap:8px; }
@@ -101,5 +101,9 @@
   .mobileViews { margin-bottom:5px; }
   .footer { padding-block:4px; }
   .details p { max-height:36px; }
-  .details a, .mapHint { display:none; }
+  .details a { display:inline-block; }
+  .mapHint { display:none; }
 }
+
+.chosenAgency{display:flex;flex-direction:column;gap:8px;padding:16px;margin-top:12px;border:1px solid #ccd8c4;border-radius:12px;background:#f4f7ef;color:#243a2c;font-weight:400;line-height:1.5;overflow-wrap:anywhere}
+.chosenAgency>strong{font-size:14px;font-weight:800}.chosenAddress{font-size:13px}.chosenLocation{font-size:11px;color:#52634e}.chosenHours{font-size:12px;color:#43543e}.chosenAgency .directions{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border:1px solid #8da67d;border-radius:8px;background:#fff;color:#214b35;font-size:13px;font-weight:700;text-decoration:none}.chosenAgency .directions:hover{background:#e7efdf}.chosenAgency .directions:focus-visible{outline:3px solid #537b3d;outline-offset:3px}.chosenAgency>small{font-size:11px;color:#52634e}

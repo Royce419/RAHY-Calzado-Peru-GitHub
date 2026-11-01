@@ -41,3 +41,12 @@
 .trackingPage .balanceUpload label span{border-color:#b99a30;background:#fffaf0;color:#584608}
 .trackingPage .trackingProducts{background:#faf9f5}
 .trackingPage .trackingProducts article p,.trackingPage .trackingNoPhoto{color:#584608}
+
+/* This page has no promo banner: keep its header in normal flow. */
+.trackingPage .trackingHeader{position:static;inset:auto;height:auto;min-height:76px;gap:14px;flex-wrap:wrap}
+.trackingHeader>a{min-height:44px;display:inline-flex;align-items:center}
+.trackingPage .trackingGuestAccess{margin:0;padding:12px clamp(20px,6vw,80px);background:#f4f1e8;line-height:1.5}
+.trackingGuestAccess a{display:inline-flex;align-items:center;min-height:44px;color:#173c44;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.trackingPage :is(.trackingOrderHead>div,.trackingInfo>div,.trackingProducts article>div){min-width:0}
+.trackingPage :is(.trackingOrderHead h2,.trackingInfo strong,.trackingNotice p,.pickupCode strong){overflow-wrap:anywhere}
+@media(max-width:420px){.trackingBrand span{font-size:9px;letter-spacing:1px}.trackingOrderHead{flex-wrap:wrap}.trackingHeader>a:last-child{font-size:12px}}
