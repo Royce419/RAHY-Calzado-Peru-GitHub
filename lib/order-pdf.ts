@@ -24,6 +24,8 @@ export type OrderPdfData = {
   total: number;
   balance: number;
   paymentPending?: boolean;
+  orderStatus?: string;
+  guestAccessCode?: string;
   items: OrderPdfItem[];
 };
 
@@ -244,11 +246,15 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     text(MARGIN, y + 25, 9, "Gracias por tu compra", "F2", BRAND);
     text(MARGIN, y + 39, 8, "Atención por WhatsApp: +51 912 512 980", "F1", GRAY);
     textRight(PAGE_W - MARGIN, y + 39, 7, "Página 1", "F1", GRAY);
+    if(order.guestAccessCode){
+      text(MARGIN,y+51,6,`Clave privada: ${order.guestAccessCode}`,"F1",GRAY);
+      text(MARGIN,y+61,6,"Consulta en rahy-peru.com/consulta-pedido. No compartas esta clave.","F1",GRAY);
+    }
   }
 
   function header() {
     masthead();
-    text(MARGIN + 2, 88, 13, order.paymentPending ? "PEDIDO - PAGO POR VERIFICAR" : "DETALLE DE TU PEDIDO", "F2", BRAND);
+    text(MARGIN + 2, 88, 13, order.orderStatus === "Anulado" ? "PEDIDO ANULADO" : order.paymentPending ? "PEDIDO - PAGO POR VERIFICAR" : "DETALLE DE TU PEDIDO", "F2", BRAND);
     text(MARGIN + 2, 105, 8, itemDate, "F1", GRAY);
     const fields = [
       ["CLIENTE", order.fullName],
@@ -335,7 +341,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 
   // Fit the complete drawing on one sheet, preserving image proportions.
   // Short orders keep their content-sized page; longer orders shrink to A5.
-  const contentHeight = y + 54;
+  const contentHeight = y + (order.guestAccessCode ? 76 : 54);
   const height = Math.min(PAGE_H, contentHeight);
   const scale = Math.min(1, height / contentHeight);
   const offsetX = (PAGE_W - PAGE_W * scale) / 2;

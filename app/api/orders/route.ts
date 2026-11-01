@@ -1,3 +1,4 @@
+import { guestOrderAccessCode } from "../../../lib/guest-order-access";
 import { createHash } from "node:crypto";
 import { reserveLoginAttempt } from "../../../lib/login-rate-limit";
 import { quickOrderItems } from "../../../lib/quick-purchase";
@@ -137,7 +138,7 @@ export async function POST(request: Request) {
 
     const sql = getDb();
     const previous = quick ? await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id IS NULL LIMIT 1` : await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>;
-    if (previous.length) return Response.json({ orderCode:previous[0].id, duplicate:true }, { status:200 });
+    if (previous.length) return Response.json({ orderCode:previous[0].id, ...(quick ? {accessCode:guestOrderAccessCode(previous[0].id,requestKey)} : {}), duplicate:true }, { status:200,headers:{"Cache-Control":"private, no-store"} });
 
     stage = "receipt";
    const blob = await putReceipt(proofKey, proof);
@@ -163,9 +164,9 @@ export async function POST(request: Request) {
       ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(item=>item.tracked).map(item=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${item.quantity} THEN stock-${item.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
     const results=await sql.transaction(queries);
     const inserted = results[0] as Array<{id:string}>;
-    if (!inserted.length) { await deleteReceipt(proofKey).catch(()=>undefined); proofKey=""; const existing=quick ? await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id IS NULL LIMIT 1` : await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>; if (!existing.length) return error("No se pudo confirmar este intento. Actualiza la página y vuelve a registrar el pedido.", 409); return Response.json({orderCode:existing[0].id,duplicate:true}); }
+    if (!inserted.length) { await deleteReceipt(proofKey).catch(()=>undefined); proofKey=""; const existing=quick ? await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id IS NULL LIMIT 1` : await sql`SELECT id FROM rahy_orders WHERE request_key=${requestKey} AND customer_id=${customerId} LIMIT 1` as Array<{id:string}>; if (!existing.length) return error("No se pudo confirmar este intento. Actualiza la página y vuelve a registrar el pedido.", 409); return Response.json({orderCode:existing[0].id,...(quick ? {accessCode:guestOrderAccessCode(existing[0].id,requestKey)} : {}),duplicate:true},{headers:{"Cache-Control":"private, no-store"}}); }
     scheduleOwnerPush(inserted[0].id,'order');
-    return Response.json({ orderCode: inserted[0].id }, { status: 201 });
+    return Response.json({ orderCode: inserted[0].id, ...(quick ? {accessCode:guestOrderAccessCode(inserted[0].id,requestKey)} : {}) }, { status: 201, headers:{"Cache-Control":"private, no-store"} });
   } catch (cause) {
     const rawCode = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
     const code = stage === "receipt" ? uploadErrorCode(cause) : /^[A-Z0-9_]{2,40}$/.test(rawCode) ? rawCode : "UNKNOWN";

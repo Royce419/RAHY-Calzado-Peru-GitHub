@@ -37,3 +37,8 @@ test('quick order PDF distinguishes submitted advance from verified payment',()=
  assert.doesNotMatch(pdf,/MONTO RECIBIDO/);
  assert.match(pdf,/S\/ 50.00/);
 });
+
+test('guest PDF retains recovery credential and cancelled order status',()=>{
+ const pdf=Buffer.from(buildOrderPdf({...order,orderStatus:'Anulado',guestAccessCode:'ABCDEF0123456789ABCDEF0123456789'},new Map())).toString('latin1');
+ assert.match(pdf,/PEDIDO ANULADO/);assert.match(pdf,/ABCDEF0123456789ABCDEF0123456789/);assert.match(pdf,/rahy-peru.com\/consulta-pedido/);
+});

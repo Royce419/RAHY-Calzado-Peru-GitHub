@@ -32,9 +32,9 @@ test('guest quick order persists in existing orders, deduplicates and validates 
   if(proof)f.set('yapeProof',new File(['image'],'test.png',{type:'image/png'}));
   return POST(new Request('https://test.local/api/orders/quick',{method:'POST',body:f}));
  }
- const r=await post();assert.equal(r.status,201);const code=(await r.json()).orderCode;
+ const r=await post();assert.equal(r.status,201);const registered=await r.json();const code=registered.orderCode;assert.match(registered.accessCode,/^[A-F0-9]{32}$/);assert.match(r.headers.get('Cache-Control'),/no-store/);
  let rows=(await db.query('SELECT * FROM rahy_orders')).rows;assert.equal(rows.length,1);assert.equal(rows[0].customer_id,null);assert.equal(rows[0].full_name,'Cliente de prueba');assert.equal(rows[0].total_cents,p.price*100);assert.equal(JSON.parse(rows[0].items_json)[0].model,p.model);assert.equal(rows[0].balance_cents,(p.price-50)*100);assert.equal(pushes,1);
- const retry=await post();assert.equal(retry.status,200);assert.equal((await retry.json()).orderCode,code);assert.equal(uploads,1);assert.equal((await db.query('SELECT stock FROM rahy_inventory')).rows[0].stock,1);
+ const retry=await post();assert.equal(retry.status,200);const replayed=await retry.json();assert.equal(replayed.orderCode,code);assert.equal(replayed.accessCode,registered.accessCode);assert.equal(uploads,1);assert.equal((await db.query('SELECT stock FROM rahy_inventory')).rows[0].stock,1);
  assert.equal((await post({requestKey:'guessable'})).status,400);
  assert.equal((await post({requestKey:crypto.randomUUID(),proof:false})).status,400);
  assert.equal((await post({dni:'bad'})).status,400);

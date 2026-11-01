@@ -44,6 +44,7 @@ export default function QuickPurchase(){
   const [sending,setSending]=useState(false);
   const [uncertain,setUncertain]=useState(false);
   const [orderCode,setOrderCode]=useState('');
+  const [accessCode,setAccessCode]=useState('');
   const [copied,setCopied]=useState(false);
   const [orderDocument,setOrderDocument]=useState<OrderPdfData|null>(null);
   const [downloading,setDownloading]=useState(false);
@@ -87,11 +88,12 @@ export default function QuickPurchase(){
     body.set('items',JSON.stringify([{productId:product.id,color:colorName,size,quantity,price}]));
     try {
       const response=await fetch('/api/orders/quick',{method:'POST',body,signal:AbortSignal.timeout(45000)});
-      const result=await readApiJson(response) as {orderCode?:string;error?:string};
+      const result=await readApiJson(response) as {orderCode?:string;accessCode?:string;error?:string};
       if(!response.ok){if(response.status<500)setUncertain(false);else setUncertain(true);throw new Error(result.error||'No se pudo confirmar el pedido.');}
       if(!result.orderCode){setUncertain(true);throw new Error('No recibimos la confirmación. Vuelve a verificar tu pedido.');}
       trackEvent('order_submitted',{transaction_id:result.orderCode,currency:'PEN',value:total,items:[{item_id:String(product.id),item_name:product.model,price,quantity,item_variant:`${colorName} / ${size}`}],purchase_flow:'quick'});
-      setOrderDocument({id:result.orderCode,createdAt:new Date().toISOString(),fullName:fullName.trim(),dni,phone,shalomAgency:agency.trim(),total,balance:Math.max(0,total-deposit),paymentPending:true,items:[{model:product.model,code:product.code,image,color:colorName,size,quantity,price}]});
+      setOrderDocument({id:result.orderCode,createdAt:new Date().toISOString(),fullName:fullName.trim(),dni,phone,shalomAgency:agency.trim(),total,balance:Math.max(0,total-deposit),paymentPending:true,guestAccessCode:result.accessCode,items:[{model:product.model,code:product.code,image,color:colorName,size,quantity,price}]});
+      setAccessCode(result.accessCode||'');
       setOrderCode(result.orderCode);setUncertain(false);setProof(null);setPreview('');
     } catch(cause){
       trackEvent('checkout_error',{purchase_flow:'quick',error_stage:'order_submit',error_type:cause instanceof Error&&['TimeoutError','AbortError','TypeError'].includes(cause.name)?'connection':'request'});
@@ -116,6 +118,7 @@ export default function QuickPurchase(){
     <main className={styles.main}>
       {orderCode ? <section className={styles.success}>
         <div className={styles.successCheck}><Check/></div><span className={styles.eyebrow}>YA ESTÁ EN NUESTRAS MANOS</span><h1 ref={title} tabIndex={-1}>Tu pedido está registrado.</h1><p>Ahora verificaremos tu pago y coordinaremos el envío contigo.</p><div className={styles.orderCode}><small>NÚMERO DE PEDIDO</small><strong>{orderCode}</strong><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(orderCode);setCopied(true);}catch{setError('Puedes seleccionar y copiar el código del pedido.');}}}>{copied?'Copiado ✓':'Copiar código'}</button></div>
+        {accessCode&&<div className={styles.orderCode}><small>CLAVE PRIVADA PARA CONSULTAR TU PEDIDO</small><strong style={{fontSize:'clamp(14px,3vw,20px)',overflowWrap:'anywhere'}}>{accessCode.match(/.{1,8}/g)?.join('-')}</strong><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(`Pedido: ${orderCode}\nClave privada: ${accessCode}\nConsulta: ${window.location.origin}/consulta-pedido`);setCopied(true);}catch{setError('Selecciona y copia el número y la clave privada que aparecen en pantalla.');}}}>{copied?'Copiado ✓':'Copiar acceso privado'}</button><p>Guarda esta clave para consultar el estado y descargar tu orden más adelante. No la compartas: permite ver los datos de este pedido.</p><Link href="/consulta-pedido">Consultar un pedido sin cuenta →</Link></div>}
         {summary}<div className={styles.deliverySummary}><b>Retiro en Shalom</b><p>{agency}</p><small>El costo del envío se coordina por separado.</small></div>
         <button type="button" className={styles.primary} disabled={downloading||!orderDocument} onClick={()=>void downloadDocument()}>{downloading?'Preparando tu PDF…':'Descargar mi orden en PDF'} <Arrow/></button>
         <p className={styles.privacy}>Guarda tu orden antes de salir de esta página. Tu pago está pendiente de verificación. El envío se coordina y cobra por separado.</p>
@@ -156,7 +159,7 @@ export default function QuickPurchase(){
           <aside className={styles.aside}><span className={styles.eyebrow}>DIRECTO A LO QUE QUIERES</span><h2>Menos pasos.<br/>Más camino.</h2><div className={styles.asideGraphic}><span>RAHY</span><i/><i/><i/></div>{product&&<div className={styles.miniSummary} key={`${product.id}:${colorIndex}:${size}:${quantity}`}><span>TU ELECCIÓN</span><strong>{product.model}</strong><p>{product.code} · {colorName}{size?` · Talla ${size}`:''}</p><div><small>{quantity} {quantity===1?'par':'pares'}</small><b>{money(total)}</b></div></div>}<ul><li><Check/> Compra sin crear una cuenta</li><li><Check/> Envíos a agencias Shalom</li><li><Check/> Atención por WhatsApp</li></ul><p className={styles.asideNote}>¿Tienes una foto o una duda sobre tu talla? <a href="https://wa.me/51912512980" target="_blank" rel="noreferrer">Te ayudamos a elegir ↗</a></p></aside>
         </div>
       </>}
-      <footer className={styles.footer}><span>RAHY PERÚ · HECHO PARA TU DÍA A DÍA</span><div><Link href="/informacion/privacidad">Privacidad</Link><a href="https://wa.me/51912512980" target="_blank" rel="noreferrer">WhatsApp ↗</a></div></footer>
+      <footer className={styles.footer}><span>RAHY PERÚ · HECHO PARA TU DÍA A DÍA</span><div><Link href="/consulta-pedido">Consultar mi pedido</Link><Link href="/informacion/privacidad">Privacidad</Link><a href="https://wa.me/51912512980" target="_blank" rel="noreferrer">WhatsApp ↗</a></div></footer>
     </main>
   </div>;
 }
