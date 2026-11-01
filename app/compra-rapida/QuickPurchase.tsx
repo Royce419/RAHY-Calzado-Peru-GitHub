@@ -8,7 +8,7 @@ import { catalogSearchScore } from '../../lib/catalog-search';
 import { catalogColorName } from '../../lib/catalog-color';
 import { promotionPrice } from '../../lib/promotions';
 import { usePromotionTime } from '../../lib/use-promotion-time';
-import { quickPurchaseCatalog, quickSizes } from '../../lib/quick-purchase';
+import { quickPurchaseCatalog, quickPurchaseHighlights, quickSizes } from '../../lib/quick-purchase';
 import { readApiJson } from '../../lib/read-api-json';
 import { shalomAgencies, agencyValue } from '../../lib/shalom-agencies';
 import ShalomAgencyInput from '../components/ShalomAgencyInput';
@@ -56,7 +56,11 @@ export default function QuickPurchase(){
   const price=product ? promotionPrice(product.price,product.promotion,now,{color:colorName,size:size??undefined}) : 0;
   const total=price*quantity, deposit=Math.min(50,total);
   const image=color?.image || product?.image;
-  const results=useMemo(()=>catalog.filter(p=>gender==='Todos'||p.gender===gender).map(p=>({p,score:catalogSearchScore(query,p.code,p.model,[p.gender,p.category])})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score).slice(0,query.trim()?24:6).map(x=>x.p),[catalog,query,gender]);
+  const results=useMemo(()=>{
+    const filtered=catalog.filter(p=>gender==='Todos'||p.gender===gender);
+    if(!query.trim())return quickPurchaseHighlights(filtered);
+    return filtered.map(p=>({p,score:catalogSearchScore(query,p.code,p.model,[p.gender,p.category])})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score).slice(0,24).map(x=>x.p);
+  },[catalog,query,gender]);
   const availability=(s:number)=>stock.find(x=>x.product_id===productId&&x.color===colorName&&x.size===s)?.stock;
   const stockForSize=size===null?undefined:availability(size);
   const canContinue=Boolean(loaded&&product&&color&&size&&price>0&&(stockForSize===undefined||stockForSize>=quantity));

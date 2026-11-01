@@ -13,6 +13,23 @@ export function quickPurchaseCatalog(published: PublishedProduct[], settings: Ca
   return applyCatalogSettings([...base,...published],settings).filter(p=>p.price>0);
 }
 
+/** A varied opening selection; search still exposes every purchasable model. */
+export function quickPurchaseHighlights<T extends Pick<ManualCatalogProduct, 'id' | 'image'>>(products: T[], limit = 6): T[] {
+  // Alternate women/men and blue, black, brown, olive and grey photos.
+  const preferred = [191, 185, 187, 178, 179, 181];
+  const ordered = [...products].sort((a, b) => {
+    const rank = (id: number) => { const index = preferred.indexOf(id); return index < 0 ? preferred.length : index; };
+    return rank(a.id) - rank(b.id);
+  });
+  const images = new Set<string>();
+  return ordered.filter(product => {
+    const image = product.image.split('?')[0];
+    if (images.has(image)) return false;
+    images.add(image);
+    return true;
+  }).slice(0, limit);
+}
+
 export function quickSizes(product: Pick<ManualCatalogProduct, 'gender'>) {
   return Array.from({length:product.gender === 'Dama' ? 5 : 8},(_,i)=>(product.gender === 'Dama' ? 35 : 38)+i);
 }
