@@ -30,3 +30,13 @@ test('items contain catalog fields only',()=>{
   assert.equal(item.item_id,'42'); assert.equal(item.quantity,2); assert.equal(item.item_variant,'Negro / 38');
   assert.equal(item.email,undefined);
 });
+
+ test('quick checkout diagnostics strip query and stop on private routes',()=>{
+  const {exports,window}=load('G-ABC123','/compra-rapida');
+  exports.trackEvent('checkout_error',{purchase_flow:'quick',error_stage:'order_submit',error_type:'connection'});
+  assert.equal(window.dataLayer[0][2].page_location,'https://rahy-peru.com/compra-rapida');
+  assert.equal(window.dataLayer[0][2].error_type,'connection');
+  window.location.pathname='/administrador';
+  exports.trackEvent('order_submit_attempt');
+  assert.equal(window.dataLayer.length,1);
+});

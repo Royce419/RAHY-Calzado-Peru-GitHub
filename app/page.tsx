@@ -2981,7 +2981,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 </strong>
                 <button
                   aria-label={`Eliminar ${x.n}`}
-                  onClick={() => setCart((a) => a.filter((_, j) => j !== i))}
+                  onClick={() => { trackEvent("remove_from_cart", { currency: "PEN", value: x.p * x.q, items: [analyticsItem(x, x.s, x.cn, x.q)] }); setCart((a) => a.filter((_, j) => j !== i)); }}
                 >
                   Eliminar
                 </button>
@@ -3016,6 +3016,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
               className="black"
               onClick={() => {
                 if (!customer) {
+                  trackEvent("checkout_auth_required", { purchase_flow: "store" });
                   const message = "Registro obligatorio para pagar: crea tu cuenta en el icono de usuario de la parte superior derecha →";
                   setAuthMessage(message);
                   window.dispatchEvent(new CustomEvent("rahy:open-account"));
@@ -3045,6 +3046,9 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
             className="checkout checkoutBeautiful"
             onSubmit={async (e) => {
               e.preventDefault();
+              if (sending) return;
+              trackEvent("add_shipping_info", { purchase_flow: "store", currency: "PEN", value: total, shipping_tier: "Shalom", items: cart.map(x => analyticsItem(x, x.s, x.cn, x.q)) });
+              trackEvent("order_submit_attempt", { purchase_flow: "store", currency: "PEN", value: total });
               setSending(true);
               setCheckoutError("");
               const form = e.currentTarget,
@@ -3084,7 +3088,8 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                   throw new Error(
                     result.error || "No se pudo guardar el pedido",
                   );
-                if (result.orderCode) trackEvent("order_submitted", { transaction_id: result.orderCode, currency: "PEN", value: total, items: cart.map(x => analyticsItem(x, x.s, x.cn, x.q)) });
+                if (!result.orderCode) throw new Error("No recibimos el código del pedido. Revisa Mis pedidos antes de reintentar.");
+                trackEvent("order_submitted", { transaction_id: result.orderCode, currency: "PEN", value: total, items: cart.map(x => analyticsItem(x, x.s, x.cn, x.q)) });
                 setOrderSuccess(result.orderCode || "Pedido registrado");
                 setCart([]);
                 setOpen(false);
@@ -3093,6 +3098,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 if (proofPreview) URL.revokeObjectURL(proofPreview);
                 setProofPreview("");
               } catch (error) {
+                trackEvent("checkout_error", { purchase_flow: "store", error_stage: "order_submit", error_type: error instanceof Error && ["TimeoutError", "AbortError", "TypeError"].includes(error.name) ? "connection" : "request" });
                 setCheckoutError(
                   error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name)
                     ? "La confirmación está tardando. Revisa Mis pedidos antes de reintentar; tus datos siguen en el formulario."
@@ -3203,6 +3209,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                         <input
                           required
                           name="phone"
+                          type="tel"
                           inputMode="tel"
                           autoComplete="tel"
                           placeholder="Ejemplo: 912 512 980"

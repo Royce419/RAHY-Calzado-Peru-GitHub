@@ -26,3 +26,16 @@ No se envía `purchase`: los pedidos se registran pendientes de validar el pago.
 No se envían datos de clientes ni se instala Analytics en administración o seguimiento. La atribución automática por URL/referente está limitada deliberadamente para evitar incluir datos personales. Para atribución de campañas se puede añadir posteriormente una lista permitida de códigos UTM públicos.
 
 Referencia de eventos: https://developers.google.com/analytics/devguides/collection/ga4/ecommerce
+
+## Diagnóstico del proceso de pedido
+
+- `checkout_auth_required`: intento de continuar desde la bolsa sin sesión; permite medir la fricción del registro obligatorio.
+- `remove_from_cart`: eliminación de una línea completa, con su cantidad e importe.
+- `add_shipping_info`: datos de envío validados al avanzar al pago en compra rápida; en la tienda se registra al enviar el formulario válido.
+- `order_submit_attempt`: intento de enviar el pedido, con flujo (`store` o `quick`) e importe.
+- `checkout_error`: fallo al registrar, con etapa y tipo (`connection` o `request`). No incluye mensajes del servidor, datos del formulario ni comprobantes.
+- Compra rápida también registra `view_item` y `select_size`.
+
+Para analizar el abandono, crear una exploración de embudo por usuarios: `view_item` → `begin_checkout` → `add_shipping_info` → `order_submit_attempt` → `order_submitted`. Comparar por ruta pública y categoría de dispositivo. Los eventos de intento pueden repetirse si el cliente reintenta; no contarlos como pedidos únicos. `order_submitted` sigue siendo una solicitud, no ingreso confirmado. No usar el embudo estándar que termina en `purchase` para interpretar estos pedidos como ventas pagadas.
+
+Comprobación tras desplegar: usar Tag Assistant en ambos flujos, revisar los parámetros y confirmar que la administración y el seguimiento no emiten eventos. La validación local no demuestra recepción en la propiedad de producción.
