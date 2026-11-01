@@ -14,12 +14,14 @@ test('guest tracking verifies a private credential, isolates orders and gates pi
  let rateBlocked=false;
  const load=tsLoader({db:{getDb:()=>sql},'../../../../lib/login-rate-limit':{reserveLoginAttempt:async()=>({blocked:rateBlocked,retryAfter:300})},'../../../../lib/order-tracking-archive':{ensureOrderTrackingArchive:async()=>{}}});
  const {POST}=load('app/api/orders/guest/route.ts');
- const post=(body,origin='https://test.local')=>POST(new Request('https://test.local/api/orders/guest',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)}));
+ const post=(body,origin='https://test.local')=>POST(new Request('https://test.local/api/orders/guest',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({dni:'12345678',...body})}));
  let r=await post({orderId:'701533',accessCode:code});assert.equal(r.status,200);assert.match(r.headers.get('Cache-Control'),/no-store/);
  let result=await r.json();assert.equal(result.order.id,'701533');assert.equal(result.order.total,189);assert.equal(result.order.pickupCode,null);assert.equal(result.order.trackingNumber,'GUIA-1');assert.equal(result.order.paymentPending,true);
  const json=JSON.stringify(result);for(const secret of ['request_key','customer_id','SECRET-NOTE',key,'SECRET-PICKUP'])assert.ok(!json.includes(secret));
  const wrong=await post({orderId:'701533',accessCode:'0'.repeat(32)}),missing=await post({orderId:'701534',accessCode:code});assert.equal(wrong.status,404);assert.equal(missing.status,404);assert.deepEqual(await wrong.json(),await missing.json());
  assert.equal((await post({dni:'12345678'})).status,404);
+ assert.equal((await post({orderId:'701533',accessCode:code,dni:'87654321'})).status,404);
+ assert.equal((await post({orderId:'701533',accessCode:code,dni:undefined})).status,404);
  await db.exec(`UPDATE rahy_orders SET balance_status='Confirmado',status='Pago concluido',balance_cents=0`);
  result=await (await post({orderId:'701533',accessCode:code})).json();assert.equal(result.order.pickupCode,'SECRET-PICKUP');assert.equal(result.order.paymentPending,false);
  await db.exec(`UPDATE rahy_orders SET status='Anulado'`);

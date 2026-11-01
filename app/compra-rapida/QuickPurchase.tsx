@@ -14,6 +14,7 @@ import { shalomAgencies, agencyValue } from '../../lib/shalom-agencies';
 import ShalomAgencyInput from '../components/ShalomAgencyInput';
 import GoogleAnalytics from '../components/GoogleAnalytics';
 import { trackEvent } from '../../lib/analytics';
+import { guestOrderLink } from '../../lib/guest-order-link';
 import type { OrderPdfData } from '../../lib/order-pdf';
 import styles from './quick-purchase.module.css';
 
@@ -46,6 +47,7 @@ export default function QuickPurchase(){
   const [orderCode,setOrderCode]=useState('');
   const [accessCode,setAccessCode]=useState('');
   const [copied,setCopied]=useState(false);
+  const [copiedLink,setCopiedLink]=useState(false);
   const [orderDocument,setOrderDocument]=useState<OrderPdfData|null>(null);
   const [downloading,setDownloading]=useState(false);
   const requestKey=useRef('');
@@ -118,7 +120,7 @@ export default function QuickPurchase(){
     <main className={styles.main}>
       {orderCode ? <section className={styles.success}>
         <div className={styles.successCheck}><Check/></div><span className={styles.eyebrow}>YA ESTÁ EN NUESTRAS MANOS</span><h1 ref={title} tabIndex={-1}>Tu pedido está registrado.</h1><p>Ahora verificaremos tu pago y coordinaremos el envío contigo.</p><div className={styles.orderCode}><small>NÚMERO DE PEDIDO</small><strong>{orderCode}</strong><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(orderCode);setCopied(true);}catch{setError('Puedes seleccionar y copiar el código del pedido.');}}}>{copied?'Copiado ✓':'Copiar código'}</button></div>
-        {accessCode&&<div className={styles.orderCode}><small>CLAVE PRIVADA PARA CONSULTAR TU PEDIDO</small><strong style={{fontSize:'clamp(14px,3vw,20px)',overflowWrap:'anywhere'}}>{accessCode.match(/.{1,8}/g)?.join('-')}</strong><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(`Pedido: ${orderCode}\nClave privada: ${accessCode}\nConsulta: ${window.location.origin}/consulta-pedido`);setCopied(true);}catch{setError('Selecciona y copia el número y la clave privada que aparecen en pantalla.');}}}>{copied?'Copiado ✓':'Copiar acceso privado'}</button><p>Guarda esta clave para consultar el estado y descargar tu orden más adelante. No la compartas: permite ver los datos de este pedido.</p><Link href="/consulta-pedido">Consultar un pedido sin cuenta →</Link></div>}
+        {accessCode&&<div className={styles.orderCode}><small>CONSULTA TU PEDIDO CUANDO QUIERAS</small><Link className={styles.primary} href={guestOrderLink(orderCode,accessCode)}>Ver mi pedido <Arrow/></Link><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(window.location.origin+guestOrderLink(orderCode,accessCode));setCopiedLink(true);}catch{setError('Puedes abrir «Ver mi pedido» o usar el enlace incluido en tu PDF.');}}}>{copiedLink?'Enlace copiado ✓':'Copiar enlace de mi pedido'}</button><p>Guarda este enlace o tu PDF. Al abrirlo solo necesitas escribir tu DNI. El enlace es privado: no lo compartas.</p></div>}
         {summary}<div className={styles.deliverySummary}><b>Retiro en Shalom</b><p>{agency}</p><small>El costo del envío se coordina por separado.</small></div>
         <button type="button" className={styles.primary} disabled={downloading||!orderDocument} onClick={()=>void downloadDocument()}>{downloading?'Preparando tu PDF…':'Descargar mi orden en PDF'} <Arrow/></button>
         <p className={styles.privacy}>Guarda tu orden antes de salir de esta página. Tu pago está pendiente de verificación. El envío se coordina y cobra por separado.</p>

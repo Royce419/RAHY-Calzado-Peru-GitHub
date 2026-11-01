@@ -2,6 +2,7 @@
  * FUNCIÓN PRINCIPAL: Preparación de fotos, creación de PDF de pedido y almacén, descarga y opciones para compartir.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
+import { guestOrderLink } from "./guest-order-link";
 import { EXCHANGE_POLICY_SUMMARY, SHIPPING_POLICY_SUMMARY } from "./store-policies";
 
 export type OrderPdfItem = {
@@ -247,8 +248,8 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     text(MARGIN, y + 39, 8, "Atención por WhatsApp: +51 912 512 980", "F1", GRAY);
     textRight(PAGE_W - MARGIN, y + 39, 7, "Página 1", "F1", GRAY);
     if(order.guestAccessCode){
-      text(MARGIN,y+51,6,`Clave privada: ${order.guestAccessCode}`,"F1",GRAY);
-      text(MARGIN,y+61,6,"Consulta en rahy-peru.com/consulta-pedido. No compartas esta clave.","F1",GRAY);
+      text(MARGIN,y+51,9,"VER MI PEDIDO", "F2", BRAND);
+      text(MARGIN,y+64,6,"Haz clic arriba e ingresa tu DNI. Guarda este PDF y no compartas tu enlace.","F1",GRAY);
     }
   }
 
@@ -347,10 +348,12 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
   const offsetX = (PAGE_W - PAGE_W * scale) / 2;
   const offsetY = height - PAGE_H * scale;
   const stream = `q ${scale} 0 0 ${scale} ${offsetX} ${offsetY} cm\n${page.join("\n")}\nQ`;
-  return serializePdf([stream], [height], PAGE_W, embedded, images);
+  const rect=[MARGIN*scale+offsetX,(PAGE_H-y-55)*scale+offsetY,(MARGIN+125)*scale+offsetX,(PAGE_H-y-39)*scale+offsetY];
+  const annotation=order.guestAccessCode ? `<</Type/Annot/Subtype/Link/Rect[${rect.join(" ")}]/Border[0 0 0]/A<</S/URI/URI(${pdfText("https://rahy-peru.com"+guestOrderLink(order.id,order.guestAccessCode))})>>>>` : '';
+  return serializePdf([stream], [height], PAGE_W, embedded, images, [annotation]);
 }
 
-export function serializePdf(streams: string[], heights: number[], pageWidth: number, embedded: string[], images: ReadonlyMap<string, PdfProductImage | null>): Uint8Array<ArrayBuffer> {
+export function serializePdf(streams: string[], heights: number[], pageWidth: number, embedded: string[], images: ReadonlyMap<string, PdfProductImage | null>, annotations: string[] = []): Uint8Array<ArrayBuffer> {
   const count = streams.length;
   const idOf = (n: number) => `${n} 0 R`;
   const kids = streams.map((_, index) => idOf(3 + index)).join(" ");
@@ -378,7 +381,7 @@ export function serializePdf(streams: string[], heights: number[], pageWidth: nu
   streams.forEach((_, index) => {
     const pageNum = 3 + index;
     const contents = 5 + count + index;
-    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pageWidth} ${heights[index]}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>/XObject<<${imageResources}>>>>/Contents ${idOf(contents)}>> endobj`);
+    putObj(pageNum, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pageWidth} ${heights[index]}]/Resources<</Font<</F1 ${idOf(fontF1)}/F2 ${idOf(fontF2)}>>/XObject<<${imageResources}>>>>/Contents ${idOf(contents)}${annotations[index] ? `/Annots[${annotations[index]}]` : ""}>> endobj`);
   });
   putObj(fontF1, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>> endobj");
   putObj(fontF2, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>> endobj");
