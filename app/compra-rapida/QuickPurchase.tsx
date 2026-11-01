@@ -14,6 +14,7 @@ import { shalomAgencies, agencyValue } from '../../lib/shalom-agencies';
 import ShalomAgencyInput from '../components/ShalomAgencyInput';
 import GoogleAnalytics from '../components/GoogleAnalytics';
 import { trackEvent } from '../../lib/analytics';
+import type { OrderPdfData } from '../../lib/order-pdf';
 import styles from './quick-purchase.module.css';
 
 type Stock = { product_id:number; color:string; size:number; stock:number };
@@ -44,6 +45,8 @@ export default function QuickPurchase(){
   const [uncertain,setUncertain]=useState(false);
   const [orderCode,setOrderCode]=useState('');
   const [copied,setCopied]=useState(false);
+  const [orderDocument,setOrderDocument]=useState<OrderPdfData|null>(null);
+  const [downloading,setDownloading]=useState(false);
   const requestKey=useRef('');
   const submitting=useRef(false);
   const form=useRef<HTMLFormElement>(null);
@@ -88,6 +91,7 @@ export default function QuickPurchase(){
       if(!response.ok){if(response.status<500)setUncertain(false);else setUncertain(true);throw new Error(result.error||'No se pudo confirmar el pedido.');}
       if(!result.orderCode){setUncertain(true);throw new Error('No recibimos la confirmación. Vuelve a verificar tu pedido.');}
       trackEvent('order_submitted',{transaction_id:result.orderCode,currency:'PEN',value:total,items:[{item_id:String(product.id),item_name:product.model,price,quantity,item_variant:`${colorName} / ${size}`}],purchase_flow:'quick'});
+      setOrderDocument({id:result.orderCode,createdAt:new Date().toISOString(),fullName:fullName.trim(),dni,phone,shalomAgency:agency.trim(),total,balance:Math.max(0,total-deposit),paymentPending:true,items:[{model:product.model,code:product.code,image,color:colorName,size,quantity,price}]});
       setOrderCode(result.orderCode);setUncertain(false);setProof(null);setPreview('');
     } catch(cause){
       trackEvent('checkout_error',{purchase_flow:'quick',error_stage:'order_submit',error_type:cause instanceof Error&&['TimeoutError','AbortError','TypeError'].includes(cause.name)?'connection':'request'});
@@ -95,6 +99,15 @@ export default function QuickPurchase(){
         setUncertain(true);setError('La respuesta está tardando. Pulsa «Verificar mi pedido» para reintentar el mismo envío sin duplicarlo. También puedes consultar por WhatsApp.');
       }else setError(cause instanceof Error?cause.message:'No se pudo confirmar el pedido. Inténtalo nuevamente.');
     }finally{submitting.current=false;setSending(false);}
+  }
+  async function downloadDocument(){
+    if(!orderDocument||downloading)return;
+    setDownloading(true);setError('');
+    try{
+      const {downloadOrderPdf}=await import('../../lib/order-pdf');
+      await downloadOrderPdf(orderDocument);
+    }catch{setError('No se pudo descargar la orden. Vuelve a intentarlo o solicítala por WhatsApp con tu número de pedido.');}
+    finally{setDownloading(false);}
   }
   const summary=product&&color&&size ? <div className={styles.summaryProduct}>{image&&<div className={styles.summaryImage}><CatalogShoeImage src={image} alt={`${product.model} ${colorName}`} unoptimized/></div>}<div><span>{product.code} · {product.gender}</span><strong>{product.model}</strong><p>{colorName} · Talla {size} · {quantity} {quantity===1?'par':'pares'}</p></div><b>{money(total)}</b></div>:null;
   return <div className={styles.shell}>
@@ -104,6 +117,8 @@ export default function QuickPurchase(){
       {orderCode ? <section className={styles.success}>
         <div className={styles.successCheck}><Check/></div><span className={styles.eyebrow}>YA ESTÁ EN NUESTRAS MANOS</span><h1 ref={title} tabIndex={-1}>Tu pedido está registrado.</h1><p>Ahora verificaremos tu pago y coordinaremos el envío contigo.</p><div className={styles.orderCode}><small>NÚMERO DE PEDIDO</small><strong>{orderCode}</strong><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(orderCode);setCopied(true);}catch{setError('Puedes seleccionar y copiar el código del pedido.');}}}>{copied?'Copiado ✓':'Copiar código'}</button></div>
         {summary}<div className={styles.deliverySummary}><b>Retiro en Shalom</b><p>{agency}</p><small>El costo del envío se coordina por separado.</small></div>
+        <button type="button" className={styles.primary} disabled={downloading||!orderDocument} onClick={()=>void downloadDocument()}>{downloading?'Preparando tu PDF…':'Descargar mi orden en PDF'} <Arrow/></button>
+        <p className={styles.privacy}>Guarda tu orden antes de salir de esta página. Tu pago está pendiente de verificación. El envío se coordina y cobra por separado.</p>
         <a className={styles.primary} href={`https://wa.me/51912512980?text=${encodeURIComponent(`Hola RAHY, registré el pedido ${orderCode}. Deseo coordinar mi envío.`)}`} target="_blank" rel="noreferrer">Coordinar por WhatsApp <Arrow/></a><Link href="/" className={styles.textLink}>Volver a la tienda</Link>{error&&<p role="alert" className={styles.error}>{error}</p>}
       </section> : <>
         <div className={styles.intro}><span className={styles.eyebrow}>TU PRÓXIMO PAR, SIN VUELTAS</span><h1 ref={title} tabIndex={-1}>{['Lo viste. Lo quieres.','¿A dónde lo enviamos?','Un paso y es tuyo.'][step]}</h1><p>{['Encuentra tu calzado por nombre o código y haz tu pedido aquí.','Completa los datos de quien recogerá el pedido en Shalom.','Separa tu pedido con un adelanto y adjunta tu comprobante.'][step]}</p></div>

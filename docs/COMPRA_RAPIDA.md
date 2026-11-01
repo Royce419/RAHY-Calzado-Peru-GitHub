@@ -12,7 +12,7 @@ Ruta pública: `/compra-rapida`.
 
 La API mantiene la tienda `/api/orders` con sesión obligatoria. El endpoint rápido comprueba origen, limita intentos antes de leer comprobantes, limita tamaño a 6 MB y valida imagen de hasta 5 MB. Su clave de reintento es un UUID aleatorio combinado con datos del destinatario mediante SHA-256; no expone los datos personales en esa clave. La interfaz bloquea doble envío y conserva la clave cuando se reintenta una respuesta incierta.
 
-La confirmación entrega el código del pedido y un acceso a WhatsApp para coordinar. El seguimiento privado existente sigue requiriendo una cuenta; no se ha abierto consulta pública por DNI. Los datos del destinatario y el comprobante permanecen en memoria de la pantalla, sin guardarse en almacenamiento local.
+La confirmación entrega el código del pedido, un botón «Descargar mi orden en PDF» y un acceso a WhatsApp para coordinar. El PDF se genera en el navegador con una copia de los datos enviados al registrar el pedido; no abre una consulta pública ni envía mensajes automáticos. Indica pago por verificar, adelanto por verificar y saldo previsto. La descarga permanece disponible mientras se conserve esa pantalla; no persiste los datos al recargar. El seguimiento privado existente sigue requiriendo una cuenta; no se ha abierto consulta pública por DNI. Los datos del destinatario y el comprobante permanecen en memoria de la pantalla, sin guardarse en almacenamiento local.
 
 Analytics recoge la visita y los eventos de inicio de compra y pedido registrado con `purchase_flow: quick`, sin datos del destinatario ni agencia. El envío no está incluido en el precio del calzado.
 

@@ -28,3 +28,12 @@ test('unchanged totals preserve negotiated prices and missing prices can use qua
  const rows=orderPdfPricedItems({total:90,items:[{...item,quantity:2,price:undefined},{...item,quantity:1,price:0}]});
  assert.equal(sum(rows),9000);assert.ok(rows.every(row=>row.price===30));
 });
+
+test('quick order PDF distinguishes submitted advance from verified payment',()=>{
+ const pdf=Buffer.from(buildOrderPdf({...order,total:189,balance:139,paymentPending:true},new Map())).toString('latin1');
+ assert.match(pdf,/PAGO POR VERIFICAR/);
+ assert.match(pdf,/ADELANTO POR VERIFICAR/);
+ assert.match(pdf,/SALDO PREVISTO/);
+ assert.doesNotMatch(pdf,/MONTO RECIBIDO/);
+ assert.match(pdf,/S\/ 50.00/);
+});

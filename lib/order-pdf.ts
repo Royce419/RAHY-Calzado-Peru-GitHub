@@ -23,6 +23,7 @@ export type OrderPdfData = {
   shalomAgency: string;
   total: number;
   balance: number;
+  paymentPending?: boolean;
   items: OrderPdfItem[];
 };
 
@@ -247,7 +248,7 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
 
   function header() {
     masthead();
-    text(MARGIN + 2, 88, 13, "DETALLE DE TU PEDIDO", "F2", BRAND);
+    text(MARGIN + 2, 88, 13, order.paymentPending ? "PEDIDO - PAGO POR VERIFICAR" : "DETALLE DE TU PEDIDO", "F2", BRAND);
     text(MARGIN + 2, 105, 8, itemDate, "F1", GRAY);
     const fields = [
       ["CLIENTE", order.fullName],
@@ -269,8 +270,8 @@ export function buildOrderPdf(order: OrderPdfData, images: ReadonlyMap<string, P
     const gap=8,cardWidth=(PAGE_W-MARGIN*2-gap*2)/3;
     const amounts=[
       {label:"TOTAL DEL PEDIDO",value:order.total},
-      {label:"MONTO RECIBIDO",value:advance},
-      {label:"SALDO PENDIENTE",value:order.balance},
+      {label:order.paymentPending ? "ADELANTO POR VERIFICAR" : "MONTO RECIBIDO",value:advance},
+      {label:order.paymentPending ? "SALDO PREVISTO" : "SALDO PENDIENTE",value:order.balance},
     ];
     amounts.forEach((amount,index)=>{
       const x=MARGIN+index*(cardWidth+gap),isBalance=index===2;
