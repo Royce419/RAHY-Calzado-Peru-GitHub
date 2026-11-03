@@ -12,14 +12,9 @@ export function useOrdersRefresh(onOrders: (orders: AdminOrder[]) => void, pause
   const [refreshError, setRefreshError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const active = useRef<AbortController | null>(null);
-  const lastActivity = useRef(0);
-  const started = useRef(false);
-  const lastRequest = useRef(0);
 
   const refresh = useCallback(async () => {
     if (paused || active.current || document.visibilityState === "hidden") return;
-    lastActivity.current = Date.now();
-    lastRequest.current = Date.now();
     const controller = new AbortController();
     active.current = controller;
     setRefreshing(true);
@@ -44,39 +39,8 @@ export function useOrdersRefresh(onOrders: (orders: AdminOrder[]) => void, pause
     }
   }, [paused, onOrders]);
 
-  useEffect(() => {
-    if (paused) return;
-    if (!started.current) {
-      started.current = true;
-      lastActivity.current = Date.now();
-      lastRequest.current = Date.now();
-    }
-    // Both panels already received the current list from the server.
-    const refreshAutomatically = () => {
-      if (Date.now() - lastActivity.current >= 120_000 || Date.now() - lastRequest.current < 120_000) return;
-      const activity = lastActivity.current;
-      void refresh();
-      lastActivity.current = activity;
-    };
-    const interval = window.setInterval(refreshAutomatically, 120_000);
-    const onActivity = () => {
-      const wasIdle = Date.now() - lastActivity.current >= 120_000;
-      lastActivity.current = Date.now();
-      if (wasIdle) refreshAutomatically();
-    };
-    const onVisible = () => { if (document.visibilityState === "visible") { lastActivity.current = Date.now(); refreshAutomatically(); } };
-    const activityEvents = ["pointerdown", "keydown", "scroll"];
-    activityEvents.forEach(event => window.addEventListener(event, onActivity, { passive: true, capture: true }));
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("online", onVisible);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("online", onVisible);
-      activityEvents.forEach(event => window.removeEventListener(event, onActivity, true));
-      active.current?.abort();
-    };
-  }, [paused, refresh]);
+  // The server provides the initial list. Only explicit actions refresh it.
+  useEffect(() => () => { active.current?.abort(); }, [paused, refresh]);
 
   return { refresh, refreshing, refreshError, lastUpdated };
 }

@@ -17,13 +17,11 @@ function setup({paused=false,fetcher=async()=>({ok:true,json:async()=>({orders:[
  const cleanups=effects.map(fn=>fn());
  return {advance:ms=>{now+=ms;},hook,intervals,listeners,updates,document,get calls(){return calls;},cleanup:()=>cleanups.forEach(fn=>fn?.())};
 }
-test('server-provided orders avoid a duplicate entry request; automatic requests are throttled',async()=>{
- const state=setup();await flush();assert.equal(state.calls,0);assert.equal(state.intervals[0].delay,120000);
- state.advance(110000);state.listeners.get('pointerdown')();state.advance(10000);state.intervals[0].fn();await flush();assert.equal(state.calls,1);
- state.listeners.get('online')();state.listeners.get('visibilitychange')();await flush();assert.equal(state.calls,1);
- state.document.visibilityState='hidden';state.advance(120000);state.intervals[0].fn();await flush();assert.equal(state.calls,1);
- state.document.visibilityState='visible';state.listeners.get('visibilitychange')();await flush();assert.equal(state.calls,2);
- state.cleanup();assert.equal(state.listeners.size,0);
+test('opening and interacting with the panel never starts automatic requests',async()=>{
+ const state=setup();await flush();assert.equal(state.calls,0);assert.equal(state.intervals.length,0);assert.equal(state.listeners.size,0);
+ state.advance(3600000);await flush();assert.equal(state.calls,0);
+ await state.hook.refresh();assert.equal(state.calls,1);assert.equal(state.updates[0][0].id,'701500');
+ state.cleanup();
 });
 test('saving pauses automatic and manual refreshes',async()=>{
  const state=setup({paused:true});await state.hook.refresh();assert.equal(state.calls,0);assert.equal(state.intervals.length,0);
@@ -35,12 +33,7 @@ test('a cancelled list request cannot overwrite a status saved while it was load
  assert.equal(state.updates.length,0);
 });
 
-test('idle panel stops polling and resumes on interaction; manual refresh remains available',async()=>{
- const state=setup();await flush();
- state.advance(120000);state.intervals[0].fn();await flush();assert.equal(state.calls,0);
- state.listeners.get('pointerdown')();await flush();assert.equal(state.calls,1);
- state.advance(120000);state.intervals[0].fn();await flush();assert.equal(state.calls,1);
- state.listeners.get('keydown')();await flush();assert.equal(state.calls,2);
- await state.hook.refresh();assert.equal(state.calls,3);
- state.cleanup();assert.equal(state.listeners.size,0);
+test('manual refresh is skipped on hidden tabs and works when visible',async()=>{
+ const state=setup();state.document.visibilityState='hidden';await state.hook.refresh();assert.equal(state.calls,0);
+ state.document.visibilityState='visible';await state.hook.refresh();assert.equal(state.calls,1);state.cleanup();
 });

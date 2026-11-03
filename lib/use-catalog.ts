@@ -22,7 +22,7 @@ export function usePublishedCatalog() {
     let needsFresh = false;
     const activity = watchBrowserActivity(() => void refresh());
     const refresh = async (force = false) => {
-      if (!force && Date.now() - lastLoaded < 300_000) return;
+      if (!force && Date.now() - lastLoaded < 600_000) return;
       if (running || !activity.isActive() || document.querySelector('.photoSearchDialog[open]')) return;
       running = true;
       const fresh = force || needsFresh;
@@ -40,7 +40,7 @@ export function usePublishedCatalog() {
     const onChanged = () => { lastLoaded = 0; needsFresh = true; void refresh(true); };
     const onStorage = (event: StorageEvent) => {if (event.key === CATALOG_CHANGED_KEY) onChanged();};
     void refresh(); window.addEventListener("focus", onFocus);
-    const timer = setInterval(onFocus, 300_000);
+    const timer = setInterval(onFocus, 600_000);
     document.addEventListener('visibilitychange', onFocus);
     window.addEventListener(CATALOG_CHANGED_EVENT, onChanged);
     window.addEventListener('storage', onStorage);

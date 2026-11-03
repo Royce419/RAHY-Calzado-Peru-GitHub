@@ -23,13 +23,11 @@ test('presence deduplicates accounts, counts anonymous browsers, expires activit
  value=await recentPresence();assert.equal(value.identified,0);assert.equal(value.visitors,1);
  await db.close();
 });
-test('connected names are available only to the owner',async()=>{
- let allowed=false,reads=0;
- globalThis.presenceApiMocks={ownerRequest:async()=>allowed,recentPresence:async()=>{reads++;return {users:[{name:'Privado'}]};}};
- const source=await readFile(new URL('../app/api/owner/presence/route.ts',import.meta.url),'utf8');
- const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText.replace(/import\s*\{([^}]+)\}\s*from\s*['"][^'"]+['"];?/g,(_,names)=>`const {${names}}=globalThis.presenceApiMocks;`);
- const {GET}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
- const request=new Request('https://example.test/api/owner/presence');
- const denied=await GET(request);assert.equal(denied.status,403);assert.equal(reads,0);assert.doesNotMatch(await denied.text(),/Privado/);
- allowed=true;const response=await GET(request);assert.equal(response.status,200);assert.match(response.headers.get('cache-control'),/private, no-store/);
+test('retired presence endpoints never access the database, including old open tabs',async()=>{
+ const writeSource=await readFile(new URL('../app/api/presence/route.ts',import.meta.url),'utf8');
+ const readSource=await readFile(new URL('../app/api/owner/presence/route.ts',import.meta.url),'utf8');
+ for(const source of [writeSource,readSource])assert.doesNotMatch(source,/import|recordPresence|recentPresence|getDb|ownerRequest/);
+ const load=async source=>import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText).toString('base64'));
+ const {POST}=await load(writeSource),{GET}=await load(readSource);
+ assert.equal((await POST()).status,204);const response=await GET();assert.equal(response.status,410);assert.match(response.headers.get('cache-control'),/no-store/);assert.doesNotMatch(await response.text(),/users|name/);
 });
