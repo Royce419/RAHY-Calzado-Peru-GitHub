@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PGlite} from '@electric-sql/pglite';
+const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglite');
 import {tsLoader} from './helpers/load-ts.mjs';
 import {BILLING_SCHEMA} from '../db/billing.ts';
 test('billing owner API persists drafts, detects stale versions and never emits',async()=>{

@@ -21,7 +21,11 @@ No reemplaza todavía el sistema habitual de emisión de la empresa. El historia
 
 El esquema está en `db/billing.ts`, incorporado a `scripts/provision-database.ts`. Se incluye permiso SELECT/INSERT/UPDATE para `rahy_web_runtime`; no se concede DELETE. En instalaciones con `DATABASE_SCHEMA_MODE=provisioned`, la aplicación verifica la tabla y no ejecuta DDL.
 
-Antes de desplegar, aplicar el flujo administrativo existente `npm run db:migrate` sobre una base de desarrollo/ensayo, verificar y luego aplicar al entorno de destino con una conexión administrativa. Esta implementación no ejecutó migraciones sobre la base remota ni publicó el sitio.
+Para preparar únicamente facturación, ejecutar `node scripts/migrate-billing.mjs` con una conexión administrativa en `.env.local`. El script usa `DATABASE_URL_UNPOOLED` cuando existe, o el endpoint directo de la misma rama Neon, y aplica la tabla y sus permisos en una transacción. No modifica pedidos ni guarda borradores. El flujo general `npm run db:migrate` también incluye esta tabla.
+
+El 4 de noviembre de 2026 se comprobó que la tabla faltaba en la base del sitio. La migración se validó con pruebas locales y en la rama Neon `billing-migration-check-20261104`, con expiración el 5 de noviembre de 2026 a las 10:00 de Perú. Después se aplicó a la base del sitio y se verificó en Chrome que desapareció el aviso de carga y se mostraban las últimas 30 ventas.
+
+Los datos del emisor facilitados por la empresa están en `lib/billing-issuer.ts`: COMPRAS PERUVIAN GROUP INC S.A.C., RUC 20609435527. El domicilio proporcionado en el convenio de la empresa es JR. GRAU 631 – OF. 401. La ubicación proporcionada es distrito Trujillo, provincia Trujillo, departamento La Libertad; ubigeo 130101, cotejado con el [detalle oficial de municipalidades del MEF](https://mef.gob.pe/contenidos/presu_publ/migl/Anexo_02_detalle_municipalidades_por_turno.pdf). Sigue pendiente validar el domicilio fiscal vigente ante SUNAT. No se incorporaron datos personales del representante ni del beneficiario del convenio. La incorporación de estos datos en la cabecera es un cambio local que requiere un despliegue posterior; la reparación de la tabla ya beneficia a la versión publicada.
 
 Pruebas locales:
 
