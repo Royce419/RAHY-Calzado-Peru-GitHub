@@ -1,0 +1,13 @@
+'use client';
+import {useState} from 'react';
+import {billingLines,type BillingSource} from '../../../lib/billing';
+import styles from './billing.module.css';
+const money=(cents:number)=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(cents/100);
+export default function BillingDemo(){
+ const [visible,setVisible]=useState(false),[product,setProduct]=useState('Calzado de ejemplo'),[quantity,setQuantity]=useState('1'),[price,setPrice]=useState('118');
+ const cents=Math.round(Number(price)*100),count=Number(quantity);
+ const source:BillingSource={id:'DEMO',full_name:'Cliente de ejemplo',dni:'12345678',status:'Debe',items_json:JSON.stringify([{model:product,quantity:count,price:Number(price)}]),total_cents:cents*count};
+ let line:ReturnType<typeof billingLines>[number]|undefined,error='';
+ try{line=billingLines(source,'gravado')[0];}catch(cause){error=cause instanceof Error?cause.message:'Revisa los importes.';}
+ return <section className={styles.card}><h2>Prueba con datos de ejemplo</h2><p>Esta demostración no guarda información ni envía nada a SUNAT. Puedes probar un calzado u otro producto.</p><button type="button" onClick={()=>setVisible(!visible)} aria-expanded={visible} aria-controls="billing-demo">{visible?'Cerrar demostración':'Probar facturador'}</button>{visible&&<div id="billing-demo"><p><strong>Simulación: precio final con IGV 18 % incluido.</strong> La empresa confirmó que sus precios incluyen IGV. Esta demostración desglosa el impuesto sin aumentar el precio final.</p><div className={styles.fields}><label>Descripción del producto<input value={product} maxLength={200} onChange={event=>setProduct(event.target.value)}/></label><label>Ejemplo<select value="" onChange={event=>{if(event.target.value)setProduct(event.target.value);}}><option value="">Elige un ejemplo o escribe uno</option><option>Calzado de ejemplo</option><option>Mochila de ejemplo</option><option>Polo de ejemplo</option></select></label><label>Cantidad<input type="number" min="1" max="10000" step="1" value={quantity} onChange={event=>setQuantity(event.target.value)}/></label><label>Precio final por unidad (S/)<input type="number" min="0.01" step="0.01" value={price} onChange={event=>setPrice(event.target.value)}/></label></div>{error?<p role="alert" className={styles.error}>{error}</p>:line&&<div aria-live="polite"><h3>Borrador de ejemplo · Sin validez tributaria</h3><p>{line.quantity} × {line.description}</p><dl className={styles.totals}><div><dt>Base gravada</dt><dd>{money(line.baseCents)}</dd></div><div><dt>IGV simulado</dt><dd>{money(line.igvCents)}</dd></div><div><dt>Total</dt><dd>{money(line.totalCents)}</dd></div></dl></div>}</div>}</section>;
+}
