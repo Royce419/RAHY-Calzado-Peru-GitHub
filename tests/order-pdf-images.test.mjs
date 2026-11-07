@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {buildOrderPdf, buildWarehousePdf, prepareOrderPdfImages, orderPdfImagesReady, createOrderPdfFile, ORDER_PDF_LOGO} from '../lib/order-pdf.ts';
+import {buildOrderPdf, buildWarehousePdf, prepareOrderPdfImages, orderPdfImagesReady, orderPdfMissingImages, createOrderPdfFile, ORDER_PDF_LOGO} from '../lib/order-pdf.ts';
 const item={model:'TUNDRA',code:'020',color:'Nuez',size:42,quantity:1,price:189,image:'/catalog/tundra/nuez.png'};
 const order={id:'DEMO',createdAt:'2026-09-12T18:00:00Z',fullName:'Cliente Prueba',dni:'12345678',phone:'900000000',shalomAgency:'Agencia',total:189,balance:139,items:[item]};
 test('warehouse PDF includes every order and photo across A4 pages with valid cross references',()=>{
@@ -31,15 +31,30 @@ test('PDF embeds all twelve photos on one page with valid cross references',()=>
 });
 test('unavailable images keep product details readable',()=>{const pdf=Buffer.from(buildOrderPdf(order,new Map())).toString('latin1');assert.match(pdf,/Foto no disponible/);assert.match(pdf,/020 TUNDRA/);assert.match(pdf,/Nuez/);});
 test('browser preparation embeds a white-backed thumbnail and reuses it without another load',async(t)=>{
- let loads=0,painted=false;
+ let loads=0,painted=false;const sources=[];
  const oldImage=Object.getOwnPropertyDescriptor(globalThis,'Image'),oldDocument=Object.getOwnPropertyDescriptor(globalThis,'document');
- Object.defineProperty(globalThis,'Image',{configurable:true,value:class{naturalWidth=720;naturalHeight=480;set src(value){loads++;assert.equal(this.crossOrigin,'anonymous');queueMicrotask(()=>this.onload());}}});
+ Object.defineProperty(globalThis,'Image',{configurable:true,value:class{naturalWidth=720;naturalHeight=480;set src(value){loads++;sources.push(value);assert.equal(this.crossOrigin,'anonymous');queueMicrotask(()=>this.onload());}}});
  Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement(tag){assert.equal(tag,'canvas');return {getContext(){return {fillStyle:'',fillRect(){assert.equal(this.fillStyle,'#ffffff');painted=true;},drawImage(){}};},toDataURL(){return 'data:image/jpeg;base64,/9j/2Q==';}};}}});
  t.after(()=>{for(const [key,descriptor] of [['Image',oldImage],['document',oldDocument]])if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];});
  assert.equal(orderPdfImagesReady(order),false);
  await Promise.all([prepareOrderPdfImages(order),prepareOrderPdfImages(order)]);
- assert.equal(loads,2);assert.equal(painted,true);assert.equal(orderPdfImagesReady(order),true);
+ assert.equal(loads,2);assert.ok(sources.includes(`/_next/image?url=${encodeURIComponent(item.image)}&w=384&q=75`));assert.equal(painted,true);assert.equal(orderPdfImagesReady(order),true);
  const file=createOrderPdfFile(order);const pdf=Buffer.from(await file.arrayBuffer()).toString('latin1');assert.match(pdf,/\/Subtype\/Image\/Width 360\/Height 240/);
+});
+
+test('PDF preparation retries the original photo when image optimization fails',async(t)=>{
+ const sources=[];
+ const retryItem={...item,image:'/catalog/test-retry.png'};
+ const oldImage=Object.getOwnPropertyDescriptor(globalThis,'Image'),oldDocument=Object.getOwnPropertyDescriptor(globalThis,'document');
+ Object.defineProperty(globalThis,'Image',{configurable:true,value:class{
+  naturalWidth=360;naturalHeight=240;
+  set src(value){sources.push(value);queueMicrotask(()=>value.startsWith('/_next/image?')?this.onerror():this.onload());}
+ }});
+ Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement(){return {getContext(){return {fillRect(){},drawImage(){}};},toDataURL(){return 'data:image/jpeg;base64,/9j/2Q==';}};}}});
+ t.after(()=>{for(const [key,descriptor] of [['Image',oldImage],['document',oldDocument]])if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];});
+ await prepareOrderPdfImages({items:[retryItem]});
+ assert.deepEqual(sources,[`/_next/image?url=${encodeURIComponent(retryItem.image)}&w=384&q=75`,retryItem.image]);
+ assert.equal(orderPdfMissingImages({...order,items:[retryItem]}),false);
 });
 
 test('three and four pairs fit compactly with the brand and every product detail',()=>{

@@ -3,6 +3,7 @@
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
 import { guestOrderLink } from "./guest-order-link";
+import { orderImageUrl } from "./order-image-url";
 import { EXCHANGE_POLICY_SUMMARY, SHIPPING_POLICY_SUMMARY } from "./store-policies";
 
 export type OrderPdfItem = {
@@ -53,12 +54,17 @@ export async function prepareOrderPdfImages(order: Pick<OrderPdfData, "items">):
     const task = new Promise<void>((resolve) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
+      const previewSrc = orderImageUrl(src, 384);
+      let usingOriginal = previewSrc === src;
       const finish = (value: PdfProductImage | null) => {
         clearTimeout(timer); img.onload = null; img.onerror = null;
         imageCache.set(src, value); pendingImages.delete(src); resolve();
       };
       const timer = setTimeout(() => finish(null), 10000);
-      img.onerror = () => finish(null);
+      img.onerror = () => {
+        if (!usingOriginal) { usingOriginal = true; img.src = src; }
+        else finish(null);
+      };
       img.onload = () => {
         try {
           const scale = Math.min(1, 360 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -74,7 +80,7 @@ export async function prepareOrderPdfImages(order: Pick<OrderPdfData, "items">):
           finish({ hex, width: canvas.width, height: canvas.height });
         } catch { finish(null); }
       };
-      img.src = src;
+      img.src = previewSrc;
     });
     pendingImages.set(src, task);
     return task;
