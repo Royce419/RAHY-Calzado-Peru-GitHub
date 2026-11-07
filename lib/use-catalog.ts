@@ -23,7 +23,7 @@ export function usePublishedCatalog() {
     const activity = watchBrowserActivity(() => void refresh());
     const refresh = async (force = false) => {
       if (!force && Date.now() - lastLoaded < 600_000) return;
-      if (running || !activity.isActive() || document.querySelector('.photoSearchDialog[open]')) return;
+      if (running || !activity.isActive()) return;
       running = true;
       const fresh = force || needsFresh;
       needsFresh = false;
@@ -36,7 +36,7 @@ export function usePublishedCatalog() {
       } catch { if (!controller.signal.aborted) setError("No se cargaron los modelos nuevos. Actualiza la página para volver a intentarlo."); }
       finally {running = false; if (needsFresh && !controller.signal.aborted && activity.isActive()) void refresh(true);}
     };
-    const onFocus = () => { if (!document.querySelector(".photoSearchDialog[open]")) void refresh(); };
+    const onFocus = () => { void refresh(); };
     const onChanged = () => { lastLoaded = 0; needsFresh = true; void refresh(true); };
     const onStorage = (event: StorageEvent) => {if (event.key === CATALOG_CHANGED_KEY) onChanged();};
     void refresh(); window.addEventListener("focus", onFocus);

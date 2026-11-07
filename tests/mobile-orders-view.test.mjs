@@ -13,7 +13,6 @@ const order={id:'701500',createdAt:'2026-09-17T15:00:00Z',fullName:'Cliente de p
 function render(expanded){
  const exports={};vm.runInNewContext(code,{exports,Intl,AbortController,require:name=>{
    if(name.endsWith('PushSettings'))return {default:()=>React.createElement('section',{},'Avisos en este dispositivo')};
-   if(name.endsWith('PhotoSearchButton'))return {default:({label})=>React.createElement('button',{},label || 'Buscar por foto')};
    if(name==='react/jsx-runtime')return jsx;
    if(name==='react')return {...React,useState:initial=>React.useState(expanded&&initial===null?'701500':initial)};
    if(name==='next/link')return {default:({children,...props})=>React.createElement('a',props,children)};

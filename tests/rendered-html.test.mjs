@@ -13,7 +13,6 @@ test('production layout renders Spanish content and uses a lightweight favicon',
   if(name==='react/jsx-runtime')return jsx;
   if(name.endsWith('.css'))return {};
   if(name.endsWith('/PresenceHeartbeat'))return {default:()=>null};
-  if(name.endsWith('/PhotoSearch'))return {default:()=>null};
   if(name.endsWith('/OverlayScrollLock'))return {default:()=>null};
   throw new Error(name);
  }});

@@ -11,7 +11,6 @@
  #inicio header nav .navSearchActions{grid-column:2/4!important;grid-row:2!important;width:100%;gap:6px;justify-self:stretch}
  #inicio header nav .navSearchActions>.textSearchToggle{flex:1;width:auto;min-width:0;gap:8px;padding:0 12px;border-radius:10px;background:#edf5f6;border-color:#b8ced2;font-size:13px}
  #inicio header nav .textSearchLabel{display:inline}
- #inicio header nav .navSearchActions>.photoSearchButton{width:44px;min-width:44px}
  #inicio #catalogo,#inicio #productos{scroll-margin-top:164px}
  #inicio .campaignCover{padding:24px 20px 0}
  #inicio .campaignHeading h1{margin:16px 0;font-size:clamp(38px,10.6vw,58px)}
@@ -71,9 +70,6 @@
  #inicio .checkout input,#inicio .checkout select,#inicio .checkout textarea{font-size:16px!important;min-height:44px}
  #inicio .whatsappFloat{width:48px;height:48px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
  .trackingPage input,.trackingPage select,.securityPage input,.customerAccountModal input{font-size:16px!important;min-height:44px}
- .photoSearchDialog{width:calc(100% - 24px);max-height:calc(100dvh - 24px);overscroll-behavior:contain}
- .photoSearchBody{padding:18px}
- .photoSearchResults{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* A compact storefront entrance, with room for the campaign and products. */
@@ -104,10 +100,10 @@
  #inicio header.mobileMenuOpen nav>a,#inicio header.mobileMenuOpen nav>button{display:flex!important;align-items:center;justify-content:flex-start;grid-column:1/-1!important;grid-row:auto!important;padding:12px!important;border-bottom:1px solid var(--store-border);font-size:13px!important}
  #inicio header nav .navSearchActions{grid-column:3!important;grid-row:1!important;width:40px;gap:0}
  #inicio header nav .navSearchActions>.textSearchToggle{width:40px;min-width:40px;flex:none;padding:0;justify-content:center;background:transparent;border:0}
- #inicio header nav .textSearchLabel,#inicio header nav .navSearchActions>.photoSearchButton{display:none}
+ #inicio header nav .textSearchLabel{display:none}
  #inicio header.mobileMenuOpen nav .navSearchActions{grid-column:1/-1!important;grid-row:auto!important;width:100%;gap:10px}
  #inicio header.mobileMenuOpen nav .navSearchActions>.textSearchToggle{flex:1;width:auto;justify-content:flex-start;padding-inline:12px;background:var(--store-sky)}
- #inicio header.mobileMenuOpen nav .textSearchLabel,#inicio header.mobileMenuOpen nav .navSearchActions>.photoSearchButton{display:inline-flex}
+ #inicio header.mobileMenuOpen nav .textSearchLabel{display:inline-flex}
  #inicio header .tools{grid-column:4!important;grid-row:1!important;gap:2px!important}
  #inicio header .tools>button:last-child{min-width:48px!important;padding:4px!important;font-size:8px!important}
  #inicio header .accountButton{width:40px!important;min-width:40px!important;flex-basis:40px!important}

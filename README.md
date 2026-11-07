@@ -52,7 +52,7 @@ Abre la dirección que indique Next.js, normalmente `http://localhost:3000`.
 
 En `/administrador`, el propietario tiene accesos para publicar calzados, editar o retirar modelos y gestionar pedidos. La bandeja de notificaciones consulta cada 2 minutos los últimos 40 pedidos y 10 registros de clientes mientras usas el panel; las consultas se pausan tras 2 minutos sin interacción. Distingue pedidos registrados de pagos que figuran como concluidos con saldo cero. La revisión de avisos se guarda por cuenta en cada navegador; no son notificaciones push con la página cerrada.
 
-El catálogo abierto consulta cambios cada 5 minutos y al recuperar el foco si han pasado 5 minutos desde la última carga. La respuesta pública se conserva en caché durante 1 minuto. Publicar, cambiar precios o retirar/restaurar un modelo también avisa a las otras pestañas del mismo navegador. Las señales de publicación del mismo navegador fuerzan una consulta sin caché; retirar un modelo conserva los pedidos existentes. La consulta se pausa durante la búsqueda visual por foto y tras 2 minutos sin interacción. Los componentes comparten solicitudes simultáneas y resultados recientes en la misma pestaña. Los enlaces administrativos no precargan sus páginas completas.
+El catálogo abierto consulta cambios cada 10 minutos y al recuperar el foco si han pasado 10 minutos desde la última carga. La respuesta pública se conserva en caché durante 1 minuto. Publicar, cambiar precios o retirar/restaurar un modelo también avisa a las otras pestañas del mismo navegador. Las señales de publicación del mismo navegador fuerzan una consulta sin caché; retirar un modelo conserva los pedidos existentes. La consulta se pausa tras 2 minutos sin interacción. Los componentes comparten solicitudes simultáneas y resultados recientes en la misma pestaña. Los enlaces administrativos no precargan sus páginas completas.
 
 Los paneles de pedidos aprovechan la lista inicial del servidor y se actualizan cada 2 minutos durante el uso. No vuelven a cargar todos los pedidos al montarse, y el botón Actualizar sigue disponible.
 
@@ -102,3 +102,16 @@ En `/administrador/calzados#promociones`, el propietario o un encargado puede se
 Las campañas activas aparecen en `/descubre#promociones` y en la tienda con ahorro, condiciones, enlace al modelo, opción de compartir por WhatsApp y cuenta regresiva. Al finalizar se ocultan y se recupera el precio normal, sin tareas programadas ni cambios destructivos en precios. La ficha y el carrito calculan el precio por color y talla. El servidor vuelve a validar la vigencia y rechaza un precio de carrito desactualizado para que el comprador revise el importe antes de confirmar.
 
 Se guardan en el campo `promotion` de `rahy_catalog_settings.settings`, con la auditoría existente; no requieren tablas ni permisos nuevos. Las existencias siguen validándose en el registro del pedido. Las pruebas de promociones utilizan una base de datos en memoria y no crean ofertas ni compras reales.
+
+## Directorio de agencias Shalom
+
+El buscador utiliza `lib/data/shalom-agencies.json`, una copia local de la fuente oficial. Para actualizarla:
+
+```bash
+node scripts/sync-shalom-agencies.mjs
+node scripts/sync-shalom-agencies.mjs --check
+```
+
+Solo se incluyen agencias peruanas que la API marca como destino (`destino: 1`). La cobertura puede cambiar; el 7 de noviembre de 2026 la fuente devuelve 489 destinos en 24 departamentos y marca las oficinas de Ucayali como no disponibles para destino. Esto no confirma el cierre de esas oficinas. Los pedidos existentes conservan la agencia que se registró al comprar. La actualización debe incorporarse a una nueva publicación de la web.
+
+La búsqueda de calzado se realiza por código o nombre; se retiró la búsqueda por cámara y foto.

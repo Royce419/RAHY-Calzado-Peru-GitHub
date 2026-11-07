@@ -2,7 +2,6 @@
 
 import PushSettings from '../../administrador/PushSettings';
 import Link from "next/link";
-import PhotoSearchButton from "../../components/PhotoSearchButton";
 import { useMemo, useRef, useState } from "react";
 import type { AdminOrder } from "../AdminOrders";
 import { useOrdersRefresh } from "../useOrdersRefresh";
@@ -66,7 +65,6 @@ export default function MobileOrders({ initialOrders }: { initialOrders: AdminOr
     <section className={styles.pushSettings}><PushSettings/></section>
     <div className={styles.sync}><span aria-live="polite"><i />{saving ? "Guardando cambio…" : refreshing ? "Actualizando…" : refreshError ? "No se pudo actualizar" : lastUpdated ? `Actualizado a las ${clockFormat.format(lastUpdated)}` : "Conectado al registro"}</span><button type="button" disabled={Boolean(saving) || refreshing} onClick={() => {setError(""); void refresh();}}>Actualizar ↻</button></div>
     <div className={styles.filters}>
-      <PhotoSearchButton label="Buscar pedidos por foto" onSelect={({product})=>{setSearch(product.model);resetPage();}}/>
       <label className={styles.search}>Buscar pedido<input type="search" value={search} onChange={event => {setSearch(event.target.value); resetPage();}} placeholder="N.º de pedido, cliente o DNI" /></label>
       <label>Envío<select value={shipping} onChange={event => {setShipping(event.target.value); resetPage();}}><option>Todos</option>{mobileShippingStatuses.map(status => <option key={status}>{status}</option>)}</select></label>
       <label>Pago<select value={payment} onChange={event => {setPayment(event.target.value); resetPage();}}><option>Todos</option>{mobilePaymentStatuses.map(status => <option key={status}>{status}</option>)}</select></label>

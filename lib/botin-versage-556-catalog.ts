@@ -1,4 +1,4 @@
-/** BOTIN VERSAGE 556: datos compartidos por tienda, pedidos y búsqueda por foto. */
+/** BOTIN VERSAGE 556: datos compartidos por tienda y pedidos. */
 export const botinVersage556Catalog = {
   id: 184,
   code: "556",

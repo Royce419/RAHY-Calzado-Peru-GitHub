@@ -1,13 +1,13 @@
 {
   "source": "https://shalom.com.pe/agencias",
   "sourceApi": "https://newwebservices.shalomcontrol.com/api/v1/web/agencias/listar",
-  "updatedAt": "2026-11-01",
+  "updatedAt": "2026-11-07",
   "coverage": {
-    "sourceEntries": 564,
-    "peruEntries": 564,
-    "destinationAgencies": 500,
-    "departments": 25,
-    "nonDestinationEntries": 64,
+    "sourceEntries": 566,
+    "peruEntries": 566,
+    "destinationAgencies": 489,
+    "departments": 24,
+    "nonDestinationEntries": 77,
     "outsidePeruEntries": 0
   },
   "agencies": [
@@ -1252,16 +1252,6 @@
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
-      "id": 55,
-      "name": "TINGO MARIA CO BUENOS AIRES",
-      "location": "HUANUCO / LEONCIO PRADO / RUPA RUPA / TINGO MARIA CO BUENOS AIRES",
-      "address": "CALLE ROSARIO CENTRAL, REFERENCIA: SEGUNDA ENTRADA DE BUENOS AIRES, EN LA MISMA ESQUINA",
-      "latitude": -9.3212843,
-      "longitude": -75.9933975,
-      "category": "GRANDE / CO",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
       "id": 603,
       "name": "CALLE LOS ANGELES",
       "location": "ICA / CHINCHA / CHINCHA ALTA / CALLE LOS ANGELES",
@@ -1895,7 +1885,7 @@
       "id": 444,
       "name": "MOCHE",
       "location": "LA LIBERTAD / TRUJILLO / MOCHE / MOCHE",
-      "address": "AV. LA MARINA LOTE 25 - B – MOCHE – TRUJILLO - LA LIBERTAD, REF. A MEDIA CDRA DE LA COMISARÍA DE MOCHE",
+      "address": "CALLE ELIO JACOBO MZ. D - LT. 13. CRUCE CON AV. LA MARINA A UNA CDRA. DE ESSALUD MOCHE. FRENTE AL PARQUE EL PARAÍSO.",
       "latitude": -8.1718883345549,
       "longitude": -79.011334590606,
       "category": "PEQUEÑA",
@@ -1918,7 +1908,7 @@
       "address": "AV. HERMANOS UCEDA MEZA N° 269 URB MIRAFLORES II ETAPA - TRUJILLO - TRUJILLO - LA LIBERTAD, REF. A UNA CDRA. DE AV. AMERICA NORTE. / ENTRE AV. MIRAFLORES Y AV. SALVADOR LARA",
       "latitude": -8.0988234915918,
       "longitude": -79.02339297055,
-      "category": "PEQUEÑA",
+      "category": "MICRO",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
@@ -2095,9 +2085,9 @@
       "id": 477,
       "name": "PIMENTEL",
       "location": "LAMBAYEQUE / CHICLAYO / PIMENTEL / PIMENTEL",
-      "address": "CALLE MIGUEL GRAU MZ B LOTE 3 - PIMENTEL - CHICLAYO - LAMBAYEQUE, REF. AL COSTADO DE LA COMISARIA DE PIMENTEL",
-      "latitude": -6.8347500905235,
-      "longitude": -79.935907463187,
+      "address": "CALLE JUAN VELASCO ALVARADO N.° 472. REF. INTERSECCIÓN CON LA CALLE CIRO ALEGRÍA. A UNAS CDRAS. DEL CENTRO DE SALUD PIMENTEL.",
+      "latitude": -6.8318488760978,
+      "longitude": -79.930162497091,
       "category": "PEQUEÑA",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
@@ -2672,16 +2662,6 @@
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
-      "id": 629,
-      "name": "AV TUPAC AMARU CDRA. 57",
-      "location": "LIMA / LIMA / COMAS / AV TUPAC AMARU CDRA. 57",
-      "address": "AV. TUPAC AMARU 5725-5727 - URB. HUAQUILLAY I ETAPA, COMAS - LIMA - LIMA, REF. A MEDIA CDRA. DEL BANCO DE LA NACIÓN",
-      "latitude": -11.945312645665,
-      "longitude": -77.050549078246,
-      "category": "PEQUEÑA",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
       "id": 67,
       "name": "AV UNIV.  RETABLO",
       "location": "LIMA / LIMA / COMAS / AV UNIV.  RETABLO",
@@ -2756,10 +2736,10 @@
       "name": "LA CINCUENTA",
       "location": "LIMA / LIMA / INDEPENDENCIA / LA CINCUENTA",
       "address": "AV. TUPAC AMARU N° 4708 - 4710, REF. A UNA CDRA. DEL PARADERO ESTACIÓN NARANJAL",
-      "latitude": -11.978882502306485,
-      "longitude": -77.0591044310316,
-      "category": "PEQUEÑA",
-      "hours": "LUNES A VIERNES - 08:00 AM A 7:00 PM"
+      "latitude": -11.978882502306,
+      "longitude": -77.059104431032,
+      "category": "MICRO",
+      "hours": "LUNES A VIERNES - 8:00 AM A 7:00 PM"
     },
     {
       "id": 532,
@@ -3446,10 +3426,10 @@
       "name": "AV JOSE GRANDA CDRA 38",
       "location": "LIMA / LIMA / SAN MARTIN DE PORRES / AV JOSE GRANDA CDRA 38",
       "address": "AV. JOSÉ GRANDA 3826 DE LA URB. CONDEVILLA SEÑOR Y VALDIVIESO MZ. M7 LT 20, 2 ETAPA, 2 SECTOR - S.M.P. , REF.  ENTRE AV. CONDEVILLA Y AV. LOS PRÓCERES",
-      "latitude": -12.020561244152566,
-      "longitude": -77.08705644110377,
+      "latitude": -12.020561244153,
+      "longitude": -77.087056441104,
       "category": "PEQUEÑA",
-      "hours": "LUNES A VIERNES - 8AM A 8PM"
+      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
       "id": 462,
@@ -4862,16 +4842,6 @@
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     },
     {
-      "id": 552,
-      "name": "LA CRUZ  TUMBES",
-      "location": "TUMBES / TUMBES / LA CRUZ / LA CRUZ  TUMBES",
-      "address": "JR. PIURA 105 CALETA LA CRUZ, LA CRUZ - TUMBES, REF. FRENTE A CTR. PANAMERICANA NORTE Y AL FRENTE DE MOTOREPUESTOS Y MULTISERVICIOS LUJAN",
-      "latitude": -3.6376008662908,
-      "longitude": -80.586921583879,
-      "category": "PEQUEÑA",
-      "hours": "LUNES A VIERNES - 9:00 AM A 6:00 PM"
-    },
-    {
       "id": 548,
       "name": "PAMPA GRANDE TUMBES",
       "location": "TUMBES / TUMBES / TUMBES / PAMPA GRANDE TUMBES",
@@ -4929,86 +4899,6 @@
       "latitude": -3.5026340959138,
       "longitude": -80.274779168572,
       "category": "PEQUEÑA",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 612,
-      "name": "CALLERIA AV SAENZ PEÑA",
-      "location": "UCAYALI / CORONEL PORTILLO / PUCALLPA CALLERIA / CALLERIA AV SAENZ PEÑA",
-      "address": "AV. SAENZ PEÑA 229, CALLERIA - CORONEL PORTILLO - UCAYALI, REF. A DOS CUADRAS DEL OVALO DE FEDERICO BASADRE Y SAENZ PEÑA",
-      "latitude": -8.3798995267862,
-      "longitude": -74.538027470552,
-      "category": "MICRO",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 53,
-      "name": "CALLERIA JR JOSE GALVEZ",
-      "location": "UCAYALI / CORONEL PORTILLO / PUCALLPA CALLERIA / CALLERIA JR JOSE GALVEZ",
-      "address": "Jr. Jose Galvez 147 calleria - CORONEL PORTILLO - Ucayali.  RefERENCIA :  a media cuadra de la Av. Centenario",
-      "latitude": -8.382759,
-      "longitude": -74.545825,
-      "category": "PEQUEÑA",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 609,
-      "name": "MANANTAY  AV AGUAYTIA",
-      "location": "UCAYALI / CORONEL PORTILLO / PUCALLPA MANANTAY / MANANTAY  AV AGUAYTIA",
-      "address": "AV. AGUAYTIA MZ., 26 LT. 20 MANANTAY - CORONEL PORTILLO - UCAYALI, REF. A MEDIA CDRA. DEL NUEVO MERCADO DE SAN FERNANDO",
-      "latitude": -8.3978536633598,
-      "longitude": -74.540658011659,
-      "category": "MEDIANA",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 611,
-      "name": "MANANTAY AV TUPAC AMARU",
-      "location": "UCAYALI / CORONEL PORTILLO / PUCALLPA MANANTAY / MANANTAY AV TUPAC AMARU",
-      "address": "AV. TUPAC AMARU 2315 MANANTAY - CORONEL PORTILLO - UCAYALI, REF. A MEDIA CDRA. DE LA POLLERIA EMANUEL",
-      "latitude": -8.3984739366528,
-      "longitude": -74.555353799976,
-      "category": "MICRO",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 312,
-      "name": "PUCALLPA CO FEDERICO BASADRE",
-      "location": "UCAYALI / CORONEL PORTILLO / PUCALLPA YARINACOCHA / PUCALLPA CO FEDERICO BASADRE",
-      "address": "CARRETERA FEDERICO BASADRE KM 6.800 YARINACOCHA - CORONEL PORTILLO - UCAYALI, REF. Entrada del Asentamiento Humano Alan Sisley/Al costado de la empresa JVJ Service Oriente SAC",
-      "latitude": -8.3937480000004,
-      "longitude": -74.588120999999,
-      "category": "GRANDE / CO",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 610,
-      "name": "YARINACOCHA  AV UNIVERSITARIA",
-      "location": "UCAYALI / CORONEL PORTILLO / PUCALLPA YARINACOCHA / YARINACOCHA  AV UNIVERSITARIA",
-      "address": "AV. UNIVERSITARIA MZA A LOTE 6, YARINACOCHA - CORONEL PORTILLO - UCAYALI, REF. A MEDIA CDRA. DEL LOCAL ROKALPA",
-      "latitude": -8.3800171366071,
-      "longitude": -74.568467158895,
-      "category": "MICRO",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 313,
-      "name": "YARINACOCHA CENTRO",
-      "location": "UCAYALI / CORONEL PORTILLO / PUCALLPA YARINACOCHA / YARINACOCHA CENTRO",
-      "address": "JR. TUPAC AMARU, MZ. 50, LT. 07, REFERENCIA: A ESPALDA DE MAESTRANZA DE YARINACOCHA",
-      "latitude": -8.3577486634305,
-      "longitude": -74.576310341108,
-      "category": "PEQUEÑA",
-      "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
-    },
-    {
-      "id": 395,
-      "name": "AGUAYTÍA",
-      "location": "UCAYALI / PADRE ABAD / AGUAYTIA / AGUAYTÍA",
-      "address": "U. VECINAL BARRIO UNIDO MZ. 1 LT. 2, PADRE ABAD - UCAYALI, REF. AL COSTADO DEL TERMINAL TERRESTRE DE AGUAYTIA",
-      "latitude": -9.0356284532572,
-      "longitude": -75.496011504332,
-      "category": "GRANDE / CO",
       "hours": "LUNES A VIERNES - 8:00 AM A 8:00 PM"
     }
   ]

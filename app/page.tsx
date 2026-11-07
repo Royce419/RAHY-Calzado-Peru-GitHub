@@ -49,7 +49,6 @@ import { catalogDisplayImage, catalogHasProfile } from "../lib/catalog-display-i
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
-import PhotoSearchButton from "./components/PhotoSearchButton";
 import TextSearchButton from "./components/TextSearchButton";
 import WelcomeIntro from "./components/WelcomeIntro";
 type P = {
@@ -2262,7 +2261,6 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
               if (!query) { setG("Todos"); setCat("Todos"); }
               setNavigation({target: "productos"});
             }}/>
-            <PhotoSearchButton label="Buscar por foto"/>
           </div>
         </nav>
         <div className="tools">

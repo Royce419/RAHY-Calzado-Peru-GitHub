@@ -194,11 +194,8 @@ test("MAXUS 900 keeps discounted checkout prices and distinct photos for every v
 });
 
 
-test("all CAT originals share store IDs, codes and prices and have precomputed visual references", () => {
+test("all CAT originals share store IDs, codes and prices and preserve their catalog photos", () => {
  const originals=dependencies["./cat-original-catalog"].catOriginalProducts;
- const entries=JSON.parse(readFileSync(new URL("../public/visual-search/catalog-v2.json",import.meta.url))).entries;
- const details=JSON.parse(readFileSync(new URL("../public/visual-search/details-v1.json",import.meta.url)));
- const colors=JSON.parse(readFileSync(new URL("../public/visual-search/colors-v1.json",import.meta.url)));
  assert.equal(originals.length,123);
  for(const original of originals){
   const product=manualOrderCatalog.find(p=>p.id===original.id);
@@ -206,9 +203,6 @@ test("all CAT originals share store IDs, codes and prices and have precomputed v
   assert.equal(product.code,original.d.match(/código\s+([A-Z0-9]+)/i)[1]);
   assert.equal(product.image,original.im);assert.equal(product.price,catalogPrice(original.id));
   assert.ok(existsSync(new URL(`../public${product.image}`,import.meta.url)));
-  const entry=entries.find(e=>e.image===original.im);
-  assert.ok(entry?.vector.length&&entry?.shapeVector.length);
-  assert.ok(details[original.im]?.length);assert.ok(colors[original.im]?.length);
  }
 });
 
@@ -218,7 +212,7 @@ for (const [moduleName, exportName, code, model, price, originalPrice, count = 7
   ["k3-catalog", "k3Catalog", "K3", "K3", 169, 189, 5],
   ["keneddy-catalog", "keneddyCatalog", "KENEDDY", "KENEDDY", 179, 199],
   ["botin-versage-556-catalog", "botinVersage556Catalog", "556", "BOTIN VERSAGE", 169, 189],
-]) test(`${model} ${code} has ${count} sellable Sport variants at the discounted price and indexed photos`, () => {
+]) test(`${model} ${code} has ${count} sellable Sport variants at the discounted price and catalog photos`, () => {
   const source = dependencies[`./${moduleName}`][exportName];
   const product = manualOrderCatalog.find(p => p.code === code);
   assert.equal(product.model, model);
@@ -228,17 +222,11 @@ for (const [moduleName, exportName, code, model, price, originalPrice, count = 7
   assert.equal(source.originalPrice, originalPrice);
   assert.equal(product.colors.length, count);
   assert.equal(new Set(product.colors.map(c => c.image)).size, count);
-  const entries = JSON.parse(readFileSync(new URL("../public/visual-search/catalog-v2.json", import.meta.url))).entries;
-  const details = JSON.parse(readFileSync(new URL("../public/visual-search/details-v1.json", import.meta.url)));
-  const colors = JSON.parse(readFileSync(new URL("../public/visual-search/colors-v1.json", import.meta.url)));
   for (const [index, color] of product.colors.entries()) {
     const id = index === 0 ? product.id : 2000 + product.id * 20 + index - 1;
     assert.equal(baseProductId(id), product.id);
     assert.equal(catalogPrice(id), price);
     assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)));
-    const entry = entries.find(e => e.image === color.image);
-    assert.ok(entry?.vector.length && entry?.shapeVector.length);
-    assert.ok(details[color.image]?.length && colors[color.image]?.length);
   }
 });
 
