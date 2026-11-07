@@ -1,6 +1,4 @@
 import type { NextConfig } from "next";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -16,19 +14,6 @@ const nextConfig: NextConfig = {
   },
   transpilePackages: ["@vercel/blob"],
   webpack(config) {
-    const onnxPackage = resolve(dirname(require.resolve("onnxruntime-web")), "../package.json");
-    const { version: onnxVersion } = JSON.parse(readFileSync(onnxPackage, "utf8"));
-    // Transformers already loads this runtime from its versioned CDN. Avoid
-    // emitting a redundant WASM asset above Cloudflare's 25 MiB limit.
-    config.module.rules.push({
-      test: /[\\/]onnxruntime-web[\\/].*\.wasm$/,
-      type: "asset/resource",
-      generator: {
-        emit: false,
-        filename: "[name][ext]",
-        publicPath: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${onnxVersion}/dist/`,
-      },
-    });
     config.module.rules.push({
       test: /[\\/]@vercel[\\/]blob[\\/].*\.js$/,
       resolve: {alias: {undici: require.resolve("./lib/blob-native-fetch.cjs")}},
