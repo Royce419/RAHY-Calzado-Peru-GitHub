@@ -21,7 +21,7 @@ test('runtime role records numbered audited orders but cannot change schema or a
  assert.ok(functionSql);
  await db.exec(functionSql);
  await db.exec(`CREATE TRIGGER rahy_order_audit_trigger BEFORE INSERT OR UPDATE OR DELETE ON rahy_orders FOR EACH ROW EXECUTE FUNCTION rahy_audit_order()`);
- const tables=['rahy_team_calls','rahy_team_files','rahy_email_access_codes','rahy_session_resets','rahy_customers','rahy_device_sessions','rahy_inventory','rahy_login_attempts','rahy_order_tracking_archive','rahy_billing_drafts','rahy_quotes','rahy_staff','rahy_staff_sessions','rahy_catalog_batches','rahy_catalog_products','rahy_complaints','rahy_order_finances','rahy_order_cases','rahy_business_events','rahy_catalog_settings','rahy_presence','rahy_owner_push','rahy_team_push'];
+ const tables=['rahy_owner_mail','rahy_team_calls','rahy_team_files','rahy_email_access_codes','rahy_session_resets','rahy_customers','rahy_device_sessions','rahy_inventory','rahy_login_attempts','rahy_order_tracking_archive','rahy_billing_drafts','rahy_quotes','rahy_staff','rahy_staff_sessions','rahy_catalog_batches','rahy_catalog_products','rahy_complaints','rahy_order_finances','rahy_order_cases','rahy_business_events','rahy_catalog_settings','rahy_presence','rahy_owner_push','rahy_team_push'];
  for(const table of tables)await db.exec(`CREATE TABLE ${table}(id int)`);
  await db.exec('CREATE TABLE rahy_catalog_audit(id bigserial PRIMARY KEY)');
  await db.exec(runtimePrivilegesSql);

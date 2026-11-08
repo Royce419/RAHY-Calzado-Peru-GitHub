@@ -1,4 +1,5 @@
 "use client";
+import {SALES_MAILBOX_DISPLAY} from "../lib/sales-mail";
 import { infiCatalog, infiDamaCatalog } from "../lib/infi-catalog";
 import Link from "next/link";
 import GoogleAnalytics from "./components/GoogleAnalytics";
@@ -2658,6 +2659,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
             Buscar RAHY en TikTok ↗
           </a>
           <a href="https://wa.me/51912512980">WhatsApp: 912 512 980 ↗</a>
+          <a href={`mailto:${SALES_MAILBOX_DISPLAY}`} style={{overflowWrap: "anywhere"}}>{SALES_MAILBOX_DISPLAY}</a>
         </div>
         <a className="complaintsLink" href="/libro-de-reclamaciones"><span aria-hidden="true">▤</span> Libro de Reclamaciones</a>
         <div className="footerLegal" aria-label="Información legal de RAHY Perú">
