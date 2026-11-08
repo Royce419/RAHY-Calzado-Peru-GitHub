@@ -12,24 +12,17 @@ import {callInvitationPath, callRoomId} from "../lib/call-invitations.ts";
 function hostApi(owner) {
   return tsLoader({"../../../../../lib/owner-request": {ownerRequest: async () => owner}})("app/api/owner/calls/start/route.ts");
 }
-function withSecret(t) {
-  const previous = process.env.CALLS_ROOM_SECRET;
-  process.env.CALLS_ROOM_SECRET = "test-call-host-secret-not-for-production";
-  t.after(() => {if (previous === undefined) delete process.env.CALLS_ROOM_SECRET; else process.env.CALLS_ROOM_SECRET = previous;});
-}
 
-test("only the owner can use RAHY's host launch, including through direct API calls", async t => {
-  withSecret(t);
+test("only the owner can use RAHY's host launch, including through direct API calls", async () => {
   const request = () => new Request("https://rahy.test/api/owner/calls/start?sala=equipo");
   assert.equal((await hostApi(false).GET(request())).status, 403);
   const response = await hostApi(true).GET(request());
   assert.equal(response.status, 303);
-  assert.match(response.headers.get("location"), /^https:\/\/meet\.jit\.si\/RAHY-[a-f0-9]{40}$/);
+  assert.equal(response.headers.get("location"), "https://teams.live.com/");
   assert.equal(response.headers.get("cache-control"), "private, no-store");
 });
 
-test("host launch accepts only configured rooms, never caller-provided redirect URLs", async t => {
-  withSecret(t);
+test("host launch accepts only configured rooms, never caller-provided redirect URLs", async () => {
   for (const room of ["", "unknown", "https://evil.test", "../../admin"]) {
     assert.equal((await hostApi(true).GET(new Request(`https://rahy.test/api/owner/calls/start?sala=${encodeURIComponent(room)}`))).status, 400);
   }
@@ -51,20 +44,21 @@ vm.runInNewContext(compiled, {module, exports: module.exports, require(name) {
   return nativeRequire(name);
 }});
 const CallCenter = module.exports.default;
-const rooms = [{id: "equipo", name: "Todo el equipo", description: "Equipo", roomName: "private-equipo"}, {id: "ventas", name: "Ventas y pedidos", description: "Pedidos", roomName: "private-ventas"}];
+const rooms = [{id: "equipo", name: "Todo el equipo", description: "Equipo"}, {id: "ventas", name: "Ventas y pedidos", description: "Pedidos"}];
 
-test("owner controls start the chosen room and provide an invitation without a duplicate participant connection", () => {
+test("owner controls open Teams and accept a real meeting link", () => {
   const html = renderToStaticMarkup(React.createElement(CallCenter, {rooms, initialName: "Propietario", isHost: true, initialRoomId: "ventas"}));
   assert.ok(html.includes("/api/owner/calls/start?sala=ventas"));
-  assert.ok(html.includes("Copiar invitación al equipo"));
-  assert.ok(html.includes("/admin-pedidos/llamadas?sala=ventas"));
-  assert.equal(html.includes("Unirse a la sala"), false);
+  assert.ok(html.includes("Guardar enlace para el equipo"));
+  assert.equal(html.includes("Jitsi"), false);
+  assert.ok(html.includes("Microsoft Teams"));
+  assert.equal(html.includes("<iframe"), false);
 });
 
 test("team members see joining controls for the invitation room, without owner launch or invite controls", () => {
   const html = renderToStaticMarkup(React.createElement(CallCenter, {rooms, initialName: "Trabajador", isHost: false, initialRoomId: "ventas"}));
-  assert.ok(html.includes("Unirse a la sala"));
-  assert.ok(html.includes("El propietario es el anfitrión"));
+  assert.ok(html.includes("El propietario crea la reunión en Teams"));
+  assert.ok(html.includes("Buscando la reunión del equipo"));
   assert.equal(html.includes("/api/owner/calls/start"), false);
   assert.equal(html.includes("Copiar invitación al equipo"), false);
 });

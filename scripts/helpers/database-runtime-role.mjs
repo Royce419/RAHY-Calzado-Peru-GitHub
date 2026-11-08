@@ -9,7 +9,7 @@ ALTER FUNCTION public.rahy_audit_order() SET search_path = pg_catalog, public, p
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM rahy_web_runtime;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM rahy_web_runtime;
 GRANT USAGE ON SCHEMA public TO rahy_web_runtime;
-GRANT SELECT, INSERT, UPDATE ON public.rahy_orders TO rahy_web_runtime;
+GRANT SELECT, INSERT, UPDATE ON public.rahy_orders, public.rahy_team_calls TO rahy_web_runtime;
 GRANT SELECT ON public.rahy_catalog_audit, public.rahy_order_audit, public.rahy_order_counter TO rahy_web_runtime;
 GRANT SELECT, INSERT, UPDATE ON public.rahy_customers, public.rahy_device_sessions,
  public.rahy_inventory, public.rahy_login_attempts, public.rahy_order_tracking_archive,

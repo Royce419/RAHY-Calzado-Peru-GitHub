@@ -3,7 +3,6 @@ import {redirect} from "next/navigation";
 import Link from "next/link";
 import AdminBrand from "../../components/AdminBrand";
 import {isAdminRequest} from "../../../lib/admin-auth";
-import {staffFromRequest} from "../../../lib/staff-auth";
 import {ownerRequest} from "../../../lib/owner-request";
 import {callRoomId} from "../../../lib/call-invitations";
 import {callRooms} from "../../../lib/call-rooms";
@@ -19,8 +18,7 @@ export default async function CallsPage({searchParams}: {searchParams: Promise<{
   const request = new Request("http://localhost/admin-pedidos/llamadas", {headers: await headers()});
   if (!await isAdminRequest(request)) redirect(`/admin-login?vista=llamadas&sala=${selectedRoomId}`);
   const isHost = await ownerRequest(request);
-  const staff = await staffFromRequest(request);
-  const rooms = callRooms(process.env.CALLS_ROOM_SECRET || process.env.ADMIN_PASSWORD);
+  const rooms = callRooms();
   return <main className={styles.page}>
     <header className={styles.header}>
       <AdminBrand compact label="CENTRO DE LLAMADAS" />
@@ -32,7 +30,6 @@ export default async function CallsPage({searchParams}: {searchParams: Promise<{
       <span>Habla con tu equipo, comparte documentos y coordina pedidos sin salir de RAHY.</span>
     </div>
     <TeamFiles />
-    {rooms.length ? <CallCenter key={selectedRoomId} rooms={rooms} initialName={isHost ? "Propietario RAHY" : staff?.name || ""} isHost={isHost} initialRoomId={selectedRoomId} /> :
-      <section className={styles.notice} role="status"><h2>Estamos preparando las salas</h2><p>Falta configurar el servicio de llamadas. Comunícate con el administrador para habilitarlo.</p></section>}
+    <CallCenter key={selectedRoomId} rooms={rooms} isHost={isHost} initialRoomId={selectedRoomId} />
   </main>;
 }

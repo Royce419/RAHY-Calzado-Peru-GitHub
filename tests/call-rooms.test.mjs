@@ -4,40 +4,27 @@ import {callRooms} from "../lib/call-rooms.ts";
 import {staffAllowed} from "../lib/staff-permissions.ts";
 import {tsLoader} from "./helpers/load-ts.mjs";
 
-test("all workers reach the call center, without gaining team administration permissions", () => {
+test("all workers reach the call center without gaining owner controls", () => {
   for (const role of ["operator", "manager"]) assert.equal(staffAllowed(role, "GET", "/admin-pedidos/llamadas"), true);
   assert.equal(staffAllowed("customer", "GET", "/admin-pedidos/llamadas"), false);
-  assert.equal(staffAllowed("operator", "POST", "/admin-pedidos/llamadas"), false);
-  assert.equal(staffAllowed("operator", "GET", "/administrador/equipo"), false);
+  assert.equal(staffAllowed("operator", "GET", "/api/owner/calls/start"), false);
+  assert.equal(staffAllowed("operator", "POST", "/api/owner/calls"), false);
 });
 
-test("workers on different server instances receive the same distinct, unguessable room identifiers", () => {
-  const secret = "a-test-secret-not-for-production";
-  const rooms = callRooms(secret);
-  assert.equal(rooms.length, 3);
-  assert.deepEqual(rooms, callRooms(secret));
-  assert.equal(new Set(rooms.map(room => room.roomName)).size, 3);
+test("the three room labels are stable and contain no invented provider meeting URLs", () => {
+  const rooms = callRooms();
+  assert.deepEqual(rooms.map(room => room.id), ["equipo", "ventas", "reunion"]);
   for (const room of rooms) {
-    assert.match(room.roomName, /^RAHY-[a-f0-9]{40}$/);
-    assert.equal(room.roomName.includes(secret), false);
-    assert.notEqual(room.roomName, callRooms("a-rotated-secret").find(other => other.id === room.id).roomName);
+    assert.ok(room.name);
+    assert.equal(Object.hasOwn(room, "roomName"), false);
   }
 });
 
-test("missing configuration never falls back to a predictable public meeting", () => {
-  for (const secret of [undefined, "", "   "]) assert.deepEqual(callRooms(secret), []);
-});
-
-test("microphone delegation is restricted to the calls page and the selected provider", async () => {
-  const config = tsLoader()("next.config.ts").default;
-  const rules = await config.headers();
-  const globalPolicy = rules.find(rule => rule.source === "/:path*").headers.find(header => header.key === "Permissions-Policy").value;
-  assert.match(globalPolicy, /microphone=\(\)/);
+test("Teams opens externally without delegating microphone access to a third-party iframe", async () => {
+  const rules = await tsLoader()("next.config.ts").default.headers();
+  const policy = rules.find(rule => rule.source === "/:path*").headers.find(header => header.key === "Permissions-Policy").value;
+  assert.match(policy, /microphone=\(\)/);
   const calls = rules.find(rule => rule.source === "/admin-pedidos/llamadas");
-  const policy = calls.headers.find(header => header.key === "Permissions-Policy").value;
-  for (const capability of ["microphone", "camera", "display-capture"]) {
-    assert.ok(policy.includes(`${capability}=(self "https://meet.jit.si")`));
-  }
-  assert.equal(policy.includes("*"), false);
+  assert.equal(calls.headers.some(header => header.key === "Permissions-Policy"), false);
   assert.equal(calls.headers.find(header => header.key === "Cache-Control").value, "private, no-store");
 });

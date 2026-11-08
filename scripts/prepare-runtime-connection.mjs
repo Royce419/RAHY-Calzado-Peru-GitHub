@@ -27,7 +27,7 @@ try {
  const runtime=neon(runtimeUrl.toString());
  const roles=await runtime`SELECT current_user,rolcreaterole,rolcreatedb,rolbypassrls,rolsuper FROM pg_roles WHERE rolname=current_user`;
  if(roles.length!==1||Object.values(roles[0]).some(value=>value===true))throw new Error('Permisos inesperados.');
- for(const table of ['rahy_orders','rahy_customers','rahy_inventory','rahy_staff','rahy_device_sessions','rahy_catalog_products','rahy_quotes','rahy_complaints','rahy_order_audit','rahy_team_files'])await runtime.query(`SELECT * FROM public.${table} LIMIT 0`);
+ for(const table of ['rahy_orders','rahy_customers','rahy_inventory','rahy_staff','rahy_device_sessions','rahy_catalog_products','rahy_quotes','rahy_complaints','rahy_order_audit','rahy_team_files','rahy_team_calls'])await runtime.query(`SELECT * FROM public.${table} LIMIT 0`);
  const check=await runtime`SELECT has_schema_privilege(current_user,'public','CREATE') AS ddl,has_table_privilege(current_user,'public.rahy_order_audit','DELETE') AS audit_delete,has_table_privilege(current_user,'public.rahy_order_counter','UPDATE') AS counter_update`;
  if(Object.values(check[0]).some(Boolean))throw new Error('Permisos de escritura excesivos.');
  await writeFile(directory+'/cloudflare-runtime.json',JSON.stringify({DATABASE_URL:runtimeUrl.toString(),DATABASE_SCHEMA_MODE:'provisioned'}),{mode:0o600});
