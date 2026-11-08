@@ -2,6 +2,7 @@ const MB = 1024 * 1024;
 
 export function requestBodyLimit(request: Request) {
   const path = new URL(request.url).pathname;
+  if (path === "/api/admin/team-files") return 21 * MB;
   if (path === "/api/owner/catalog") return 85 * MB;
   if (path === "/api/admin/orders" || path === "/api/admin/orders/payment") return 51 * MB;
   if (path === "/api/orders" || path === "/api/orders/quick" || path === "/api/seguimiento/comprobante" || path === "/api/admin/orders/detail-pdf") return 6 * MB;

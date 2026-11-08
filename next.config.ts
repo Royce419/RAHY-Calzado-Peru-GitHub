@@ -10,7 +10,13 @@ const nextConfig: NextConfig = {
       { key: "Permissions-Policy", value: "geolocation=(), microphone=(), payment=()" },
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
       ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
-    ] }];
+    ] }, {
+      source: "/admin-pedidos/llamadas",
+      headers: [
+        { key: "Permissions-Policy", value: 'geolocation=(), camera=(self "https://meet.jit.si"), microphone=(self "https://meet.jit.si"), display-capture=(self "https://meet.jit.si"), payment=()' },
+        { key: "Cache-Control", value: "private, no-store" },
+      ],
+    }];
   },
   transpilePackages: ["@vercel/blob"],
   webpack(config) {
