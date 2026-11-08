@@ -63,6 +63,21 @@ test('mobile login returns to the mobile view and preserves it after a password 
  assert.equal(new URL((await POST(request('?vista=https://evil.test'))).url).pathname,'/admin-pedidos');
 });
 
+test('call invitations preserve the selected room through login and reject arbitrary destinations',async()=>{
+ owner=true;passwordValid=true;
+ for(const room of ['equipo','ventas','reunion']){
+  const destination=new URL((await POST(request(`?vista=llamadas&sala=${room}`))).url);
+  assert.equal(destination.pathname,'/admin-pedidos/llamadas');
+  assert.equal(destination.searchParams.get('sala'),room);
+ }
+ passwordValid=false;
+ const failed=new URL((await POST(request('?vista=llamadas&sala=ventas'))).url);
+ assert.equal(failed.pathname,'/admin-login');assert.equal(failed.searchParams.get('vista'),'llamadas');assert.equal(failed.searchParams.get('sala'),'ventas');
+ passwordValid=true;
+ const invalid=new URL((await POST(request('?vista=llamadas&sala=https://evil.test'))).url);
+ assert.equal(invalid.origin,'http://localhost');assert.equal(invalid.searchParams.get('sala'),'equipo');
+});
+
 test("password and staff logins persist for 30 days with protected cookies",async()=>{
  const mocks=globalThis.ownerLoginMocks;
  const oldDb=mocks.getDb;

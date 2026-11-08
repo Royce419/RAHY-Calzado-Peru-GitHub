@@ -16,8 +16,11 @@ import { revokeRequestSessions } from "../../../../lib/device-sessions";
 export async function POST(request: Request) {
   const blocked = checkMutationRequest(request); if (blocked) return blocked;
   const candidate=new URL(request.url).searchParams.get("pedido")||"";
-  const mobile = new URL(request.url).searchParams.get("vista") === "movil";
-  const viewQuery = mobile ? "&vista=movil" : "";
+  const params = new URL(request.url).searchParams;
+  const mobile = params.get("vista") === "movil";
+  const calls = params.get("vista") === "llamadas";
+  const callRoom = ["equipo", "ventas", "reunion"].includes(params.get("sala") || "") ? params.get("sala")! : "equipo";
+  const viewQuery = mobile ? "&vista=movil" : calls ? `&vista=llamadas&sala=${callRoom}` : "";
   const orderQuery=/^[A-Za-z0-9-]{1,80}$/.test(candidate)?`&pedido=${encodeURIComponent(candidate)}`:"";
   const rate = await reserveLoginAttempt(request);
   if (rate.blocked) return NextResponse.redirect(new URL(`/admin-login?error=locked&retry=${rate.retryAfter}${orderQuery}${viewQuery}`, request.url), 303);
@@ -49,7 +52,7 @@ export async function POST(request: Request) {
   if (!valid) {  return NextResponse.redirect(new URL(`/admin-login?error=1${orderQuery}${viewQuery}`, request.url), 303); }
   await revokeRequestSessions(request);
   await clearLoginFailures(rate.key);
-  const response = NextResponse.redirect(new URL(`${mobile ? "/admin-pedidos/movil" : "/admin-pedidos"}?unlocked=1${orderQuery}${viewQuery}`, request.url), 303);
+  const response = NextResponse.redirect(new URL(`${calls ? "/admin-pedidos/llamadas" : mobile ? "/admin-pedidos/movil" : "/admin-pedidos"}?unlocked=1${orderQuery}${viewQuery}`, request.url), 303);
   for(const name of [ADMIN_COOKIE,STAFF_COOKIE,CUSTOMER_COOKIE])response.cookies.set(name,"",{path:"/",maxAge:0});
   if(ownerId){
     response.cookies.set(CUSTOMER_COOKIE,await customerSessionValue(ownerId,ADMIN_SESSION_MAX_AGE,request,ownerPasswordHash),{...customerCookieOptions,maxAge:ADMIN_SESSION_MAX_AGE});
