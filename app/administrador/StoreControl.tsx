@@ -1,8 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Attention from './Attention';
-import CatalogHistory from './CatalogHistory';
 import PushSettings from './PushSettings';
 import {useRouter} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
@@ -80,20 +78,9 @@ export default function StoreControl({hideAmounts}: {hideAmounts: boolean}) {
     setSeen(next);
     try {localStorage.setItem(keyFor(account.current), JSON.stringify(next));} catch { /* Revisión disponible durante esta visita. */ }
   }
-  return <>
-    <section className={styles.control} aria-labelledby="store-control-title">
-      <div className={styles.intro}><span className={styles.eyebrow}>TIENDA RAHY</span><h2 id="store-control-title">Tu tienda, bajo control</h2><p>Publica calzados, administra los modelos a la venta y revisa lo que sucede en tu negocio.</p><Link href="/" target="_blank" rel="noopener noreferrer">Abrir la tienda ↗</Link></div>
-      <div className={styles.actions}>
-        <Link href="/administrador/calzados#publicar"><span aria-hidden="true">＋</span><strong>Agregar calzado</strong><small>Fotos, colores y precios</small></Link>
-        <Link href="/administrador/calzados#gestionar"><span aria-hidden="true">◈</span><strong>Administrar catálogo</strong><small>Editar, retirar o restaurar modelos</small></Link>
-        <Link href="/admin-pedidos"><span aria-hidden="true">▤</span><strong>Gestionar pedidos</strong><small>Cobros, preparación y entregas</small></Link>
-      </div>
-    </section>
-    <Attention/>
-    <CatalogHistory hideAmounts={hideAmounts}/>
-    <section className={`ownerSection ${styles.notifications}`} id="notificaciones" aria-labelledby="store-notifications-title">
-      <div className="ownerSectionHeading"><div><p>ACTIVIDAD DE LA TIENDA</p><h2 id="store-notifications-title">Notificaciones</h2></div><span className="ownerBadge" role="status" aria-live="polite">{feed ? `${unread.length} sin revisar` : expired ? 'Sin acceso' : error ? 'Sin conexión' : 'Consultando…'}</span></div>
-      <PushSettings/>
+  return <section className={`ownerSection ${styles.notifications}`} aria-labelledby="store-notifications-title">
+      <div className="ownerSectionHeading"><div><p>ACTIVIDAD DE LA TIENDA</p><h2 id="store-notifications-title">Actividad reciente</h2></div><span className="ownerBadge" role="status" aria-live="polite">{feed ? `${unread.length} sin revisar` : expired ? 'Sin acceso' : error ? 'Sin conexión' : 'Consultando…'}</span></div>
+      <details className={styles.preferences}><summary>Preferencias de avisos en este dispositivo</summary><PushSettings/></details>
       <p>Pedidos registrados, pagos que figuran como concluidos y nuevos clientes. Consulta al abrir el panel. Pulsa Actualizar para ver los cambios.</p>
       <div className={styles.toolbar}>
         <label><input type="checkbox" checked={onlyUnread} onChange={event => setOnlyUnread(event.target.checked)}/>Solo sin revisar</label>
@@ -110,6 +97,5 @@ export default function StoreControl({hideAmounts}: {hideAmounts: boolean}) {
         {!visible.length && <p className={styles.empty}>{onlyUnread ? 'Ya revisaste toda la actividad mostrada.' : 'Todavía no hay actividad registrada.'}</p>}
         <p className={styles.footnote}>Última consulta: {date(feed.updatedAt)} · Hora de Perú. Hasta 40 pedidos y 10 registros de clientes recientes. La revisión se guarda por cuenta en este navegador.</p>
       </>}
-    </section>
-  </>;
+    </section>;
 }

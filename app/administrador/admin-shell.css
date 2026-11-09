@@ -1,0 +1,64 @@
+.ownerPanel.adminShell{--sidebar-width:248px;min-height:100dvh;background:#f5f7fa;color:#172b45}
+.adminShell .adminSidebar{position:fixed;inset:0 auto 0 0;z-index:50;display:flex;flex-direction:column;width:var(--sidebar-width);height:100dvh;background:#14283f;color:#d6dfeb;border-right:1px solid #1c344e}
+.adminSidebarHeader{position:relative;flex-shrink:0;padding:26px 26px 22px;border-bottom:1px solid #ffffff0d}
+.adminShell .adminBrand{display:flex;align-items:center;gap:9px;width:fit-content;font-size:31px;font-weight:850;font-style:italic;line-height:1;letter-spacing:-1.6px;color:#fff}
+.adminBrand span{font-size:9px;letter-spacing:2px;font-style:normal;color:#a8bed9;margin-top:8px}
+.adminBrandCaption{display:block;margin-top:12px;font-size:11px;color:#8ca3bf;letter-spacing:.3px}
+.ownerPanel .adminNavigation{display:block;position:static;inset:auto;flex:1;min-height:0;height:auto;width:100%;margin:0;padding:18px 14px 22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#344c68 transparent;background:transparent;box-shadow:none;transform:none;order:initial}
+.adminNavGroup+.adminNavGroup{margin-top:23px}
+.adminNavGroup>p{margin:0 12px 9px;font-size:9px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase;color:#8ea6c2}
+.adminShell .adminNavLink{position:relative;display:flex;align-items:center;gap:11px;min-height:39px;margin:3px 0;padding:10px 12px;border-radius:7px;font-size:12px;line-height:1.4;font-weight:450;color:#c2cee0;transition:background .15s,color .15s}
+.adminNavLink>svg{flex-shrink:0;width:18px;height:18px;color:#90a9c7}
+.adminNavLink>span{flex:1;min-width:0}
+.adminShell .adminNavLink:hover{background:#ffffff09;color:#fff}
+.adminShell .adminNavActive{background:#263f61;color:#fff;font-weight:600}
+.adminNavActive>svg{color:#8db7ff}
+.adminActiveDot{width:5px;height:5px;border-radius:50%;background:#8db7ff;flex-shrink:0}
+.adminSidebarFooter{flex-shrink:0;display:flex;gap:10px;align-items:center;margin:0 20px;padding:17px 0 20px;border-top:1px solid #ffffff12}
+.adminAvatar{display:grid;place-items:center;flex-shrink:0;width:33px;height:33px;border-radius:9px;background:#2b4566;border:1px solid #405875;color:#dbe9ff;font-size:13px;font-weight:600}
+.adminSidebarFooter>div{flex:1;min-width:0}
+.adminSidebarFooter strong{display:block;font-size:11px;font-weight:600;color:#e4ecf7}
+.adminSidebarFooter small{display:block;font-size:9px;color:#8da3be;margin-top:3px}
+.adminSidebarFooter>svg{color:#809ab9}
+.adminMain{margin-left:var(--sidebar-width);min-width:0;min-height:100dvh;display:flex;flex-direction:column}
+.adminShell .adminTopbar{position:static;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:68px;padding:14px 34px;border-bottom:1px solid #e2e8f0;background:#fff}
+.adminBreadcrumb{display:flex;gap:12px;align-items:center;min-width:0;font-size:12px;color:#8390a1}
+.adminBreadcrumb>b{font-size:12px;color:#3b4e66;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adminShell .adminStoreLink{display:flex;align-items:center;flex-shrink:0;gap:8px;min-height:34px;padding:7px 11px;border:1px solid #e1e6ed;border-radius:7px;color:#4c637e;font-size:11px;font-weight:550}
+.adminStoreLink:hover{background:#f7f9fc}
+.adminContent{flex:1;min-width:0;width:100%;max-width:1660px;margin:0 auto;padding:32px 34px 38px;outline:none}
+.adminContent>*{min-width:0}
+.adminShell .adminContent>main{min-height:0;max-width:none;margin:0;padding:0!important;background:transparent;font-family:inherit}
+.adminContent .ownerWorkspace{max-width:none;margin:0;padding:0;min-width:0}
+.adminContent .ownerWorkspace>.ownerTopbar{display:none}
+.adminContent .ownerWorkspace .ownerHeading{margin-top:0}
+.adminContent .catalogManager{max-width:none;margin:0;padding:0}
+.adminContent .ownerStats+.ownerStats{margin-top:16px}
+.adminContent>.ownerPanel:not(:has(.ownerWorkspace)){min-height:0}
+.adminShell .adminFooter{position:static;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;width:auto;min-height:0;margin:0 34px;padding:18px 0 22px;background:transparent;border:0;border-top:1px solid #e2e8f0;box-shadow:none;color:#8b97a7;font-size:10px;letter-spacing:.1px}
+.adminShell .ownerHeadingActions .amountVisibility{display:block;margin:0;padding:0}
+.adminShell .ownerHeadingActions .amountVisibility button{min-height:42px;padding:10px 12px;border:1px solid #d9e1ec;border-radius:8px;background:#fff;color:#546980;box-shadow:none;font-size:11px;font-weight:500;gap:7px}
+.adminShell .ownerHeadingActions .amountVisibility svg{width:16px;height:16px}
+.adminMobileClose,.adminMenuToggle,.adminMenuBackdrop{display:none}
+.adminShell .adminSkip{position:fixed;top:8px;left:270px;z-index:100;transform:translateY(-160%);padding:12px 16px;background:#fff;color:#1d4fad;border-radius:7px;font-size:13px;box-shadow:0 4px 20px #0002}
+.adminSkip:focus{transform:translateY(0)}
+@media(min-width:1800px){.adminContent{padding:40px 48px}.adminShell .adminTopbar{padding-inline:48px}}
+@media(max-width:1100px){.ownerPanel.adminShell{--sidebar-width:226px}.adminContent{padding:26px 24px}.adminShell .adminTopbar{padding-inline:24px}.adminShell .adminFooter{margin-inline:24px}.adminSidebarHeader{padding-inline:24px}.adminShell .adminNavLink{font-size:11px;padding:10px}}
+@media(max-width:800px){.adminShell .adminSidebar{transform:translateX(-100%);transition:transform .18s;width:264px}.adminMenuOpen .adminSidebar{transform:translateX(0)}.adminMain{margin-left:0}.adminShell .adminTopbar{padding:12px 18px;min-height:62px}.adminContent{padding:24px 18px}.adminBreadcrumb{gap:9px}.adminBreadcrumb>span:first-of-type{display:none}.adminBreadcrumb>span:nth-of-type(2){display:none}.adminShell .adminMenuToggle,.adminShell .adminMobileClose{display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #dfe6ee;background:#fff;border-radius:7px;color:#4c637e;cursor:pointer;flex-shrink:0}.adminShell .adminMobileClose{position:absolute;top:24px;right:17px;border-color:#ffffff18;background:#ffffff08;color:#b1c5de}.adminMenuOpen .adminMenuBackdrop{display:block;position:fixed;inset:0;z-index:45;background:#101e3290;border:0;cursor:pointer}.adminShell .adminNavLink{min-height:44px;font-size:12px}.adminShell .adminFooter{margin-inline:18px;font-size:9px}.adminShell .adminSkip{left:16px}.adminShell .adminStoreLink{font-size:10px;gap:6px}.adminNavGroup+.adminNavGroup{margin-top:19px}}
+@media(max-width:400px){.adminContent{padding-inline:14px}.adminShell .adminTopbar{padding-inline:14px}.adminBreadcrumb>b{font-size:11px;max-width:175px}.adminShell .adminStoreLink{padding:7px 9px}.adminShell .adminStoreLink svg{display:none}}
+@media(prefers-reduced-motion:reduce){.adminShell .adminSidebar,.adminNavLink{transition:none}}
+
+/* Keep the existing tools inside the same administration frame. */
+.adminShell .adminContent>main h1{font-size:clamp(26px,2.5vw,34px);line-height:1.2;letter-spacing:-.9px}
+.adminShell .adminContent>main>nav:first-child{margin:0 0 24px;font-size:12px;line-height:1.5;flex-wrap:wrap;color:#667b95}
+.adminShell .adminContent>main>nav:first-child a{min-height:34px;padding:7px 0}
+.adminShell .adminContent>main>p{max-width:1050px;color:#66758a;font-size:13px;line-height:1.8}
+.adminShell .adminContent>main>small{color:#7d8ca1;font-size:11px;line-height:1.7}
+@media(max-width:800px){.adminShell .adminSidebar{visibility:hidden}.adminMenuOpen .adminSidebar{visibility:visible}}
+.adminNavGroup>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:0 0 6px;padding:8px 12px;list-style:none;cursor:pointer;font-size:9px;font-weight:650;letter-spacing:1.1px;text-transform:uppercase;color:#8ea6c2;border-radius:6px}
+.adminNavGroup>summary::-webkit-details-marker{display:none}
+.adminNavGroup>summary:hover{background:#ffffff06;color:#c4d5e9}
+.adminNavGroup>summary>svg{flex-shrink:0;transition:transform .15s}
+.adminNavGroup[open]>summary>svg{transform:rotate(90deg)}
+.adminNavGroup>div{padding-top:2px}
+@media(max-width:800px){.adminNavGroup>summary{min-height:44px;font-size:10px}body:has(.adminMenuOpen){overflow:hidden}}

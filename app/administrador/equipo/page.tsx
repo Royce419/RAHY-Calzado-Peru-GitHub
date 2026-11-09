@@ -27,21 +27,7 @@ export default async function TeamPage() {
   }) as {id: string; name: string; email: string; role: string; active: boolean}[];
   return (
     <main className="ownerPanel">
-      <aside className="ownerSidebar">
-        <Link className="ownerBrand" href="/">RAHY<span>PERÚ</span></Link>
-        <small>ESPACIO DEL PROPIETARIO</small>
-        <div className="ownerMenu"><Link href="/administrador/actividad">▤ <span>Actividad y caja</span></Link>
-          <Link prefetch={false} href="/administrador#resumen">▦ <span>Resumen general</span></Link>
-          <Link prefetch={false} href="/administrador#ranking">↗ <span>Compradores destacados</span></Link>
-          <Link prefetch={false} href="/administrador#clientes">◎ <span>Clientes registrados</span></Link>
-          <Link prefetch={false} className="ownerMenuCurrent" href="/administrador/equipo">♙ <span>Equipo y permisos</span></Link>
-          <Link prefetch={false} href="/admin-pedidos/llamadas">◉ <span>Centro de llamadas</span></Link>
-          <Link prefetch={false} href="/administrador/correo">✉ <span>Correo de ventas</span></Link>
-          <Link href="/administrador/calzados">◈ <span>Calzados</span></Link><Link href="/administrador/cotizaciones">▧ <span>Cotizaciones</span></Link><Link prefetch={false} href="/admin-pedidos/seguridad">⚿ <span>Seguridad</span></Link><Link prefetch={false} href="/admin-pedidos">▤ <span>Gestionar pedidos</span></Link>
-        </div>
-        <div className="ownerSidebarBottom"><span className="ownerAvatar">R</span><div><b>Propietario</b><small>Administración RAHY</small></div></div>
-        <Link className="ownerBack" href="/">← Volver a la tienda</Link>
-      </aside>
+
       <div className="ownerWorkspace teamWorkspace">
         <div className="ownerTopbar"><span>Administración <b>/ Equipo</b></span><span className="ownerPeriod">Accesos del personal</span></div>
         <div className="ownerHeading">
