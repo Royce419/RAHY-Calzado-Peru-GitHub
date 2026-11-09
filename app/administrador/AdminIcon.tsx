@@ -12,6 +12,7 @@ const paths = {
   support: "M4 4h16v13H8l-4 4V4Z M8 8h8 M8 12h5",
   people: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M15 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.9 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   video: "M3 5h12v14H3z M15 9l6-4v14l-6-4",
+  delivery: "M3 5h11v13H3z M14 10h4l3 4v4h-7 M5 18a2 2 0 1 0 4 0 M15 18a2 2 0 1 0 4 0",
   mail: "M3 5h18v14H3z m0 0 9 7 9-7",
   bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4",
   server: "M3 3h18v7H3z M3 14h18v7H3z M7 6.5h.01 M7 17.5h.01 M11 6.5h6 M11 17.5h6",

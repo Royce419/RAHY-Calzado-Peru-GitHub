@@ -1,0 +1,117 @@
+/* Categorized order workspace. Keep operational forms and dialogs in their existing flows. */
+.ordersShell .ordersOrganized{--panel-brand:#2563d9;--panel-soft:#eef4ff;--panel-line:#e2e8f0;--panel-ink:#172b45;--panel-muted:#66758a;min-height:0;background:transparent;padding:0;font-family:inherit;color:var(--panel-ink);max-width:none}
+.ordersOrganized [hidden]{display:none!important}
+.ordersShell .ordersOrganized:before,.ordersShell .ordersOrganized:after{display:none}
+.ordersShell .ordersOrganized>section{max-width:none}
+.ordersSidebarAccount{flex-shrink:0;padding:0 20px 17px}
+.ordersSidebarAccount .adminSidebarFooter{margin:0;padding:16px 0 12px}
+.ordersShell .ordersLogoutButton{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:34px;padding:8px 12px;border:1px solid #ffffff15;border-radius:7px;background:#ffffff05;color:#a6bad3;font:inherit;font-size:11px;cursor:pointer}
+.ordersLogoutButton:hover{background:#ffffff0e;color:#fff}
+.ordersAreaHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:25px;margin:0 0 28px}
+.ordersAreaHeading>div:first-child{min-width:0;max-width:690px}
+.ordersAreaHeading p{font-size:10px;letter-spacing:1.5px;font-weight:650;color:#718198;margin:0 0 10px}
+.ordersAreaHeading h1{margin:0 0 11px;line-height:1.2}
+.ordersAreaHeading>div>span{display:block;font-size:14px;line-height:1.7;color:#66758a}
+.ordersAreaActions{display:flex;align-items:center;gap:10px;padding-top:20px;flex-shrink:0}
+.ordersShell .ordersAreaActions .amountVisibility{margin:0}
+.ordersShell .ordersAreaActions .amountVisibility button{min-height:42px;padding:10px 12px;font-size:11px;font-weight:500;border-color:#d9e1ec;color:#546980}
+.ordersShell .ordersAreaActions .amountVisibility svg{width:16px;height:16px}
+.ordersShell .ordersAreaActions .newOrderButton{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:11px 16px;border:1px solid #2563d9;border-radius:8px;background:#2563d9;color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 2px 3px #172b4508}
+.ordersShell .ordersAreaActions .newOrderButton:hover{background:#1e51b5}
+.ordersShell .ordersOrganized .orderFilters{padding:22px;margin:0 0 17px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;box-shadow:0 2px 4px #172b4503}
+.ordersCategoryHeading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.ordersCategoryHeading h2{font-size:16px;font-weight:650;letter-spacing:-.3px;margin:0}
+.ordersCategoryHeading>span{font-size:10px;color:#8b97a8}
+.ordersCategoryFilters{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 21px;padding-bottom:18px;border-bottom:1px solid #edf0f5}
+.ordersShell .ordersOrganized .ordersCategoryFilters button{min-height:34px;padding:7px 12px;border:1px solid #e1e7ef;border-radius:7px;background:#fff;color:#65758b;font-size:11px;font-weight:550;cursor:pointer}
+.ordersShell .ordersOrganized .ordersCategoryFilters button[aria-pressed=true]{background:#edf3ff;color:#2c5eb3;border-color:#cdddf7;box-shadow:none}
+.ordersShell .ordersOrganized .orderFiltersMain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}
+.ordersShell .ordersOrganized .orderFiltersMain>label{grid-column:span 2;font-size:11px;font-weight:550;color:#65758b;min-width:0}
+.ordersShell .ordersOrganized .orderFiltersMain>.orderFilterSearch,.ordersShell .ordersOrganized .orderFiltersMain>.orderShoeCodeFilter{grid-column:span 3}
+.ordersShell .ordersOrganized .orderFiltersMain :is(input,select){min-height:42px;height:42px;margin-top:7px;padding:10px 12px;border:1px solid #d9e1ec;background:#fff;border-radius:7px;font-size:12px;color:#344d6c;box-shadow:none}
+.ordersShell .ordersOrganized .orderFiltersMain select:disabled{background:#f6f8fb;color:#8a98aa}
+.ordersOrganized .orderShoeCodeFilter small{font-size:10px;line-height:1.6;color:#8c99aa;margin-top:7px}
+.ordersShell .ordersOrganized .orderFiltersShortcuts{margin-top:14px;gap:5px}
+.ordersShell .ordersOrganized .orderFiltersShortcuts button{font-size:11px;min-height:32px;font-weight:500;padding:6px 9px}
+.ordersShell .ordersOrganized .orderFiltersShortcuts button[aria-pressed=true]{background:#f0f4fa;color:#456892}
+.ordersShell .ordersOrganized .orderFiltersFooter{margin-top:15px;padding-top:14px;gap:9px 14px;align-items:center}
+.ordersOrganized .orderFiltersResult b{font-size:12px;font-weight:600;color:#415978}
+.ordersOrganized .orderFiltersResult span{font-size:10px;color:#8b98ab}
+.ordersShell .ordersOrganized .orderFiltersReset{background:transparent;color:#607994;border:1px solid #dfe6ef;min-height:33px;padding:7px 10px;font-size:10px;border-radius:7px}
+.ordersShell .ordersOrganized .orderMoreFilters{margin-left:0;font-size:11px;max-width:100%}
+.ordersOrganized .orderMoreFilters summary{font-size:11px;font-weight:550;color:#607994}
+.ordersOrganized .orderAdvancedFields{border-color:#e2e8f0;background:#f9fbfd}
+.ordersExportBar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 22px}
+.ordersExportBar>span{display:flex;align-items:center;gap:7px;color:#8b98aa;font-size:10px}
+.ordersShell .ordersExportBar .excelButton{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:#4e7d67;padding:8px 0;font-size:11px;font-weight:600;min-height:34px;white-space:nowrap}
+.ordersWarehouseHint{display:flex;align-items:center;gap:11px;padding:15px 18px;border:1px solid #dce7f7;border-radius:9px;background:#f0f5fe;color:#5a7498;font-size:12px;line-height:1.7;margin:0 0 20px}
+.ordersWarehouseHint svg{flex-shrink:0}
+.ordersShell .ordersOrganized .ordersResults{padding:0;margin:0;background:transparent;border:0;box-shadow:none}
+.ordersShell .ordersOrganized .ordersListHeading{margin:0 0 18px;align-items:center;gap:18px}
+.ordersShell .ordersOrganized .ordersListHeading h2{font-size:18px;font-weight:650;letter-spacing:-.4px;color:#243a55}
+.ordersShell .ordersOrganized .ordersListHeading h2 span{font-size:10px;font-weight:600;background:#e9eff8;color:#57749b;padding:4px 8px}
+.ordersShell .ordersOrganized .ordersListHeading p{font-size:11px;color:#8b98aa;margin:6px 0 0}
+.ordersShell .ordersOrganized .ordersRefresh button{min-height:34px;padding:8px 12px;border:1px solid #d9e2ee;border-radius:7px;background:#fff;color:#55718f;font-size:11px;font-weight:500}
+.ordersShell .ordersOrganized .ordersRefresh small{font-size:9px;color:#94a0b1}
+.ordersShell .ordersOrganized .ordersCardList{gap:18px}
+.ordersShell .ordersOrganized .orderCard{border:1px solid #dfe6ef;border-radius:12px;background:#fff;box-shadow:0 2px 5px #172b4504}
+.ordersShell .ordersOrganized .orderCard.isExpanded{border-color:#9ab9ec;box-shadow:0 0 0 2px #2563d90b}
+.ordersShell .ordersOrganized .orderCardTop{padding:14px 20px;border-bottom:1px solid #e9edf4;background:#fafbfd;gap:15px}
+.ordersShell .ordersOrganized .orderCardId{font-size:13px;font-weight:650;color:#3b5b83}
+.ordersShell .ordersOrganized .orderCardTop time{margin-left:auto;font-size:10px;color:#8795a8;line-height:1.5}
+.ordersShell .ordersOrganized .orderStatusOverview{padding:16px 20px 0;display:flex;gap:9px;flex-wrap:wrap}
+.ordersShell .ordersOrganized .orderStatusBadge{display:flex;flex-direction:row;align-items:center;gap:9px;min-height:32px;padding:7px 10px;border:1px solid #e0e7f0;border-radius:6px;background:#f3f6fa;color:#667b95}
+.ordersShell .ordersOrganized .orderStatusBadge small{font-size:9px;font-weight:600;letter-spacing:.5px;opacity:.8}
+.ordersShell .ordersOrganized .orderStatusBadge strong{font-size:11px;font-weight:600;line-height:1.4}
+.ordersShell .ordersOrganized .orderStatusBadge.isDue{background:#fff3ef;color:#a65b43;border-color:#f3e0d9}
+.ordersShell .ordersOrganized .orderStatusBadge.isPaid,.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="En destino"],.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Entregado"]{background:#edf8f1;color:#3b8060;border-color:#d8ecdf}
+.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Enviado"]{background:#edf3ff;color:#4c71ad;border-color:#dae5f8}
+.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Retornado"]{background:#fff0f0;color:#ad4a4a;border-color:#f0d8d8}
+.ordersShell .ordersOrganized .orderCardBody{padding:19px 20px;gap:22px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(145px,.6fr)}
+.ordersShell .ordersOrganized .orderCustomer h3{font-size:14px;line-height:1.5;font-weight:650;letter-spacing:-.15px;color:#2b415f}
+.ordersShell .ordersOrganized .orderCustomer :is(p,span){font-size:11px;color:#7c8da3;line-height:1.8}
+.ordersShell .ordersOrganized .orderProductPreview img{width:55px;height:55px;object-fit:contain;border:1px solid #e7ecf3;border-radius:8px;background:#fff}
+.ordersShell .ordersOrganized .orderProductPreview b{font-size:12px;font-weight:600;color:#4b6280}
+.ordersShell .ordersOrganized .orderProductPreview small{font-size:10px;color:#8a99ac;line-height:1.6;margin:4px 0}
+.ordersShell .ordersOrganized .orderAmounts{font-size:10px;gap:10px;background:#f9fbfd;padding:13px;border-radius:8px;border:1px solid #edf1f6}
+.ordersShell .ordersOrganized .orderAmounts b{font-size:15px;font-weight:650;color:#345578}
+.ordersShell .ordersOrganized .orderAmounts .hasBalance b{color:#ae7b3b}
+.ordersShell .ordersOrganized .orderAmounts .noBalance b{color:#3c8768}
+.ordersShell .ordersOrganized .orderCardActions{padding:13px 20px;background:#fff;border-color:#edf0f5;gap:8px}
+.ordersShell .ordersOrganized .orderCardActions button{padding:9px 12px;min-height:38px;border-color:#dce5f1;border-radius:7px;background:#fff;color:#58769b;font-size:11px;font-weight:550;box-shadow:none}
+.ordersShell .ordersOrganized .orderCardActions .orderNextAction{background:#2563d9;border-color:#2563d9;color:#fff}
+.ordersShell .ordersOrganized .orderCardActions .orderManageButton{background:#eef4ff;border-color:#dce7fa;color:#376ab8}
+.ordersShell .ordersOrganized .orderPreparation{padding:11px 14px;margin:0 20px 14px;border-color:#e2e9f3;border-radius:8px;font-size:11px;background:#f7f9fc}
+.ordersShell .ordersOrganized .orderPreparation :is(b,span,small){font-size:11px;font-weight:500}
+.ordersShell .ordersOrganized .orderDelay{margin:0 20px 13px;padding:8px 12px;font-size:11px}
+.ordersShell .ordersOrganized .orderManageGrid{padding:18px;background:#f9fbfe;border-color:#e4ebf5}
+.ordersShell .ordersOrganized .orderManagementNav{background:#edf2f9}
+.ordersShell .ordersOrganized .orderManagementNav button[aria-selected=true]{background:#2563d9}
+.ordersShell .ordersOrganized .dailyCashPanel,.ordersShell .ordersOrganized .inventoryPanel,.ordersShell .ordersOrganized .monthlyOrdersSummary,.ordersShell .ordersOrganized .ordersAttention,.ordersShell .ordersOrganized .ordersPushSettings,.ordersShell .ordersOrganized .warehousePanel{padding:24px;margin:0 0 22px;border:1px solid #e1e7f0;border-radius:12px;background:#fff;box-shadow:0 2px 4px #172b4503}
+.ordersShell .ordersOrganized :is(.dailyCashHeading,.monthlySummaryHeading,.inventoryPanel>div) h2{font-size:18px;font-weight:650;letter-spacing:-.3px;color:#2c415e}
+.ordersShell .ordersOrganized :is(.dailyCashHeading,.monthlySummaryHeading) p{font-size:12px;line-height:1.7;color:#7e8ea4;margin-top:7px}
+.ordersShell .ordersOrganized :is(.dailyCashHeading,.monthlySummaryFilter)>button{min-height:37px;padding:9px 12px;border:1px solid #dce5f1;border-radius:7px;background:#fff;color:#587597;font-size:11px;font-weight:550}
+.ordersShell .ordersOrganized .adminDashboard{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:23px 0 0}
+.ordersShell .ordersOrganized .adminDashboard article{padding:19px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;box-shadow:none}
+.ordersShell .ordersOrganized .adminDashboard strong{font-size:27px;letter-spacing:-.6px;color:#2d4566}
+.ordersShell .ordersOrganized .adminDashboard .metricLabel{font-size:10px;color:#788aa1;letter-spacing:.2px}
+.ordersShell .ordersOrganized .ordersAttentionHeading h2{font-size:18px}
+.ordersShell .ordersOrganized .ordersAttentionCards{gap:13px;margin-top:18px}
+.ordersShell .ordersOrganized .ordersAttentionCards button{border-color:#e2e8f0;background:#fcfdff;border-radius:9px;padding:18px;text-align:left}
+.ordersShell .ordersOrganized .ordersAttentionCards strong{font-size:28px;color:#365b8d}
+.ordersShell .ordersOrganized .ordersAttentionCards small{font-size:11px;color:#8798ae}
+.ordersInventoryIntro{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 20px;padding:22px;border:1px solid #e1e7f0;border-radius:12px;background:#fff}
+.ordersInventoryIntro>div{display:flex;align-items:center;gap:15px}
+.ordersInventoryIntro>div>svg{color:#6e91c1;flex-shrink:0}
+.ordersInventoryIntro h2{font-size:17px;margin:0 0 7px}
+.ordersInventoryIntro p{font-size:12px;color:#7e90a8;line-height:1.7;margin:0}
+.ordersShell .ordersOrganized .ordersInventoryIntro button{margin:0;flex-shrink:0;border:1px solid #dae5f5;border-radius:8px;padding:10px 13px;font-size:11px;background:#eff5ff;color:#4b72ab}
+.ordersShell .ordersOrganized .ordersPushSettings h3{font-size:18px;margin:0 0 12px;font-weight:600}
+.ordersShell .ordersOrganized .ordersPushSettings p{font-size:13px;line-height:1.8;color:#72849b}
+.ordersShell .ordersOrganized .ordersPushSettings button{font-size:12px;background:#2563d9;min-height:40px}
+.ordersShell .ordersOrganized .ordersPagination{margin-top:24px;font-size:12px;color:#7487a1}
+.ordersShell .ordersOrganized .ordersPagination button{min-height:38px;padding:9px 13px;border:1px solid #dce5f1;border-radius:7px;font-size:11px;color:#58769c}
+.ordersShell .ordersOrganized :focus-visible{outline:3px solid #81a8eb;outline-offset:3px}
+@media(max-width:1250px){.ordersAreaHeading{flex-wrap:wrap}.ordersAreaActions{padding-top:0}.ordersShell .ordersOrganized .orderCardBody{grid-template-columns:1fr 1fr}.ordersShell .ordersOrganized .orderAmounts{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}.ordersShell .ordersOrganized .orderAmounts>span{flex:1;min-width:140px}}
+@media(max-width:900px){.ordersShell .ordersOrganized .adminDashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.ordersAreaHeading{margin-bottom:23px;gap:18px}.ordersAreaHeading>div>span{font-size:13px}.ordersAreaActions{flex-wrap:wrap;width:100%}.ordersShell .ordersOrganized .orderFilters{padding:17px}.ordersCategoryHeading{gap:5px;align-items:flex-start;flex-direction:column}.ordersCategoryFilters{gap:6px}.ordersShell .ordersOrganized .ordersCategoryFilters button{min-height:40px;font-size:11px}.ordersShell .ordersOrganized .orderFiltersMain{grid-template-columns:1fr 1fr;gap:14px}.ordersShell .ordersOrganized .orderFiltersMain>.orderFilterSearch,.ordersShell .ordersOrganized .orderFiltersMain>.orderShoeCodeFilter{grid-column:1/-1}.ordersShell .ordersOrganized .orderFiltersMain>.orderFilterDate{grid-column:1/-1}.ordersShell .ordersOrganized .orderFiltersMain>label{grid-column:span 1}.ordersShell .ordersOrganized .orderFiltersMain :is(input,select){font-size:16px!important;min-height:44px}.ordersExportBar{align-items:flex-start}.ordersExportBar>span{display:none}.ordersExportBar .excelButton{margin-left:auto}.ordersShell .ordersOrganized .ordersListHeading{flex-wrap:wrap;align-items:flex-start}.ordersShell .ordersOrganized .ordersListHeading h2{font-size:17px}.ordersShell .ordersOrganized .orderCardBody{grid-template-columns:1fr;padding:17px;gap:18px}.ordersShell .ordersOrganized .orderCardTop{padding:13px 17px;flex-wrap:wrap;gap:6px 14px}.ordersShell .ordersOrganized .orderStatusOverview{padding-inline:17px;gap:7px}.ordersShell .ordersOrganized .orderStatusBadge{padding:6px 8px}.ordersShell .ordersOrganized .orderStatusBadge strong{font-size:11px}.ordersShell .ordersOrganized .orderCardActions{padding:12px 17px}.ordersShell .ordersOrganized .orderCardActions button{min-height:44px}.ordersShell .ordersOrganized .orderPreparation,.ordersShell .ordersOrganized .orderDelay{margin-inline:17px}.ordersShell .ordersOrganized .ordersRefresh button{min-height:40px}.ordersShell .ordersOrganized :is(.dailyCashPanel,.inventoryPanel,.monthlyOrdersSummary,.ordersAttention,.ordersPushSettings,.warehousePanel){padding:18px}.ordersInventoryIntro{align-items:flex-start;flex-direction:column;padding:18px}.ordersShell .ordersOrganized .adminDashboard article{padding:15px}.ordersShell .ordersOrganized .adminDashboard strong{font-size:24px}.ordersShell .ordersOrganized .ordersPagination button{min-height:44px}.ordersShell .ordersOrganized .ordersAttentionCards{grid-template-columns:1fr}.ordersShell .ordersOrganized .ordersAttentionCards button{padding:16px}.ordersSidebarAccount{padding-bottom:18px}.ordersShell .ordersLogoutButton{min-height:40px}.ordersShell .ordersOrganized .orderCardTop time{font-size:10px}}
