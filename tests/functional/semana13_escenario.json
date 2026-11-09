@@ -1,0 +1,32 @@
+{
+  "caso": "CU-01-S13",
+  "cliente": {
+    "fullName": "Cliente Sintético Semana Trece",
+    "dni": "00000000",
+    "phone": "999000000",
+    "email": "cliente-s13@example.test",
+    "shalomAgency": "Agencia ficticia de pruebas"
+  },
+  "producto": {
+    "id": 1000000,
+    "code": "TEST-S13",
+    "model": "CALZADO PRUEBA S13",
+    "gender": "Hombre",
+    "category": "Botines",
+    "price": 100,
+    "originalPrice": 100,
+    "description": "Producto ficticio para la práctica de Selenium",
+    "image": "/catalog/botin-versage-556/negro.webp",
+    "colors": [
+      {
+        "name": "Negro",
+        "hex": "#000000",
+        "image": "/catalog/botin-versage-556/negro.webp"
+      }
+    ]
+  },
+  "talla": 40,
+  "cantidad": 2,
+  "totalEsperado": 200,
+  "codigoSimulado": "RAHY-TEST-S13"
+}

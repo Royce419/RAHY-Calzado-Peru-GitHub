@@ -37,13 +37,13 @@ test("invitations target the exact RAHY room and expose no provider room secret"
 const nativeRequire = createRequire(import.meta.url);
 const source = readFileSync(new URL("../app/admin-pedidos/llamadas/CallCenter.tsx", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true}}).outputText;
-const module = {exports: {}};
-vm.runInNewContext(compiled, {module, exports: module.exports, require(name) {
+const componentModule = {exports: {}};
+vm.runInNewContext(compiled, {module: componentModule, exports: componentModule.exports, require(name) {
   if (name.endsWith(".css")) return {default: {}};
   if (name.startsWith("../../../lib/")) return tsLoader()(`lib/${name.split("/").pop()}.ts`);
   return nativeRequire(name);
 }});
-const CallCenter = module.exports.default;
+const CallCenter = componentModule.exports.default;
 const rooms = [{id: "equipo", name: "Todo el equipo", description: "Equipo"}, {id: "ventas", name: "Ventas y pedidos", description: "Pedidos"}];
 
 test("owner controls open Teams and accept a real meeting link", () => {

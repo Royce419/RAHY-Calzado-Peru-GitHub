@@ -1,6 +1,7 @@
 "use client";
 
 import {useCallback, useEffect, useRef, useState, type FormEvent} from "react";
+import {createLatestRequestGroup} from "../../../lib/latest-request";
 import {TEAM_FILE_EXTENSIONS, TEAM_MESSAGE_MAX_LENGTH, teamFileSize, validateTeamFile, type TeamSharedItem} from "../../../lib/team-files";
 import styles from "./team-files.module.css";
 
@@ -17,28 +18,24 @@ export default function TeamFiles() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
-  const pending = useRef<AbortController | null>(null);
+  const [requests] = useState(() => createLatestRequestGroup(20000));
 
-  const load = useCallback(async (before?: string) => {
-    pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
-    setLoading(true); setError("");
-    try {
-      const response = await fetch(`${endpoint}${before ? `?before=${encodeURIComponent(before)}` : ""}`, {
-        cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
-      });
+  const load = useCallback((before?: string) => {
+    const request = requests.start();
+    return fetch(`${endpoint}${before ? `?before=${encodeURIComponent(before)}` : ""}`, {
+        cache: "no-store", signal: request.signal,
+      }).then(async response => {
       const data = await response.json() as Feed;
       if (!response.ok) throw new Error(data.error || "No se pudo cargar el espacio del equipo.");
-      if (controller.signal.aborted) return;
+      if (!request.isCurrent()) return;
       setItems(previous => before ? [...previous, ...data.items.filter(item => !previous.some(old => old.id === item.id))] : data.items);
       setNextCursor(data.nextCursor);
-    } catch (cause) {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No se pudo cargar. Vuelve a intentarlo.");
-    } finally {if (!controller.signal.aborted) setLoading(false);}
-  }, []);
+    }).catch(cause => {
+      if (request.isCurrent()) setError(cause instanceof Error ? cause.message : "No se pudo cargar. Vuelve a intentarlo.");
+    }).finally(() => {if (request.isCurrent()) setLoading(false);});
+  }, [requests]);
 
-  useEffect(() => {void load(); return () => pending.current?.abort();}, [load]);
+  useEffect(() => {void load(); return () => requests.cancel();}, [load, requests]);
 
   async function share(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,7 +61,7 @@ export default function TeamFiles() {
   return <section className={styles.section} aria-labelledby="team-files-title">
     <div className={styles.heading}>
       <div><p>SOLO PARA EL EQUIPO</p><h2 id="team-files-title">Documentos y mensajes</h2></div>
-      <button type="button" disabled={loading || sending} onClick={() => {setNotice(""); void load();}}>{loading ? "Cargando…" : "Actualizar"}</button>
+      <button type="button" disabled={loading || sending} onClick={() => {setLoading(true); setError(""); setNotice(""); void load();}}>{loading ? "Cargando…" : "Actualizar"}</button>
     </div>
     <p className={styles.intro}>Comparte archivos, fotos e indicaciones con todo el equipo. Quedan guardados aquí, también después de la llamada.</p>
     <div className={styles.layout}>
@@ -91,7 +88,7 @@ export default function TeamFiles() {
             <span aria-hidden="true">↓</span><span><strong>{item.fileName}</strong><small>{teamFileSize(item.fileSize)} · Descargar archivo</small></span>
           </a>}
         </li>)}</ul>
-        {nextCursor && <button type="button" disabled={loading || sending} onClick={() => void load(nextCursor)}>{loading ? "Cargando…" : "Ver envíos anteriores"}</button>}
+        {nextCursor && <button type="button" disabled={loading || sending} onClick={() => {setLoading(true); setError(""); void load(nextCursor);}}>{loading ? "Cargando…" : "Ver envíos anteriores"}</button>}
       </div>
     </div>
     {error && <p className={styles.error} role="alert">{error}</p>}

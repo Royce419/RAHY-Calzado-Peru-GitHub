@@ -1,24 +1,25 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useState} from 'react';
+import {createLatestRequestGroup} from '../../lib/latest-request';
 import type {ConsumptionReport} from '../../lib/neon-consumption';
 import styles from './database-consumption.module.css';
 const usd=(amount:number)=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'USD'}).format(amount);
 const billing='https://console.neon.tech/app/org-lingering-shape-72335716/billing';
 export default function DatabaseConsumption(){
- const [report,setReport]=useState<ConsumptionReport|null>(null),[configured,setConfigured]=useState<boolean|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
- async function refresh(signal?:AbortSignal){
-  setBusy(true);setError('');
-  try{
-   const response=await fetch('/api/owner/consumption',{cache:'no-store',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)});
+ const [report,setReport]=useState<ConsumptionReport|null>(null),[configured,setConfigured]=useState<boolean|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState('');
+ const [requests]=useState(()=>createLatestRequestGroup(15000));
+ const refresh=useCallback(()=>{
+  const request=requests.start();
+  return fetch('/api/owner/consumption',{cache:'no-store',signal:request.signal}).then(async response=>{
    const data=await response.json();if(!response.ok)throw new Error(data.error||'No se pudo consultar el consumo.');
-   if(signal?.aborted)return;setConfigured(data.configured);setReport(data.report||null);
-  }catch(cause){if(!signal?.aborted)setError(cause instanceof Error?cause.message:'No se pudo consultar el consumo.');}
-  finally{if(!signal?.aborted)setBusy(false);}
- }
- useEffect(()=>{const controller=new AbortController();void refresh(controller.signal);return()=>controller.abort();},[]);
+   if(!request.isCurrent())return;setConfigured(data.configured);setReport(data.report||null);
+  }).catch(cause=>{if(request.isCurrent())setError(cause instanceof Error?cause.message:'No se pudo consultar el consumo.');})
+  .finally(()=>{if(request.isCurrent())setBusy(false);});
+ },[requests]);
+ useEffect(()=>{void refresh();return()=>requests.cancel();},[refresh,requests]);
  const peak=Math.max(report?.source==='monitoring'?5:.01,...(report?.days.map(day=>day.estimatedUsd)||[]));
  return <section className={`ownerSection ${styles.panel}`} id="consumo-neon" aria-labelledby="consumption-title">
-  <div className="ownerSectionHeading"><div><p>GASTOS DE LA TIENDA</p><h2 id="consumption-title">Consumo de la base de datos</h2></div><button type="button" disabled={busy} onClick={()=>void refresh()}>{busy?'Consultando…':'Actualizar consumo'}</button></div>
+  <div className="ownerSectionHeading"><div><p>GASTOS DE LA TIENDA</p><h2 id="consumption-title">Consumo de la base de datos</h2></div><button type="button" disabled={busy} onClick={()=>{setBusy(true);setError('');void refresh();}}>{busy?'Consultando…':'Actualizar consumo'}</button></div>
   <p>Presupuesto mensual de referencia: <b>US$5</b>. Los avisos por correo están configurados en Neon. La alerta no detiene el consumo.</p>
   {error&&<p role="alert" className={styles.alert}>{error} {report&&'Se conserva la última consulta; puede estar desactualizada.'}</p>}
   {configured===null&&!error&&<p role="status">Consultando consumo…</p>}

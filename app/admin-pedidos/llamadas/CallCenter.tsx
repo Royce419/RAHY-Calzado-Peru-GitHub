@@ -1,6 +1,7 @@
 "use client";
 
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
+import {createLatestRequestGroup} from "../../../lib/latest-request";
 import type {CallRoom} from "../../../lib/call-rooms";
 import {callInvitationPath} from "../../../lib/call-invitations";
 import {teamsMeetingUrl, type TeamMeeting} from "../../../lib/teams-meetings";
@@ -15,27 +16,23 @@ export default function CallCenter({rooms, isHost, initialRoomId}: {rooms: CallR
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const pending = useRef<AbortController | null>(null);
+  const [requests] = useState(() => createLatestRequestGroup(20000));
   const current = meetings.find(meeting => meeting.roomId === selected.id);
   const draft = drafts[selected.id] ?? current?.meetingUrl ?? "";
   const dirty = draft.trim() !== (current?.meetingUrl || "");
   const available = Boolean(current?.available);
 
-  const refresh = useCallback(async () => {
-    pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
-    setLoading(true); setError("");
-    try {
-      const response = await fetch("/api/admin/calls", {cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])});
+  const refresh = useCallback(() => {
+    const request = requests.start();
+    return fetch("/api/admin/calls", {cache: "no-store", signal: request.signal}).then(async response => {
       const data = await response.json() as {meetings: TeamMeeting[]; error?: string};
       if (!response.ok) throw new Error(data.error || "No se pudieron cargar las reuniones.");
-      if (!controller.signal.aborted) {setMeetings(data.meetings); setLoaded(true);}
-    } catch (cause) {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No se pudieron cargar las reuniones. Reintenta.");
-    } finally {if (!controller.signal.aborted) setLoading(false);}
-  }, []);
-  useEffect(() => {void refresh(); return () => pending.current?.abort();}, [refresh]);
+      if (request.isCurrent()) {setMeetings(data.meetings); setLoaded(true);}
+    }).catch(cause => {
+      if (request.isCurrent()) setError(cause instanceof Error ? cause.message : "No se pudieron cargar las reuniones. Reintenta.");
+    }).finally(() => {if (request.isCurrent()) setLoading(false);});
+  }, [requests]);
+  useEffect(() => {void refresh(); return () => requests.cancel();}, [refresh, requests]);
 
   async function save(remove = false) {
     if (!isHost || saving || loading || !loaded) return;
@@ -64,7 +61,7 @@ export default function CallCenter({rooms, isHost, initialRoomId}: {rooms: CallR
 
   return <>
     <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>REUNIONES DEL EQUIPO</p><h2>Ahora nos reunimos en Microsoft Teams</h2></div>
-      <button className={styles.secondary} type="button" disabled={loading || saving} onClick={() => {setNotice(""); void refresh();}}>{loading ? "Cargando reuniones…" : "Actualizar reuniones"}</button>
+      <button className={styles.secondary} type="button" disabled={loading || saving} onClick={() => {setLoading(true); setError(""); setNotice(""); void refresh();}}>{loading ? "Cargando reuniones…" : "Actualizar reuniones"}</button>
     </div>
     <div className={styles.layout}>
       <section className={styles.rooms} aria-labelledby="rooms-title">
