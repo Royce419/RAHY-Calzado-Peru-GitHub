@@ -1,0 +1,1000 @@
+[
+ {
+  "codigo": "CP-RP-001",
+  "requisito": "RF-01",
+  "criterio": "CA-HU01-01",
+  "funcionalidad": "Catálogo y variantes",
+  "tipo": "Aceptación UI",
+  "prioridad": "Media",
+  "caso": "El catálogo muestra las variantes con su código, color e imagen correctos",
+  "resultadoEsperado": "Cada variante conserva el código, color e imagen que le corresponden; no se mezclan datos entre variantes.",
+  "archivos": [
+   "tests/catalog.integration.mjs",
+   "tests/tundra-catalog.test.mjs"
+  ],
+  "requiereUI": true,
+  "estadoExcel": "Bloqueado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-002",
+  "requisito": "RF-01",
+  "criterio": "CA-HU01-01",
+  "funcionalidad": "Catálogo y variantes",
+  "tipo": "Aceptación UI",
+  "prioridad": "Media",
+  "caso": "Cambiar de variante actualiza la información sin perder la asociación del producto",
+  "resultadoEsperado": "Al cambiar de variante se muestran el código, color e imagen de la variante elegida y el modelo permanece correctamente identificado.",
+  "archivos": [
+   "tests/published-catalog-client.test.mjs",
+   "tests/quick-purchase.test.mjs"
+  ],
+  "requiereUI": true,
+  "estadoExcel": "Bloqueado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-003",
+  "requisito": "RF-01",
+  "criterio": "CA-HU01-01",
+  "funcionalidad": "Catálogo y variantes",
+  "tipo": "Integración",
+  "prioridad": "Media",
+  "caso": "La carga de catálogo conserva la relación entre modelo y variantes",
+  "resultadoEsperado": "El modelo contiene exactamente las variantes cargadas y cada una mantiene sus campos asociados.",
+  "archivos": [
+   "tests/catalog.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-004",
+  "requisito": "RF-02",
+  "criterio": "CA-HU02-01",
+  "funcionalidad": "Búsqueda de productos",
+  "tipo": "Aceptación UI",
+  "prioridad": "Media",
+  "caso": "La búsqueda encuentra el modelo 084 Marrón sin exigir tilde",
+  "resultadoEsperado": "El modelo 084 Marrón aparece entre los resultados pese a que la consulta no contiene tilde.",
+  "archivos": [
+   "tests/catalog-search.test.mjs"
+  ],
+  "requiereUI": true,
+  "estadoExcel": "Bloqueado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-005",
+  "requisito": "RF-02",
+  "criterio": "CA-HU02-01",
+  "funcionalidad": "Búsqueda de productos",
+  "tipo": "Aceptación UI",
+  "prioridad": "Media",
+  "caso": "La búsqueda por código exacto devuelve el modelo correspondiente",
+  "resultadoEsperado": "Se muestra el modelo con código 084 y no se presenta como coincidencia un modelo con otro código.",
+  "archivos": [
+   "tests/catalog-search.test.mjs"
+  ],
+  "requiereUI": true,
+  "estadoExcel": "Bloqueado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-006",
+  "requisito": "RF-02",
+  "criterio": "CA-HU02-02",
+  "funcionalidad": "Búsqueda de productos",
+  "tipo": "Aceptación UI",
+  "prioridad": "Media",
+  "caso": "La búsqueda combinada no devuelve un modelo cuyo color no coincide",
+  "resultadoEsperado": "El modelo 084 Marrón no aparece como resultado y la interfaz informa que no hay una coincidencia válida.",
+  "archivos": [
+   "tests/catalog-search.test.mjs"
+  ],
+  "requiereUI": true,
+  "estadoExcel": "Bloqueado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-007",
+  "requisito": "RF-03",
+  "criterio": "CA-HU03-01",
+  "funcionalidad": "Validación de precios",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Se rechaza un precio de venta mayor que el precio original",
+  "resultadoEsperado": "La validación rechaza la relación de precios y el producto conserva los importes anteriores.",
+  "archivos": [
+   "tests/catalog-management.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-008",
+  "requisito": "RF-03",
+  "criterio": "CA-HU03-01",
+  "funcionalidad": "Validación de precios",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "El límite de precio de venta igual al precio original se procesa de forma coherente",
+  "resultadoEsperado": "La regla de relación de precios se aplica en el límite sin redondeos inesperados; el resultado coincide con la política configurada y no acepta un valor superior.",
+  "archivos": [
+   "tests/catalog-management.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-009",
+  "requisito": "RF-03",
+  "criterio": "CA-HU03-02",
+  "funcionalidad": "Validación de precios",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "Se rechaza un precio igual a cero",
+  "resultadoEsperado": "El importe se rechaza como inválido y no se transforma en un precio válido.",
+  "archivos": [
+   "tests/catalog-management.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-010",
+  "requisito": "RF-03",
+  "criterio": "CA-HU03-02",
+  "funcionalidad": "Validación de precios",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "Se rechaza un precio negativo",
+  "resultadoEsperado": "El sistema devuelve un error de importe inválido y no registra un precio negativo.",
+  "archivos": [
+   "tests/catalog-management.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-011",
+  "requisito": "RF-03",
+  "criterio": "CA-HU03-02",
+  "funcionalidad": "Validación de precios",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "Se rechaza un precio con formato no numérico",
+  "resultadoEsperado": "Ambas entradas se identifican como inválidas; no se convierten silenciosamente en cero ni se guardan.",
+  "archivos": [
+   "tests/catalog-management.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-012",
+  "requisito": "RF-04",
+  "criterio": "CA-HU04-01",
+  "funcionalidad": "Validación de pedido",
+  "tipo": "Integración API",
+  "prioridad": "Alta",
+  "caso": "El servidor reemplaza el precio manipulado por el precio vigente del catálogo",
+  "resultadoEsperado": "El pedido usa S/ 189.90 del catálogo; el precio enviado por el cliente no altera el cálculo.",
+  "archivos": [
+   "tests/order-registration.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-013",
+  "requisito": "RF-04",
+  "criterio": "CA-HU04-01",
+  "funcionalidad": "Validación de pedido",
+  "tipo": "Integración API",
+  "prioridad": "Alta",
+  "caso": "Cada línea de un pedido utiliza el precio real de su variante",
+  "resultadoEsperado": "Cada línea conserva el precio vigente de su variante y el total coincide con cantidades por precios de catálogo.",
+  "archivos": [
+   "tests/order-registration.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-014",
+  "requisito": "RF-04",
+  "criterio": "CA-HU04-02",
+  "funcionalidad": "Validación de pedido",
+  "tipo": "Integración API",
+  "prioridad": "Alta",
+  "caso": "Se rechaza una variante inexistente sin crear un pedido parcial",
+  "resultadoEsperado": "La solicitud se rechaza; no se crean pedido ni líneas y no se modifica el stock.",
+  "archivos": [
+   "tests/quick-orders.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-015",
+  "requisito": "RF-05",
+  "criterio": "CA-HU05-01",
+  "funcionalidad": "Idempotencia de pedidos",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Reenviar la misma request_key de forma secuencial no duplica el pedido",
+  "resultadoEsperado": "Solo existe un pedido para la request_key y no se duplican líneas, numeración ni efectos de stock.",
+  "archivos": [
+   "tests/order-registration.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-016",
+  "requisito": "RF-05",
+  "criterio": "CA-HU05-01",
+  "funcionalidad": "Idempotencia de pedidos",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Dos solicitudes concurrentes con la misma request_key crean un solo pedido",
+  "resultadoEsperado": "Se conserva un único pedido y un solo conjunto de efectos; no aparecen duplicados por condición de carrera.",
+  "archivos": [
+   "tests/quick-orders.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-017",
+  "requisito": "RF-05",
+  "criterio": "CA-HU05-02",
+  "funcionalidad": "Idempotencia de pedidos",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Repetir la migración de numeración no genera referencias duplicadas",
+  "resultadoEsperado": "La segunda ejecución no duplica referencias ni cambia incorrectamente la numeración ya migrada.",
+  "archivos": [
+   "tests/order-numbering.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-018",
+  "requisito": "RF-05",
+  "criterio": "CA-HU05-02",
+  "funcionalidad": "Idempotencia de pedidos",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Revertir una transacción de migración conserva la numeración consistente",
+  "resultadoEsperado": "Tras la reversión no quedan cambios parciales; la ejecución posterior produce referencias únicas y numeración correcta.",
+  "archivos": [
+   "tests/order-numbering.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-019",
+  "requisito": "RF-06",
+  "criterio": "CA-HU06-01",
+  "funcionalidad": "Stock y preparación",
+  "tipo": "Aceptación UI",
+  "prioridad": "Alta",
+  "caso": "El despacho permanece deshabilitado mientras falta separar o contar pares",
+  "resultadoEsperado": "El despacho no se habilita y el pedido indica que la preparación está incompleta.",
+  "archivos": [
+   "tests/warehouse-preparation.integration.mjs"
+  ],
+  "requiereUI": true,
+  "estadoExcel": "Bloqueado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-020",
+  "requisito": "RF-06",
+  "criterio": "CA-HU06-01",
+  "funcionalidad": "Stock y preparación",
+  "tipo": "Aceptación UI",
+  "prioridad": "Alta",
+  "caso": "El despacho se habilita cuando todas las líneas están completamente verificadas",
+  "resultadoEsperado": "La acción de despacho se habilita únicamente cuando todas las líneas están completas.",
+  "archivos": [
+   "tests/warehouse-preparation.integration.mjs"
+  ],
+  "requiereUI": true,
+  "estadoExcel": "Bloqueado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-021",
+  "requisito": "RF-06",
+  "criterio": "CA-HU06-02",
+  "funcionalidad": "Stock y preparación",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "La disponibilidad se calcula por variante descontando unidades comprometidas",
+  "resultadoEsperado": "La disponibilidad de A es 3 y no incorpora unidades de la variante B.",
+  "archivos": [
+   "tests/order-registration.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-022",
+  "requisito": "RF-06",
+  "criterio": "CA-HU06-02",
+  "funcionalidad": "Stock y preparación",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "La disponibilidad nunca se vuelve negativa",
+  "resultadoEsperado": "La disponibilidad informada es 0, no un número negativo, y no usa stock de otras variantes.",
+  "archivos": [
+   "tests/order-registration.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-023",
+  "requisito": "RF-07",
+  "criterio": "CA-HU07-01",
+  "funcionalidad": "Cobros y saldo",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Confirmar el saldo registra una sola cancelación por el importe pendiente",
+  "resultadoEsperado": "Se registra una cancelación de S/ 89.00 y el saldo final queda en S/ 0.00.",
+  "archivos": [
+   "tests/payment-completion.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-024",
+  "requisito": "RF-07",
+  "criterio": "CA-HU07-01",
+  "funcionalidad": "Cobros y saldo",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Repetir la confirmación del saldo no genera un segundo cobro",
+  "resultadoEsperado": "No se crea un segundo cobro; permanece una sola cancelación y el saldo continúa en cero.",
+  "archivos": [
+   "tests/payment-completion.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-025",
+  "requisito": "RF-07",
+  "criterio": "CA-HU07-01",
+  "funcionalidad": "Cobros y saldo",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Confirmaciones concurrentes del saldo producen un único cobro",
+  "resultadoEsperado": "Solo un cobro de S/ 89.00 queda registrado y el saldo no se vuelve negativo.",
+  "archivos": [
+   "tests/payment-completion.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-026",
+  "requisito": "RF-08",
+  "criterio": "CA-HU08-01",
+  "funcionalidad": "Permisos y sesiones",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un operador no puede modificar inventario",
+  "resultadoEsperado": "La operación se deniega y el inventario permanece sin cambios.",
+  "archivos": [
+   "tests/staff-permissions.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-027",
+  "requisito": "RF-08",
+  "criterio": "CA-HU08-01",
+  "funcionalidad": "Permisos y sesiones",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un operador no puede exportar información restringida",
+  "resultadoEsperado": "La exportación se deniega y no se genera ni expone el archivo restringido.",
+  "archivos": [
+   "tests/staff-permissions.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-028",
+  "requisito": "RF-08",
+  "criterio": "CA-HU08-02",
+  "funcionalidad": "Permisos y sesiones",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Una sesión vencida no accede a una función protegida",
+  "resultadoEsperado": "La sesión se rechaza como no autorizada y no se ejecuta la operación protegida.",
+  "archivos": [
+   "tests/device-sessions.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-029",
+  "requisito": "RF-08",
+  "criterio": "CA-HU08-02",
+  "funcionalidad": "Permisos y sesiones",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Una sesión revocada no accede a una función protegida",
+  "resultadoEsperado": "El acceso se rechaza y la operación no produce cambios.",
+  "archivos": [
+   "tests/device-sessions.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-030",
+  "requisito": "RF-08",
+  "criterio": "CA-HU08-02",
+  "funcionalidad": "Permisos y sesiones",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "La desactivación de una cuenta invalida sus sesiones",
+  "resultadoEsperado": "La credencial ya no autoriza acceso y no se ejecuta la función protegida.",
+  "archivos": [
+   "tests/device-sessions.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-031",
+  "requisito": "RF-09",
+  "criterio": "CA-HU09-01",
+  "funcionalidad": "Documentos PDF",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un enlace firmado vigente permite acceder a la clave autorizada",
+  "resultadoEsperado": "La validación permite el acceso únicamente al PDF autorizado durante su vigencia.",
+  "archivos": [
+   "tests/private-pdf-link.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-032",
+  "requisito": "RF-09",
+  "criterio": "CA-HU09-01",
+  "funcionalidad": "Documentos PDF",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un enlace vigente conserva la clave exacta del documento autorizado",
+  "resultadoEsperado": "El recurso servido coincide exactamente con la clave incluida en la firma; no se sustituye por otro documento.",
+  "archivos": [
+   "tests/private-pdf-link.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-033",
+  "requisito": "RF-09",
+  "criterio": "CA-HU09-02",
+  "funcionalidad": "Documentos PDF",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Alterar la firma del enlace impide acceder al PDF",
+  "resultadoEsperado": "El acceso se rechaza y no se entrega el contenido del documento.",
+  "archivos": [
+   "tests/private-pdf-link.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-034",
+  "requisito": "RF-09",
+  "criterio": "CA-HU09-02",
+  "funcionalidad": "Documentos PDF",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un enlace vencido impide acceder al PDF",
+  "resultadoEsperado": "La solicitud se rechaza por vigencia expirada y no se expone el PDF.",
+  "archivos": [
+   "tests/private-pdf-link.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-035",
+  "requisito": "RF-09",
+  "criterio": "CA-HU09-02",
+  "funcionalidad": "Documentos PDF",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Cambiar la clave del documento invalida el enlace firmado",
+  "resultadoEsperado": "El acceso al documento distinto se rechaza; la firma no autoriza otra clave.",
+  "archivos": [
+   "tests/private-pdf-link.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-036",
+  "requisito": "RF-10",
+  "criterio": "CA-HU10-01",
+  "funcionalidad": "Seguimiento privado",
+  "tipo": "Seguridad API",
+  "prioridad": "Alta",
+  "caso": "Un cliente autenticado no puede consultar pedidos de otro DNI",
+  "resultadoEsperado": "La API responde 403 y no expone identificadores, estados, importes ni datos de pedidos del cliente B.",
+  "archivos": [
+   "tests/tracking-security.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-037",
+  "requisito": "RF-10",
+  "criterio": "CA-HU10-01",
+  "funcionalidad": "Seguimiento privado",
+  "tipo": "Seguridad API",
+  "prioridad": "Alta",
+  "caso": "Un cliente autenticado consulta únicamente sus propios pedidos",
+  "resultadoEsperado": "La respuesta contiene solo los pedidos vinculados a la cuenta autenticada y no mezcla registros ajenos.",
+  "archivos": [
+   "tests/tracking-security.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-038",
+  "requisito": "RF-10",
+  "criterio": "CA-HU10-02",
+  "funcionalidad": "Seguimiento privado",
+  "tipo": "Seguridad API",
+  "prioridad": "Alta",
+  "caso": "La API de seguimiento rechaza una consulta sin sesión",
+  "resultadoEsperado": "La API responde 401 y no expone datos de seguimiento.",
+  "archivos": [
+   "tests/tracking-security.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-039",
+  "requisito": "RF-11",
+  "criterio": "CA-HU11-01",
+  "funcionalidad": "Cotizaciones",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "El total de una cotización usa cantidades y precios en céntimos",
+  "resultadoEsperado": "El total es 44 970 céntimos y se presenta como S/ 449.70.",
+  "archivos": [
+   "tests/quotes.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-040",
+  "requisito": "RF-11",
+  "criterio": "CA-HU11-01",
+  "funcionalidad": "Cotizaciones",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "La suma de varias líneas conserva precisión monetaria",
+  "resultadoEsperado": "El total coincide exactamente con la suma en céntimos y no presenta errores de punto flotante.",
+  "archivos": [
+   "tests/quotes.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-041",
+  "requisito": "RF-11",
+  "criterio": "CA-HU11-02",
+  "funcionalidad": "Cotizaciones",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Una cotización aceptada sin stock suficiente no crea un pedido parcial",
+  "resultadoEsperado": "No se crea un pedido parcial, no se descuenta stock y la operación informa la falta de disponibilidad.",
+  "archivos": [
+   "tests/quotes.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-042",
+  "requisito": "RF-11",
+  "criterio": "CA-HU11-02",
+  "funcionalidad": "Cotizaciones",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "La falta de stock en una línea revierte la conversión completa",
+  "resultadoEsperado": "No se crea ninguna línea de pedido y el stock de ambas variantes permanece intacto.",
+  "archivos": [
+   "tests/quotes.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-043",
+  "requisito": "RF-11",
+  "criterio": "CA-HU11-03",
+  "funcionalidad": "Cotizaciones",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Crear una cotización válida no reserva stock",
+  "resultadoEsperado": "La cotización se guarda, pero el stock disponible y comprometido no cambian.",
+  "archivos": [
+   "tests/quotes.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-044",
+  "requisito": "RF-11",
+  "criterio": "CA-HU11-03",
+  "funcionalidad": "Cotizaciones",
+  "tipo": "Integración",
+  "prioridad": "Media",
+  "caso": "Varias cotizaciones guardadas no consumen la disponibilidad",
+  "resultadoEsperado": "Las cotizaciones quedan registradas sin reservar unidades ni reducir la disponibilidad.",
+  "archivos": [
+   "tests/quotes.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-045",
+  "requisito": "RF-12",
+  "criterio": "CA-HU12-01",
+  "funcionalidad": "Anulación y auditoría",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Anular un pedido repone el stock una sola vez y conserva auditoría",
+  "resultadoEsperado": "El stock se restituye por las cantidades del pedido, el estado queda anulado y existe un registro de auditoría de la operación.",
+  "archivos": [
+   "tests/order-audit.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-046",
+  "requisito": "RF-12",
+  "criterio": "CA-HU12-01",
+  "funcionalidad": "Anulación y auditoría",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Repetir la anulación no repone stock por segunda vez",
+  "resultadoEsperado": "El stock no aumenta de nuevo; el historial conserva la trazabilidad sin duplicar el efecto de restitución.",
+  "archivos": [
+   "tests/order-audit.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-047",
+  "requisito": "RF-12",
+  "criterio": "CA-HU12-02",
+  "funcionalidad": "Anulación y auditoría",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un actor sin autorización no puede anular pedidos",
+  "resultadoEsperado": "La operación se rechaza; el pedido, stock y auditoría de negocio permanecen sin cambios parciales.",
+  "archivos": [
+   "tests/order-audit.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-048",
+  "requisito": "RF-12",
+  "criterio": "CA-HU12-02",
+  "funcionalidad": "Anulación y auditoría",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Datos inválidos durante la anulación revierten todos los cambios",
+  "resultadoEsperado": "La operación se rechaza o revierte completamente; no queda stock restituido, estado parcial ni auditoría inconsistente.",
+  "archivos": [
+   "tests/order-audit.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-049",
+  "requisito": "RNF-01",
+  "criterio": "CA-NF01-01",
+  "funcionalidad": "TDD y calidad",
+  "tipo": "TDD - Rojo",
+  "prioridad": "Alta",
+  "caso": "La prueba nueva falla antes de corregir la validación de tallas",
+  "resultadoEsperado": "Las tres pruebas nuevas fallan por los motivos esperados y las 35 pruebas anteriores continúan aprobadas.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "historica",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-050",
+  "requisito": "RNF-01",
+  "criterio": "CA-NF01-02",
+  "funcionalidad": "TDD y calidad",
+  "tipo": "TDD - Verde",
+  "prioridad": "Alta",
+  "caso": "La corrección mínima hace pasar las pruebas de validación de tallas",
+  "resultadoEsperado": "Las 38 pruebas quedan aprobadas y la cobertura de líneas, ramas y funciones es 100% únicamente en los dos archivos seleccionados.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "historica",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-051",
+  "requisito": "RNF-01",
+  "criterio": "CA-NF01-03",
+  "funcionalidad": "TDD y calidad",
+  "tipo": "TDD - Refactor",
+  "prioridad": "Alta",
+  "caso": "La corrección conserva aprobada la regresión general y la integración aislada",
+  "resultadoEsperado": "La suite general y la integración terminan sin fallos después de la corrección.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "historica",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-052",
+  "requisito": "RNF-02",
+  "criterio": "CA-NF02-01",
+  "funcionalidad": "Carga de catálogo",
+  "tipo": "Carga",
+  "prioridad": "Alta",
+  "caso": "El catálogo y la búsqueda soportan 50 usuarios virtuales concurrentes",
+  "resultadoEsperado": "p95 menor o igual a 800 ms, tasa de error menor a 1% y ninguna respuesta funcionalmente incorrecta.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "k6"
+ },
+ {
+  "codigo": "CP-RP-053",
+  "requisito": "RNF-02",
+  "criterio": "CA-NF02-02",
+  "funcionalidad": "Carga de seguimiento",
+  "tipo": "Carga",
+  "prioridad": "Alta",
+  "caso": "La API de seguimiento mantiene aislamiento con 100 consultas concurrentes",
+  "resultadoEsperado": "p95 menor o igual a 1 segundo, error menor a 1% y cero exposición de pedidos ajenos.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "k6"
+ },
+ {
+  "codigo": "CP-RP-054",
+  "requisito": "RNF-02",
+  "criterio": "CA-NF02-03",
+  "funcionalidad": "Carga de pedidos",
+  "tipo": "Carga",
+  "prioridad": "Alta",
+  "caso": "Cincuenta reintentos concurrentes de una request_key crean un solo pedido",
+  "resultadoEsperado": "Existe un solo pedido y un solo descuento de stock; todas las respuestas son coherentes y p95 no supera 1,5 segundos.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "k6"
+ },
+ {
+  "codigo": "CP-RP-055",
+  "requisito": "RNF-03",
+  "criterio": "CA-NF03-01",
+  "funcionalidad": "Rendimiento web",
+  "tipo": "Rendimiento",
+  "prioridad": "Alta",
+  "caso": "La portada y el catálogo cumplen los umbrales web en perfil móvil",
+  "resultadoEsperado": "En ambas páginas: LCP menor o igual a 2,5 s, INP menor o igual a 200 ms y CLS menor o igual a 0,1.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "Lighthouse"
+ },
+ {
+  "codigo": "CP-RP-056",
+  "requisito": "RNF-03",
+  "criterio": "CA-NF03-02",
+  "funcionalidad": "Rendimiento de API",
+  "tipo": "Rendimiento",
+  "prioridad": "Alta",
+  "caso": "El catálogo responde dentro del umbral en arranque frío y caliente",
+  "resultadoEsperado": "p95 frío menor o igual a 1,5 s; p95 caliente menor o igual a 500 ms; error menor a 1%.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "k6"
+ },
+ {
+  "codigo": "CP-RP-057",
+  "requisito": "RNF-03",
+  "criterio": "CA-NF03-03",
+  "funcionalidad": "Rendimiento de pedidos",
+  "tipo": "Rendimiento",
+  "prioridad": "Alta",
+  "caso": "La lista administrativa pagina 822 pedidos sin degradación excesiva",
+  "resultadoEsperado": "p95 menor o igual a 300 ms, paginación completa sin pérdida de registros y sin errores de consulta.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "Node.js benchmark"
+ },
+ {
+  "codigo": "CP-RP-058",
+  "requisito": "RNF-04",
+  "criterio": "CA-NF04-01",
+  "funcionalidad": "Estrés de catálogo",
+  "tipo": "Estrés",
+  "prioridad": "Alta",
+  "caso": "El sistema identifica su punto de saturación y se recupera después del pico",
+  "resultadoEsperado": "El punto de saturación queda documentado, no hay corrupción de datos y el servicio vuelve a los umbrales normales en 60 segundos.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "k6"
+ },
+ {
+  "codigo": "CP-RP-059",
+  "requisito": "RNF-04",
+  "criterio": "CA-NF04-02",
+  "funcionalidad": "Estrés de base de datos",
+  "tipo": "Estrés",
+  "prioridad": "Alta",
+  "caso": "La saturación del pool rechaza de forma controlada sin dejar transacciones parciales",
+  "resultadoEsperado": "Las solicitudes excedentes fallan de forma controlada, no quedan cambios parciales y la base se recupera sin intervención manual.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "k6"
+ },
+ {
+  "codigo": "CP-RP-060",
+  "requisito": "RNF-04",
+  "criterio": "CA-NF04-03",
+  "funcionalidad": "Estrés de archivos",
+  "tipo": "Estrés",
+  "prioridad": "Alta",
+  "caso": "Las cargas simultáneas cercanas al límite no agotan el servicio ni aceptan archivos inválidos",
+  "resultadoEsperado": "Los archivos excedidos se rechazan, los válidos se procesan sin duplicados, no quedan temporales y el servicio recupera sus métricas normales.",
+  "archivos": [],
+  "requiereUI": false,
+  "estadoExcel": "Pendiente",
+  "ejecucion": "pendiente",
+  "herramientaPendiente": "k6"
+ }
+]

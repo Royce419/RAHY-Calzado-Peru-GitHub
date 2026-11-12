@@ -1,0 +1,18 @@
+# Imagen reproducible para ejecutar la suite automatizada de RAHY (node:test + PGlite).
+# Construir:  docker build -f Dockerfile.pruebas -t rahy-pruebas .
+# Ejecutar:   docker run --rm -v "$PWD/reportes:/app/reportes" rahy-pruebas
+FROM node:24.21.0-bookworm-slim
+
+WORKDIR /app
+ENV CI=true \
+    NEXT_TELEMETRY_DISABLED=1 \
+    TZ=America/Lima
+
+# Dependencias primero para aprovechar la caché de capas.
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --no-audit --no-fund
+
+COPY . .
+
+# Pruebas unitarias/API y de integración con reportes JUnit en /app/reportes.
+CMD ["sh", "-c", "npm run test:ci && npm run test:integration:ci && npm run test:trazabilidad"]
