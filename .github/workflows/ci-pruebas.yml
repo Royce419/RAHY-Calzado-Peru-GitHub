@@ -99,7 +99,7 @@ jobs:
         if: always()
         with:
           name: evidencia-trazabilidad
-          path: reportes/
+          path: reportes/trazabilidad/
           retention-days: 90
 
   docker:
