@@ -1,5 +1,0 @@
-Corrida 1; exit 0
-Corrida 2; exit 0
-Corrida 3; exit 0
-Corrida 4; exit 0
-Corrida 5; exit 0
