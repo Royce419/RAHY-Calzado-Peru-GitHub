@@ -11,6 +11,6 @@
     "entregables/**",
     "coverage/**"
   ],
-  "reporter": ["text-summary", "html", "lcov"],
+  "reporter": ["text-summary", "html", "lcov", "json"],
   "reports-dir": "coverage"
 }

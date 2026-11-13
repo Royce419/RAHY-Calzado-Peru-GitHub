@@ -10,6 +10,7 @@ import {ESLint} from 'eslint';
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const outputDir = resolve(process.env.SALIDA_METRICAS || 'reportes/metricas-calidad');
 const coverageJsonPath = resolve(process.env.COBERTURA_JSON || 'coverage/coverage-final.json');
+const coverageLcovPath = resolve(process.env.COBERTURA_LCOV || 'coverage/lcov.info');
 const coverageTextPath = resolve(process.env.COBERTURA_TEXTO || 'evidencias_metricas/cobertura_ci_local.txt');
 const casesPath = resolve(process.env.REGISTRO_CASOS || 'tests/casos/casos.json');
 const defectsPath = resolve(process.env.REGISTRO_DEFECTOS || 'tests/semana-10/reportes/registro_defectos_incidencias.json');
@@ -87,8 +88,26 @@ async function readCoverage() {
       }
     }
     const percent = ([covered, total]) => total ? Number((covered * 100 / total).toFixed(2)) : null;
-    return {source: relative(root, coverageJsonPath), granularity: 'repo', totals: Object.fromEntries(Object.entries(totals).map(([key, pair]) => [key, {covered: pair[0], total: pair[1], percent: percent(pair)}]))};
+    return {source: relative(root, coverageJsonPath), granularity: 'repo', ...Object.fromEntries(Object.entries(totals).map(([key, pair]) => [key, {covered: pair[0], total: pair[1], percent: percent(pair)}]))};
   }
+
+  try {
+    const lcov = await readText(coverageLcovPath);
+    const totals = {lines: [0, 0], branches: [0, 0], functions: [0, 0]};
+    for (const line of lcov.split(/\r?\n/)) {
+      let match;
+      if ((match = line.match(/^DA:\d+,(\d+)/))) {
+        totals.lines[1]++;
+        if (Number(match[1]) > 0) totals.lines[0]++;
+      } else if ((match = line.match(/^FNF:(\d+)/))) totals.functions[1] += Number(match[1]);
+      else if ((match = line.match(/^FNH:(\d+)/))) totals.functions[0] += Number(match[1]);
+      else if ((match = line.match(/^BRF:(\d+)/))) totals.branches[1] += Number(match[1]);
+      else if ((match = line.match(/^BRH:(\d+)/))) totals.branches[0] += Number(match[1]);
+    }
+    if (!totals.lines[1]) throw new Error('LCOV has no line records');
+    const metric = ([covered, total]) => ({covered, total, percent: total ? Number((covered * 100 / total).toFixed(2)) : null});
+    return {source: relative(root, coverageLcovPath), granularity: 'repo', lines: metric(totals.lines), branches: metric(totals.branches), functions: metric(totals.functions)};
+  } catch {}
 
   try {
     const text = await readText(coverageTextPath);
@@ -265,14 +284,17 @@ const result = {
   },
 };
 const percent = value => value === null || value === undefined ? 'N/D' : `${value}%`;
+const coverage = result.metrics.codeCoverage;
+const coverageMain = coverage.statements || coverage.lines;
+const coverageMainLabel = coverage.statements ? 'Cobertura global de sentencias' : 'Cobertura global de líneas';
 const md = [
   '# Métricas de calidad de software', '',
   `Fecha de generación: ${result.generatedAt} · Commit: \`${result.commit}\``, '',
   '## Resultados', '',
   '| Métrica | Resultado | Base / fórmula |', '|---|---:|---|',
-  `| Cobertura global de sentencias | ${percent(result.metrics.codeCoverage.statements?.percent)} | Repositorio completo; fuente: \`${result.metrics.codeCoverage.source || 'N/D'}\` |`,
-  `| Cobertura global de ramas | ${percent(result.metrics.codeCoverage.branches?.percent)} | Repositorio completo |`,
-  `| Cobertura global de funciones | ${percent(result.metrics.codeCoverage.functions?.percent)} | Repositorio completo |`,
+  `| ${coverageMainLabel} | ${percent(coverageMain?.percent)} | Repositorio completo; fuente: \`${coverage.source || 'N/D'}\` |`,
+  `| Cobertura global de ramas | ${percent(coverage.branches?.percent)} | Repositorio completo |`,
+  `| Cobertura global de funciones | ${percent(coverage.functions?.percent)} | Repositorio completo |`,
   `| Complejidad ciclomática sobre umbral 10 | ${result.metrics.static.cyclomaticComplexity.violations ?? 'N/D'} funciones | ESLint; archivos: ${result.metrics.static.filesAnalyzed} |`,
   `| Funciones duplicadas exactas | ${result.metrics.static.exactDuplicateFunctions.duplicateCopies} copias (${percent(result.metrics.static.exactDuplicateFunctions.duplicateLinePercent)} de líneas) | AST TypeScript; cuerpos idénticos de al menos 5 líneas |`,
   `| Casos de prueba automatizados | ${result.metrics.testAutomation.automatedCases}/${result.metrics.testAutomation.totalCases} (${percent(result.metrics.testAutomation.automationRatePercent)}) | Casos con archivos de prueba asociados |`,
