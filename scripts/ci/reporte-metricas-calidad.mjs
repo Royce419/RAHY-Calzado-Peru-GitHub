@@ -13,7 +13,7 @@ const coverageJsonPath = resolve(process.env.COBERTURA_JSON || 'coverage/coverag
 const coverageTextPath = resolve(process.env.COBERTURA_TEXTO || 'evidencias_metricas/cobertura_ci_local.txt');
 const casesPath = resolve(process.env.REGISTRO_CASOS || 'tests/casos/casos.json');
 const defectsPath = resolve(process.env.REGISTRO_DEFECTOS || 'tests/semana-10/reportes/registro_defectos_incidencias.json');
-const tracePath = resolve(process.env.TRAZABILIDAD_CI || 'reportes/trazabilidad/trazabilidad.json');
+const tracePath = resolve(process.env.TRAZABILIDAD_CI || 'reportes/trazabilidad');
 const stabilityDir = resolve(process.env.DIRECTORIO_ESTABILIDAD || 'reportes/estabilidad');
 
 async function readJson(path) {
@@ -22,6 +22,20 @@ async function readJson(path) {
     if (error.code === 'ENOENT') return null;
     throw error;
   }
+}
+
+async function findNamedFile(dir, name) {
+  try {
+    const direct = join(dir, name);
+    await readFile(direct);
+    return direct;
+  } catch {}
+  try {
+    const entries = await readdir(dir, {recursive: true, withFileTypes: true});
+    const match = entries.find(entry => entry.isFile() && entry.name === name);
+    if (match) return join(match.parentPath || dir, match.name);
+  } catch {}
+  return null;
 }
 
 async function readText(path) {
@@ -171,12 +185,15 @@ async function readJUnit(dir) {
       outcomes.set(id, seen);
       cases.push(outcome);
     }
-    runs.push({file: relative(root, file), testCases: cases.length, passed: cases.filter(x => x === 'passed').length, failed: cases.filter(x => x === 'failed').length, skipped: cases.filter(x => x === 'skipped').length});
+    const run = {file: relative(root, file), testCases: cases.length, passed: cases.filter(x => x === 'passed').length, failed: cases.filter(x => x === 'failed').length, skipped: cases.filter(x => x === 'skipped').length};
+    run.suitePassed = run.testCases > 0 && run.failed === 0;
+    runs.push(run);
   }
   const repeated = [...outcomes.values()].filter(values => values.length > 1);
   const flaky = repeated.filter(values => values.includes('passed') && values.includes('failed')).length;
   const uniqueCases = outcomes.size;
-  return {runs: runs.length, testCases: uniqueCases, repeatedCases: repeated.length, flakyCases: flaky, flakyRatePercent: repeated.length ? Number((flaky * 100 / repeated.length).toFixed(2)) : null, runDetails: runs, status: repeated.length ? 'medido por resultado individual en JUnit' : 'no hay repeticiones por caso para medir inestabilidad'};
+  const suiteRunsPassed = runs.filter(run => run.suitePassed).length;
+  return {runs: runs.length, suiteRunsPassed, suitePassRatePercent: runs.length ? Number((suiteRunsPassed * 100 / runs.length).toFixed(2)) : null, testCases: uniqueCases, repeatedCases: repeated.length, flakyCases: flaky, flakyRatePercent: repeated.length ? Number((flaky * 100 / repeated.length).toFixed(2)) : null, runDetails: runs, status: repeated.length ? 'medido por resultado individual en JUnit' : 'no hay repeticiones por caso para medir inestabilidad'};
 }
 
 async function readStability() {
@@ -209,7 +226,9 @@ async function readStability() {
   };
 }
 
-const [caseRows, defectsData, traceData] = await Promise.all([readJson(casesPath), readJson(defectsPath), readJson(tracePath)]);
+const [caseRows, defectsData] = await Promise.all([readJson(casesPath), readJson(defectsPath)]);
+const traceFile = await findNamedFile(tracePath, 'trazabilidad.json');
+const traceData = traceFile ? await readJson(traceFile) : null;
 const cases = Array.isArray(caseRows) ? caseRows : [];
 const automatedCases = cases.filter(item => item.ejecucion === 'automatizada' && Array.isArray(item.archivos) && item.archivos.length > 0).length;
 const historicalCases = cases.filter(item => item.ejecucion === 'historica').length;
@@ -240,7 +259,7 @@ const result = {
   metrics: {
     codeCoverage: await readCoverage(),
     static: await staticMetrics(),
-    testAutomation: {totalCases: cases.length, automatedCases, automationRatePercent: cases.length ? Number((automatedCases * 100 / cases.length).toFixed(2)) : null, historicalCases, pendingCases, ci: {source: traceCases.length ? relative(root, tracePath) : null, totalCases: traceCases.length, executedCases: traceCases.length ? ciExecutedCases : null, executionRatePercent: traceCases.length && automatedCases ? Number((ciExecutedCases * 100 / automatedCases).toFixed(2)) : null, failedCases: traceCases.length ? ciFailedCases : null, unexecutedCases: traceCases.length ? ciUnexecutedCases : null}},
+    testAutomation: {totalCases: cases.length, automatedCases, automationRatePercent: cases.length ? Number((automatedCases * 100 / cases.length).toFixed(2)) : null, historicalCases, pendingCases, ci: {source: traceCases.length ? relative(root, traceFile) : null, totalCases: traceCases.length, executedCases: traceCases.length ? ciExecutedCases : null, executionRatePercent: traceCases.length && automatedCases ? Number((ciExecutedCases * 100 / automatedCases).toFixed(2)) : null, failedCases: traceCases.length ? ciFailedCases : null, unexecutedCases: traceCases.length ? ciUnexecutedCases : null}},
     testStability: await readStability(),
     defects: defectsMetrics,
   },
