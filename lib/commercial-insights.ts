@@ -2,8 +2,10 @@ import {destinationKey,orderDestination,type DestinationSource} from "./order-de
 
 export type CommercialOrder = {status:string;shipping_status:string;items_json:string;created_at:string;shalom_agency?:string;total_cents:number;destination_country?:string;destination_department?:string;destination_province?:string;destination_district?:string;destination_agency_id?:number|null;destination_latitude?:number|null;destination_longitude?:number|null;destination_source?:DestinationSource};
 export type CommercialPeriodKey = "day"|"week"|"month"|"quarter"|"year"|"all";
+export type DemandFilterKey = "all"|"due"|"packing"|"transit"|"delivered";
+export type DestinationDemand = Record<DemandFilterKey,{orders:number;pairs:number}>;
 export type RankedProduct = {key:string;label:string;model:string;code:string;pairs:number;orders:number};
-export type RankedDestination = {key:string;label:string;detail:string;orders:number;pairs:number;verified:boolean;country:string;latitude:number|null;longitude:number|null;percentage:number};
+export type RankedDestination = {key:string;label:string;detail:string;orders:number;pairs:number;verified:boolean;country:string;latitude:number|null;longitude:number|null;percentage:number;demand:DestinationDemand};
 export type CountryShare = {country:string;orders:number;pairs:number;percentage:number};
 export type CommercialSnapshot = {label:string;range:string;includedOrders:number;pairs:number;amount:number;malformed:number;topProducts:RankedProduct[];topDestinations:RankedDestination[];mapDestinations:RankedDestination[];countries:CountryShare[];mappedOrders:number;unmappedOrders:number};
 
@@ -24,6 +26,15 @@ function rangeLabel(start:number|null,now:number){
   return `${format.format(new Date(start))} — ${format.format(new Date(now))}`;
 }
 function percentage(value:number,total:number){return total?Math.round(value/total*1000)/10:0;}
+function emptyDemand():DestinationDemand{return {all:{orders:0,pairs:0},due:{orders:0,pairs:0},packing:{orders:0,pairs:0},transit:{orders:0,pairs:0},delivered:{orders:0,pairs:0}};}
+function orderDemandKeys(order:CommercialOrder):DemandFilterKey[]{
+  const keys:DemandFilterKey[]=["all"];
+  if(/debe/i.test(order.status))keys.push("due");
+  if(/empacado/i.test(order.shipping_status))keys.push("packing");
+  if(/enviado|en destino/i.test(order.shipping_status))keys.push("transit");
+  if(/entregado/i.test(order.shipping_status))keys.push("delivered");
+  return keys;
+}
 
 function snapshot(orders:CommercialOrder[],label:string,range:string):CommercialSnapshot{
   const products=new Map<string,ProductAccumulator>();
@@ -63,10 +74,12 @@ function snapshot(orders:CommercialOrder[],label:string,range:string):Commercial
     const latitude=structured.latitude,longitude=structured.longitude;
     const located=Number.isFinite(latitude)&&Number.isFinite(longitude);
     const current=destinations.get(key);
-    destinations.set(key,current?{...current,orders:current.orders+1,pairs:current.pairs+orderPairs,latitudeTotal:current.latitudeTotal+(located?Number(latitude):0),longitudeTotal:current.longitudeTotal+(located?Number(longitude):0),locatedOrders:current.locatedOrders+(located?1:0)}:{key,label:labelText,detail,orders:1,pairs:orderPairs,verified:structured.verified,country,latitudeTotal:located?Number(latitude):0,longitudeTotal:located?Number(longitude):0,locatedOrders:located?1:0});
+    const demand=current?.demand||emptyDemand();
+    for(const demandKey of orderDemandKeys(order)){demand[demandKey].orders++;demand[demandKey].pairs+=orderPairs;}
+    destinations.set(key,current?{...current,demand,orders:current.orders+1,pairs:current.pairs+orderPairs,latitudeTotal:current.latitudeTotal+(located?Number(latitude):0),longitudeTotal:current.longitudeTotal+(located?Number(longitude):0),locatedOrders:current.locatedOrders+(located?1:0)}:{key,label:labelText,detail,orders:1,pairs:orderPairs,verified:structured.verified,country,demand,latitudeTotal:located?Number(latitude):0,longitudeTotal:located?Number(longitude):0,locatedOrders:located?1:0});
   }
   const rankedProducts=[...products.values()].sort((a,b)=>b.pairs-a.pairs||b.orders-a.orders||a.label.localeCompare(b.label,"es"));
-  const rankedDestinations:RankedDestination[]=[...destinations.values()].map(destination=>({key:destination.key,label:destination.label,detail:destination.detail,orders:destination.orders,pairs:destination.pairs,verified:destination.verified,country:destination.country,latitude:destination.locatedOrders?destination.latitudeTotal/destination.locatedOrders:null,longitude:destination.locatedOrders?destination.longitudeTotal/destination.locatedOrders:null,percentage:percentage(destination.orders,includedOrders)})).sort((a,b)=>b.orders-a.orders||b.pairs-a.pairs||a.label.localeCompare(b.label,"es"));
+  const rankedDestinations:RankedDestination[]=[...destinations.values()].map(destination=>({key:destination.key,label:destination.label,detail:destination.detail,orders:destination.orders,pairs:destination.pairs,verified:destination.verified,country:destination.country,demand:destination.demand,latitude:destination.locatedOrders?destination.latitudeTotal/destination.locatedOrders:null,longitude:destination.locatedOrders?destination.longitudeTotal/destination.locatedOrders:null,percentage:percentage(destination.orders,includedOrders)})).sort((a,b)=>b.orders-a.orders||b.pairs-a.pairs||a.label.localeCompare(b.label,"es"));
   const mapDestinations=rankedDestinations.filter(destination=>destination.latitude!==null&&destination.longitude!==null);
   const mappedOrders=mapDestinations.reduce((sum,destination)=>sum+destination.orders,0);
   const countryMap=new Map<string,{orders:number;pairs:number}>();

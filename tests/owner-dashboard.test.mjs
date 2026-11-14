@@ -100,6 +100,16 @@ test("commercial periods use Peru calendar boundaries and exclude future orders"
  assert.equal(periods.month.mapDestinations[0].percentage,100);
  assert.equal(periods.month.countries[0].percentage,100);
 });
+test("destination demand keeps real payment and shipping filters",()=>{
+ const base={customer_id:null,total_cents:10000,status:"Pago concluido",shipping_status:"Empacado",shalom_agency:"CAJAMARCA CO · CAJAMARCA / CAJAMARCA / CAJAMARCA / CAJAMARCA CO",items_json:JSON.stringify([{code:"255",model:"Intruder",quantity:1}]),created_at:"2026-11-12T10:00:00-05:00"};
+ const destination=commercialPeriods([
+  {...base,status:"Debe"},
+  base,
+  {...base,shipping_status:"Enviado"},
+  {...base,shipping_status:"Entregado"},
+ ],new Date("2026-11-12T20:00:00Z")).day.mapDestinations[0];
+ assert.deepEqual(destination.demand,{all:{orders:4,pairs:4},due:{orders:1,pairs:1},packing:{orders:2,pairs:2},transit:{orders:1,pairs:1},delivered:{orders:1,pairs:1}});
+});
 test("order destinations store official geography and never invent generic locations",()=>{
  const official=orderDestination("CAJAMARCA CO · CAJAMARCA / CAJAMARCA / CAJAMARCA / CAJAMARCA CO");
  assert.equal(official.source,"directory");assert.equal(official.country,"Perú");assert.equal(official.department,"Cajamarca");assert.equal(official.province,"Cajamarca");assert.equal(official.district,"Cajamarca");assert.ok(official.agencyId);assert.ok(Number.isFinite(official.latitude));
