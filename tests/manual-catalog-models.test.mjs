@@ -74,7 +74,7 @@ test('083 preserves Arena inventory and the current photograph identities', () =
   assert.equal(model.model, 'CHELSE BOOST');
   assert.equal(model.colors.length, 9);
   assert.equal(model.colors[7].name, "Arena");
-  assert.equal(model.colors[7].image, "/catalog/invader-v/beige.png");
+  assert.equal(model.colors[7].image, "/catalog/invader-v/beige.webp");
   assert.equal(model.colors[8].name, "NEGRO");
   assert.equal(model.colors[8].image, "/catalog/invader-v/negro-blanco.webp");
   assert.equal(model.colors.some(c => c.name === "Marrón y azul marino"), false);
@@ -99,7 +99,7 @@ test('Intruder Dama photo names preserve all 26 existing inventory keys', () => 
     assert.equal(inventoryColorKey(id,newName),oldName);
     assert.equal(catalogColorName(id,oldName),newName);
   }
-  assert.equal(intruderDamaPhotoColor('/catalog/dama-intruder-botin/pink.png'),undefined);
+  assert.equal(intruderDamaPhotoColor('/catalog/dama-intruder-botin/pink.webp'),undefined);
   assert.equal(catalogColorName(177,'Rosado'),'Rosado');
 });
 

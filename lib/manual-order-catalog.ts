@@ -59,7 +59,7 @@ const catalog: ManualCatalogProduct[] = [
   item(3,"010","Tacoma","Hombre",179,"/catalog/industrial/page-04.jpg",standard,"Industriales"),
   item(4,"040","Jaguar","Hombre",189,"/catalog/industrial/page-05.jpg",standard,"Industriales"),
   item(5,"050","Chelse Boost","Hombre",189,"/catalog/industrial/page-07.jpg",standard,"Soldadores"),
-  item(6,"084","Chelse Boost","Hombre",179,"/catalog/chelse-084/negro.png",standard,"Soldadores"),
+  item(6,"084","Chelse Boost","Hombre",179,"/catalog/chelse-084/negro.webp",standard,"Soldadores"),
   item(7,"156","Colorado","Hombre",179,"/catalog/industrial/page-09.jpg",standard,"Soldadores"),
   item(8,"030","Raichu 18K Electric","Hombre",179,"/catalog/industrial/page-11.jpg",standard,"Dieléctricos"),
   item(9,"040","Renur 18K Electric","Hombre",179,"/catalog/industrial/page-12.jpg",standard,"Dieléctricos"),
@@ -80,7 +80,7 @@ const catalog: ManualCatalogProduct[] = [
   item(50,"450D","Winni Dama","Dama",149,"/catalog/dama-industrial/page-07.jpg",dama,"Industrial dama"),
   item(51,"084D","Chelse Boost CAT Dama","Dama",169,"/catalog/dama-industrial/page-08.jpg",dama,"Industrial dama"),
   item(52,"ATUK D","Wolfi Trekking Dama","Dama",169,"/catalog/dama-industrial/page-10.jpg",dama,"Trekking dama"),
-  item(20,"255","Intruder","Hombre",159,"/catalog/intruder-hombre-2026/blanco.png"),
+  item(20,"255","Intruder","Hombre",159,"/catalog/intruder-hombre-2026/blanco.webp"),
   item(25,"430","Oufusen","Hombre",159.9,oufusenCatalog.colors[0].image),
   item(26,"500","Invader I","Hombre",159,"/catalog/hombre-sport-white/p8-v1.webp"),
   item(27,"500","Invader II","Hombre",159,"/catalog/hombre-sport-white/p9-v1.webp"),
@@ -92,9 +92,9 @@ const catalog: ManualCatalogProduct[] = [
   item(34,"AJÁ","Tim Aja II","Hombre",169,"/catalog/hombre-sport-white/p16-v1.webp"),
   item(35,"AJÁ","Tim Aja III","Hombre",169,"/catalog/hombre-sport-white/p17-v1.webp"),
   item(36,"TBR","Tim TBR","Hombre",179,"/catalog/hombre-sport-white/p18-v1.webp"),
-  item(176,"250","Botín Intruder","Hombre",169,"/catalog/intruder-botin/download.png"),
+  item(176,"250","Botín Intruder","Hombre",169,"/catalog/intruder-botin/download.webp"),
   item(37,"255 D","Intruder Dama","Dama",149,"/catalog/intruder-dama-2026/blanco beige.png",dama),
-  item(38,"255 D","Intruder Dama","Dama",149,"/catalog/intruder-dama-2026/azul.png",dama),
+  item(38,"255 D","Intruder Dama","Dama",149,"/catalog/intruder-dama-2026/azul.webp",dama),
   item(39,"255 D","Intruder Dama","Dama",149,"/catalog/intruder-dama-2026/camuflado.jpeg",dama),
   item(40,"255 D","Intruder Dama","Dama",149,"/catalog/intruder-dama-2026/negro entero.jpeg",dama),
   item(41,"255 D","Intruder Dama","Dama",149,"/catalog/intruder-dama-2026/blanco naranja.jpeg",dama),
@@ -102,7 +102,7 @@ const catalog: ManualCatalogProduct[] = [
   item(43,"255 D","Intruder Dama","Dama",149,"/catalog/intruder-dama-2026/amarillo blanco.jpeg",dama),
   item(44,"CROSS D","Cross Dama I","Dama",149,"/catalog/dama-sport-white/p27-v1.webp",dama),
   item(45,"AJÁ D","TIM AJA D","Dama",149,"/catalog/dama-sport-white/p28-v1.webp",dama),
-  item(177,"250 D","Botín Intruder Dama","Dama",159,"/catalog/dama-intruder-botin/pink.png",dama),
+  item(177,"250 D","Botín Intruder Dama","Dama",159,"/catalog/dama-intruder-botin/pink.webp",dama),
 ];
 
 const folders: Record<number, string> = { 2:"rayker",3:"tacoma",4:"jaguar",5:"chelse",7:"colorado",8:"raichu",9:"renur",10:"robot",11:"ecot",12:"eqt",13:"holton",14:"expies",15:"ken",16:"wuldu",17:"calu",18:"templarios",19:"tempest" };
@@ -126,20 +126,20 @@ const specialImages: Record<number, string[]> = {
   [keneddyCatalog.id]: keneddyCatalog.colors.map(color => color.image),
   [botinVersage556Catalog.id]: botinVersage556Catalog.colors.map(color => color.image),
   [maxusCatalog.id]: maxusCatalog.colors.map(color => color.image),
-  13: [...["arena", "negro", "marron", "plomo", "gris-claro", "amarillo"].map(name => `/catalog/hombre-variants/holton/${name}.webp`), "/catalog/hombre-variants/holton/habano.png"],
+  13: [...["arena", "negro", "marron", "plomo", "gris-claro", "amarillo"].map(name => `/catalog/hombre-variants/holton/${name}.webp`), "/catalog/hombre-variants/holton/habano.webp"],
   [ecot485Catalog.id]: ecot485Catalog.colors.map(color => color.image),
-  12: ["/catalog/hombre-white/eqt-white.png", ...["negro", "marron", "plomo", "gris-claro", "amarillo"].map(name=>`/catalog/hombre-variants/eqt/${name}.webp`), "/catalog/eqt/beige.png", "/catalog/eqt/habano.png"],
+  12: ["/catalog/hombre-white/eqt-white.webp", ...["negro", "marron", "plomo", "gris-claro", "amarillo"].map(name=>`/catalog/hombre-variants/eqt/${name}.webp`), "/catalog/eqt/beige.webp", "/catalog/eqt/habano.webp"],
   [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
   [raptorDamaCatalog.id]: raptorDamaCatalog.colors.map(color => color.image),
   [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
   30: chelse083Images,
-  6:["negro","amarillo","azul-marino","marron-claro","beige","habano","marron"].map((color)=>`/catalog/chelse-084/${color}.png`),
+  6:["negro","amarillo","azul-marino","marron-claro","beige","habano","marron"].map((color)=>`/catalog/chelse-084/${color}.webp`),
   10:[...["arena.webp","negro.webp","marron.webp","plomo.webp","gris-claro.webp","amarillo.webp","azul-marino.png"].map((name)=>`/catalog/hombre-variants/robot/${name}`), "/catalog/hombre-perfil/robot-arena-claro.webp"],
   14:["arena.webp","negro.webp","marron.webp","plomo.webp","gris-claro.webp","amarillo.webp","habano.png"].map((name)=>`/catalog/hombre-variants/expies/${name}`),
-  20: [...["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name)=>`/catalog/intruder-hombre-2026/${name}.png`), intruderBlancoRojo.image],
-  1:["/catalog/hombre-white/gp-white.png?v=47","/catalog/hombre-white/gp-negro.png?v=47","/catalog/hombre-white/gp-marron.png?v=47","/catalog/hombre-white/gp-plomo.png?v=47","/catalog/hombre-white/gp-gris-claro.png?v=47","/catalog/hombre-white/gp-amarillo.png?v=47"],
-  2:["/catalog/hombre-white/rayker-white.png","/catalog/hombre-variants/rayker/negro-completo.png","/catalog/hombre-variants/rayker/marron.png","/catalog/hombre-variants/rayker/plomo-completo.png","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp","/catalog/raptor/marron-claro.png","/catalog/raptor/beige.png","/catalog/raptor/verde-olivo.png"],
-  3:["/catalog/hombre-white/tacoma-white.png", ...["negro","marron-claro","amarillo"].map(color=>`/catalog/tacoma/${color}.png`)],
+  20: [...["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name)=>`/catalog/intruder-hombre-2026/${name}.webp`), intruderBlancoRojo.image],
+  1:["/catalog/hombre-white/gp-white.webp?v=47","/catalog/hombre-white/gp-negro.webp?v=47","/catalog/hombre-white/gp-marron.webp?v=47","/catalog/hombre-white/gp-plomo.webp?v=47","/catalog/hombre-white/gp-gris-claro.webp?v=47","/catalog/hombre-white/gp-amarillo.webp?v=47"],
+  2:["/catalog/hombre-white/rayker-white.webp","/catalog/hombre-variants/rayker/negro-completo.webp","/catalog/hombre-variants/rayker/marron.webp","/catalog/hombre-variants/rayker/plomo-completo.webp","/catalog/hombre-variants/rayker/gris-claro.webp","/catalog/hombre-variants/rayker/amarillo.webp","/catalog/raptor/marron-claro.webp","/catalog/raptor/beige.webp","/catalog/raptor/verde-olivo.webp"],
+  3:["/catalog/hombre-white/tacoma-white.webp", ...["negro","marron-claro","amarillo"].map(color=>`/catalog/tacoma/${color}.webp`)],
   176: botinIntruderImages,
   177:["pink.png","brown.png","white-orange.png","yellow.png","black.png","black-yellow.png","white-black.png","olive.png","white-yellow.png"].map((name)=>`/catalog/dama-intruder-botin/${name}`),
 };
@@ -204,7 +204,7 @@ function productImages(product: ManualCatalogProduct) {
   if (specialImages[product.id]) return specialImages[product.id];
   if ([5,8].includes(product.id)) {
     const folder = folders[product.id];
-    return [`/catalog/hombre-white/${folder}-white.png`, `/catalog/hombre-variants/${folder}/${product.id === 5 ? "negro.png" : "negro-completo.png"}`, ...["marron","plomo","gris-claro","amarillo"].map(color=>`/catalog/hombre-variants/${folder}/${color}.webp`), `/catalog/hombre-variants/${folder}/habano.png`];
+    return [`/catalog/hombre-white/${folder}-white.webp`, `/catalog/hombre-variants/${folder}/${product.id === 5 ? "negro.png" : "negro-completo.webp"}`, ...["marron","plomo","gris-claro","amarillo"].map(color=>`/catalog/hombre-variants/${folder}/${color}.webp`), `/catalog/hombre-variants/${folder}/habano.webp`];
   }
   const sport = sportPages[product.id];
   if (sport) return Array.from({length:sport[1]},(_,index)=>`/catalog/hombre-sport-white/p${sport[0]}-v${index + 1}.webp`);

@@ -46,8 +46,14 @@ export function ownerMailCookieValue(request: Request, name: string) {
 }
 
 export async function googleMailJson(url: string, init: RequestInit = {}) {
-  const response = await fetch(url, {...init, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20000)});
-  if (!response.ok) throw new Error(response.status === 401 || response.status === 403 || response.status === 400 && url === "https://oauth2.googleapis.com/token" ? "GMAIL_RECONNECT" : "GMAIL_UNAVAILABLE");
+  // Cloudflare Workers does not implement redirect: "error". "manual" keeps
+  // redirects from being followed and lets the status check below reject them.
+  const response = await fetch(url, {...init, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(20000)});
+  if (!response.ok) {
+    const endpoint = url === "https://oauth2.googleapis.com/token" ? "token" : url.startsWith("https://gmail.googleapis.com/gmail/v1/users/me/profile") ? "profile" : "gmail";
+    console.error(`[owner-mail] ${endpoint} request failed with HTTP ${response.status}`);
+    throw new Error(response.status === 401 || response.status === 403 || response.status === 400 && endpoint === "token" ? "GMAIL_RECONNECT" : "GMAIL_UNAVAILABLE");
+  }
   // Message bodies may be large. Never fetch attachments or buffer an unbounded response.
   const reader = response.body?.getReader();
   if (!reader) throw new Error("GMAIL_UNAVAILABLE");

@@ -12,10 +12,13 @@ import AdminIcon from "./AdminIcon";
 import {useAdminSection} from "./use-admin-section";
 import {useAmountVisibility} from "../../lib/use-amount-visibility";
 import AmountVisibilityToggle from "../components/AmountVisibilityToggle";
+import SalesDestinationMap from "./SalesDestinationMap";
 import type {customerInsights} from "../../lib/customer-insights";
+import type {CommercialPeriodKey} from "../../lib/commercial-insights";
 
 const formatMoney = (cents: number) => new Intl.NumberFormat("es-PE", {style: "currency", currency: "PEN"}).format(cents / 100);
 const date = (value: string) => value ? new Intl.DateTimeFormat("es-PE", {timeZone: "America/Lima"}).format(new Date(value)) : "—";
+const periodOptions:Array<{key:CommercialPeriodKey;label:string}>=[{key:"day",label:"Día"},{key:"week",label:"Semana"},{key:"month",label:"Mes"},{key:"quarter",label:"Trimestre"},{key:"year",label:"Año"},{key:"all",label:"Histórico"}];
 const headings: Record<string, {title: string; description: string; label: string}> = {
   resumen: {title: "Resumen del negocio", description: "Tus indicadores y las tareas que necesitan atención, en un solo lugar.", label: "VISTA GENERAL"},
   atencion: {title: "Pendientes del negocio", description: "Revisa comprobantes, preparación de pedidos y disponibilidad de calzados.", label: "CONTROL OPERATIVO"},
@@ -30,27 +33,45 @@ export default function Dashboard({data}: {data: ReturnType<typeof customerInsig
   const section = useAdminSection();
   useEffect(() => {window.scrollTo({top: 0, behavior: "instant"});}, [section]);
   const heading = headings[section];
-  const [search, setSearch] = useState(""), [filter, setFilter] = useState("all"), [page, setPage] = useState(1);
+  const [search, setSearch] = useState(""), [filter, setFilter] = useState("all"), [page, setPage] = useState(1),[period,setPeriod]=useState<CommercialPeriodKey>("month"),[mapView,setMapView]=useState<"peru"|"world">("peru");
   const {hidden: amountsHidden, toggle: toggleAmounts} = useAmountVisibility();
   const money = (cents: number) => amountsHidden !== false ? <span aria-label="Importe oculto">S/ ••••</span> : formatMoney(cents);
   const deferredSearch = useDeferredValue(search);
   const rows = useMemo(() => data.rows.filter(row => (row.full_name + " " + row.email + " " + row.phone).toLowerCase().includes(deferredSearch.toLowerCase()) && (filter === "all" || filter === "buyers" && row.orders > 0 || filter === "repeat" && row.orders > 1 || filter === "none" && row.orders === 0)), [data.rows, deferredSearch, filter]);
   const ranked = useMemo(() => [...data.rows].filter(row => row.pairs > 0).sort((a, b) => b.pairs - a.pairs || b.amount - a.amount).slice(0, 10), [data.rows]);
   const pages = Math.max(1, Math.ceil(rows.length / 20)), currentPage = Math.min(page, pages);
+  const commercial=data.commercialPeriods[period];
   const metrics = [
-    {label: "Valor de pedidos", value: money(data.amount), note: "Importe registrado · no equivale a cobros", icon: "chart" as const},
-    {label: "Saldo pendiente", value: money(data.balance), note: "Pedidos desde el 01/09/2026", icon: "cash" as const},
-    {label: "Pedidos sin entregar", value: data.pending, note: "Pedidos desde el 01/09/2026", icon: "orders" as const},
-    {label: "Clientes registrados", value: data.rows.length, note: "Cuentas creadas en la tienda", icon: "people" as const},
-    {label: "Clientes con pedidos", value: data.buyers, note: "Con al menos un pedido vinculado", icon: "catalog" as const},
-    {label: "Compradores recurrentes", value: data.repeat, note: "Con más de un pedido vinculado", icon: "history" as const},
+    {label: "Valor de pedidos", value: money(data.amount), note: "Importe registrado · no equivale a cobros", icon: "chart" as const, tone:"blue"},
+    {label: "Saldo pendiente", value: money(data.balance), note: "Pedidos desde el 01/09/2026", icon: "cash" as const, tone:"indigo"},
+    {label: "Pares solicitados", value: data.pairs, note: `${data.includedOrders} pedidos válidos`, icon: "catalog" as const, tone:"cyan"},
+    {label: "Pedidos sin entregar", value: data.pending, note: "Pedidos desde el 01/09/2026", icon: "orders" as const, tone:"orange"},
+    {label: "Clientes con pedidos", value: data.buyers, note: `${data.rows.length} clientes registrados`, icon: "people" as const, tone:"green"},
+    {label: "Compradores recurrentes", value: data.repeat, note: "Con más de un pedido vinculado", icon: "history" as const, tone:"purple"},
   ];
   return <main className="ownerDashboard">
     <div className="ownerHeading"><div><p>{heading.label}</p><h1>{heading.title}</h1><span>{heading.description}</span></div><div className="ownerHeadingActions"><AmountVisibilityToggle hidden={amountsHidden} onToggle={toggleAmounts}/><Link prefetch={false} className="ownerAction" href="/admin-pedidos">Gestionar pedidos <AdminIcon name="arrow" size={17}/></Link></div></div>
     {section === "resumen" && <>
       <div className="ownerOverviewLabel"><h2>Panorama general</h2><span>Historial registrado en la tienda</span></div>
-      <section className="ownerStats" aria-label="Indicadores del negocio">{metrics.map(metric => <article key={metric.label}><div className="ownerMetricLabel"><span>{metric.label}</span><i><AdminIcon name={metric.icon}/></i></div><strong>{metric.value}</strong><small>{metric.note}</small></article>)}</section>
+      <section className="ownerStats" aria-label="Indicadores del negocio">{metrics.map(metric => <article key={metric.label} data-tone={metric.tone}><div className="ownerMetricLabel"><span>{metric.label}</span><i><AdminIcon name={metric.icon}/></i></div><strong>{metric.value}</strong><small>{metric.note}</small></article>)}</section>
       <details className="ownerNote"><summary>Cómo se calculan estos indicadores</summary><p>El valor corresponde a pedidos registrados, no a cobros confirmados. El saldo pendiente, los saldos por cliente y los pedidos sin entregar incluyen únicamente pedidos desde el 1 de septiembre de 2026 (hora de Perú). Se excluyen cancelados, anulados y devueltos ({data.excluded}). Los pedidos sin cliente vinculado ({data.unlinked}) cuentan en los totales, pero no en el ranking.</p></details>
+      <section className="ownerSalesAnalytics" aria-labelledby="sales-analytics-title">
+        <div className="ownerAnalyticsHeading"><div><p>LECTURA COMERCIAL</p><h2 id="sales-analytics-title">Qué calzado sale más y desde dónde compran</h2><span>{commercial.label} · {commercial.range}. No se incluyen cancelados, anulados ni devueltos.</span></div><span className="ownerLiveBadge"><i/> Datos reales</span></div>
+        <div className="ownerPeriodControl" role="group" aria-label="Periodo de los indicadores comerciales">{periodOptions.map(option=><button type="button" key={option.key} aria-pressed={period===option.key} onClick={()=>setPeriod(option.key)}>{option.label}</button>)}</div>
+        <div className="ownerPeriodSummary" aria-label={`Resumen de ${commercial.label.toLowerCase()}`}><article><small>PEDIDOS</small><strong>{commercial.includedOrders}</strong><span>pedidos válidos</span></article><article><small>PARES</small><strong>{commercial.pairs}</strong><span>calzados solicitados</span></article><article><small>VALOR REGISTRADO</small><strong>{money(commercial.amount)}</strong><span>no equivale a cobros</span></article></div>
+        <div className="ownerAnalyticsGrid">
+          <article className="ownerRankingCard ownerProductRanking">
+            <header><div><small>CALZADOS MÁS VENDIDOS</small><h3>Modelos por cantidad de pares</h3></div>{commercial.topProducts[0]&&<strong>{commercial.topProducts[0].pairs}<small>pares del líder</small></strong>}</header>
+            {commercial.topProducts.length?<ol>{commercial.topProducts.map((product,index)=><li key={product.key}><span className="ownerRankNumber">{index+1}</span><div><span><b>{product.label}</b><small>{product.orders} {product.orders===1?"pedido":"pedidos"}</small></span><div className="ownerRankTrack" aria-hidden="true"><i style={{width:`${Math.max(8,product.pairs/(commercial.topProducts[0]?.pairs||1)*100)}%`}}/></div></div><strong>{product.pairs} <small>{product.pairs===1?"par":"pares"}</small></strong></li>)}</ol>:<div className="ownerAnalyticsEmpty"><b>No hay calzados en este periodo</b><span>Prueba con otro periodo para consultar el historial.</span></div>}
+          </article>
+          <article className="ownerRankingCard ownerLocationRanking">
+            <header><div><small>DESTINOS CON MÁS PEDIDOS</small><h3>Ciudades y provincias</h3></div>{commercial.topDestinations[0]&&<strong>{commercial.topDestinations[0].percentage}%<small>del periodo</small></strong>}</header>
+            {commercial.topDestinations.length?<ol>{commercial.topDestinations.map((destination,index)=><li key={destination.key}><span className="ownerRankNumber">{index+1}</span><div><span><b>{destination.label}</b><small>{destination.detail}{destination.verified?" · Verificado":""}</small></span><div className="ownerRankTrack" aria-hidden="true"><i style={{width:`${Math.max(8,destination.orders/(commercial.topDestinations[0]?.orders||1)*100)}%`}}/></div></div><strong>{destination.percentage}%<small>{destination.orders} {destination.orders===1?"pedido":"pedidos"} · {destination.pairs} pares</small></strong></li>)}</ol>:<div className="ownerAnalyticsEmpty"><b>No hay destinos en este periodo</b><span>Prueba con otro periodo o registra la agencia de envío.</span></div>}
+            <p className="ownerLocationNote">El lugar representa el destino de envío registrado; no necesariamente el domicilio del cliente.</p>
+          </article>
+        </div>
+        <article className="ownerGeoCard" aria-labelledby="geo-sales-title"><header><div><small>MAPA DE DEMANDA</small><h3 id="geo-sales-title">Pedidos por ciudad y país</h3><p>El tamaño de cada círculo representa el porcentaje de pedidos del periodo seleccionado.</p></div><div className="ownerMapToggle" role="group" aria-label="Alcance del mapa"><button type="button" aria-pressed={mapView==="peru"} onClick={()=>setMapView("peru")}>Perú</button><button type="button" aria-pressed={mapView==="world"} onClick={()=>setMapView("world")}>Mundo</button></div></header><div className="ownerGeoLayout"><SalesDestinationMap destinations={commercial.mapDestinations} view={mapView}/><aside><h4>Distribución por país</h4>{commercial.countries.length?<ol>{commercial.countries.map(country=><li key={country.country}><span><b>{country.country}</b><small>{country.orders} pedidos · {country.pairs} pares</small></span><strong>{country.percentage}%</strong></li>)}</ol>:<p>No hay países verificables en este periodo.</p>}<div className="ownerMapCoverage"><b>{commercial.mappedOrders} de {commercial.includedOrders}</b><span>pedidos ubicados en el mapa</span>{commercial.unmappedOrders>0&&<small>{commercial.unmappedOrders} pedidos tienen un destino genérico o sin ubicación verificable.</small>}</div>{mapView==="world"&&!commercial.countries.some(country=>country.country!=="Perú")&&<p className="ownerInternationalEmpty">Aún no hay pedidos internacionales con un país explícito y verificable.</p>}</aside></div></article>
+      </section>
       <div className="ownerOverviewGrid"><Attention/><section className="ownerSection ownerQuickActions" aria-labelledby="quick-actions-title"><div className="ownerSectionHeading"><div><p>TU ESPACIO DE TRABAJO</p><h2 id="quick-actions-title">Accesos rápidos</h2></div></div><div className="ownerShortcutList">
         <Link href="/administrador/calzados#publicar" prefetch={false}><span className="ownerShortcutIcon"><AdminIcon name="catalog"/></span><span><b>Agregar calzado</b><small>Fotos, tallas y precios</small></span><AdminIcon name="arrow" size={16}/></Link>
         <Link href="/administrador/cotizaciones" prefetch={false}><span className="ownerShortcutIcon"><AdminIcon name="quote"/></span><span><b>Crear una cotización</b><small>Propuestas para tus clientes</small></span><AdminIcon name="arrow" size={16}/></Link>

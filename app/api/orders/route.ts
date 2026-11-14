@@ -20,6 +20,7 @@ import { customerIdFromRequest } from "../../../lib/customer-auth";
 import { isValidShoeSize } from "../../../lib/shoe-size";
 import { catalogInputColorName, inventoryColorKey } from "../../../lib/catalog-color";
 import {promotionPrice} from '../../../lib/promotions';
+import {orderDestination} from '../../../lib/order-destination';
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -158,9 +159,10 @@ export async function POST(request: Request) {
     for (const item of stockMap.values()) { const stockRows=await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>; if(stockRows.length&&stockRows[0].stock<item.quantity){await deleteReceipt(proofKey).catch(()=>undefined);proofKey="";return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`);} stockRecords.push({...item,tracked:Boolean(stockRows.length)}); }
     const initialPayments = JSON.stringify([{id:crypto.randomUUID(),kind:"Adelanto",amount:(totalCents-balanceCents)/100,at:new Date().toISOString(),proofKey,proofUrl:blob.url,proofType:proof.type}]);
     const initialHistory = JSON.stringify([{ status: quick ? "Pedido registrado · Compra rápida · Debe · Empacado" : "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
+    const destination=orderDestination(shalomAgency);
     const queries=[sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id, payments)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proofName}, ${proof.type}, ${verifiedItemsJson}, ${totalCents}, 'Debe', 'Empacado', ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId}, ${initialPayments}::jsonb)
+      (id,full_name,dni,phone,shalom_agency,destination_country,destination_department,destination_province,destination_district,destination_agency_id,destination_latitude,destination_longitude,destination_source,proof_url,proof_key,proof_name,proof_type,items_json,total_cents,status,shipping_status,balance_cents,status_history,request_key,customer_id,payments)
+      VALUES (${orderCode},${fullName},${dni},${phone},${shalomAgency},${destination.country},${destination.department},${destination.province},${destination.district},${destination.agencyId},${destination.latitude},${destination.longitude},${destination.source},${blob.url},${proofKey},${proofName},${proof.type},${verifiedItemsJson},${totalCents},'Debe','Empacado',${balanceCents},${initialHistory}::jsonb,${requestKey},${customerId},${initialPayments}::jsonb)
       ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(item=>item.tracked).map(item=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${item.quantity} THEN stock-${item.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
     const results=await sql.transaction(queries);
     const inserted = results[0] as Array<{id:string}>;

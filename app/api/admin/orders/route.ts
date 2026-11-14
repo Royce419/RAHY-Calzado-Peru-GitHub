@@ -20,6 +20,7 @@ import { findOrder, ensureCustomersTable, ensureInventoryTable, ensureOrdersTabl
 import { isAdminRequest } from "../../../../lib/admin-auth";
 import { fullCatalog } from "../../../../db/catalog";
 import { isValidShoeSize } from "../../../../lib/shoe-size";
+import {orderDestination} from "../../../../lib/order-destination";
 
 const PAYMENT_STATUSES = new Set(["Debe", "Pago concluido"]);
 const SHIPPING_STATUSES = new Set(["Empacado", "Enviado", "En destino", "Entregado", "Retornado"]);
@@ -161,9 +162,10 @@ export async function POST(request: Request) {
     await ensureCustomersTable();
     const customers=await sql`SELECT id FROM rahy_customers WHERE dni=${dni} LIMIT 1` as Array<{id:string}>;
     const customerId=customers[0]?.id||null;
+    const destination=orderDestination(shalomAgency);
     const queries=[sql`INSERT INTO rahy_orders
-      (id, full_name, dni, phone, shalom_agency, proof_url, proof_key, proof_name, proof_type, items_json, total_cents, status, shipping_status, balance_cents, status_history, request_key, customer_id, seller, payments)
-      VALUES (${orderCode}, ${fullName}, ${dni}, ${phone}, ${shalomAgency}, ${blob.url}, ${proofKey}, ${proof.name.slice(0, 180)}, ${proof.type}, ${JSON.stringify(items)}, ${totalCents}, ${paymentStatus}, ${shippingStatus}, ${balanceCents}, ${initialHistory}::jsonb, ${requestKey}, ${customerId}, ${seller}, ${JSON.stringify(payments)}::jsonb)
+      (id,full_name,dni,phone,shalom_agency,destination_country,destination_department,destination_province,destination_district,destination_agency_id,destination_latitude,destination_longitude,destination_source,proof_url,proof_key,proof_name,proof_type,items_json,total_cents,status,shipping_status,balance_cents,status_history,request_key,customer_id,seller,payments)
+      VALUES (${orderCode},${fullName},${dni},${phone},${shalomAgency},${destination.country},${destination.department},${destination.province},${destination.district},${destination.agencyId},${destination.latitude},${destination.longitude},${destination.source},${blob.url},${proofKey},${proof.name.slice(0, 180)},${proof.type},${JSON.stringify(items)},${totalCents},${paymentStatus},${shippingStatus},${balanceCents},${initialHistory}::jsonb,${requestKey},${customerId},${seller},${JSON.stringify(payments)}::jsonb)
       ON CONFLICT (request_key) WHERE request_key IS NOT NULL DO NOTHING RETURNING id`,...stockRecords.filter(stock=>stock.tracked).map(stock=>sql`UPDATE rahy_inventory SET stock=CASE WHEN stock>=${stock.quantity} THEN stock-${stock.quantity} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${stock.productId} AND color=${stock.color} AND size=${stock.size} AND EXISTS (SELECT 1 FROM rahy_orders WHERE request_key=${requestKey} AND proof_key=${proofKey})`)];
     // Lock the quote and link it in the same transaction as the order and stock changes.
     const results=await sql.transaction(quote ? [
@@ -261,7 +263,10 @@ async function patchOrder(request: Request) {
       const oldItem=previousStock.get(key); const newItem=nextStock.get(key); const sample=newItem||oldItem!; const delta=(oldItem?.quantity||0)-(newItem?.quantity||0);
       if (delta) inventoryChanges.push(sql`UPDATE rahy_inventory SET stock=CASE WHEN stock+${delta}>=0 THEN stock+${delta} ELSE stock/0 END,updated_at=NOW() WHERE product_id=${sample.productId} AND color=${sample.color} AND size=${sample.size}`);
     }
-    const orderChange = sql`UPDATE rahy_orders SET full_name=${fullName}, dni=${dni}, phone=${phone}, shalom_agency=${shalomAgency}, preparation=CASE WHEN ${productsChanged}::boolean THEN jsonb_build_object('separated',false,'version',COALESCE((preparation->>'version')::integer,0)+1,'at',NOW(),'by','Cambio de calzados') ELSE preparation END, items_json=${JSON.stringify(items)}, balance_cents=GREATEST(0,${totalCents}-(total_cents-balance_cents)), total_cents=${totalCents}, admin_notes=${adminNotes}, seller=${seller}, status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND items_json=${previousRows[0].items_json} RETURNING *`;
+    await ensureCustomersTable();
+    const matchedCustomers=await sql`SELECT id FROM rahy_customers WHERE dni=${dni} LIMIT 1` as Array<{id:string}>;
+    const destination=orderDestination(shalomAgency);
+    const orderChange = sql`UPDATE rahy_orders SET full_name=${fullName},dni=${dni},phone=${phone},shalom_agency=${shalomAgency},destination_country=${destination.country},destination_department=${destination.department},destination_province=${destination.province},destination_district=${destination.district},destination_agency_id=${destination.agencyId},destination_latitude=${destination.latitude},destination_longitude=${destination.longitude},destination_source=${destination.source},customer_id=${matchedCustomers[0]?.id||null},preparation=CASE WHEN ${productsChanged}::boolean THEN jsonb_build_object('separated',false,'version',COALESCE((preparation->>'version')::integer,0)+1,'at',NOW(),'by','Cambio de calzados') ELSE preparation END,items_json=${JSON.stringify(items)},balance_cents=GREATEST(0,${totalCents}-(total_cents-balance_cents)),total_cents=${totalCents},admin_notes=${adminNotes},seller=${seller},status_history=COALESCE(status_history,'[]'::jsonb)||jsonb_build_array(jsonb_build_object('status',${historyLabel}::text,'at',NOW()::text)) WHERE id=${id} AND items_json=${previousRows[0].items_json} RETURNING *`;
     // Lock and verify the source before changing inventory; a stale edit rolls back.
     const changes=await sql.transaction([sql`SELECT CASE WHEN items_json=${previousRows[0].items_json} AND cancelled_at IS NULL AND total_cents-balance_cents<=${totalCents} THEN 1 ELSE 1/(length(id)-length(id)) END FROM rahy_orders WHERE id=${id} FOR UPDATE`,...inventoryChanges,orderChange]);
     rows=changes[changes.length-1] as OrderRow[];

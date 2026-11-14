@@ -43,6 +43,8 @@ test("Gmail listing uses only the fixed sales query, and detail cannot substitut
   };
   const account = connection(), page = await listSalesMail(account, "");
   assert.equal(page.messages.length, 1); assert.equal(page.messages[0].unread, true);
+  assert.equal(page.messages[0].from, "cliente@example.test");
+  assert.equal(page.messages[0].subject, "Cotización");
   assert.equal(page.nextPageToken, "next-page");
   assert.equal(JSON.stringify(page).includes("private-access-token"), false);
   const before = calls.length;
@@ -50,6 +52,7 @@ test("Gmail listing uses only the fixed sales query, and detail cannot substitut
   await assert.rejects(readSalesMail({...account, connection_id: "other-connection"}, page.messages[0].ticket), /GMAIL_INVALID_MESSAGE/);
   assert.equal(calls.length, before);
   const message = await readSalesMail(account, page.messages[0].ticket);
+  assert.equal(message.to, "rahystyle.pe@gmail.com");
   assert.equal(message.text, "Deseo una cotización.");
   assert.deepEqual(message.attachments, [{name: "pedido.pdf", size: 123}]);
   assert.match(message.gmailUrl, /^https:\/\/mail.google.com\/mail\//);

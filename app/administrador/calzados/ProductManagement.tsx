@@ -18,7 +18,7 @@ export default function ProductManagement({products, onChange, onDuplicate, disa
   }
   const filtered = products.filter(product => `${product.model} ${product.code} ${product.gender}`.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es')));
   return <section id="gestionar" className="catalogPublished"><h2>Administrar calzados <span>({products.filter(p => !p.deleted).length})</span></h2>
-    <p>Edita los precios y elige qué modelos aparecen en Destacados RAHY. Eliminar retira el modelo de la venta y conserva los pedidos anteriores.</p>
+    <p>Edita los precios y prioriza modelos dentro de la rotación automática de Destacados RAHY, que cambia cada 3 días. Eliminar retira el modelo de la venta y conserva los pedidos anteriores.</p>
     <label>Buscar modelo o código<input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Nombre, código o género"/></label>
     {error && <p className="catalogError" role="alert">{error}</p>}{notice && <p className="catalogSuccess" role="status">{notice}</p>}
     <div className="catalogManagedList">{filtered.map(product => <article key={product.id} className={product.deleted ? 'catalogDeleted' : ''}>
@@ -30,7 +30,7 @@ export default function ProductManagement({products, onChange, onDuplicate, disa
       </form> : <><strong>S/ {product.price.toFixed(2)}</strong>{product.originalPrice > product.price && <del>S/ {product.originalPrice.toFixed(2)}</del>}
         <div className="catalogManageActions"><button disabled={busy || disabled} type="button" onClick={() => onDuplicate(product)}>Duplicar modelo</button><button disabled={busy} type="button" onClick={() => {setEditing(product.id); setPrice(String(product.price)); setOriginal(String(product.originalPrice));}}>Editar precios</button>
         {product.deleted ? <button disabled={busy} type="button" onClick={() => void save({id: product.id, deleted: false})}>Restaurar modelo</button> : <button disabled={busy} type="button" className="catalogRemove" onClick={() => {if (window.confirm(`¿Eliminar ${product.model} (${product.code}) de la tienda? Los pedidos anteriores se conservarán.`)) void save({id: product.id, deleted: true});}}>Eliminar modelo</button>}</div>
-        {!product.deleted && <label className="catalogFeaturedToggle"><input type="checkbox" disabled={busy} checked={product.featured ?? [183, 2, 182, 180, 178].includes(product.id)} onChange={e => void save({id: product.id, featured: e.target.checked})}/>Mostrar en Destacados RAHY</label>}
+        {!product.deleted && <label className="catalogFeaturedToggle"><input type="checkbox" disabled={busy} checked={product.featured ?? [183, 2, 182, 180, 178].includes(product.id)} onChange={e => void save({id: product.id, featured: e.target.checked})}/>Priorizar en la rotación de Destacados RAHY</label>}
       </>}
     </div></article>)}</div>{!filtered.length && <p>No hay modelos que coincidan.</p>}
   </section>;

@@ -15,5 +15,5 @@ export const tundraCatalog = {
     { name: "Habano", hex: "#a76c35", file: "habano" },
     { name: "Taupe", hex: "#81705b", file: "taupe" },
     { name: "Nuez", hex: "#94704d", file: "nuez" },
-  ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/tundra/${file}.png` })),
+  ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/tundra/${file}.webp` })),
 };

@@ -11,5 +11,5 @@ export const raptorDamaCatalog = {
     { name: "Marrón", hex: "#795443", file: "marron" },
     { name: "Negro", hex: "#242424", file: "negro" },
     { name: "Amarillo", hex: "#dfa72e", file: "amarillo" },
-  ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/raptor-dama/${file}.png` })),
+  ].map(({ name, hex, file }) => ({ name, hex, image: `/catalog/raptor-dama/${file}.webp` })),
 };

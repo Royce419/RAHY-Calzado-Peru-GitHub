@@ -4,8 +4,8 @@ export type ProductView = { image: string; label: string; detail?: boolean };
 
 // Reviewed pairs belonging to the exact same model and color.
 const reviewedPairs = [
-  { original: "/catalog/maxus-900/negro-malla.png", profile: "/catalog/perfil/182.webp" },
-  { original: "/catalog/raptor-pro-dama/lila.png", profile: "/catalog/dama-perfil/7600.webp" },
+  { original: "/catalog/maxus-900/negro-malla.webp", profile: "/catalog/perfil/182.webp" },
+  { original: "/catalog/raptor-pro-dama/lila.webp", profile: "/catalog/dama-perfil/7600.webp" },
 ];
 
 export function productGalleryViews(source: string): ProductView[] {

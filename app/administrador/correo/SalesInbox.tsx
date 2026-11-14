@@ -1,11 +1,17 @@
 "use client";
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {SALES_MAILBOX_DISPLAY, type SalesMailPreview, type SalesMailMessage} from "../../../lib/sales-mail";
 import styles from "./mail.module.css";
 
 type InboxData = {configured: boolean; connected: boolean; accountEmail?: string; messages?: SalesMailPreview[]; nextPageToken?: string; error?: string};
 const connectionNotice: Record<string, string> = {connected: "Gmail conectado. La bandeja muestra únicamente los mensajes dirigidos al correo de ventas.", cancelled: "Cancelaste la autorización de Google. Puedes volver a conectar Gmail.", expired: "La conexión venció. Vuelve a conectar Gmail desde esta página.", failed: "Google no permitió completar la conexión. Revisa los permisos de lectura y la configuración de Gmail.", configuration: "Falta configurar la conexión con Gmail en el servidor."};
 const date = (value: string) => value ? new Date(value).toLocaleString("es-PE", {timeZone: "America/Lima", dateStyle: "short", timeStyle: "short"}) : "Sin fecha";
+const time = (value: Date | null) => value ? value.toLocaleTimeString("es-PE", {timeZone: "America/Lima", hour: "2-digit", minute: "2-digit"}) : "";
+function sender(value: string) {
+  const clean = value.trim(), match = clean.match(/^(?:"?([^"<]+)"?\s*)?<([^<>]+)>$/);
+  if (match) return {name: match[1]?.trim() || match[2], email: match[2].trim()};
+  return clean.includes("@") ? {name: clean.split("@")[0], email: clean} : {name: clean || "Remitente no disponible", email: ""};
+}
 
 export default function SalesInbox({connectionStatus}: {connectionStatus: string}) {
   const [data, setData] = useState<InboxData | null>(null), [loading, setLoading] = useState(true);
@@ -14,6 +20,8 @@ export default function SalesInbox({connectionStatus}: {connectionStatus: string
   const [message, setMessage] = useState<SalesMailMessage | null>(null);
   const [reading, setReading] = useState(false), [readingError, setReadingError] = useState("");
   const [reconnect, setReconnect] = useState(false);
+  const [query, setQuery] = useState(""), [filter, setFilter] = useState<"all" | "unread">("all");
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const pending = useRef<AbortController | null>(null), pendingMessage = useRef<AbortController | null>(null);
 
   const load = useCallback(async (page = "") => {
@@ -22,7 +30,10 @@ export default function SalesInbox({connectionStatus}: {connectionStatus: string
       const response = await fetch(`/api/owner/mail${page ? `?page=${encodeURIComponent(page)}` : ""}`, {cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)])});
       const value = await response.json() as InboxData;
       if (!response.ok) {if (response.status === 401) setReconnect(true); throw new Error(value.error || "No se pudo cargar el correo.");}
-      if (!controller.signal.aborted) {setData(previous => page ? {...value, messages: [...(previous?.messages || []), ...(value.messages || []).filter(item => !previous?.messages?.some(old => old.id === item.id))]} : value); setReconnect(false);}
+      if (!controller.signal.aborted) {
+        setData(previous => page ? {...value, messages: [...(previous?.messages || []), ...(value.messages || []).filter(item => !previous?.messages?.some(old => old.id === item.id))]} : value);
+        setReconnect(false); setLastUpdated(new Date());
+      }
     } catch (cause) {if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No se pudo consultar Gmail.");}
     finally {if (!controller.signal.aborted) setLoading(false);}
   }, []);
@@ -68,6 +79,12 @@ export default function SalesInbox({connectionStatus}: {connectionStatus: string
     finally {setBusy(false);}
   }
 
+  const visibleMessages = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase("es");
+    return (data?.messages || []).filter(item => filter === "all" || item.unread).filter(item => !term || `${item.from} ${item.subject} ${item.snippet}`.toLocaleLowerCase("es").includes(term));
+  }, [data?.messages, filter, query]);
+  const unread = data?.messages?.filter(item => item.unread).length || 0;
+
   return <>
     <section className={styles.connection}>
       <div><strong>{data?.connected ? "Gmail conectado" : `Conecta ${SALES_MAILBOX_DISPLAY}`}</strong><p>{data?.accountEmail ? `Cuenta conectada: ${data.accountEmail}` : "Elige esta cuenta en Google para revisar los mensajes del negocio."}</p></div>
@@ -82,12 +99,18 @@ export default function SalesInbox({connectionStatus}: {connectionStatus: string
     {notice && <p className={styles.notice} role="status">{notice}</p>}{error && <p className={styles.error} role="alert">{error}</p>}
     <div className={styles.layout}>
       <section className={styles.inbox} aria-labelledby="inbox-title" aria-busy={loading}>
-        <h2 id="inbox-title">Mensajes recibidos</h2>
+        <div className={styles.inboxHeading}><div><h2 id="inbox-title">Mensajes recibidos</h2><p>{data?.connected ? `${data.messages?.length || 0} cargados · ${unread} sin leer` : "Bandeja de ventas"}</p></div>{lastUpdated && <span>Actualizado {time(lastUpdated)}</span>}</div>
+        {data?.connected && <div className={styles.tools}>
+          <label><span>Buscar en los mensajes cargados</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar remitente, asunto o texto" /></label>
+          <div className={styles.filters} aria-label="Filtrar mensajes"><button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>Todos</button><button type="button" aria-pressed={filter === "unread"} onClick={() => setFilter("unread")}>No leídos <b>{unread}</b></button></div>
+        </div>}
         {!data?.connected && <p className={styles.empty}>Conecta Gmail para consultar los mensajes de ventas. Este acceso no crea el buzón ni configura reenvíos.</p>}
         {data?.connected && !data.messages?.length && <p className={styles.empty}>No encontramos mensajes dirigidos a {SALES_MAILBOX_DISPLAY} en esta cuenta. Comprueba que conectaste el Gmail correcto.</p>}
-        <ul>{data?.messages?.map(item => <li key={item.id}><button type="button" disabled={busy} onClick={() => void open(item)} className={message?.id === item.id ? styles.selected : ""}>
-          <span className={styles.sender}>{item.unread && <i aria-label="Sin leer" />}{item.from || "Remitente no disponible"}</span><strong>{item.subject}</strong><time dateTime={item.date}>{date(item.date)}</time><small>{item.snippet}</small>
-        </button></li>)}</ul>
+        {data?.connected && Boolean(data.messages?.length) && !visibleMessages.length && <p className={styles.empty}>No hay mensajes que coincidan con este filtro.</p>}
+        <ul>{visibleMessages.map(item => {const contact = sender(item.from); return <li key={item.id}><button type="button" disabled={busy} onClick={() => void open(item)} className={message?.id === item.id ? styles.selected : ""}>
+          <span className={styles.messageTop}><span className={styles.sender}>{item.unread && <i aria-label="Sin leer" />}<b>{contact.name}</b>{contact.email && <em>{contact.email}</em>}</span><time dateTime={item.date}>{date(item.date)}</time></span>
+          <strong className={styles.subject}>{item.subject}</strong><small>{item.snippet || "Sin vista previa disponible."}</small>
+        </button></li>;})}</ul>
         {data?.nextPageToken && <button type="button" disabled={loading || busy} onClick={() => reload(data.nextPageToken)}>{loading ? "Cargando…" : "Ver mensajes anteriores"}</button>}
       </section>
       <section className={styles.reader} aria-labelledby="message-title" aria-busy={reading}>

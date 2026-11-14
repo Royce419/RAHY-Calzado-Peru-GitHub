@@ -52,6 +52,8 @@ import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
 import TextSearchButton from "./components/TextSearchButton";
 import WelcomeIntro from "./components/WelcomeIntro";
+import {rotatingFeaturedSelection} from "../lib/featured-rotation";
+import {useFeaturedRotation} from "../lib/use-featured-rotation";
 type P = {
   promotion?: Promotion | null;
   regularPrice?: number;
@@ -560,7 +562,7 @@ const baseProducts: P[] = [
     p: 169,
     op: 189,
     r: 0,
-    im: "/catalog/intruder-botin/download.png",
+    im: "/catalog/intruder-botin/download.webp",
     d: "Botín Intruder sport para hombre, disponible en once variantes de color y diseño.",
   },
   {
@@ -584,7 +586,7 @@ const baseProducts: P[] = [
     p: 149,
     op: 159,
     r: 0,
-    im: "/catalog/intruder-dama-2026/azul.png",
+    im: "/catalog/intruder-dama-2026/azul.webp",
     d: "Colección Intruder para dama en varias combinaciones de color y una silueta moderna de uso diario.",
   },
   {
@@ -690,7 +692,7 @@ const baseProducts: P[] = [
     c: "Sport",
     p: 159,
     r: 0,
-    im: "/catalog/dama-intruder-botin/pink.png",
+    im: "/catalog/dama-intruder-botin/pink.webp",
     d: "Botín Intruder para dama con suela robusta, diseño urbano y nueve colores disponibles.",
   },
 ];
@@ -821,7 +823,7 @@ const maleVariantImages: Record<number, string[]> = {
   [maxusCatalog.id]: maxusCatalog.colors.map(color => color.image),
   [ecot485Catalog.id]: ecot485Catalog.colors.map(color => color.image),
   [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
-  6: ["negro", "amarillo", "azul-marino", "marron-claro", "beige", "habano", "marron"].map((color) => `/catalog/chelse-084/${color}.png`),
+  6: ["negro", "amarillo", "azul-marino", "marron-claro", "beige", "habano", "marron"].map((color) => `/catalog/chelse-084/${color}.webp`),
   "1": [
     "/undefined",
     "/undefined",
@@ -1085,14 +1087,14 @@ const shoePaths = (folder: string, page: number, variants: number[]) =>
 const sportPaths = (page: number, variants: number[]) =>
   variants.map((v) => `/catalog/hombre-sport-white/p${page}-v${v}.webp`);
 Object.assign(maleVariantImages, {
-  3: ["/catalog/hombre-white/tacoma-white.png", ...["negro", "marron-claro", "amarillo"].map(color => `/catalog/tacoma/${color}.png`)],
+  3: ["/catalog/hombre-white/tacoma-white.webp", ...["negro", "marron-claro", "amarillo"].map(color => `/catalog/tacoma/${color}.webp`)],
   1: [
-    "/catalog/hombre-white/gp-white.png?v=47",
-    "/catalog/hombre-white/gp-negro.png?v=47",
-    "/catalog/hombre-white/gp-marron.png?v=47",
-    "/catalog/hombre-white/gp-plomo.png?v=47",
-    "/catalog/hombre-white/gp-gris-claro.png?v=47",
-    "/catalog/hombre-white/gp-amarillo.png?v=47",
+    "/catalog/hombre-white/gp-white.webp?v=47",
+    "/catalog/hombre-white/gp-negro.webp?v=47",
+    "/catalog/hombre-white/gp-marron.webp?v=47",
+    "/catalog/hombre-white/gp-plomo.webp?v=47",
+    "/catalog/hombre-white/gp-gris-claro.webp?v=47",
+    "/catalog/hombre-white/gp-amarillo.webp?v=47",
   ],
   2: shoePaths("industrial", 3, [9, 11, 13, 15, 17, 19]),
   4: shoePaths("industrial", 5, [5, 11]),
@@ -1106,7 +1108,7 @@ Object.assign(maleVariantImages, {
   13: shoePaths("industrial", 17, [3, 5, 6, 7, 8]),
   17: shoePaths("industrial", 22, [5, 6, 7, 8]),
   18: shoePaths("industrial", 23, [1, 3]),
-  20: [...["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name) => `/catalog/intruder-hombre-2026/${name}.png`), intruderBlancoRojo.image],
+  20: [...["blanco","blanco-gris-naranja","blanco-negro","negro-completo","negro-blanco-entresuela","gris-olivo","arena-amarillo","negro-blanco","negro-amarillo","amarillo-multicolor","marron-olivo","negro-rojo","blanco-amarillo","habano","azul","amarillo","negro-entero"].map((name) => `/catalog/intruder-hombre-2026/${name}.webp`), intruderBlancoRojo.image],
   25: oufusenCatalog.colors.map(color => color.image),
   26: sportPaths(8, [1, 2, 3, 4, 5, 6]),
   27: sportPaths(9, [1, 2]),
@@ -1122,18 +1124,18 @@ Object.assign(maleVariantImages, {
 });
 Object.assign(maleVariantImages, {
   2: [
-    "/catalog/hombre-white/rayker-white.png",
-    "/catalog/hombre-variants/rayker/negro-completo.png",
-    "/catalog/hombre-variants/rayker/marron.png",
-    "/catalog/hombre-variants/rayker/plomo-completo.png",
+    "/catalog/hombre-white/rayker-white.webp",
+    "/catalog/hombre-variants/rayker/negro-completo.webp",
+    "/catalog/hombre-variants/rayker/marron.webp",
+    "/catalog/hombre-variants/rayker/plomo-completo.webp",
     "/catalog/hombre-variants/rayker/gris-claro.webp",
     "/catalog/hombre-variants/rayker/amarillo.webp",
-    "/catalog/raptor/marron-claro.png",
-    "/catalog/raptor/beige.png",
-    "/catalog/raptor/verde-olivo.png",
+    "/catalog/raptor/marron-claro.webp",
+    "/catalog/raptor/beige.webp",
+    "/catalog/raptor/verde-olivo.webp",
   ],
   4: [
-    "/catalog/hombre-white/jaguar-white.png",
+    "/catalog/hombre-white/jaguar-white.webp",
     "/catalog/hombre-variants/jaguar/negro.webp",
     "/catalog/hombre-variants/jaguar/marron.webp",
     "/catalog/hombre-variants/jaguar/plomo.webp",
@@ -1142,24 +1144,24 @@ Object.assign(maleVariantImages, {
   ],
   5: chelse050Colors.map(color => color.image),
   7: [
-    "/catalog/hombre-white/colorado-white.png",
-    "/catalog/hombre-variants/colorado/negro-completo.png",
+    "/catalog/hombre-white/colorado-white.webp",
+    "/catalog/hombre-variants/colorado/negro-completo.webp",
     "/catalog/hombre-variants/colorado/marron.png",
-    "/catalog/hombre-variants/colorado/plomo-completo.png",
+    "/catalog/hombre-variants/colorado/plomo-completo.webp",
     "/catalog/hombre-variants/colorado/gris-claro.webp",
     "/catalog/hombre-variants/colorado/amarillo.webp",
   ],
   8: [
-    "/catalog/hombre-white/raichu-white.png",
-    "/catalog/hombre-variants/raichu/negro-completo.png",
+    "/catalog/hombre-white/raichu-white.webp",
+    "/catalog/hombre-variants/raichu/negro-completo.webp",
     "/catalog/hombre-variants/raichu/marron.webp",
     "/catalog/hombre-variants/raichu/plomo.webp",
     "/catalog/hombre-variants/raichu/gris-claro.webp",
     "/catalog/hombre-variants/raichu/amarillo.webp",
-    "/catalog/hombre-variants/raichu/habano.png",
+    "/catalog/hombre-variants/raichu/habano.webp",
   ],
   9: [
-    "/catalog/hombre-white/renur-white.png",
+    "/catalog/hombre-white/renur-white.webp",
     "/catalog/hombre-variants/renur/negro.webp",
     "/catalog/hombre-variants/renur/marron.webp",
     "/catalog/hombre-variants/renur/plomo.webp",
@@ -1167,8 +1169,8 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/renur/amarillo.webp",
   ],
   18: [
-    "/catalog/hombre-white/templarios-white.png",
-    "/catalog/hombre-variants/templarios/negro-completo.png",
+    "/catalog/hombre-white/templarios-white.webp",
+    "/catalog/hombre-variants/templarios/negro-completo.webp",
     "/catalog/hombre-variants/templarios/marron.webp",
     "/catalog/hombre-variants/templarios/plomo.webp",
     "/catalog/hombre-variants/templarios/gris-claro.webp",
@@ -1194,7 +1196,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/robot/plomo.webp",
     "/catalog/hombre-variants/robot/gris-claro.webp",
     "/catalog/hombre-variants/robot/amarillo.webp",
-    "/catalog/hombre-variants/robot/azul-marino.png",
+    "/catalog/hombre-variants/robot/azul-marino.webp",
     "/catalog/hombre-perfil/robot-arena-claro.webp",
   ],
   11: [
@@ -1206,23 +1208,23 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/ecot/amarillo.webp",
   ],
   12: [
-    "/catalog/hombre-white/eqt-white.png",
+    "/catalog/hombre-white/eqt-white.webp",
     "/catalog/hombre-variants/eqt/negro.webp",
     "/catalog/hombre-variants/eqt/marron.webp",
     "/catalog/hombre-variants/eqt/plomo.webp",
     "/catalog/hombre-variants/eqt/gris-claro.webp",
     "/catalog/hombre-variants/eqt/amarillo.webp",
-    "/catalog/eqt/beige.png",
-    "/catalog/eqt/habano.png",
+    "/catalog/eqt/beige.webp",
+    "/catalog/eqt/habano.webp",
   ],
   13: [
-    "/catalog/hombre-white/holton-white.png",
+    "/catalog/hombre-white/holton-white.webp",
     "/catalog/hombre-variants/holton/negro.webp",
     "/catalog/hombre-variants/holton/marron.webp",
     "/catalog/hombre-variants/holton/plomo.webp",
     "/catalog/hombre-variants/holton/gris-claro.webp",
     "/catalog/hombre-variants/holton/amarillo.webp",
-    "/catalog/hombre-variants/holton/habano.png",
+    "/catalog/hombre-variants/holton/habano.webp",
   ],
   14: [
     "/catalog/hombre-variants/expies/arena.webp",
@@ -1231,7 +1233,7 @@ Object.assign(maleVariantImages, {
     "/catalog/hombre-variants/expies/plomo.webp",
     "/catalog/hombre-variants/expies/gris-claro.webp",
     "/catalog/hombre-variants/expies/amarillo.webp",
-    "/catalog/hombre-variants/expies/habano.png",
+    "/catalog/hombre-variants/expies/habano.webp",
   ],
   15: [
     "/catalog/hombre-variants/ken/arena.webp",
@@ -1259,17 +1261,17 @@ Object.assign(maleVariantImages, {
   ],
 });
 const whiteTechnicalPrimary: Record<number, string> = {
-  1: "/catalog/hombre-white/gp-white.png?v=47",
-  2: "/catalog/hombre-white/rayker-white.png?v=50",
-  3: "/catalog/hombre-white/tacoma-white.png",
-  4: "/catalog/hombre-white/jaguar-white.png",
+  1: "/catalog/hombre-white/gp-white.webp?v=47",
+  2: "/catalog/hombre-white/rayker-white.webp?v=50",
+  3: "/catalog/hombre-white/tacoma-white.webp",
+  4: "/catalog/hombre-white/jaguar-white.webp",
   5: chelse050Colors[0].image,
-  7: "/catalog/hombre-white/colorado-white.png?v=50",
-  8: "/catalog/hombre-white/raichu-white.png?v=50",
-  9: "/catalog/hombre-white/renur-white.png?v=50",
-  12: "/catalog/hombre-white/eqt-white.png",
-  13: "/catalog/hombre-white/holton-white.png",
-  18: "/catalog/hombre-white/templarios-white.png",
+  7: "/catalog/hombre-white/colorado-white.webp?v=50",
+  8: "/catalog/hombre-white/raichu-white.webp?v=50",
+  9: "/catalog/hombre-white/renur-white.webp?v=50",
+  12: "/catalog/hombre-white/eqt-white.webp",
+  13: "/catalog/hombre-white/holton-white.webp",
+  18: "/catalog/hombre-white/templarios-white.webp",
 };
 const damaSportPaths = (page: number, count: number) =>
   Array.from(
@@ -1289,15 +1291,15 @@ const damaSportVariantImages: Record<number, string[]> = {
   44: damaSportPaths(27, 5),
   45: timAjaDImages,
   177: [
-    "/catalog/dama-intruder-botin/pink.png",
-    "/catalog/dama-intruder-botin/brown.png",
-    "/catalog/dama-intruder-botin/white-orange.png",
-    "/catalog/dama-intruder-botin/yellow.png",
-    "/catalog/dama-intruder-botin/black.png",
-    "/catalog/dama-intruder-botin/black-yellow.png",
-    "/catalog/dama-intruder-botin/white-black.png",
-    "/catalog/dama-intruder-botin/olive.png",
-    "/catalog/dama-intruder-botin/white-yellow.png",
+    "/catalog/dama-intruder-botin/pink.webp",
+    "/catalog/dama-intruder-botin/brown.webp",
+    "/catalog/dama-intruder-botin/white-orange.webp",
+    "/catalog/dama-intruder-botin/yellow.webp",
+    "/catalog/dama-intruder-botin/black.webp",
+    "/catalog/dama-intruder-botin/black-yellow.webp",
+    "/catalog/dama-intruder-botin/white-black.webp",
+    "/catalog/dama-intruder-botin/olive.webp",
+    "/catalog/dama-intruder-botin/white-yellow.webp",
   ],
 };
 const displayBase = baseProducts.map((p) =>
@@ -1788,7 +1790,7 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
     <section className="featuredProducts" aria-labelledby="featured-title">
       <div className="featuredHeading">
         <div><small>SELECCIÓN RAHY</small><h2 id="featured-title">Destacados RAHY</h2></div>
-        <p>Descubre los nuevos modelos en colores que destacan, para hombre y dama.</p>
+        <p>Modelos de hombre y dama seleccionados para ti. Renovamos esta vitrina cada 3 días.</p>
       </div>
       <div className="featuredGrid" tabIndex={0} role="region" aria-label="Modelos destacados">
         {products.map((product) => (
@@ -1820,6 +1822,7 @@ export default function Home() {
 }
 // INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
 function StoreHome({products: ps, catalogError, promotionSection}: {products: P[]; catalogError: string; promotionSection: ReactNode}) {
+  const featuredRotation = useFeaturedRotation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuGender, setMenuGender] = useState<"Hombre" | "Dama" | null>(null);
   const menuShoes = useMemo(() => {
@@ -2117,12 +2120,13 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
   }, [g, cat, isSearching, list.length]);
   const variants = sel ? variantsFor(sel) : [];
   const featuredProducts = useMemo(() => {
-    const preferred = [versage525Catalog.colors[0].image, maxusCatalog.colors[0].image, raptorProDamaCatalog.colors[0].image, tundraCatalog.colors[0].image];
-    const selected = new Map<number, P>();
-    for (const image of preferred) {const product = ps.find(product => product.featured && product.im.split("?")[0] === image); if (product) selected.set(baseProductId(product.id), product);}
-    for (const product of ps) if (product.featured && !selected.has(baseProductId(product.id))) selected.set(baseProductId(product.id), cardProduct(product));
-    return [...selected.values()];
-  }, [ps]);
+    const models = [...new Map(ps
+      .filter((product) => product.c !== "Originales CAT" && product.p > 0)
+      .map((product) => [modelKey(product), cardProduct(product)]))
+      .entries()]
+      .map(([key, product]) => ({...product, key, gender: product.g}));
+    return rotatingFeaturedSelection(models, featuredRotation);
+  }, [ps, featuredRotation]);
   const total = cart.reduce((a, x) => a + x.p * x.q, 0),
     count = cart.reduce((a, x) => a + x.q, 0);
   const inventoryFor = (product: P, selectedSize: number) => publicStock.find((item)=>item.product_id===baseProductId(product.id)&&item.color===customerColor(product)&&item.size===selectedSize);
@@ -2298,9 +2302,9 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
       </section>
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
         {[
-          {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/raptor/beige.png"},
+          {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/raptor/beige.webp"},
           {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/versage-525/amarillo.webp"},
-          {title:"Industrial dama", subtitle:"RAPTOR PRO · Protección y estilo", gender:"Dama", category:"Industrial dama", image:"/catalog/raptor-pro-dama/lila.png"},
+          {title:"Industrial dama", subtitle:"RAPTOR PRO · Protección y estilo", gender:"Dama", category:"Industrial dama", image:"/catalog/raptor-pro-dama/lila.webp"},
         ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={catalogDisplayImage(collection.image)} alt={`Calzado ${collection.title}`}/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <FeaturedProducts products={featuredProducts} onOpen={showProduct} />

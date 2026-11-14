@@ -19,5 +19,8 @@ export async function GET(request: Request) {
     // Complete the binding in a same-origin POST after returning to the owner panel.
     headers.append("Set-Cookie", ownerMailCookie(OWNER_GMAIL_PENDING, sealOwnerMail(OWNER_GMAIL_PENDING, {...connection, sessionId: flow.sessionId})));
     return finish("complete");
-  } catch {return finish("failed");}
+  } catch (cause) {
+    console.error("[owner-mail] OAuth callback failed", cause instanceof Error ? cause.message : "UNKNOWN");
+    return finish("failed");
+  }
 }

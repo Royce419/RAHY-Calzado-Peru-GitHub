@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {isOwnerCustomer} from "../lib/owner-access.ts";
 import {customerInsights} from "../lib/customer-insights.ts";
+import {commercialPeriods} from "../lib/commercial-insights.ts";
+import {orderDestination} from "../lib/order-destination.ts";
 test("both designated administrators use separate customer accounts",()=>{
  assert.equal(isOwnerCustomer({id:"esleyter-account",email:"Esleytergomez@gmail.com"}),true);
  assert.equal(isOwnerCustomer({id:"luzmaria-account",email:" Luzmariavegabermudo@gmail.com "}),true);
@@ -39,6 +41,62 @@ test("malformed quantities do not break the dashboard",()=>{
  assert.equal(data.malformed,1);
  assert.equal(data.rows[0].pairs,0);
  assert.equal(data.buyers,1);
+});
+test("dashboard ranks shoe models by pairs and destinations by valid orders",()=>{
+ const official="BAGUA CAPITAL · AMAZONAS / BAGUA / BAGUA / BAGUA CAPITAL";
+ const order={customer_id:null,total_cents:50000,balance_cents:0,status:"Pagado",shipping_status:"Entregado",items_json:JSON.stringify([{code:"250",model:"Botín Intruder",quantity:2},{code:"090",model:"GP Anti Clavo",quantity:1}]),shalom_agency:official,created_at:"2026-10-01"};
+ const data=customerInsights([], [
+  order,
+  {...order,items_json:JSON.stringify([{code:"250",model:"Botín Intruder",quantity:3}])},
+  {...order,items_json:JSON.stringify([{code:"090",model:"GP Anti Clavo",quantity:20}]),status:"Anulado"},
+  {...order,items_json:JSON.stringify([{code:"090",model:"GP Anti Clavo",quantity:4}]),shalom_agency:"Marvisur Arequipa"},
+ ]);
+ assert.equal(data.pairs,10);
+ assert.deepEqual(data.topProducts.map(row=>[row.label,row.pairs,row.orders]),[["090 · GP Anti Clavo",5,2],["250 · Botín Intruder",5,2]]);
+ assert.equal(data.topDestinations[0].label,"Bagua");
+ assert.equal(data.topDestinations[0].orders,2);
+ assert.equal(data.topDestinations[0].pairs,6);
+ assert.equal(data.topDestinations[0].verified,true);
+ assert.equal(data.topDestinations[1].label,"Marvisur Arequipa");
+ assert.equal(data.topDestinations[1].verified,false);
+});
+test("dashboard excludes shipping channels and merges historic names for the same shoe identity",()=>{
+ const order={customer_id:null,total_cents:50000,balance_cents:0,status:"Pagado",shipping_status:"Entregado",created_at:"2026-10-01",shalom_agency:"SHALOM",items_json:JSON.stringify([{code:"255",model:"INTRUDER SPORT",gender:"Hombre",category:"Sport",quantity:2}])};
+ const data=customerInsights([], [
+  order,
+  {...order,created_at:"2026-10-02",shalom_agency:"SHALOM - LA JOYA",items_json:JSON.stringify([{code:"255",model:"Intruder",gender:"Hombre",category:"Sport",quantity:3}])},
+  {...order,shalom_agency:"DELIVERY",items_json:JSON.stringify([{code:"040",model:"Jaguar",gender:"Hombre",category:"Industrial",quantity:1}])},
+ ]);
+ assert.equal(data.topProducts[0].label,"255 · Intruder");
+ assert.equal(data.topProducts[0].pairs,5);
+ assert.equal(data.topProducts[0].orders,2);
+ assert.ok(!data.topDestinations.some(row=>["SHALOM","DELIVERY"].includes(row.label)));
+ assert.equal(data.topDestinations[0].label,"La Joya");
+});
+test("commercial periods use Peru calendar boundaries and exclude future orders",()=>{
+ const now=new Date("2026-11-12T20:00:00.000Z");
+ const base={customer_id:null,total_cents:10000,balance_cents:0,status:"Pagado",shipping_status:"Entregado",shalom_agency:"CAJAMARCA CO · CAJAMARCA / CAJAMARCA / CAJAMARCA / CAJAMARCA CO",items_json:JSON.stringify([{code:"255",model:"Intruder",gender:"Hombre",category:"Sport",quantity:1}])};
+ const periods=commercialPeriods([
+  {...base,created_at:"2026-11-12T14:00:00-05:00"},
+  {...base,created_at:"2026-11-09T08:00:00-05:00"},
+  {...base,created_at:"2026-11-01T08:00:00-05:00"},
+  {...base,created_at:"2026-10-15T08:00:00-05:00"},
+  {...base,created_at:"2026-01-03T08:00:00-05:00"},
+  {...base,created_at:"2025-12-31T08:00:00-05:00"},
+  {...base,created_at:"2026-11-13T08:00:00-05:00"},
+ ],now);
+ assert.deepEqual([periods.day.includedOrders,periods.week.includedOrders,periods.month.includedOrders,periods.quarter.includedOrders,periods.year.includedOrders,periods.all.includedOrders],[1,2,3,4,5,6]);
+ assert.equal(periods.month.pairs,3);
+ assert.equal(periods.month.amount,30000);
+ assert.equal(periods.month.mapDestinations[0].country,"Perú");
+ assert.equal(periods.month.mapDestinations[0].percentage,100);
+ assert.equal(periods.month.countries[0].percentage,100);
+});
+test("order destinations store official geography and never invent generic locations",()=>{
+ const official=orderDestination("CAJAMARCA CO · CAJAMARCA / CAJAMARCA / CAJAMARCA / CAJAMARCA CO");
+ assert.equal(official.source,"directory");assert.equal(official.country,"Perú");assert.equal(official.department,"Cajamarca");assert.equal(official.province,"Cajamarca");assert.equal(official.district,"Cajamarca");assert.ok(official.agencyId);assert.ok(Number.isFinite(official.latitude));
+ const foreign=orderDestination("Entrega en São Paulo, Brasil");assert.equal(foreign.source,"country");assert.equal(foreign.country,"Brasil");
+ const generic=orderDestination("SHALOM");assert.equal(generic.source,"generic");assert.equal(generic.country,"");assert.equal(generic.latitude,null);
 });
 test("pending balances start on September 1 in Peru for linked and unlinked orders",()=>{
  const customers=[{id:"a",full_name:"Ana",email:"a@example.com",phone:"123",created_at:"2026-01-01"}];

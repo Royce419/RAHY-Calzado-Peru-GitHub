@@ -29,7 +29,7 @@ test("EQT adds beige and habano after the six existing color identities", () => 
   assert.equal(product.price, 169);
   assert.equal(Array.from(product.colors, color => color.name).join(","), "Arena,Negro,Marrón,Plomo,Gris claro,Amarillo,Beige,Habano");
   for (const [index, name] of ["beige", "habano"].entries()) {
-    assert.equal(product.colors[6 + index].image, `/catalog/eqt/${name}.png`);
+    assert.equal(product.colors[6 + index].image, `/catalog/eqt/${name}.webp`);
     assert.ok(existsSync(new URL(`../public${product.colors[6 + index].image}`, import.meta.url)));
     assert.equal(baseProductId(2245 + index), 12);
     assert.equal(catalogPrice(2245 + index), 169);

@@ -17,6 +17,7 @@ export function tsLoader(overrides = {}) {
         if (name.endsWith("/db") && Object.hasOwn(overrides, "db")) return overrides.db;
         if (!name.startsWith(".")) return nativeRequire(name);
         const path = resolve(dirname(filename), name);
+        if (existsSync(path) && path.endsWith(".json")) return nativeRequire(path);
         return load(existsSync(path + ".ts") ? path + ".ts" : resolve(path, "index.ts"));
       },
     }, { filename });

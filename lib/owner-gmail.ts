@@ -6,7 +6,10 @@ type Part = {mimeType?: string; filename?: string; body?: {data?: string; size?:
 type GmailMessage = {id: string; labelIds?: string[]; snippet?: string; internalDate?: string; payload?: Part};
 const base = "https://gmail.googleapis.com/gmail/v1/users/me/messages";
 const validId = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value);
-const header = (message: GmailMessage, name: string) => message.payload?.headers?.find(item => item.name.toLowerCase() === name)?.value || "";
+const header = (message: GmailMessage, name: string) => {
+  const expected = name.toLowerCase();
+  return message.payload?.headers?.find(item => item.name.toLowerCase() === expected)?.value || "";
+};
 function preview(message: GmailMessage): Omit<SalesMailPreview, "ticket"> {
   const milliseconds = Number(message.internalDate);
   return {id: message.id, from: header(message, "From").slice(0, 1000), subject: header(message, "Subject").slice(0, 1000) || "Sin asunto",

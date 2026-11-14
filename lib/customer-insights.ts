@@ -2,13 +2,17 @@
  * FUNCIÓN PRINCIPAL: Cálculo de indicadores de clientes y ventas para el propietario.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
+import {commercialPeriods,type CommercialOrder} from "./commercial-insights";
+
 export type InsightCustomer = { id:string; full_name:string; email:string; phone:string; created_at:string };
-export type InsightOrder = { customer_id:string|null; total_cents:number; balance_cents:number; status:string; shipping_status:string; items_json:string; created_at:string };
+export type InsightOrder = CommercialOrder & {customer_id:string|null;balance_cents:number};
 const pendingStart = Date.parse("2026-09-01T00:00:00-05:00");
-export function customerInsights(customers:InsightCustomer[], orders:InsightOrder[]) {
+
+export function customerInsights(customers:InsightCustomer[], orders:InsightOrder[], now=new Date()) {
   const rows = customers.map(customer => ({...customer, orders:0, pairs:0, amount:0, balance:0, lastOrder:""}));
   const byId = new Map(rows.map(row => [row.id,row]));
-  let excluded=0, unlinked=0, malformed=0, pending=0, amount=0, balance=0;
+  const periods=commercialPeriods(orders,now),historic=periods.all;
+  let excluded=0, unlinked=0, pending=0, amount=0, balance=0;
   for(const order of orders) {
     if (/cancelad|anulad|devuelt/i.test(order.status+" "+order.shipping_status)) {excluded++;continue;}
     amount+=Number(order.total_cents);
@@ -16,23 +20,27 @@ export function customerInsights(customers:InsightCustomer[], orders:InsightOrde
     const pendingBalance = inPendingPeriod ? Math.max(0,Number(order.balance_cents)) : 0;
     balance+=pendingBalance;
     if(inPendingPeriod && !/entregado/i.test(order.shipping_status)) pending++;
+    let orderPairs=0;
+    try{
+      const items:unknown=JSON.parse(order.items_json);
+      if(!Array.isArray(items))throw new Error("invalid");
+      for(const item of items){
+        const quantity=Number(item?.quantity);
+        if(!Number.isInteger(quantity)||quantity<=0)continue;
+        orderPairs+=quantity;
+      }
+    }catch{}
+
     const customer=order.customer_id?byId.get(order.customer_id):undefined;
     if(!customer){unlinked++;continue;}
     customer.orders++;
     customer.amount+=Number(order.total_cents);
     customer.balance+=pendingBalance;
     if(order.created_at>customer.lastOrder)customer.lastOrder=order.created_at;
-    try{
-      const items:unknown=JSON.parse(order.items_json);
-      if(!Array.isArray(items))throw new Error("invalid");
-      for(const item of items){
-        const quantity=Number(item?.quantity);
-        if(Number.isInteger(quantity)&&quantity>0)customer.pairs+=quantity;
-        else malformed++;
-      }
-    }catch{malformed++;}
+    customer.pairs+=orderPairs;
   }
-  return {rows, excluded,unlinked,malformed,pending,amount,balance,
+  return {rows,excluded,unlinked,pending,amount,balance,malformed:historic.malformed,
+    pairs:historic.pairs,includedOrders:historic.includedOrders,topProducts:historic.topProducts,topDestinations:historic.topDestinations,commercialPeriods:periods,
     buyers:rows.filter(row=>row.orders>0).length,
     repeat:rows.filter(row=>row.orders>1).length};
 }

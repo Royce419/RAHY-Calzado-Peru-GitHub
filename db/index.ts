@@ -18,6 +18,9 @@ export type OrderRow = {
   seller: string;
   request_key: string;
   customer_id: string | null;
+  destination_country?: string; destination_department?: string; destination_province?: string; destination_district?: string;
+  destination_agency_id?: number | null; destination_latitude?: number | null; destination_longitude?: number | null;
+  destination_source?: "directory" | "country" | "manual" | "generic";
   preparation?: OrderPreparation;
   cancelled_at?: Date | string | null;
 };
@@ -37,7 +40,7 @@ export async function ensureOrdersTable() {
     // En producción el esquema normalmente ya está listo. Esta comprobación evita
     // repetir todas las migraciones en cada arranque de una función de Vercel.
     try {
-      await sql`SELECT tracking_number, status_history, admin_notes, payments, request_key, customer_id, seller, legacy_id FROM rahy_orders LIMIT 0`;
+      await sql`SELECT tracking_number,status_history,admin_notes,payments,request_key,customer_id,seller,legacy_id,destination_country,destination_department,destination_province,destination_district,destination_agency_id,destination_latitude,destination_longitude,destination_source FROM rahy_orders LIMIT 0`;
       return;
     } catch (cause) {
       if (process.env.DATABASE_SCHEMA_MODE === "provisioned") throw cause;
@@ -66,9 +69,18 @@ export async function ensureOrdersTable() {
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS payments JSONB NOT NULL DEFAULT '[]'::jsonb`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS request_key TEXT`;
     await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS customer_id UUID`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS destination_country TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS destination_department TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS destination_province TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS destination_district TEXT NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS destination_agency_id INTEGER`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS destination_latitude DOUBLE PRECISION`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS destination_longitude DOUBLE PRECISION`;
+    await sql`ALTER TABLE rahy_orders ADD COLUMN IF NOT EXISTS destination_source TEXT NOT NULL DEFAULT 'manual'`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS rahy_orders_request_key_idx ON rahy_orders (request_key) WHERE request_key IS NOT NULL`;
     await sql`CREATE INDEX IF NOT EXISTS rahy_orders_dni_created_idx ON rahy_orders (dni, created_at DESC)`;
     await sql`CREATE INDEX IF NOT EXISTS rahy_orders_customer_created_idx ON rahy_orders (customer_id, created_at DESC) WHERE customer_id IS NOT NULL`;
+    await sql`CREATE INDEX IF NOT EXISTS rahy_orders_destination_period_idx ON rahy_orders (destination_country,destination_department,destination_province,destination_district,created_at DESC) WHERE destination_country<>''`;
     await sql`ALTER TABLE rahy_orders ALTER COLUMN status SET DEFAULT 'Debe'`;
     await sql`UPDATE rahy_orders SET status = 'Debe' WHERE status = 'Pendiente'`;
     await sql`UPDATE rahy_orders SET shipping_status = 'Empacado' WHERE shipping_status IN ('Pendiente envío', 'Empacando')`;

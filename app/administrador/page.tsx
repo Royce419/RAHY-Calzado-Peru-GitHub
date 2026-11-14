@@ -19,7 +19,7 @@ export default async function OwnerPage(){
   const sql=getDb();
   const read=()=>Promise.all([
     sql`SELECT id,full_name,email,phone,created_at FROM rahy_customers ORDER BY created_at DESC`,
-    sql`SELECT customer_id,total_cents,balance_cents,status,shipping_status,items_json,created_at FROM rahy_orders`,
+    sql`SELECT customer_id,total_cents,balance_cents,status,shipping_status,items_json,shalom_agency,created_at,destination_country,destination_department,destination_province,destination_district,destination_agency_id,destination_latitude,destination_longitude,destination_source FROM rahy_orders`,
   ]);
   const [customers,orders]=await read().catch(async(error:{code?:string})=>{
     if(!["42P01","42703"].includes(error.code||""))throw error;

@@ -14,6 +14,6 @@ export const chelse083Colors = [
 export const chelse083Images = [
   "/catalog/hombre-sport-white/p12-v1.webp",
   "/catalog/hombre-sport-white/p12-v2.webp",
-  ...["amarillo", "habano-caramelo", "marron", "azul", "olivo", "beige"].map(name => `/catalog/invader-v/${name}.png`),
+  ...["amarillo", "habano-caramelo", "marron", "azul", "olivo", "beige"].map(name => `/catalog/invader-v/${name}.webp`),
   "/catalog/invader-v/negro-blanco.webp",
 ];

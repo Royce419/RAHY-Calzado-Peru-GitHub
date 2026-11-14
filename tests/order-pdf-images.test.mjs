@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildOrderPdf, buildWarehousePdf, prepareOrderPdfImages, orderPdfImagesReady, orderPdfMissingImages, createOrderPdfFile, ORDER_PDF_LOGO} from '../lib/order-pdf.ts';
-const item={model:'TUNDRA',code:'020',color:'Nuez',size:42,quantity:1,price:189,image:'/catalog/tundra/nuez.png'};
+const item={model:'TUNDRA',code:'020',color:'Nuez',size:42,quantity:1,price:189,image:'/catalog/tundra/nuez.webp'};
 const order={id:'DEMO',createdAt:'2026-09-12T18:00:00Z',fullName:'Cliente Prueba',dni:'12345678',phone:'900000000',shalomAgency:'Agencia',total:189,balance:139,items:[item]};
 test('warehouse PDF includes every order and photo across A4 pages with valid cross references',()=>{
  const orders=Array.from({length:25},(_,i)=>({id:`DEMO-${i+1}`,items:[item,{...item,size:41.5}],separated:i===0}));

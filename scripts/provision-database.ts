@@ -18,9 +18,12 @@ import {ensureDeviceSessions} from '../lib/device-sessions';
 import {ensureOrderTrackingArchive} from '../lib/order-tracking-archive';
 import {ensureComplaintsTable} from '../lib/complaints-server';
 import {ensureOrderAudit} from '../lib/order-audit';
+import {backfillOrderInsights} from './backfill-order-insights';
 export async function provisionDatabase() {
  if(process.env.DATABASE_SCHEMA_MODE==='provisioned')throw new Error('Usa una conexión administrativa para migrar.');
  await verifyDatabaseSchema();
+ const backfill=await backfillOrderInsights();
+ console.log(`Pedidos enriquecidos: ${backfill.destinations} destinos; ${backfill.customers} clientes vinculados por DNI.`);
  const sessionSql=getDb();
  for(const statement of CUSTOMER_ACCESS_SCHEMA.split(';').filter(s=>s.trim()))await sessionSql.query(statement);
  await sessionSql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_email_access_codes TO rahy_web_runtime; END IF; END $$`;

@@ -1,0 +1,169 @@
+{
+  "case": "CU-01-S13",
+  "startedUTC": "2026-11-12T05:34:57.351058+00:00",
+  "scope": "Interfaz RAHY real; sesión catálogo inventario y confirmación de API simulados en localhost",
+  "steps": [
+    {
+      "step": "01",
+      "status": "APROBADO",
+      "observed": "Detalle del producto ficticio visible en la interfaz real"
+    },
+    {
+      "step": "02",
+      "status": "APROBADO",
+      "observed": "Talla 40 seleccionada"
+    },
+    {
+      "step": "03",
+      "status": "APROBADO",
+      "observed": "Bolsa con un par y total S/100.00"
+    },
+    {
+      "step": "04",
+      "status": "APROBADO",
+      "observed": "Cantidad 2 y total S/200.00"
+    },
+    {
+      "step": "05",
+      "status": "APROBADO",
+      "observed": "Sin archivo obligatorio no se envía el formulario"
+    },
+    {
+      "step": "06",
+      "status": "APROBADO",
+      "observed": "Datos ficticios completos y archivo de prueba seleccionado"
+    },
+    {
+      "step": "07",
+      "status": "APROBADO",
+      "observed": "Código de prueba mostrado tras respuesta simulada HTTP 201"
+    },
+    {
+      "step": "08",
+      "status": "APROBADO",
+      "observed": "La bolsa queda vacía al finalizar el recorrido"
+    },
+    {
+      "step": "09",
+      "status": "APROBADO",
+      "observed": "CP09-13 talla 40 con stock cero deshabilitada y bolsa sin incremento"
+    }
+  ],
+  "browser": "chrome",
+  "browserVersion": "157.0.8103.51",
+  "driverVersion": "157.0.8103.78 (4b3d0dabb8250b6f152d2d85d79e7706e309d087-refs/branch-heads/8103@{#1573})",
+  "status": "APROBADO",
+  "inclusion": [
+    {
+      "id": "S13-I01",
+      "expected": "Idioma español declarado en el documento",
+      "status": "APROBADO",
+      "observed": {
+        "lang": "es"
+      }
+    },
+    {
+      "id": "S13-I02",
+      "expected": "Alcanzar y abrir la bolsa con Tab y Enter",
+      "status": "FALLIDO",
+      "observed": "La bolsa no se alcanzó con 40 pulsaciones Tab; recorrido conservado en foco_teclado.json"
+    },
+    {
+      "id": "S13-I03",
+      "expected": "Sin desbordamiento horizontal global a 320 píxeles CSS",
+      "status": "APROBADO",
+      "observed": {
+        "scroll": 320,
+        "viewport": 320
+      }
+    }
+  ],
+  "accessibility": [
+    {
+      "state": "01_inicio",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      },
+      "violatedRules": 0,
+      "affectedNodes": 0,
+      "passedRules": 20,
+      "incompleteRules": 1,
+      "inapplicableRules": 42,
+      "file": "axe_01_inicio.json",
+      "status": "APROBADO"
+    },
+    {
+      "state": "02_inicio_320",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      },
+      "violatedRules": 0,
+      "affectedNodes": 0,
+      "passedRules": 17,
+      "incompleteRules": 1,
+      "inapplicableRules": 45,
+      "file": "axe_02_inicio_320.json",
+      "status": "APROBADO"
+    },
+    {
+      "state": "03_detalle",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      },
+      "violatedRules": 1,
+      "affectedNodes": 10,
+      "passedRules": 27,
+      "incompleteRules": 3,
+      "inapplicableRules": 36,
+      "file": "axe_03_detalle.json",
+      "status": "FALLIDO"
+    },
+    {
+      "state": "04_bolsa",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      },
+      "violatedRules": 1,
+      "affectedNodes": 5,
+      "passedRules": 26,
+      "incompleteRules": 3,
+      "inapplicableRules": 37,
+      "file": "axe_04_bolsa.json",
+      "status": "FALLIDO"
+    },
+    {
+      "state": "05_formulario",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      },
+      "violatedRules": 1,
+      "affectedNodes": 7,
+      "passedRules": 29,
+      "incompleteRules": 3,
+      "inapplicableRules": 34,
+      "file": "axe_05_formulario.json",
+      "status": "FALLIDO"
+    },
+    {
+      "state": "06_confirmacion",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      },
+      "violatedRules": 0,
+      "affectedNodes": 0,
+      "passedRules": 26,
+      "incompleteRules": 3,
+      "inapplicableRules": 37,
+      "file": "axe_06_confirmacion.json",
+      "status": "APROBADO"
+    }
+  ],
+  "accessibilityStatus": "CON HALLAZGOS",
+  "finishedUTC": "2026-11-12T05:35:16.762006+00:00"
+}

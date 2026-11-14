@@ -3,7 +3,7 @@ import test from 'node:test';
 import {orderImageUrl} from '../lib/order-image-url.ts';
 
 test('order previews resize catalog photos and preserve their exact version',()=>{
- const src='/catalog/hombre-white/gp-plomo.png?v=47';
+ const src='/catalog/hombre-white/gp-plomo.webp?v=47';
  const preview=new URL(orderImageUrl(src),'https://rahy-peru.com');
  assert.equal(preview.pathname,'/_next/image');
  assert.equal(preview.searchParams.get('url'),src);

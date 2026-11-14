@@ -22,7 +22,7 @@ export const botinIntruderColors = [
 ];
 
 export const botinIntruderImages = [
-  ...Array.from({ length: 6 }, (_, i) => `/catalog/intruder-botin/download${i ? `-${i}` : ""}.png`),
-  ...["blanco-negro", "negro-amarillo", "negro-entero", "blanco-gris-naranja", "negro-rojo"].map(name => `/catalog/intruder-botin/${name}.png`),
+  ...Array.from({ length: 6 }, (_, i) => `/catalog/intruder-botin/download${i ? `-${i}` : ""}.webp`),
+  ...["blanco-negro", "negro-amarillo", "negro-entero", "blanco-gris-naranja", "negro-rojo"].map(name => `/catalog/intruder-botin/${name}.webp`),
   ...["blanco-camuflado", "amarillo", "habano", "verde", "negro-hueso", "azul", "blanco-entero", "marron"].map(name => `/catalog/intruder-botin/nuevos/${name}.webp`),
 ];

@@ -40,6 +40,7 @@ function setup({prior=[],recent=[],stock=3,authorized=true,conflict=false}={}){
   if(name.endsWith('/db'))return {ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{}};
   if(name.endsWith('/catalog'))return {fullCatalog:async()=>[{id:37,code:'255 D',model:'Intruder Dama',price:149,colors:[{name:'Palo rosa',hex:'#123'}]},{id:30,code:'083',model:'CHELSE BOOST',price:159,colors:[{name:'Arena',hex:'#cbb994'},{name:'Negro y blanco',hex:'#242424'}]}]};
   if(name.endsWith('/shoe-size'))return {isValidShoeSize:size=>size>=30&&size<=50&&size*2%1===0};
+  if(name.endsWith('/order-destination'))return {orderDestination:()=>({country:'',department:'',province:'',district:'',agencyId:null,latitude:null,longitude:null,source:'manual'})};
   if(name.endsWith('/receipt-storage'))return {putReceipt:async()=>{uploads++;return {url:'https://example.test/proof.png'};},deleteReceipt:async()=>{}};
   return {};
  }});
