@@ -56,17 +56,18 @@
 .ordersShell .ordersOrganized .ordersCardList{gap:18px}
 .ordersShell .ordersOrganized .orderCard{border:1px solid #dfe6ef;border-radius:12px;background:#fff;box-shadow:0 2px 5px #172b4504}
 .ordersShell .ordersOrganized .orderCard.isExpanded{border-color:#9ab9ec;box-shadow:0 0 0 2px #2563d90b}
-.ordersShell .ordersOrganized .orderCardTop{padding:14px 20px;border-bottom:1px solid #e9edf4;background:#fafbfd;gap:15px}
+.ordersShell .ordersOrganized .orderCardTop{padding:14px 20px;border-bottom:1px solid #bfdcff;background:#e6f2ff;gap:15px}
 .ordersShell .ordersOrganized .orderCardId{font-size:13px;font-weight:650;color:#3b5b83}
 .ordersShell .ordersOrganized .orderCardTop time{margin-left:auto;font-size:10px;color:#8795a8;line-height:1.5}
 .ordersShell .ordersOrganized .orderStatusOverview{padding:16px 20px 0;display:flex;gap:9px;flex-wrap:wrap}
 .ordersShell .ordersOrganized .orderStatusBadge{display:flex;flex-direction:row;align-items:center;gap:9px;min-height:32px;padding:7px 10px;border:1px solid #e0e7f0;border-radius:6px;background:#f3f6fa;color:#667b95}
 .ordersShell .ordersOrganized .orderStatusBadge small{font-size:9px;font-weight:600;letter-spacing:.5px;opacity:.8}
 .ordersShell .ordersOrganized .orderStatusBadge strong{font-size:11px;font-weight:600;line-height:1.4}
-.ordersShell .ordersOrganized .orderStatusBadge.isDue{background:#fff3ef;color:#a65b43;border-color:#f3e0d9}
-.ordersShell .ordersOrganized .orderStatusBadge.isPaid,.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="En destino"],.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Entregado"]{background:#edf8f1;color:#3b8060;border-color:#d8ecdf}
-.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Enviado"]{background:#edf3ff;color:#4c71ad;border-color:#dae5f8}
-.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Retornado"]{background:#fff0f0;color:#ad4a4a;border-color:#f0d8d8}
+.ordersShell .ordersOrganized .orderStatusBadge.isDue{background:#dc2626;color:#fff;border-color:#b91c1c}
+.ordersShell .ordersOrganized .orderStatusBadge.isPaid,.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="En destino"],.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Entregado"]{background:#168143;color:#fff;border-color:#126b38}
+.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Empacado"]{background:#facc15;color:#382d00;border-color:#d9ae08}
+.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Enviado"]{background:#007fff;color:#071d38;border-color:#006bd6}
+.ordersShell .ordersOrganized .orderStatusBadge[data-shipping="Retornado"]{background:#dc2626;color:#fff;border-color:#b91c1c}
 .ordersShell .ordersOrganized .orderCardBody{padding:19px 20px;gap:22px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(145px,.6fr)}
 .ordersShell .ordersOrganized .orderCustomer h3{font-size:14px;line-height:1.5;font-weight:650;letter-spacing:-.15px;color:#2b415f}
 .ordersShell .ordersOrganized .orderCustomer :is(p,span){font-size:11px;color:#7c8da3;line-height:1.8}
