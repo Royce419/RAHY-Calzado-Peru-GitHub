@@ -8,7 +8,11 @@ test('guest quick order persists in existing orders, deduplicates and validates 
  const previous=process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;process.env.BLOB_PRIVATE_READ_WRITE_TOKEN='test-only';
  t.after(async()=>{await db.close();if(previous===undefined)delete process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;else process.env.BLOB_PRIVATE_READ_WRITE_TOKEN=previous;});
  await db.exec(`CREATE TABLE rahy_inventory(product_id INTEGER,color TEXT,size NUMERIC,stock INTEGER,updated_at TIMESTAMPTZ);
- CREATE TABLE rahy_orders(id TEXT PRIMARY KEY,full_name TEXT,dni TEXT,phone TEXT,shalom_agency TEXT,proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,status TEXT,shipping_status TEXT,balance_cents INTEGER,status_history JSONB,request_key TEXT,customer_id UUID,payments JSONB);
+ CREATE TABLE rahy_orders(id TEXT PRIMARY KEY,full_name TEXT,dni TEXT,phone TEXT,shalom_agency TEXT,
+ destination_country TEXT NOT NULL DEFAULT '',destination_department TEXT NOT NULL DEFAULT '',
+ destination_province TEXT NOT NULL DEFAULT '',destination_district TEXT NOT NULL DEFAULT '',
+ destination_agency_id INTEGER,destination_latitude DOUBLE PRECISION,destination_longitude DOUBLE PRECISION,
+ destination_source TEXT NOT NULL DEFAULT 'manual',proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,status TEXT,shipping_status TEXT,balance_cents INTEGER,status_history JSONB,request_key TEXT,customer_id UUID,payments JSONB);
  CREATE UNIQUE INDEX request_once ON rahy_orders(request_key) WHERE request_key IS NOT NULL;
  INSERT INTO rahy_inventory VALUES(5,'Arena',38,2,NOW());`);
  const sql=(parts,...values)=>({text:parts.reduce((s,p,i)=>s+(i?'$'+i:'')+p,''),values,then(resolve,reject){return db.query(this.text,this.values).then(r=>r.rows).then(resolve,reject);}});
@@ -34,6 +38,7 @@ test('guest quick order persists in existing orders, deduplicates and validates 
  }
  const r=await post();assert.equal(r.status,201);const registered=await r.json();const code=registered.orderCode;assert.match(registered.accessCode,/^[A-F0-9]{32}$/);assert.match(r.headers.get('Cache-Control'),/no-store/);
  let rows=(await db.query('SELECT * FROM rahy_orders')).rows;assert.equal(rows.length,1);assert.equal(rows[0].customer_id,null);assert.equal(rows[0].full_name,'Cliente de prueba');assert.equal(rows[0].total_cents,p.price*100);assert.equal(JSON.parse(rows[0].items_json)[0].model,p.model);assert.equal(rows[0].balance_cents,(p.price-50)*100);assert.equal(pushes,1);
+ assert.equal(rows[0].destination_source,'manual');assert.equal(rows[0].destination_agency_id,null);
  const retry=await post();assert.equal(retry.status,200);const replayed=await retry.json();assert.equal(replayed.orderCode,code);assert.equal(replayed.accessCode,registered.accessCode);assert.equal(uploads,1);assert.equal((await db.query('SELECT stock FROM rahy_inventory')).rows[0].stock,1);
  assert.equal((await post({requestKey:'guessable'})).status,400);
  assert.equal((await post({requestKey:crypto.randomUUID(),proof:false})).status,400);
@@ -41,3 +46,4 @@ test('guest quick order persists in existing orders, deduplicates and validates 
  assert.equal((await post({items:[{productId:5,color:'Arena',size:38,quantity:1,price:1}]})).status,400);assert.equal(uploads,1);
  rateBlocked=true;const before=reads;assert.equal((await post()).status,429);assert.equal(reads,before);
 });
+
