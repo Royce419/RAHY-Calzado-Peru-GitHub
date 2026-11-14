@@ -1,0 +1,25 @@
+# Contexto mínimo para la imagen de pruebas (Dockerfile.pruebas).
+# public/ se conserva: tests/manual-catalog-models.test.mjs verifica que existan las imágenes del catálogo.
+.git
+node_modules
+.next
+.open-next
+.wrangler
+.sites-runtime
+.vercel
+.env*
+.dev.vars*
+reportes
+reportes-docker
+outputs
+work
+coverage
+*.zip
+*.pptx
+*.docx
+*.heic
+entregables
+docs/**
+!docs/trabajo-de-campo/semana-6/datos/**
+tests/semana-*/**/*.docx
+tests/semana-*/**/*.png

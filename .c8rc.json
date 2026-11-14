@@ -1,0 +1,16 @@
+{
+  "all": true,
+  "extension": [".ts", ".tsx", ".js", ".mjs"],
+  "exclude": [
+    "tests/**",
+    "node_modules/**",
+    ".next/**",
+    "public/**",
+    "reportes/**",
+    "evidencias_metricas/**",
+    "entregables/**",
+    "coverage/**"
+  ],
+  "reporter": ["text-summary", "html", "lcov", "json"],
+  "reports-dir": "coverage"
+}
