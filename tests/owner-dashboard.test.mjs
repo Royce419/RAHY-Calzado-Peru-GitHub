@@ -36,6 +36,14 @@ test("insights exclude returns and retain unlinked totals without inventing cust
  assert.equal(data.unlinked,1);
  assert.equal(data.excluded,1);
 });
+test("historic orders link to exactly one customer by a valid DNI for analytics",()=>{
+ const customers=[{id:"a",full_name:"Ana",email:"a@example.com",dni:"12345678",phone:"999",created_at:"2026-01-01"}];
+ const order={customer_id:null,dni:"12345678",total_cents:25000,balance_cents:0,status:"Pagado",shipping_status:"Entregado",items_json:'[{"quantity":2}]',created_at:"2026-01-02"};
+ const linked=customerInsights(customers,[order]);
+ assert.equal(linked.unlinked,0);assert.equal(linked.buyers,1);assert.equal(linked.rows[0].pairs,2);
+ const duplicate=customerInsights([...customers,{...customers[0],id:"b",email:"b@example.com"}],[order]);
+ assert.equal(duplicate.unlinked,1);assert.equal(duplicate.buyers,0);
+});
 test("malformed quantities do not break the dashboard",()=>{
  const data=customerInsights([{id:"a",full_name:"Ana",email:"a@example.com",phone:"",created_at:"2026-01-01"}],[{customer_id:"a",total_cents:500,balance_cents:0,status:"Pagado",shipping_status:"Entregado",items_json:"broken",created_at:"2026-01-01"}]);
  assert.equal(data.malformed,1);

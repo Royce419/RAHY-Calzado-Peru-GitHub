@@ -4,3 +4,4 @@
 .page .heading{position:static;inset:auto;z-index:auto;display:block;height:auto;min-height:0;width:auto;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 .page .heading h1{overflow-wrap:break-word}
 .page .heading p{overflow-wrap:anywhere}
+.notice{position:relative;border:2px solid #c97800;border-left-width:8px;background:#fff4d6;padding:22px 22px 22px 24px;box-shadow:0 8px 24px #8a580014}.notice strong{display:block;color:#7b3600;font-size:17px;letter-spacing:.01em}.notice p{color:#542b00;font-weight:600}.notice:after{content:"NO EMITE COMPROBANTES SUNAT";display:inline-block;margin-top:15px;border-radius:999px;background:#8f2d18;color:white;padding:7px 11px;font-size:11px;font-weight:900;letter-spacing:.08em}

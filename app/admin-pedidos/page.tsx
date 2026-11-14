@@ -24,6 +24,7 @@ import "../administrador/dashboard.css";
 import "../administrador/admin-shell.css";
 import "./orders-shell.css";
 import { orderReference } from "../../lib/order-operations";
+import { prefersMobileAdminView } from "../../lib/mobile-admin-view";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +36,14 @@ async function OrdersContent({canManage,initialOrderId}:{canManage:boolean;initi
   return <AdminOrders orders={data} canManage={canManage} initialOrderId={initialOrderId} />;
 }
 
-export default async function AdminPedidosPage({searchParams}:{searchParams:Promise<{pedido?:string}>}) {
-  const initialOrderId=orderReference((await searchParams).pedido);
-  const request=new Request("http://localhost/admin-pedidos",{headers:await headers()});
-  if (!await isAdminRequest(request)) redirect(`/admin-login${initialOrderId?`?pedido=${encodeURIComponent(initialOrderId)}`:""}`);
+export default async function AdminPedidosPage({searchParams}:{searchParams:Promise<{pedido?:string;vista?:string}>}) {
+  const {pedido,vista=""}=await searchParams;
+  const initialOrderId=orderReference(pedido);
+  const requestHeaders=await headers();
+  const request=new Request("http://localhost/admin-pedidos",{headers:requestHeaders});
+  const mobileView=prefersMobileAdminView(requestHeaders.get("user-agent"),vista,requestHeaders.get("sec-ch-ua-mobile"));
+  if (!await isAdminRequest(request)) redirect(`/admin-login${mobileView?`?vista=movil${initialOrderId?`&pedido=${encodeURIComponent(initialOrderId)}`:""}`:initialOrderId?`?pedido=${encodeURIComponent(initialOrderId)}`:""}`);
+  if(mobileView) redirect(`/admin-pedidos/movil${initialOrderId?`?pedido=${encodeURIComponent(initialOrderId)}`:""}`);
   const staff=await staffFromRequest(request);
   const canManage = !staff || staff.role === "manager";
   return <OrdersShell canManage={canManage} staffName={staff?.name}><main className="adminPage ordersWorkspace ordersOrganized">

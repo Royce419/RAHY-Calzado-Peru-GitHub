@@ -2,6 +2,7 @@
 import {SALES_MAILBOX_DISPLAY} from "../lib/sales-mail";
 import { infiCatalog, infiDamaCatalog } from "../lib/infi-catalog";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import { analyticsItem, trackEvent } from "../lib/analytics";
 import MenuShoeCarousel from "./components/MenuShoeCarousel";
@@ -54,6 +55,10 @@ import TextSearchButton from "./components/TextSearchButton";
 import WelcomeIntro from "./components/WelcomeIntro";
 import {rotatingFeaturedSelection} from "../lib/featured-rotation";
 import {useFeaturedRotation} from "../lib/use-featured-rotation";
+const ShalomAgencyInput = dynamic(() => import("./components/ShalomAgencyInput"), {
+  ssr: false,
+  loading: () => <span role="status">Cargando buscador de agencias…</span>,
+});
 type P = {
   promotion?: Promotion | null;
   regularPrice?: number;
@@ -955,131 +960,6 @@ const maleVariantImages: Record<number, string[]> = {
     "/undefined",
   ],
 };
-const catMainImages: Record<number, string> = {
-  "2": "/undefined",
-  "3": "/undefined",
-  "4": "/undefined",
-  "5": "/undefined",
-  "6": "/undefined",
-  "7": "/undefined",
-  "8": "/undefined",
-  "9": "/undefined",
-  "10": "/undefined",
-  "11": "/undefined",
-  "12": "/undefined",
-  "13": "/undefined",
-  "14": "/undefined",
-  "15": "/undefined",
-  "16": "/undefined",
-  "17": "/undefined",
-  "18": "/undefined",
-  "19": "/undefined",
-  "20": "/undefined",
-  "21": "/undefined",
-  "22": "/undefined",
-  "23": "/undefined",
-  "24": "/undefined",
-  "25": "/undefined",
-  "26": "/undefined",
-  "27": "/undefined",
-  "28": "/undefined",
-  "29": "/undefined",
-  "30": "/undefined",
-  "31": "/undefined",
-  "32": "/undefined",
-  "33": "/undefined",
-  "34": "/undefined",
-  "35": "/undefined",
-  "36": "/undefined",
-  "37": "/undefined",
-  "38": "/undefined",
-  "39": "/undefined",
-  "40": "/undefined",
-  "41": "/undefined",
-  "42": "/undefined",
-  "43": "/undefined",
-  "45": "/undefined",
-  "46": "/undefined",
-  "47": "/undefined",
-  "48": "/undefined",
-  "49": "/undefined",
-  "50": "/undefined",
-  "51": "/undefined",
-  "52": "/undefined",
-  "53": "/undefined",
-  "54": "/undefined",
-  "55": "/undefined",
-  "56": "/undefined",
-  "57": "/undefined",
-  "58": "/undefined",
-  "59": "/undefined",
-  "60": "/undefined",
-  "61": "/undefined",
-  "62": "/undefined",
-  "63": "/undefined",
-  "64": "/undefined",
-  "65": "/undefined",
-  "66": "/undefined",
-  "67": "/undefined",
-  "68": "/undefined",
-  "69": "/undefined",
-  "70": "/undefined",
-  "71": "/undefined",
-  "72": "/undefined",
-  "73": "/undefined",
-  "74": "/undefined",
-  "75": "/undefined",
-  "76": "/undefined",
-  "77": "/undefined",
-  "78": "/undefined",
-  "79": "/undefined",
-  "80": "/undefined",
-  "81": "/undefined",
-  "82": "/undefined",
-  "83": "/undefined",
-  "84": "/undefined",
-  "85": "/undefined",
-  "86": "/undefined",
-  "87": "/undefined",
-  "88": "/undefined",
-  "89": "/undefined",
-  "90": "/undefined",
-  "91": "/undefined",
-  "92": "/undefined",
-  "93": "/undefined",
-  "94": "/undefined",
-  "95": "/undefined",
-  "96": "/undefined",
-  "97": "/undefined",
-  "98": "/undefined",
-  "99": "/undefined",
-  "100": "/undefined",
-  "101": "/undefined",
-  "102": "/undefined",
-  "103": "/undefined",
-  "104": "/undefined",
-  "105": "/undefined",
-  "106": "/undefined",
-  "107": "/undefined",
-  "108": "/undefined",
-  "109": "/undefined",
-  "110": "/undefined",
-  "111": "/undefined",
-  "112": "/undefined",
-  "113": "/undefined",
-  "114": "/undefined",
-  "115": "/undefined",
-  "116": "/undefined",
-  "117": "/undefined",
-  "118": "/undefined",
-  "119": "/undefined",
-  "120": "/undefined",
-  "121": "/undefined",
-  "122": "/undefined",
-  "123": "/undefined",
-  "124": "/undefined",
-  "125": "/undefined",
-};
 const shoePaths = (folder: string, page: number, variants: number[]) =>
   variants.map(
     (v) => `/catalog/hombre-individual/${folder}/p${page}-v${v}.webp`,
@@ -1853,6 +1733,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
     [orderSuccess, setOrderSuccess] = useState(""),
     [addNotice, setAddNotice] = useState(""),
     [proofPreview, setProofPreview] = useState(""),
+    [checkoutAgency, setCheckoutAgency] = useState(""),
     [authMessage, setAuthMessage] = useState("");
   const sel = selectedProduct ? (() => {const current=ps.find(p=>p.id===selectedProduct.id);return current ? pricedProduct(current,size) : null;})() : null;
   const cart = useMemo(()=>storedCart.map(item=>{const current=ps.find(p=>p.id===item.id);return current ? {...item,...pricedProduct(current,item.s)} : item;}),[storedCart,ps]);
@@ -3098,6 +2979,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 setCart([]);
                 setOpen(false);
                 form.reset();
+                setCheckoutAgency("");
                 delete form.dataset.requestKey;
                 if (proofPreview) URL.revokeObjectURL(proofPreview);
                 setProofPreview("");
@@ -3221,10 +3103,12 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                       </label>
                       <label>
                         Agencia de envío
-                        <input
+                        <ShalomAgencyInput
                           required
                           name="shalomAgency"
-                          placeholder="Agencia y distrito"
+                          value={checkoutAgency}
+                          onValueChange={setCheckoutAgency}
+                          placeholder="Busca y elige una agencia Shalom"
                         />
                       </label>
                     </div>
@@ -3280,6 +3164,12 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                         onChange={(e) => {
                           const file = e.currentTarget.files?.[0];
                           if (!file) return;
+                          if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+                            e.currentTarget.value = "";
+                            setCheckoutError("La foto debe ser JPG, PNG o WEBP y pesar máximo 5 MB.");
+                            return;
+                          }
+                          setCheckoutError("");
                           if (proofPreview) URL.revokeObjectURL(proofPreview);
                           setProofPreview(URL.createObjectURL(file));
                         }}

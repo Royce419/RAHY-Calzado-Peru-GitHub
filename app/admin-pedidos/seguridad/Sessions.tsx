@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { readApiJson } from "../../../lib/read-api-json";
 import styles from "./sessions.module.css";
 
 type Session = { id: string; device: string; createdAt: string; expiresAt: string; current: boolean };
 const date = (value: string) => new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" }).format(new Date(value));
 export default function Sessions() {
+  const router = useRouter();
   const [sessions, setSessions] = useState<Session[]>([]), [loading, setLoading] = useState(true);
   const [target, setTarget] = useState(""), [password, setPassword] = useState(""), [busy, setBusy] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
@@ -27,7 +29,7 @@ export default function Sessions() {
       const data = await readApiJson(response);
       if (!response.ok) throw new Error(data.error || "No se pudo cerrar la sesión.");
       setPassword(""); setTarget("");
-      if (data.signedOut) { window.location.assign("/admin-login"); return; }
+      if (data.signedOut) { router.replace("/admin-login"); router.refresh(); return; }
       await refresh(); setNotice("Las sesiones seleccionadas se cerraron.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo completar la operación."); }
     finally { setBusy(false); }

@@ -26,9 +26,9 @@ function endpoint({customer='buyer',owner='buyer',race=false}={}) {
     '../../../lib/receipt-storage':{putReceipt:async()=>{uploads++;return {url:'https://private.example/receipt'};},deleteReceipt:async()=>{deletes++;}},
     '../../../lib/receipt-validation':{validReceiptImage:async()=>true},
   })('app/api/orders/route.ts');
-  const post=()=>{
+  const post=(agency='Agencia de prueba')=>{
     const form=new FormData();
-    form.set('shalomAgency','Agencia de prueba');form.set('requestKey','12345678-1234-4321-8765-123456789012');
+    form.set('shalomAgency',agency);form.set('requestKey','12345678-1234-4321-8765-123456789012');
     form.set('items',JSON.stringify([{productId:5,quantity:1,size:38,color:'Arena',model:'CHELSE BOOST'}]));
     form.set('yapeProof',new File(['image'],'receipt.png',{type:'image/png'}));
     return route.POST(new Request('https://example.test/api/orders',{method:'POST',body:form}));
@@ -45,6 +45,9 @@ test('order retries disclose only the authenticated customer order, including co
   const previous=process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;
   process.env.BLOB_PRIVATE_READ_WRITE_TOKEN='test-only';
   t.after(()=>{if(previous===undefined)delete process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;else process.env.BLOB_PRIVATE_READ_WRITE_TOKEN=previous;});
+  const generic=endpoint();const genericResponse=await generic.post('SHALOM');
+  assert.equal(genericResponse.status,400);assert.match((await genericResponse.json()).error,/agencia específica/i);
+  assert.equal(generic.counts().uploads,0);
   for(const race of [false,true]){
     const own=endpoint({race});const ownResponse=await own.post();
     assert.equal(ownResponse.status,200);assert.deepEqual(await ownResponse.json(),{orderCode:'RAHY-EXISTING',duplicate:true});

@@ -4,13 +4,22 @@
  */
 import {commercialPeriods,type CommercialOrder} from "./commercial-insights";
 
-export type InsightCustomer = { id:string; full_name:string; email:string; phone:string; created_at:string };
-export type InsightOrder = CommercialOrder & {customer_id:string|null;balance_cents:number};
+export type InsightCustomer = { id:string; full_name:string; email:string; dni?:string; phone:string; created_at:string };
+export type InsightOrder = CommercialOrder & {customer_id:string|null;dni?:string;balance_cents:number};
 const pendingStart = Date.parse("2026-09-01T00:00:00-05:00");
+
+function validDni(value: unknown) {
+  const dni=String(value??"").replace(/\D/g,"");
+  return /^\d{8}$/.test(dni)?dni:"";
+}
 
 export function customerInsights(customers:InsightCustomer[], orders:InsightOrder[], now=new Date()) {
   const rows = customers.map(customer => ({...customer, orders:0, pairs:0, amount:0, balance:0, lastOrder:""}));
   const byId = new Map(rows.map(row => [row.id,row]));
+  const dniCounts=new Map<string,number>();
+  for(const row of rows){const dni=validDni(row.dni);if(dni)dniCounts.set(dni,(dniCounts.get(dni)||0)+1);}
+  const byDni=new Map<string,(typeof rows)[number]>();
+  for(const row of rows){const dni=validDni(row.dni);if(dni&&dniCounts.get(dni)===1)byDni.set(dni,row);}
   const periods=commercialPeriods(orders,now),historic=periods.all;
   let excluded=0, unlinked=0, pending=0, amount=0, balance=0;
   for(const order of orders) {
@@ -31,7 +40,9 @@ export function customerInsights(customers:InsightCustomer[], orders:InsightOrde
       }
     }catch{}
 
-    const customer=order.customer_id?byId.get(order.customer_id):undefined;
+    // Historic orders predate account linking. Exact, unique DNI matches make
+    // those purchases useful in analytics without mutating production data.
+    const customer=(order.customer_id?byId.get(order.customer_id):undefined)||byDni.get(validDni(order.dni));
     if(!customer){unlinked++;continue;}
     customer.orders++;
     customer.amount+=Number(order.total_cents);

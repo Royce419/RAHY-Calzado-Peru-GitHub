@@ -113,6 +113,8 @@ export async function POST(request: Request) {
     if (!/^\d{8}$/.test(dni)) return error("El DNI debe tener 8 números.");
     if (!/^\+?\d[\d\s-]{7,14}$/.test(phone)) return error("Ingresa un teléfono válido.");
     if (shalomAgency.length < 3) return error("Ingresa la agencia de envío.");
+    const destination=orderDestination(shalomAgency);
+    if(destination.source==="generic") return error("Selecciona una agencia específica e indica su ciudad o distrito.");
     if (!itemsJson) return error("El pedido no contiene productos.");
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestKey)) return error("Actualiza la página e intenta registrar nuevamente.");
     if (quick) {
@@ -159,7 +161,6 @@ export async function POST(request: Request) {
     for (const item of stockMap.values()) { const stockRows=await sql`SELECT stock FROM rahy_inventory WHERE product_id=${item.productId} AND color=${item.color} AND size=${item.size} LIMIT 1` as Array<{stock:number}>; if(stockRows.length&&stockRows[0].stock<item.quantity){await deleteReceipt(proofKey).catch(()=>undefined);proofKey="";return error(`No hay stock suficiente de ${item.model}, ${item.color}, talla ${item.size}.`);} stockRecords.push({...item,tracked:Boolean(stockRows.length)}); }
     const initialPayments = JSON.stringify([{id:crypto.randomUUID(),kind:"Adelanto",amount:(totalCents-balanceCents)/100,at:new Date().toISOString(),proofKey,proofUrl:blob.url,proofType:proof.type}]);
     const initialHistory = JSON.stringify([{ status: quick ? "Pedido registrado · Compra rápida · Debe · Empacado" : "Pedido registrado · Debe · Empacado", at: new Date().toISOString() }]);
-    const destination=orderDestination(shalomAgency);
     const queries=[sql`INSERT INTO rahy_orders
       (id,full_name,dni,phone,shalom_agency,destination_country,destination_department,destination_province,destination_district,destination_agency_id,destination_latitude,destination_longitude,destination_source,proof_url,proof_key,proof_name,proof_type,items_json,total_cents,status,shipping_status,balance_cents,status_history,request_key,customer_id,payments)
       VALUES (${orderCode},${fullName},${dni},${phone},${shalomAgency},${destination.country},${destination.department},${destination.province},${destination.district},${destination.agencyId},${destination.latitude},${destination.longitude},${destination.source},${blob.url},${proofKey},${proofName},${proof.type},${verifiedItemsJson},${totalCents},'Debe','Empacado',${balanceCents},${initialHistory}::jsonb,${requestKey},${customerId},${initialPayments}::jsonb)

@@ -13,12 +13,12 @@ import styles from "./mobile-orders.module.css";
 const dateFormat = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", dateStyle: "medium" });
 const clockFormat = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", hour: "2-digit", minute: "2-digit" });
 
-export default function MobileOrders({ initialOrders }: { initialOrders: AdminOrder[] }) {
+export default function MobileOrders({ initialOrders, initialOrderId = "" }: { initialOrders: AdminOrder[]; initialOrderId?: string }) {
   const [orders, setOrders] = useState(initialOrders);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialOrderId);
   const [shipping, setShipping] = useState("Todos");
   const [payment, setPayment] = useState("Todos");
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(initialOrderId || null);
   const [page, setPage] = useState(1);
   const [saving, setSaving] = useState("");
   const saveLock = useRef(false);
@@ -75,9 +75,10 @@ export default function MobileOrders({ initialOrders }: { initialOrders: AdminOr
     </div>
     <div className={styles.listHeading}><b>{filtered.length} {filtered.length === 1 ? "pedido" : "pedidos"}</b><span>Más recientes primero</span></div>
     {!filtered.length && <div className={styles.empty}><h2>No hay pedidos con estos filtros</h2><p>Prueba con otro número o cambia el estado.</p><button type="button" onClick={() => {setSearch(""); setShipping("Todos"); setPayment("Todos"); resetPage();}}>Ver todos los pedidos</button></div>}
-    <div className={styles.list}>{paginated.items.map(order => <article className={styles.card} data-shipping={order.shippingStatus} key={order.id}>
-      <div className={styles.cardTop}><strong>Pedido {order.id}</strong><time dateTime={order.createdAt}>{dateFormat.format(new Date(order.createdAt))}</time></div>
+    <div className={styles.list}>{paginated.items.map(order => <article className={styles.card} data-shipping={order.shippingStatus} data-expanded={expanded === order.id ? "true" : undefined} key={order.id}>
+      <div className={styles.cardTop}><strong>Pedido {order.id}</strong>{expanded === order.id && <span className={styles.working}>EN GESTIÓN</span>}<time dateTime={order.createdAt}>{dateFormat.format(new Date(order.createdAt))}</time></div>
       <h2>{order.fullName}</h2><p className={styles.agency}>{order.shalomAgency || "Agencia por confirmar"}</p>
+      <p className={styles.orderSummary}><b>{order.products.reduce((sum,product)=>sum+Number(product.quantity||0),0)} {order.products.reduce((sum,product)=>sum+Number(product.quantity||0),0) === 1 ? "par" : "pares"}</b><span>{order.products.slice(0,2).map(product=>product.model).join(" · ") || order.items || "Sin detalle"}</span></p>
       <div className={styles.badges}><span data-state={order.shippingStatus}>{order.shippingStatus}</span><span data-state={order.paymentStatus}>{order.paymentStatus}</span></div>
       <button type="button" className={styles.openButton} aria-expanded={expanded === order.id} aria-controls={`mobile-order-${order.id}`} disabled={Boolean(saving)} onClick={() => setExpanded(expanded === order.id ? null : order.id)}>{expanded === order.id ? "Cerrar pedido" : "Ver pedido y cambiar estado"}<span aria-hidden="true">{expanded === order.id ? "−" : "+"}</span></button>
       {expanded === order.id && <div id={`mobile-order-${order.id}`} className={styles.details}>
@@ -93,6 +94,6 @@ export default function MobileOrders({ initialOrders }: { initialOrders: AdminOr
       </div>}
     </article>)}</div>
     {paginated.pageCount > 1 && <div className={styles.pagination} aria-label="Páginas de pedidos"><button type="button" disabled={paginated.page <= 1 || Boolean(saving)} onClick={() => {setPage(paginated.page - 1); setExpanded(null);}}>← Anterior</button><span>{paginated.page} / {paginated.pageCount}</span><button type="button" disabled={paginated.page >= paginated.pageCount || Boolean(saving)} onClick={() => {setPage(paginated.page + 1); setExpanded(null);}}>Siguiente →</button></div>}
-    <div className={styles.footer}><p>Los cambios se comparten con el sistema de registro. La lista se actualiza cada 2 minutos mientras la usas. Se pausa tras 2 minutos sin interacción; puedes usar Actualizar en cualquier momento.</p><Link href="/admin-pedidos">Abrir panel completo →</Link></div>
+    <div className={styles.footer}><p>Los cambios se comparten con el sistema de registro. La lista se actualiza cada 2 minutos mientras la usas. Se pausa tras 2 minutos sin interacción; puedes usar Actualizar en cualquier momento.</p><Link href="/admin-pedidos?vista=completa">Abrir panel completo →</Link></div>
   </main>;
 }

@@ -101,6 +101,7 @@ export function matchesOrderSelection(
 export function orderMissingData(order: {
   products: Array<{size: number|string; model: string; color: string}>;
   shalomAgency: string; initialProofReceived?: boolean; trackingNumber: string;
+  shippingStatus?: string;
 }) {
   const missing: string[] = [];
   if (!order.products.length) missing.push("Calzados");
@@ -108,7 +109,9 @@ export function orderMissingData(order: {
   if (order.products.some(product => !product.color.trim() || product.color === "No especificado")) missing.push("Color");
   if (!order.shalomAgency?.trim() || /^(pendiente|por confirmar|sin agencia)$/i.test(order.shalomAgency.trim())) missing.push("Agencia");
   if (!order.initialProofReceived) missing.push("Comprobante inicial");
-  if (!order.trackingNumber?.trim()) missing.push("Guía de envío");
+  // Once a delivery is complete, a missing historic tracking number must not
+  // keep the order in the active "Datos pendientes" queue forever.
+  if (!order.trackingNumber?.trim() && order.shippingStatus !== "Entregado") missing.push("Guía de envío");
   return missing;
 }
 

@@ -31,7 +31,7 @@ export default function WelcomeIntro() {
     const timer = window.setTimeout(() => {
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* Optional persistence. */ }
       setDismissed(true);
-    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750);
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450);
     return () => window.clearTimeout(timer);
   }, [leaving]);
 
@@ -46,7 +46,7 @@ export default function WelcomeIntro() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(() => {
       setLeaving(true);
-    }, reducedMotion ? 1400 : 5000);
+    }, reducedMotion ? 900 : 2400);
     return () => {
       window.clearTimeout(timer);
       if (storefront) storefront.inert = previousInert;

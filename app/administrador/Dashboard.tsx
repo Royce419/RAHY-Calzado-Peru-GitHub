@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {useState, useMemo, useDeferredValue, useEffect} from "react";
 import DatabaseConsumption from "./DatabaseConsumption";
 import StorageCapacity from "./StorageCapacity";
@@ -15,6 +16,8 @@ import AmountVisibilityToggle from "../components/AmountVisibilityToggle";
 import SalesDestinationMap from "./SalesDestinationMap";
 import type {customerInsights} from "../../lib/customer-insights";
 import type {CommercialPeriodKey} from "../../lib/commercial-insights";
+
+const WorldDemandGlobe=dynamic(()=>import("./WorldDemandGlobe"),{ssr:false,loading:()=> <div className="ownerMapFrame"><span className="ownerMapStatus" role="status">Preparando el globo 3D…</span></div>});
 
 const formatMoney = (cents: number) => new Intl.NumberFormat("es-PE", {style: "currency", currency: "PEN"}).format(cents / 100);
 const date = (value: string) => value ? new Intl.DateTimeFormat("es-PE", {timeZone: "America/Lima"}).format(new Date(value)) : "—";
@@ -70,7 +73,7 @@ export default function Dashboard({data}: {data: ReturnType<typeof customerInsig
             <p className="ownerLocationNote">El lugar representa el destino de envío registrado; no necesariamente el domicilio del cliente.</p>
           </article>
         </div>
-        <article className="ownerGeoCard" aria-labelledby="geo-sales-title"><header><div><small>MAPA DE DEMANDA</small><h3 id="geo-sales-title">Pedidos por ciudad y país</h3><p>El tamaño de cada círculo representa el porcentaje de pedidos del periodo seleccionado.</p></div><div className="ownerMapToggle" role="group" aria-label="Alcance del mapa"><button type="button" aria-pressed={mapView==="peru"} onClick={()=>setMapView("peru")}>Perú</button><button type="button" aria-pressed={mapView==="world"} onClick={()=>setMapView("world")}>Mundo</button></div></header><div className="ownerGeoLayout"><SalesDestinationMap destinations={commercial.mapDestinations} view={mapView}/><aside><h4>Distribución por país</h4>{commercial.countries.length?<ol>{commercial.countries.map(country=><li key={country.country}><span><b>{country.country}</b><small>{country.orders} pedidos · {country.pairs} pares</small></span><strong>{country.percentage}%</strong></li>)}</ol>:<p>No hay países verificables en este periodo.</p>}<div className="ownerMapCoverage"><b>{commercial.mappedOrders} de {commercial.includedOrders}</b><span>pedidos ubicados en el mapa</span>{commercial.unmappedOrders>0&&<small>{commercial.unmappedOrders} pedidos tienen un destino genérico o sin ubicación verificable.</small>}</div>{mapView==="world"&&!commercial.countries.some(country=>country.country!=="Perú")&&<p className="ownerInternationalEmpty">Aún no hay pedidos internacionales con un país explícito y verificable.</p>}</aside></div></article>
+        <article className="ownerGeoCard" aria-labelledby="geo-sales-title"><header><div><small>MAPA DE DEMANDA</small><h3 id="geo-sales-title">Pedidos por ciudad y país</h3><p>{mapView==="world"?"Globo 3D interactivo: gira, acerca y selecciona los puntos para explorar la demanda.":"El tamaño de cada círculo representa el porcentaje de pedidos del periodo seleccionado."}</p></div><div className="ownerMapToggle" role="group" aria-label="Alcance del mapa"><button type="button" aria-pressed={mapView==="peru"} onClick={()=>setMapView("peru")}>Perú</button><button type="button" aria-pressed={mapView==="world"} onClick={()=>setMapView("world")}>Mundo 3D</button></div></header><div className="ownerGeoLayout">{mapView==="world"?<WorldDemandGlobe destinations={commercial.mapDestinations}/>:<SalesDestinationMap destinations={commercial.mapDestinations} view="peru"/>}<aside><h4>Distribución por país</h4>{commercial.countries.length?<ol>{commercial.countries.map(country=><li key={country.country}><span><b>{country.country}</b><small>{country.orders} pedidos · {country.pairs} pares</small></span><strong>{country.percentage}%</strong></li>)}</ol>:<p>No hay países verificables en este periodo.</p>}<div className="ownerMapCoverage"><b>{commercial.mappedOrders} de {commercial.includedOrders}</b><span>pedidos ubicados en el mapa</span>{commercial.unmappedOrders>0&&<small>{commercial.unmappedOrders} pedidos tienen un destino genérico o sin ubicación verificable.</small>}</div>{mapView==="world"&&!commercial.countries.some(country=>country.country!=="Perú")&&<p className="ownerInternationalEmpty">El globo ya está preparado para mostrar ventas internacionales; por ahora, los destinos verificables son de Perú.</p>}</aside></div></article>
       </section>
       <div className="ownerOverviewGrid"><Attention/><section className="ownerSection ownerQuickActions" aria-labelledby="quick-actions-title"><div className="ownerSectionHeading"><div><p>TU ESPACIO DE TRABAJO</p><h2 id="quick-actions-title">Accesos rápidos</h2></div></div><div className="ownerShortcutList">
         <Link href="/administrador/calzados#publicar" prefetch={false}><span className="ownerShortcutIcon"><AdminIcon name="catalog"/></span><span><b>Agregar calzado</b><small>Fotos, tallas y precios</small></span><AdminIcon name="arrow" size={16}/></Link>
