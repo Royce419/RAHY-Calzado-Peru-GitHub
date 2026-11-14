@@ -846,7 +846,7 @@ export default function AdminOrders({ orders, canManage=true, initialOrderId="" 
       {refreshError && <p className="ordersRefreshError" role="alert">{refreshError}</p>}
       <div className="ordersCardList">
       {pagination.items.map((order) => <article className={`orderCard ${expandedOrder === order.id ? "isExpanded" : ""}`} key={order.id}>
-        <div className="orderCardTop"><span className="orderCardId">{order.id}</span><time dateTime={order.createdAt}>Venta: {orderDate.format(new Date(order.createdAt))}</time></div>
+        <div className="orderCardTop"><span className="orderCardId">{order.id}</span>{expandedOrder === order.id && <span className="orderWorkingBadge">EN GESTIÓN</span>}<time dateTime={order.createdAt}>Venta: {orderDate.format(new Date(order.createdAt))}</time></div>
         <div className="orderStatusOverview" aria-label="Estado del pedido">
           <div className={`orderStatusBadge ${order.paymentStatus === "Pago concluido" ? "isPaid" : "isDue"}`}><small>PAGO</small><strong>{order.paymentStatus}</strong></div>
           <div className="orderStatusBadge" data-shipping={order.shippingStatus}><small>ENVÍO</small><strong>{order.shippingStatus}</strong></div>
