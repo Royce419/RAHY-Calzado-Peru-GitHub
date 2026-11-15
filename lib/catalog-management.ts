@@ -1,11 +1,11 @@
 import type {PublishedProduct} from './dynamic-catalog';
 import type {Promotion} from './promotions';
-export type CatalogSetting = {id: number; price?: number; originalPrice?: number; featured?: boolean; deleted?: boolean; promotion?: Promotion | null};
+export type CatalogSetting = {id: number; price?: number; originalPrice?: number; featured?: boolean; hidden?: boolean; deleted?: boolean; promotion?: Promotion | null};
 export function parseCatalogSetting(input: unknown): CatalogSetting {
   const value = input as Record<string, unknown>;
   if (!value || !Number.isSafeInteger(value.id) || Number(value.id) <= 0) throw new Error('Selecciona un modelo válido.');
   const result: CatalogSetting = {id: Number(value.id)};
-  for (const key of ['featured', 'deleted'] as const) if (value[key] !== undefined) {
+  for (const key of ['featured', 'hidden', 'deleted'] as const) if (value[key] !== undefined) {
     if (typeof value[key] !== 'boolean') throw new Error('Revisa la selección del modelo.');
     result[key] = value[key];
   }
@@ -19,7 +19,7 @@ export function parseCatalogSetting(input: unknown): CatalogSetting {
   if (Object.keys(result).length === 1) throw new Error('No hay cambios para guardar.');
   return result;
 }
-export function applyCatalogSettings<T extends {id: number; price: number}>(products: T[], settings: CatalogSetting[], includeDeleted = false): (T & Partial<PublishedProduct> & {featured?: boolean; deleted?: boolean; promotion?: Promotion | null})[] {
+export function applyCatalogSettings<T extends {id: number; price: number}>(products: T[], settings: CatalogSetting[], includeUnavailable = false): (T & Partial<PublishedProduct> & {featured?: boolean; hidden?: boolean; deleted?: boolean; promotion?: Promotion | null})[] {
   const byId = new Map(settings.map(setting => [setting.id, setting]));
-  return products.filter(product => includeDeleted || !byId.get(product.id)?.deleted).map(product => ({...product, ...byId.get(product.id)}));
+  return products.filter(product => includeUnavailable || (!byId.get(product.id)?.deleted && !byId.get(product.id)?.hidden)).map(product => ({...product, ...byId.get(product.id)}));
 }

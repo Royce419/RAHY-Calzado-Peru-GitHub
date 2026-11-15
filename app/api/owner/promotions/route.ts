@@ -16,7 +16,7 @@ export async function PATCH(request: Request) {
   try {
     const product = (await managedCatalog(true)).find(product => product.id === input.id);
     if (!product) return Response.json({error: 'El modelo ya no existe.'}, {status: 404});
-    if (product.deleted && !input.cancel) return Response.json({error: 'Restaura el modelo antes de promocionarlo.'}, {status: 400});
+    if ((product.deleted || product.hidden) && !input.cancel) return Response.json({error: product.deleted ? 'Restaura el modelo antes de promocionarlo.' : 'Muestra el modelo en la tienda antes de promocionarlo.'}, {status: 400});
     let promotion;
     try {promotion = input.cancel ? null : parsePromotion(input, product);}
     catch (cause) {return Response.json({error: (cause as Error).message}, {status: 400});}

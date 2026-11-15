@@ -8,6 +8,8 @@ import {ownerRequest} from "../../../lib/owner-request";
 import {ensureStaff} from "../../../lib/staff-auth";
 import {getDb} from "../../../db";
 import Team from "./Team";
+import Payroll from "./Payroll";
+import {currentLimaMonth} from "../../../lib/tiktime-payroll";
 import "../dashboard.css";
 import "./team.css";
 
@@ -38,6 +40,7 @@ export default async function TeamPage() {
           </div>
           <Link prefetch={false} className="ownerAction" href="/administrador">Volver al resumen <span aria-hidden="true">←</span></Link>
         </div>
+        <Payroll initialMonth={currentLimaMonth()} memberEmails={rows.map(member => member.email)} />
         <Team members={rows} />
       </div>
     </main>

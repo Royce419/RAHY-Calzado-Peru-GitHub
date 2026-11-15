@@ -1,4 +1,5 @@
 import {ensureBillingTable} from '../db/billing';
+import {ensurePayrollRatesTable} from '../db/payroll';
 import {ensureTeamFilesTable} from '../db/team-files';
 import {ensureTeamCallsTable} from '../db/team-calls';
 import {ensureOwnerMailTable} from '../db/owner-mail';
@@ -37,11 +38,12 @@ export async function provisionDatabase() {
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE ON public.rahy_billing_drafts TO rahy_web_runtime; END IF; END $$`;
  await sql.query(PRESENCE_SCHEMA);
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_team_push,public.rahy_owner_push TO rahy_web_runtime; END IF; END $$`;
+ await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE ON public.rahy_payroll_rates TO rahy_web_runtime; END IF; END $$`;
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT ON public.rahy_catalog_audit TO rahy_web_runtime; END IF; END $$`;
  await sql`CREATE INDEX IF NOT EXISTS rahy_presence_last_seen ON rahy_presence(last_seen)`;
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_presence TO rahy_web_runtime; END IF; END $$`;
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE ON public.rahy_catalog_settings TO rahy_web_runtime; END IF; END $$`;
 }
 export async function verifyDatabaseSchema() {
- for(const ensure of [ensureOrdersTable,ensureInventoryTable,ensureCustomersTable,ensureCatalogTable,ensureCatalogSettingsTable,ensureCatalogAudit,ensureQuotesTable,ensureBillingTable,ensureTeamFilesTable,ensureTeamCallsTable,ensureOwnerMailTable,ensureStaff,ensureDeviceSessions,ensureOwnerPush,ensureOrderTrackingArchive,ensureComplaintsTable,ensureOrderAudit,provisionBusinessTables])await ensure();
+ for(const ensure of [ensureOrdersTable,ensureInventoryTable,ensureCustomersTable,ensureCatalogTable,ensureCatalogSettingsTable,ensureCatalogAudit,ensureQuotesTable,ensureBillingTable,ensurePayrollRatesTable,ensureTeamFilesTable,ensureTeamCallsTable,ensureOwnerMailTable,ensureStaff,ensureDeviceSessions,ensureOwnerPush,ensureOrderTrackingArchive,ensureComplaintsTable,ensureOrderAudit,provisionBusinessTables])await ensure();
 }

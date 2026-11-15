@@ -6,7 +6,15 @@ test('price edits require valid money and an original price at least as high as 
   for (const price of [0, -1, 'NaN', '1.234', 100000]) assert.throws(() => parseCatalogSetting({id: 2, price, originalPrice: 220}));
   assert.throws(() => parseCatalogSetting({id: 2, price: 230, originalPrice: 220}));
   assert.throws(() => parseCatalogSetting({id: 2, featured: 'true'}));
+  assert.deepEqual(parseCatalogSetting({id: 2, hidden: true}), {id: 2, hidden: true});
+  assert.throws(() => parseCatalogSetting({id: 2, hidden: 'true'}));
   assert.throws(() => parseCatalogSetting({id: 2}));
+});
+test('hidden models disappear from public catalogs but remain available to administration', () => {
+  const products = [{id: 2, price: 199}, {id: 3, price: 180}];
+  const settings = [{id: 2, hidden: true}];
+  assert.deepEqual(applyCatalogSettings(products, settings), [{id: 3, price: 180}]);
+  assert.deepEqual(applyCatalogSettings(products, settings, true), [{id: 2, price: 199, hidden: true}, {id: 3, price: 180}]);
 });
 test('base and new models receive prices, featured selections and reversible deletion', () => {
   const products = [{id: 2, price: 199}, {id: 1000000, price: 180}];

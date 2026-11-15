@@ -3,7 +3,7 @@ import {useState} from 'react';
 import type {PublishedProduct} from '../../../lib/dynamic-catalog';
 import type {CatalogSetting} from '../../../lib/catalog-management';
 import {notifyCatalogChanged} from '../../../lib/catalog-sync';
-type Product = PublishedProduct & {featured?: boolean; deleted?: boolean};
+type Product = PublishedProduct & {featured?: boolean; hidden?: boolean; deleted?: boolean};
 export default function ProductManagement({products, onChange, onDuplicate, disabled = false}: {disabled?: boolean; onDuplicate: (product: Product) => void; products: Product[]; onChange: (products: Product[]) => void}) {
   const [search, setSearch] = useState(''), [editing, setEditing] = useState<number | null>(null);
   const [price, setPrice] = useState(''), [original, setOriginal] = useState('');
@@ -17,19 +17,20 @@ export default function ProductManagement({products, onChange, onDuplicate, disa
     } catch (cause) {setError((cause as Error).message);} finally {setBusy(false);}
   }
   const filtered = products.filter(product => `${product.model} ${product.code} ${product.gender}`.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es')));
-  return <section id="gestionar" className="catalogPublished"><h2>Administrar calzados <span>({products.filter(p => !p.deleted).length})</span></h2>
-    <p>Edita los precios y prioriza modelos dentro de la rotación automática de Destacados RAHY, que cambia cada 3 días. Eliminar retira el modelo de la venta y conserva los pedidos anteriores.</p>
+  return <section id="gestionar" className="catalogPublished"><h2>Administrar calzados <span>({products.filter(p => !p.deleted && !p.hidden).length})</span></h2>
+    <p>Edita precios, prioriza modelos u ocúltalos temporalmente. Ocultar los retira de la tienda sin eliminarlos; eliminar conserva los pedidos anteriores y permite restaurarlos después.</p>
     <label>Buscar modelo o código<input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Nombre, código o género"/></label>
     {error && <p className="catalogError" role="alert">{error}</p>}{notice && <p className="catalogSuccess" role="status">{notice}</p>}
-    <div className="catalogManagedList">{filtered.map(product => <article key={product.id} className={product.deleted ? 'catalogDeleted' : ''}>
-      <img src={product.image} alt={product.model}/><div><b>{product.code} · {product.model}</b><p>{product.gender} · {product.category}{product.deleted ? ' · Retirado' : ''}</p>
+    <div className="catalogManagedList">{filtered.map(product => <article key={product.id} className={product.deleted ? 'catalogDeleted' : product.hidden ? 'catalogHidden' : ''}>
+      <img src={product.image} alt={product.model}/><div><b>{product.code} · {product.model}</b><p>{product.gender} · {product.category}{product.deleted ? ' · Retirado' : product.hidden ? ' · Oculto en la tienda' : ''}</p>
       {editing === product.id ? <form onSubmit={event => {event.preventDefault(); void save({id: product.id, price: Number(price), originalPrice: Number(original)});}}>
         <label>Precio real (S/)<input type="number" min="0.01" max="99999.99" step="0.01" required value={original} onChange={e => setOriginal(e.target.value)}/></label>
         <label>Precio de venta (S/)<input type="number" min="0.01" max={original || '99999.99'} step="0.01" required value={price} onChange={e => setPrice(e.target.value)}/></label>
         <div className="catalogManageActions"><button disabled={busy} type="submit">Guardar precios</button><button disabled={busy} type="button" onClick={() => setEditing(null)}>Cancelar</button></div>
       </form> : <><strong>S/ {product.price.toFixed(2)}</strong>{product.originalPrice > product.price && <del>S/ {product.originalPrice.toFixed(2)}</del>}
         <div className="catalogManageActions"><button disabled={busy || disabled} type="button" onClick={() => onDuplicate(product)}>Duplicar modelo</button><button disabled={busy} type="button" onClick={() => {setEditing(product.id); setPrice(String(product.price)); setOriginal(String(product.originalPrice));}}>Editar precios</button>
-        {product.deleted ? <button disabled={busy} type="button" onClick={() => void save({id: product.id, deleted: false})}>Restaurar modelo</button> : <button disabled={busy} type="button" className="catalogRemove" onClick={() => {if (window.confirm(`¿Eliminar ${product.model} (${product.code}) de la tienda? Los pedidos anteriores se conservarán.`)) void save({id: product.id, deleted: true});}}>Eliminar modelo</button>}</div>
+        {!product.deleted && <button disabled={busy} type="button" className={product.hidden ? '' : 'catalogHide'} onClick={() => void save({id: product.id, hidden: !product.hidden})}>{product.hidden ? 'Mostrar en tienda' : 'Ocultar en tienda'}</button>}
+        {product.deleted ? <button disabled={busy} type="button" onClick={() => void save({id: product.id, deleted: false})}>Restaurar modelo</button> : <button disabled={busy} type="button" className="catalogRemove" onClick={() => {if (window.confirm(`¿Eliminar ${product.model} (${product.code}) de la tienda? Los pedidos anteriores se conservarán.`)) void save({id: product.id, deleted: true, hidden: false});}}>Eliminar modelo</button>}</div>
         {!product.deleted && <label className="catalogFeaturedToggle"><input type="checkbox" disabled={busy} checked={product.featured ?? [183, 2, 182, 180, 178].includes(product.id)} onChange={e => void save({id: product.id, featured: e.target.checked})}/>Priorizar en la rotación de Destacados RAHY</label>}
       </>}
     </div></article>)}</div>{!filtered.length && <p>No hay modelos que coincidan.</p>}

@@ -35,4 +35,5 @@ test("the dark globe palette keeps the labeled geographic map",()=>{
   const source=readFileSync(new URL("../app/administrador/WorldDemandGlobe.tsx",import.meta.url),"utf8");
   assert.match(source,/tile\.openstreetmap\.org/);
   assert.match(source,/"raster-brightness-max":\.62/);
+  assert.match(source,/id:"city-lights-halo"/);
 });

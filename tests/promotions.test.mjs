@@ -15,7 +15,18 @@ test('promotion lasts exactly 24h and expires at the boundary without altering r
   assert.equal(promotionPrice(169,promotion,now+PROMOTION_DURATION_MS-1,{color:'Negro',size:38}),149);
   assert.equal(promotionPrice(169,promotion,now+PROMOTION_DURATION_MS,{color:'Negro',size:38}),169);
   assert.equal(product.price,169);
+  assert.equal(promotion.durationHours,24);
   assert.equal(promotionPrice(140,promotion,now),140,'a later lower regular price must not be increased by a campaign');
+});
+test('promotion duration is editable while legacy 24-hour records remain valid',()=>{
+  const promotion=parsePromotion({...input,durationHours:72},product,now);
+  assert.equal(promotion.durationHours,72);
+  assert.equal(Date.parse(promotion.endsAt)-Date.parse(promotion.startsAt),72*60*60*1000);
+  assert.equal(promotionPrice(169,promotion,now+71*60*60*1000),149);
+  assert.equal(promotionPrice(169,promotion,now+72*60*60*1000),169);
+  const legacy={...promotion,durationHours:undefined,endsAt:new Date(now+PROMOTION_DURATION_MS).toISOString()};
+  assert.equal(promotionPrice(169,legacy,now),149);
+  for(const durationHours of [0,1.5,721,'24']) assert.throws(()=>parsePromotion({...input,durationHours},product,now));
 });
 test('scoped promotions cannot leak to nonparticipating colors or sizes',()=>{
   const promotion=parsePromotion(input,product,now);
@@ -52,10 +63,10 @@ test('promotion API enforces permissions, persists scopes atomically, audits cha
   assert.equal((await send({id:186,...input},'https://evil.test')).status,403);
   assert.equal((await send({id:999999,...input})).status,404);
   assert.equal((await send({id:186,...input,price:169})).status,400);
-  const response=await send({id:186,...input}); assert.equal(response.status,200,await response.clone().text());
+  const response=await send({id:186,...input,durationHours:48}); assert.equal(response.status,200,await response.clone().text());
   const saved=(await response.json()).products.find(p=>p.id===186);
   assert.equal(saved.price,169);assert.equal(saved.promotion.price,149);assert.deepEqual(saved.promotion.sizes,[38,39]);
-  assert.equal(Date.parse(saved.promotion.endsAt)-Date.parse(saved.promotion.startsAt),PROMOTION_DURATION_MS);
+  assert.equal(saved.promotion.durationHours,48);assert.equal(Date.parse(saved.promotion.endsAt)-Date.parse(saved.promotion.startsAt),48*60*60*1000);
   let history=await database.query('SELECT actor,after_data FROM rahy_catalog_audit');assert.equal(history.rows.length,1);assert.equal(history.rows[0].actor.role,'owner');assert.equal(history.rows[0].after_data.promotion.price,149);
   await sql`UPDATE rahy_catalog_settings SET settings=settings || '{"price":175,"originalPrice":199,"featured":true}'::jsonb WHERE product_id=186`;
   assert.equal((await send({id:186,cancel:true})).status,200);
