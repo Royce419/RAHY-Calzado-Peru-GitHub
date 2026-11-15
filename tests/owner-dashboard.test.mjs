@@ -1,15 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {isOwnerCustomer} from "../lib/owner-access.ts";
+import {isOwnerCustomer,isReservedOwnerEmail} from "../lib/owner-access.ts";
 import {customerInsights} from "../lib/customer-insights.ts";
 import {commercialPeriods} from "../lib/commercial-insights.ts";
 import {orderDestination} from "../lib/order-destination.ts";
-test("both designated administrators use separate customer accounts",()=>{
+test("only the designated secondary owner uses a separate customer account",()=>{
  assert.equal(isOwnerCustomer({id:"esleyter-account",email:"Esleytergomez@gmail.com"}),true);
- assert.equal(isOwnerCustomer({id:"luzmaria-account",email:" Luzmariavegabermudo@gmail.com "}),true);
+ assert.equal(isOwnerCustomer({id:"luzmaria-account",email:" Luzmariavegabermudo@gmail.com "}),false);
  assert.equal(isOwnerCustomer({id:"other-account",email:"customer@gmail.com"}),false);
  assert.equal(isOwnerCustomer({id:"other-account",email:"esleytergomez@gmail.com.evil.test"}),false);
  assert.equal(isOwnerCustomer({id:"",email:"esleytergomez@gmail.com"}),false);
+ assert.equal(isReservedOwnerEmail("esleytergomez@gmail.com"),true);
+ assert.equal(isReservedOwnerEmail("luzmariavegabermudo@gmail.com"),false);
 });
 test("owner requires both the provisioned account ID and email",()=>{
  const previous=process.env.OWNER_CUSTOMER_ID;
