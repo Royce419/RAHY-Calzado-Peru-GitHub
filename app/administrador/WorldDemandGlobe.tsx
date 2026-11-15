@@ -5,6 +5,7 @@ import {AttributionControl,FullscreenControl,Map as MapLibreMap,Marker,Navigatio
 import type {GeoJSONSource} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type {DemandFilterKey,RankedDestination} from "../../lib/commercial-insights";
+import {cityLightsData,nightMaskData} from "../../lib/globe-daylight";
 
 setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs",import.meta.url).toString());
 
@@ -18,10 +19,10 @@ const filters:Array<{key:DemandFilterKey;label:string;short:string}>=[
 
 const worldStyle={
   version:8 as const,
-  sources:{openStreetMap:{type:"raster" as const,tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},
+  sources:{earthSatellite:{type:"raster" as const,tiles:["https://gibs.earthdata.nasa.gov/wmts/epsg3857/std/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg"],tileSize:256,maxzoom:8,attribution:'Earth imagery: <a href="https://www.earthdata.nasa.gov/gibs">NASA EOSDIS GIBS</a>'}},
   layers:[
-    {id:"space",type:"background" as const,paint:{"background-color":"#071a32"}},
-    {id:"world",type:"raster" as const,source:"openStreetMap",paint:{"raster-saturation":-0.08,"raster-contrast":0.08}},
+    {id:"space",type:"background" as const,paint:{"background-color":"#010610"}},
+    {id:"world",type:"raster" as const,source:"earthSatellite",paint:{"raster-saturation":.14,"raster-contrast":.16,"raster-brightness-min":.04,"raster-brightness-max":.94}},
   ],
 };
 
@@ -55,34 +56,43 @@ function renderDemand(map:MapLibreMap,markers:Marker[],destinations:RankedDestin
 }
 
 export default function WorldDemandGlobe({destinations,focusCountry,onClearCountry}:{destinations:RankedDestination[];focusCountry?:string|null;onClearCountry?:()=>void}){
-  const [ready,setReady]=useState(false),[error,setError]=useState(false),[spinning,setSpinning]=useState(()=>typeof window==="undefined"||!window.matchMedia("(prefers-reduced-motion: reduce)").matches),[filter,setFilter]=useState<DemandFilterKey>("all");
-  const container=useRef<HTMLDivElement>(null),mapRef=useRef<MapLibreMap|null>(null),markerRefs=useRef<Marker[]>([]),spinRef=useRef(spinning),filterRef=useRef(filter),destinationsRef=useRef(destinations),countryRef=useRef(focusCountry);
+  const [ready,setReady]=useState(false),[error,setError]=useState(false),[spinning,setSpinning]=useState(()=>typeof window==="undefined"||!window.matchMedia("(prefers-reduced-motion: reduce)").matches),[filter,setFilter]=useState<DemandFilterKey>("all"),[solarTime,setSolarTime]=useState<Date|null>(null);
+  const frame=useRef<HTMLDivElement>(null),container=useRef<HTMLDivElement>(null),mapRef=useRef<MapLibreMap|null>(null),markerRefs=useRef<Marker[]>([]),spinRef=useRef(spinning),filterRef=useRef(filter),destinationsRef=useRef(destinations),countryRef=useRef(focusCountry);
   const visibleCount=useMemo(()=>filteredDestinations(destinations,filter).reduce((sum,destination)=>sum+demand(destination,filter).orders,0),[destinations,filter]);
+  const solarClock=solarTime?new Intl.DateTimeFormat("es-PE",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"America/Lima"}).format(solarTime):"--:--";
 
   useEffect(()=>{spinRef.current=spinning;},[spinning]);
   useEffect(()=>{countryRef.current=focusCountry;},[focusCountry]);
 
   useEffect(()=>{
-    if(!container.current)return;
-    let disposed=false,spinTimer:number|undefined;
+    if(!container.current||!frame.current)return;
+    let disposed=false,spinTimer:number|undefined,solarTimer:number|undefined;
     const failureTimer=window.setTimeout(()=>{if(!disposed)setError(true);},10000);
     const map=new MapLibreMap({container:container.current,style:worldStyle,center:[-74,-8],zoom:1.05,minZoom:.65,maxZoom:18,maxPitch:70,attributionControl:false,canvasContextAttributes:{antialias:true},locale:{"NavigationControl.ZoomIn":"Acercar","NavigationControl.ZoomOut":"Alejar","NavigationControl.ResetBearing":"Arrastra para girar; pulsa para orientar al norte","FullscreenControl.Enter":"Ver en pantalla completa","FullscreenControl.Exit":"Salir de pantalla completa"}});
     mapRef.current=map;
     map.addControl(new NavigationControl({showCompass:true,showZoom:true,visualizePitch:true}),"top-right");
-    map.addControl(new FullscreenControl({pseudo:true}),"top-right");
+    map.addControl(new FullscreenControl({container:frame.current,pseudo:true}),"top-right");
     map.addControl(new AttributionControl({compact:true}),"bottom-right");
     const scheduleSpin=(delay=900)=>{window.clearTimeout(spinTimer);spinTimer=window.setTimeout(()=>{if(disposed)return;if(spinRef.current&&!countryRef.current&&!map.isMoving()&&map.getZoom()<3.2){const center=map.getCenter();map.easeTo({center:[center.lng-3.2,center.lat],duration:1000,easing:value=>value});}scheduleSpin();},delay);};
+    const refreshSolar=()=>{const now=new Date();(map.getSource("night-shade") as GeoJSONSource|undefined)?.setData(nightMaskData(now));(map.getSource("city-lights") as GeoJSONSource|undefined)?.setData(cityLightsData(now));setSolarTime(now);};
     const pauseForExploration=()=>{spinRef.current=false;setSpinning(false);};
     map.on("style.load",()=>{
       map.setProjection({type:"globe"});
-      map.setSky({"sky-color":"#06162e","horizon-color":"#b9e2ff","fog-color":"#d9efff","fog-ground-blend":.45,"horizon-fog-blend":.18,"sky-horizon-blend":.5,"atmosphere-blend":1});
+      map.setSky({"sky-color":"#020711","horizon-color":"#87bde4","fog-color":"#bcdcf0","fog-ground-blend":.42,"horizon-fog-blend":.14,"sky-horizon-blend":.45,"atmosphere-blend":1});
+      const now=new Date();
+      map.addSource("night-shade",{type:"geojson",data:nightMaskData(now)});
+      map.addLayer({id:"night-shade",type:"fill",source:"night-shade",maxzoom:6,paint:{"fill-color":"#010511","fill-opacity":["*",["get","darkness"],.58],"fill-antialias":false}});
+      map.addSource("city-lights",{type:"geojson",data:cityLightsData(now)});
+      map.addLayer({id:"city-lights-glow",type:"circle",source:"city-lights",maxzoom:7,paint:{"circle-color":["interpolate",["linear"],["get","intensity"],.2,"#ff8f24",.65,"#ffc84f",1,"#fff1a8"],"circle-radius":["interpolate",["linear"],["zoom"],0,["interpolate",["linear"],["get","intensity"],.2,1.4,1,5.5],5,["interpolate",["linear"],["get","intensity"],.2,2.8,1,11]],"circle-blur":.76,"circle-opacity":["interpolate",["linear"],["get","intensity"],.2,.5,1,.95]}});
+      map.addLayer({id:"city-lights-core",type:"circle",source:"city-lights",maxzoom:7,filter:[">=",["get","intensity"],.48],paint:{"circle-color":"#fff5bd","circle-radius":["interpolate",["linear"],["zoom"],0,["interpolate",["linear"],["get","intensity"],.48,.35,1,.95],5,["interpolate",["linear"],["get","intensity"],.48,1,1,2.4]],"circle-opacity":["interpolate",["linear"],["get","intensity"],.48,.58,1,1]}});
       map.addSource("demand-heat",{type:"geojson",data:heatData(destinationsRef.current,filterRef.current)});
       map.addLayer({id:"demand-heat",type:"heatmap",source:"demand-heat",maxzoom:10,paint:{"heatmap-weight":["get","intensity"],"heatmap-intensity":["interpolate",["linear"],["zoom"],0,.8,5,1.7],"heatmap-radius":["interpolate",["linear"],["zoom"],0,22,5,42,9,70],"heatmap-opacity":["interpolate",["linear"],["zoom"],0,.62,6,.42,10,0],"heatmap-color":["interpolate",["linear"],["heatmap-density"],0,"rgba(0,100,210,0)",.25,"#17a9ff",.5,"#46d68c",.72,"#ffd54a",1,"#ff5a36"]}});
       markerRefs.current=renderDemand(map,markerRefs.current,destinationsRef.current,filterRef.current);
+      setSolarTime(now);solarTimer=window.setInterval(refreshSolar,60000);
       window.clearTimeout(failureTimer);setReady(true);setError(false);scheduleSpin(1200);
     });
     map.on("mousedown",pauseForExploration);map.on("touchstart",pauseForExploration);map.on("wheel",pauseForExploration);
-    return()=>{disposed=true;window.clearTimeout(failureTimer);window.clearTimeout(spinTimer);for(const marker of markerRefs.current)marker.remove();markerRefs.current=[];map.remove();mapRef.current=null;};
+    return()=>{disposed=true;window.clearTimeout(failureTimer);window.clearTimeout(spinTimer);window.clearInterval(solarTimer);for(const marker of markerRefs.current)marker.remove();markerRefs.current=[];map.remove();mapRef.current=null;};
   },[]);
 
   useEffect(()=>{
@@ -102,9 +112,9 @@ export default function WorldDemandGlobe({destinations,focusCountry,onClearCount
   const showWholeWorld=()=>{onClearCountry?.();mapRef.current?.easeTo({center:[-28,12],zoom:1.05,pitch:0,bearing:0,duration:1200});};
   const toggleSpin=()=>{const next=!spinRef.current;spinRef.current=next;setSpinning(next);if(next){onClearCountry?.();if(mapRef.current){const center=mapRef.current.getCenter();mapRef.current.easeTo({center:[center.lng-1,center.lat],duration:500});}}};
 
-  return <div className="ownerMapFrame ownerWorldGlobe" data-filter={filter}>
+  return <div ref={frame} className="ownerMapFrame ownerWorldGlobe" data-filter={filter}>
     <div ref={container} className="ownerMapCanvas" role="application" aria-label="Globo mundial 3D con mapa de calor de pedidos. Arrastra para rotar y usa la rueda o los controles para acercar y alejar."/>
-    <div className="ownerGlobeGuide" aria-hidden="true"><span>DEMANDA 3D</span><b>{focusCountry?`Viendo ${focusCountry}`:"Arrastra para girar"}</b><small>El brillo indica mayor concentración</small></div>
+    <div className="ownerGlobeGuide" aria-hidden="true"><span>DÍA Y NOCHE · {solarClock} PERÚ</span><b>{focusCountry?`Viendo ${focusCountry}`:"Arrastra para girar"}</b><small>Luces doradas: ciudades en horario nocturno</small></div>
     <div className="ownerGlobeFilters" role="group" aria-label="Filtrar pedidos del globo por estado">{filters.map(option=><button key={option.key} type="button" aria-label={option.label} aria-pressed={filter===option.key} onClick={()=>setFilter(option.key)}>{option.short}</button>)}</div>
     <div className="ownerGlobeActions"><button type="button" onClick={showWholeWorld}>Ver todo el mundo</button><button type="button" aria-pressed={spinning} onClick={toggleSpin}>{spinning?"Pausar giro":"Activar giro"}</button></div>
     {ready&&visibleCount===0&&<span className="ownerGlobeEmpty" role="status">No hay pedidos con este estado en el periodo elegido.</span>}
