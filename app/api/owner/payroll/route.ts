@@ -1,4 +1,4 @@
-import {payrollActivities, payrollActorExists, payrollAdjustments, payrollRates, savePayrollAdjustment, savePayrollSalary} from '../../../../db/payroll';
+import {payrollActivities, payrollActorExists, payrollAdjustments, payrollDeductions, payrollRates, savePayrollAdjustment, savePayrollDeduction, savePayrollSalary} from '../../../../db/payroll';
 import {ownerRequest} from '../../../../lib/owner-request';
 import {checkMutationRequest, readJsonBody, RequestBodyError} from '../../../../lib/request-security';
 import {expectedPayrollDates, payrollMonthRange} from '../../../../lib/tiktime-payroll';
@@ -33,9 +33,10 @@ export async function GET(request: Request) {
   catch (cause) { return reply({error: (cause as Error).message}, 400); }
   try {
     const range = payrollMonthRange(month);
-    const [report, savedRates, adjustments, recordedActivities] = await Promise.all([fetchTikTimePayroll(month), payrollRates(), payrollAdjustments(range.from, range.to), payrollActivities(range.from, range.to)]);
+    const [report, savedRates, adjustments, recordedActivities, savedDeductions] = await Promise.all([fetchTikTimePayroll(month), payrollRates(), payrollAdjustments(range.from, range.to), payrollActivities(range.from, range.to), payrollDeductions(month)]);
     const salaries = new Map(savedRates.map(rate => [rate.worker_ref, Number(rate.monthly_salary_cents)]));
     const actorRefs = new Map(savedRates.map(rate => [rate.worker_ref, rate.rahy_actor_ref || '']));
+    const deductions = new Map(savedDeductions.map(deduction => [deduction.worker_ref, deduction]));
     const expectedDates = expectedPayrollDates(report.from, report.to);
     const actualKeys = new Set(report.days.map(day => `${workerRef(day.workerId)}:${day.workDate}`));
     const workerNames = new Map(report.summaries.map(summary => [workerRef(summary.workerId), summary.workerName]));
@@ -50,10 +51,15 @@ export async function GET(request: Request) {
       const monthlySalaryCents = salaries.get(workerRef(summary.workerId)) ?? 0;
       const manual = manualDays.filter(day => day.workerId === summary.workerId);
       const workedDates = new Set([...report.days.filter(day => day.workerId === summary.workerId), ...manual].map(day => day.workDate));
+      const notWorkedDays = expectedDates.filter(date => !workedDates.has(date)).length, savedDeduction = deductions.get(workerRef(summary.workerId));
+      const deductionDays = savedDeduction?.absent_days ?? notWorkedDays, deductionMinutes = savedDeduction?.absent_minutes ?? Math.round(summary.totalDeficitSeconds / 60);
+      const workdayMinutes = savedDeduction?.workday_minutes ?? 300;
+      const deductionCents = Math.min(monthlySalaryCents, Math.round(monthlySalaryCents * (deductionDays + deductionMinutes / workdayMinutes) / 30));
       return {...summary, daysWorked: summary.daysWorked + manual.length, completedDays: summary.completedDays + manual.length,
         totalEffectiveSeconds: summary.totalEffectiveSeconds + manual.reduce((sum, day) => sum + day.effectiveSeconds, 0),
         totalBreakSeconds: summary.totalBreakSeconds + manual.reduce((sum, day) => sum + day.breakSeconds, 0),
-        notWorkedDays: expectedDates.filter(date => !workedDates.has(date)).length, monthlySalaryCents, paymentCents: monthlySalaryCents, rahyActorRef: actorRefs.get(workerRef(summary.workerId)) || ''};
+        notWorkedDays, monthlySalaryCents, paymentCents: monthlySalaryCents, rahyActorRef: actorRefs.get(workerRef(summary.workerId)) || '',
+        deductionDays, deductionMinutes, workdayMinutes, deductionCents, netPaymentCents: monthlySalaryCents - deductionCents, deductionSaved: Boolean(savedDeduction), deductionNote: savedDeduction?.note || ''};
     });
     const days = rows.flatMap(worker => {
       const actual = report.days.filter(day => day.workerId === worker.workerId).map(day => ({...day, manual: false, note: '', updatedAt: null}));
@@ -68,10 +74,31 @@ export async function GET(request: Request) {
       if (!worker) return [];
       return [{workerId: worker.workerId, workerName: worker.workerName, at: databaseInstant(activity.at), category: activity.category, action: activity.action, reference: activity.reference}];
     });
-    return reply({...report, rows, days, activities, expectedWorkDays: expectedDates.length, totalPaymentCents: rows.reduce((sum, row) => sum + row.paymentCents, 0)});
+    return reply({...report, rows, days, activities, expectedWorkDays: expectedDates.length,
+      totalPaymentCents: rows.reduce((sum, row) => sum + row.paymentCents, 0), totalDeductionCents: rows.reduce((sum, row) => sum + row.deductionCents, 0), totalNetCents: rows.reduce((sum, row) => sum + row.netPaymentCents, 0)});
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : 'No se pudo sincronizar con TikTime.';
     return reply({error: message, configurationRequired: cause instanceof TikTimeConfigurationError}, cause instanceof TikTimeConfigurationError ? 503 : 502);
+  }
+}
+
+export async function POST(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
+  if (!await ownerRequest(request)) return reply({error: 'Acceso exclusivo del propietario.'}, 403);
+  let input: Record<string, unknown>;
+  try { input = await readJsonBody(request) as Record<string, unknown>; }
+  catch (cause) { return reply({error: 'No se pudo leer el descuento.'}, cause instanceof RequestBodyError ? 413 : 400); }
+  const workerId = input.workerId, month = typeof input.month === 'string' ? input.month : '', absentDays = input.absentDays, absentMinutes = input.absentMinutes, workdayMinutes = input.workdayMinutes;
+  const note = typeof input.note === 'string' ? input.note.trim() : '';
+  try { payrollMonthRange(month); } catch (cause) { return reply({error: (cause as Error).message}, 400); }
+  if (!Number.isSafeInteger(workerId) || Number(workerId) <= 0 || !Number.isSafeInteger(absentDays) || Number(absentDays) < 0 || Number(absentDays) > 31 || !Number.isSafeInteger(absentMinutes) || Number(absentMinutes) < 0 || Number(absentMinutes) > 44640 || !Number.isSafeInteger(workdayMinutes) || Number(workdayMinutes) < 60 || Number(workdayMinutes) > 1440 || note.length > 300) return reply({error: 'Indica días, tiempo faltante y jornada diaria válidos.'}, 400);
+  try {
+    const report = await fetchTikTimePayroll(month);
+    if (!report.summaries.some(summary => summary.workerId === Number(workerId))) return reply({error: 'El trabajador ya no está disponible en TikTime.'}, 404);
+    return reply({deduction: await savePayrollDeduction(workerRef(Number(workerId)), month, Number(absentDays), Number(absentMinutes), Number(workdayMinutes), note)});
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : 'No se pudo guardar el descuento.';
+    return reply({error: message}, cause instanceof TikTimeConfigurationError ? 503 : 502);
   }
 }
 

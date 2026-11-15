@@ -5,13 +5,15 @@ import type {FormEvent} from "react";
 type PayrollRow = {
   workerId: number; workerName: string; email: string; daysWorked: number; notWorkedDays: number; completedDays: number; incompleteDays: number;
   totalEffectiveSeconds: number; totalBreakSeconds: number; totalDeficitSeconds: number; totalExtraSeconds: number;
-  monthlySalaryCents: number; paymentCents: number; rahyActorRef: string;
+  monthlySalaryCents: number; paymentCents: number; rahyActorRef: string; deductionDays: number; deductionMinutes: number;
+  workdayMinutes: number; deductionCents: number; netPaymentCents: number; deductionSaved: boolean; deductionNote: string;
 };
 type PayrollDay = {workerId: number; workerName: string; workDate: string; startedAt: string | null; endedAt: string | null; effectiveSeconds: number; breakSeconds: number; deficitSeconds: number; extraSeconds: number; status: string; statusLabel: string; manual: boolean; note: string; updatedAt: string | null};
 type PayrollActivity = {workerId: number; workerName: string; at: string; category: string; action: string; reference: string};
-type PayrollData = {from: string; to: string; generatedAt: string; rows: PayrollRow[]; days: PayrollDay[]; activities: PayrollActivity[]; expectedWorkDays: number; totalPaymentCents: number};
+type PayrollData = {from: string; to: string; generatedAt: string; rows: PayrollRow[]; days: PayrollDay[]; activities: PayrollActivity[]; expectedWorkDays: number; totalPaymentCents: number; totalDeductionCents: number; totalNetCents: number};
 type AttendanceDraft = {day: PayrollDay; startTime: string; endTime: string; breakMinutes: string; note: string};
 type Member = {id: string; name: string; email: string; active: boolean};
+type DeductionDraft = {days: string; hours: string; minutes: string; workdayHours: string; note: string};
 const money = new Intl.NumberFormat("es-PE", {style: "currency", currency: "PEN"});
 function exact(seconds: number) { const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60;return `${String(hours).padStart(2,"0")}:${String(minutes).padStart(2,"0")}:${String(secs).padStart(2,"0")}`; }
 function clock(value: string | null) { return value ? new Date(value).toLocaleTimeString("es-PE",{timeZone:"America/Lima",hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "—"; }
@@ -23,6 +25,7 @@ export default function Payroll({initialMonth, members}: {initialMonth: string; 
   const [salaries,setSalaries]=useState<Record<string,string>>({}),[actorRefs,setActorRefs]=useState<Record<string,string>>({}),[busy,setBusy]=useState(true),[saving,setSaving]=useState(""),[error,setError]=useState("");
   const [workerFilter,setWorkerFilter]=useState("all"),[dayFilter,setDayFilter]=useState("all");
   const [attendance,setAttendance]=useState<AttendanceDraft|null>(null),[savingAttendance,setSavingAttendance]=useState(false),[attendanceError,setAttendanceError]=useState("");
+  const [deductionDrafts,setDeductionDrafts]=useState<Record<string,DeductionDraft>>({}),[savingDeduction,setSavingDeduction]=useState("");
   const linked=new Set(members.map(member=>member.email.toLowerCase()));
   const load=useCallback(async(selected:string,silent=false)=>{
     if(!silent)setBusy(true);setError("");
@@ -31,6 +34,7 @@ export default function Payroll({initialMonth, members}: {initialMonth: string; 
       const result=await response.json() as PayrollData&{error?:string};
       if(!response.ok)throw new Error(result.error||"No se pudo cargar la planilla.");
       setData(result);setSalaries(Object.fromEntries(result.rows.map(row=>[String(row.workerId),(row.monthlySalaryCents/100).toFixed(2)])));setActorRefs(Object.fromEntries(result.rows.map(row=>[String(row.workerId),row.rahyActorRef||""])));
+      if(!silent)setDeductionDrafts(Object.fromEntries(result.rows.map(row=>[String(row.workerId),{days:String(row.deductionDays),hours:String(Math.floor(row.deductionMinutes/60)),minutes:String(row.deductionMinutes%60),workdayHours:String(row.workdayMinutes/60),note:row.deductionNote||""}])));
     }catch(cause){if(!silent){setData(null);setError(cause instanceof Error?cause.message:"No se pudo cargar la planilla.");}}
     finally{if(!silent)setBusy(false);}
   },[]);
@@ -62,6 +66,17 @@ export default function Payroll({initialMonth, members}: {initialMonth: string; 
       setAttendance(null);await load(month);
     }catch(cause){setAttendanceError(cause instanceof Error?cause.message:"No se pudo guardar la asistencia manual.");}finally{setSavingAttendance(false);}
   }
+  async function saveDeduction(row:PayrollRow){
+    const key=String(row.workerId),draft=deductionDrafts[key];if(!draft)return;
+    const days=Number(draft.days),hours=Number(draft.hours),minutes=Number(draft.minutes),workdayHours=Number(draft.workdayHours);
+    const absentMinutes=hours*60+minutes,workdayMinutes=Math.round(workdayHours*60);
+    if(!Number.isSafeInteger(days)||days<0||days>31||!Number.isSafeInteger(hours)||hours<0||hours>744||!Number.isSafeInteger(minutes)||minutes<0||minutes>59||!Number.isFinite(workdayHours)||workdayHours<1||workdayHours>24||workdayMinutes!==workdayHours*60){setError("Revisa los días, horas, minutos y la jornada diaria del descuento.");return;}
+    setSavingDeduction(key);setError("");
+    try{
+      const response=await fetch("/api/owner/payroll",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({workerId:row.workerId,month,absentDays:days,absentMinutes,workdayMinutes,note:draft.note})});
+      const result=await response.json() as{error?:string};if(!response.ok)throw new Error(result.error||"No se pudo guardar el descuento.");await load(month);
+    }catch(cause){setError(cause instanceof Error?cause.message:"No se pudo guardar el descuento.");}finally{setSavingDeduction("");}
+  }
 
   const visibleDays=useMemo(()=>(data?.days||[]).filter(day=>(workerFilter==="all"||String(day.workerId)===workerFilter)&&(dayFilter==="all"||(dayFilter==="worked"&&day.status!=="SinRegistro")||(dayFilter==="missing"&&day.status==="SinRegistro")||(dayFilter==="manual"&&day.manual)||(dayFilter==="completed"&&day.status==="JornadaCompletada")||(dayFilter==="incomplete"&&day.status==="JornadaIncompleta"))),[data,workerFilter,dayFilter]);
   const visibleActivities=useMemo(()=>(data?.activities||[]).filter(activity=>workerFilter==="all"||String(activity.workerId)===workerFilter),[data,workerFilter]);
@@ -80,6 +95,9 @@ export default function Payroll({initialMonth, members}: {initialMonth: string; 
         <td><select className="payrollActorSelect" aria-label={`Cuenta RAHY de ${row.workerName}`} disabled={saving===String(row.workerId)} value={actorRefs[String(row.workerId)]||""} onChange={event=>setActorRefs(current=>({...current,[String(row.workerId)]:event.target.value}))}><option value="">Sin vincular</option><option value="owner">Propietario RAHY</option>{members.map(member=><option key={member.id} value={`staff:${member.id}`}>{member.name}{member.active?"":" (desactivado)"}</option>)}</select></td>
         <td><button className="teamPrimary" type="button" disabled={saving===String(row.workerId)} onClick={()=>void save(row)}>{saving===String(row.workerId)?"Guardando…":"Guardar"}</button></td>
       </tr>)}</tbody></table></div>
+      <div className="payrollDetailHeading"><div><p>DESCUENTO REFERENCIAL</p><h3>Inasistencias y tiempo faltante</h3></div><span>{money.format(data.totalDeductionCents/100)} por descontar · {money.format(data.totalNetCents/100)} neto</span></div>
+      <p className="payrollActivityHelp">Fórmula: sueldo mensual ÷ 30 por cada día; el valor hora se calcula dividiendo el valor diario entre la jornada configurada. Revisa las ausencias justificadas antes de aplicar el descuento.</p>
+      <div className="payrollTableWrap"><table className="payrollTable payrollDeductionTable"><thead><tr><th>Trabajador</th><th>Días</th><th>Horas</th><th>Minutos</th><th>Jornada diaria</th><th>Descuento</th><th>Pago neto</th><th>Observación</th><th></th></tr></thead><tbody>{data.rows.map(row=>{const key=String(row.workerId),draft=deductionDrafts[key];return <tr key={key}><td><b>{row.workerName}</b><small>{row.deductionSaved?"Cálculo guardado":"Propuesta según asistencia"}</small></td><td><input aria-label={`Días a descontar de ${row.workerName}`} type="number" min="0" max="31" step="1" value={draft?.days??"0"} onChange={event=>setDeductionDrafts(current=>({...current,[key]:{...current[key],days:event.target.value}}))}/></td><td><input aria-label={`Horas a descontar de ${row.workerName}`} type="number" min="0" max="744" step="1" value={draft?.hours??"0"} onChange={event=>setDeductionDrafts(current=>({...current,[key]:{...current[key],hours:event.target.value}}))}/></td><td><input aria-label={`Minutos a descontar de ${row.workerName}`} type="number" min="0" max="59" step="1" value={draft?.minutes??"0"} onChange={event=>setDeductionDrafts(current=>({...current,[key]:{...current[key],minutes:event.target.value}}))}/></td><td><span className="payrollWorkday"><input aria-label={`Jornada diaria de ${row.workerName}`} type="number" min="1" max="24" step="0.25" value={draft?.workdayHours??"5"} onChange={event=>setDeductionDrafts(current=>({...current,[key]:{...current[key],workdayHours:event.target.value}}))}/> h</span></td><td><strong>{money.format(row.deductionCents/100)}</strong></td><td><strong className="payrollNet">{money.format(row.netPaymentCents/100)}</strong></td><td><input className="payrollDeductionNote" aria-label={`Observación del descuento de ${row.workerName}`} maxLength={300} value={draft?.note??""} placeholder="Ej. Inasistencia injustificada" onChange={event=>setDeductionDrafts(current=>({...current,[key]:{...current[key],note:event.target.value}}))}/></td><td><button className="teamPrimary" type="button" disabled={savingDeduction===key} onClick={()=>void saveDeduction(row)}>{savingDeduction===key?"Guardando…":"Calcular y guardar"}</button></td></tr>})}</tbody></table></div>
       {!data.rows.length&&<div className="ownerEmpty"><h3>Sin horas registradas</h3><p>TikTime no encontró jornadas en el mes seleccionado.</p></div>}
       <div className="payrollDetailHeading"><div><p>DETALLE DIARIO</p><h3>Días y horas exactas</h3></div><span>{visibleDays.length} registros</span></div>
       <div className="payrollFilters"><label>Trabajador<select value={workerFilter} onChange={event=>setWorkerFilter(event.target.value)}><option value="all">Todos</option>{data.rows.map(row=><option key={row.workerId} value={row.workerId}>{row.workerName}</option>)}</select></label><label>Estado<select value={dayFilter} onChange={event=>setDayFilter(event.target.value)}><option value="all">Todos los días</option><option value="worked">Días trabajados</option><option value="missing">Días sin registro</option><option value="manual">Correcciones manuales</option><option value="completed">Jornadas completas</option><option value="incomplete">Jornadas incompletas</option></select></label></div>

@@ -37,6 +37,7 @@
   .teamMeta,.teamActions{grid-column:1/-1}
   .teamActions{justify-content:flex-start}
 }
+.payrollDeductionTable{min-width:1380px}.payrollDeductionTable input{width:76px;min-height:40px;padding:7px 9px;border:1px solid #bfdcff;border-radius:7px;background:#fff;color:#142b46;font:inherit}.payrollDeductionTable .payrollDeductionNote{width:220px}.payrollWorkday{display:flex;align-items:center;gap:5px;white-space:nowrap}.payrollNet{color:#1f6b3a}.payrollDeductionTable .teamPrimary{min-width:132px}
 @media(max-width:600px){
   .teamWorkspace .teamForm{grid-template-columns:1fr}
   .teamWorkspace .teamForm input,.teamWorkspace .teamForm select,.teamDialog input,.teamDialog select{font-size:16px;min-height:44px}

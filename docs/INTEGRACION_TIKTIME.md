@@ -29,6 +29,8 @@ La migración también crea `rahy_payroll_adjustments`. Desde el detalle diario,
 
 Cada trabajador de TikTime puede vincularse con **Propietario RAHY** o con una cuenta individual del equipo. El panel actualiza automáticamente las jornadas cada 30 segundos y, usando las auditorías existentes, muestra las acciones atribuidas en pedidos y calzados durante el mes. Una cuenta RAHY solo puede vincularse a un trabajador de TikTime para evitar atribuciones duplicadas.
 
+El cálculo referencial de descuentos se guarda por trabajador y mes en `rahy_payroll_deductions`. Usa el valor día `sueldo mensual / 30` y el valor por minuto `valor día / minutos de la jornada diaria`. Los días, horas, minutos, jornada y observación son editables; el resultado muestra descuento estimado y pago neto, sin ejecutar pagos ni modificar el sueldo fijo.
+
 ## Sueldo y asistencia
 
 El pago mostrado es el sueldo fijo mensual guardado. Las horas efectivas, horas extra, déficit y días sin registro son informativos y no descuentan ni incrementan automáticamente el sueldo. Los días sin registro consideran lunes a sábado transcurridos dentro del mes; domingos y fechas futuras quedan excluidos.

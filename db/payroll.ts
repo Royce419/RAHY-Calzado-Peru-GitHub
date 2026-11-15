@@ -22,6 +22,17 @@ export const PAYROLL_ADJUSTMENTS_SCHEMA = `CREATE TABLE IF NOT EXISTS rahy_payro
  CHECK(EXTRACT(EPOCH FROM (ended_at-started_at))>break_seconds)
 )`;
 
+export const PAYROLL_DEDUCTIONS_SCHEMA = `CREATE TABLE IF NOT EXISTS rahy_payroll_deductions (
+ worker_ref TEXT NOT NULL CHECK(length(worker_ref)<=100),
+ payroll_month TEXT NOT NULL CHECK(payroll_month~'^\\d{4}-\\d{2}$'),
+ absent_days INTEGER NOT NULL DEFAULT 0 CHECK(absent_days BETWEEN 0 AND 31),
+ absent_minutes INTEGER NOT NULL DEFAULT 0 CHECK(absent_minutes BETWEEN 0 AND 44640),
+ workday_minutes INTEGER NOT NULL DEFAULT 300 CHECK(workday_minutes BETWEEN 60 AND 1440),
+ note TEXT NOT NULL DEFAULT '' CHECK(length(note)<=300),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ PRIMARY KEY(worker_ref,payroll_month)
+)`;
+
 let ready: Promise<void> | null = null;
 export async function ensurePayrollRatesTable() {
   if (!ready) ready = (async () => {
@@ -29,10 +40,12 @@ export async function ensurePayrollRatesTable() {
     if (process.env.DATABASE_SCHEMA_MODE === 'provisioned') {
       await sql`SELECT worker_ref,worker_email,monthly_salary_cents,rahy_actor_ref,updated_at FROM rahy_payroll_rates LIMIT 0`;
       await sql`SELECT worker_ref,work_date,started_at,ended_at,break_seconds,note,updated_at FROM rahy_payroll_adjustments LIMIT 0`;
+      await sql`SELECT worker_ref,payroll_month,absent_days,absent_minutes,workday_minutes,note,updated_at FROM rahy_payroll_deductions LIMIT 0`;
       return;
     }
     await sql.query(PAYROLL_RATES_SCHEMA);
     await sql.query(PAYROLL_ADJUSTMENTS_SCHEMA);
+    await sql.query(PAYROLL_DEDUCTIONS_SCHEMA);
     await sql`ALTER TABLE rahy_payroll_rates ADD COLUMN IF NOT EXISTS monthly_salary_cents INTEGER NOT NULL DEFAULT 0 CHECK(monthly_salary_cents>=0 AND monthly_salary_cents<=100000000)`;
     await sql`ALTER TABLE rahy_payroll_rates ADD COLUMN IF NOT EXISTS rahy_actor_ref TEXT NOT NULL DEFAULT '' CHECK(length(rahy_actor_ref)<=120)`;
     await sql`ALTER TABLE rahy_payroll_rates ALTER COLUMN hourly_rate_cents SET DEFAULT 0`;
@@ -96,4 +109,25 @@ export async function savePayrollAdjustment(workerRef: string, workDate: string,
       break_seconds=EXCLUDED.break_seconds,note=EXCLUDED.note,updated_at=NOW()
     RETURNING worker_ref,work_date,started_at,ended_at,break_seconds,note,updated_at`;
   return rows[0] as PayrollAdjustment;
+}
+
+export type PayrollDeduction = {
+  worker_ref: string; payroll_month: string; absent_days: number; absent_minutes: number;
+  workday_minutes: number; note: string; updated_at: Date | string;
+};
+export async function payrollDeductions(month: string) {
+  await ensurePayrollRatesTable();
+  const sql = getDb();
+  return await sql`SELECT worker_ref,payroll_month,absent_days,absent_minutes,workday_minutes,note,updated_at
+    FROM rahy_payroll_deductions WHERE payroll_month=${month}` as PayrollDeduction[];
+}
+export async function savePayrollDeduction(workerRef: string, month: string, absentDays: number, absentMinutes: number, workdayMinutes: number, note: string) {
+  await ensurePayrollRatesTable();
+  const sql = getDb();
+  const rows = await sql`INSERT INTO rahy_payroll_deductions(worker_ref,payroll_month,absent_days,absent_minutes,workday_minutes,note)
+    VALUES(${workerRef},${month},${absentDays},${absentMinutes},${workdayMinutes},${note})
+    ON CONFLICT(worker_ref,payroll_month) DO UPDATE SET absent_days=EXCLUDED.absent_days,absent_minutes=EXCLUDED.absent_minutes,
+      workday_minutes=EXCLUDED.workday_minutes,note=EXCLUDED.note,updated_at=NOW()
+    RETURNING worker_ref,payroll_month,absent_days,absent_minutes,workday_minutes,note,updated_at`;
+  return rows[0] as PayrollDeduction;
 }

@@ -5,7 +5,7 @@ import {tsLoader} from './helpers/load-ts.mjs';
 test('owner payroll API keeps a fixed monthly salary and builds daily attendance filters',async t=>{
   const previous=process.env.TIKTIME_COMPANY_CODE;process.env.TIKTIME_COMPANY_CODE='empresa-uno';
   t.after(()=>{if(previous===undefined)delete process.env.TIKTIME_COMPANY_CODE;else process.env.TIKTIME_COMPANY_CODE=previous;});
-  let saved,savedAdjustment;
+  let saved,savedAdjustment,savedDeduction;
   const route=tsLoader({
     '../../../../lib/owner-request':{ownerRequest:async()=>true},
     '../../../../db/payroll':{
@@ -15,6 +15,8 @@ test('owner payroll API keeps a fixed monthly salary and builds daily attendance
       payrollAdjustments:async()=>[{worker_ref:'empresa-uno:2',work_date:'2026-11-03',started_at:'2026-11-03T13:00:00Z',ended_at:'2026-11-03T18:00:00Z',break_seconds:0,note:'Olvidó marcar.',updated_at:'2026-11-15T18:00:00Z'}],
       savePayrollAdjustment:async(...args)=>(savedAdjustment=args,{worker_ref:args[0],work_date:args[1]}),
       payrollActivities:async()=>[{at:'2026-11-03T16:00:00Z',actor:{id:'owner-id',name:'Propietario',role:'owner'},category:'Pedido',action:'Actualización',reference:'RAHY-1'}],
+      payrollDeductions:async()=>[{worker_ref:'empresa-uno:2',payroll_month:'2026-11',absent_days:3,absent_minutes:100,workday_minutes:300,note:'Inasistencia confirmada.',updated_at:'2026-11-15T18:00:00Z'}],
+      savePayrollDeduction:async(...args)=>(savedDeduction=args,{worker_ref:args[0],payroll_month:args[1]}),
     },
     '../../../../lib/tiktime-payroll-server':{
       TikTimeConfigurationError:class extends Error{},
@@ -22,20 +24,22 @@ test('owner payroll API keeps a fixed monthly salary and builds daily attendance
     },
   })('app/api/owner/payroll/route.ts');
   const get=await route.GET(new Request('https://rahy.test/api/owner/payroll?month=2026-11'));
-  assert.equal(get.status,200);const data=await get.json();assert.equal(data.rows[0].paymentCents,65000);assert.equal(data.totalPaymentCents,65000);assert.equal(data.rows[0].rahyActorRef,'owner');assert.ok(data.rows[0].notWorkedDays>0);assert.equal(data.rows[0].daysWorked,2);assert.equal(data.rows[0].totalEffectiveSeconds,23400);assert.ok(data.days.some(day=>day.status==='SinRegistro'));assert.ok(data.days.some(day=>day.status==='AsistenciaManual'&&day.note==='Olvidó marcar.'));assert.deepEqual(data.activities[0],{workerId:2,workerName:'Ana',at:'2026-11-03T16:00:00.000Z',category:'Pedido',action:'Actualización',reference:'RAHY-1'});
+  assert.equal(get.status,200);const data=await get.json();assert.equal(data.rows[0].paymentCents,65000);assert.equal(data.totalPaymentCents,65000);assert.equal(data.rows[0].deductionCents,7222);assert.equal(data.rows[0].netPaymentCents,57778);assert.equal(data.totalDeductionCents,7222);assert.equal(data.totalNetCents,57778);assert.equal(data.rows[0].rahyActorRef,'owner');assert.ok(data.rows[0].notWorkedDays>0);assert.equal(data.rows[0].daysWorked,2);assert.equal(data.rows[0].totalEffectiveSeconds,23400);assert.ok(data.days.some(day=>day.status==='SinRegistro'));assert.ok(data.days.some(day=>day.status==='AsistenciaManual'&&day.note==='Olvidó marcar.'));assert.deepEqual(data.activities[0],{workerId:2,workerName:'Ana',at:'2026-11-03T16:00:00.000Z',category:'Pedido',action:'Actualización',reference:'RAHY-1'});
   const patch=await route.PATCH(new Request('https://rahy.test/api/owner/payroll',{method:'PATCH',headers:{Origin:'https://rahy.test','Content-Type':'application/json'},body:JSON.stringify({workerId:2,email:'',monthlySalaryCents:65000})}));
   assert.equal(patch.status,200);assert.deepEqual(saved,['empresa-uno:2','',65000,'']);
   const put=await route.PUT(new Request('https://rahy.test/api/owner/payroll',{method:'PUT',headers:{Origin:'https://rahy.test','Content-Type':'application/json'},body:JSON.stringify({workerId:2,workDate:'2026-11-03',startTime:'08:00',endTime:'13:00',breakMinutes:0,note:'Asistencia confirmada por encargado.'})}));
   assert.equal(put.status,200);assert.deepEqual(savedAdjustment,['empresa-uno:2','2026-11-03','2026-11-03T13:00:00.000Z','2026-11-03T18:00:00.000Z',0,'Asistencia confirmada por encargado.']);
   const conflict=await route.PUT(new Request('https://rahy.test/api/owner/payroll',{method:'PUT',headers:{Origin:'https://rahy.test','Content-Type':'application/json'},body:JSON.stringify({workerId:2,workDate:'2026-11-02',startTime:'08:00',endTime:'13:00',breakMinutes:0,note:'No debe reemplazar TikTime.'})}));
   assert.equal(conflict.status,409);
+  const post=await route.POST(new Request('https://rahy.test/api/owner/payroll',{method:'POST',headers:{Origin:'https://rahy.test','Content-Type':'application/json'},body:JSON.stringify({workerId:2,month:'2026-11',absentDays:3,absentMinutes:100,workdayMinutes:300,note:'Tres días y una hora cuarenta.'})}));
+  assert.equal(post.status,200);assert.deepEqual(savedDeduction,['empresa-uno:2','2026-11',3,100,300,'Tres días y una hora cuarenta.']);
 });
 
 test('payroll API rejects invalid months, foreign origins and unauthenticated reads',async()=>{
   let owner=true;
   const route=tsLoader({
     '../../../../lib/owner-request':{ownerRequest:async()=>owner},
-    '../../../../db/payroll':{payrollRates:async()=>[],savePayrollSalary:async()=>{},payrollActorExists:async()=>true,payrollAdjustments:async()=>[],savePayrollAdjustment:async()=>{},payrollActivities:async()=>[]},
+    '../../../../db/payroll':{payrollRates:async()=>[],savePayrollSalary:async()=>{},payrollActorExists:async()=>true,payrollAdjustments:async()=>[],savePayrollAdjustment:async()=>{},payrollActivities:async()=>[],payrollDeductions:async()=>[],savePayrollDeduction:async()=>{}},
     '../../../../lib/tiktime-payroll-server':{TikTimeConfigurationError:class extends Error{},fetchTikTimePayroll:async()=>{throw new Error('should not fetch');}},
   })('app/api/owner/payroll/route.ts');
   assert.equal((await route.GET(new Request('https://rahy.test/api/owner/payroll?month=bad'))).status,400);
