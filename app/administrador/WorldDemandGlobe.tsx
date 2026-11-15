@@ -22,7 +22,7 @@ const worldStyle={
   sources:{openStreetMap:{type:"raster" as const,tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},
   layers:[
     {id:"space",type:"background" as const,paint:{"background-color":"#010610"}},
-    {id:"world",type:"raster" as const,source:"openStreetMap",paint:{"raster-saturation":-.12,"raster-contrast":.12,"raster-brightness-min":.04,"raster-brightness-max":.96}},
+    {id:"world",type:"raster" as const,source:"openStreetMap",paint:{"raster-opacity":.86,"raster-saturation":-.42,"raster-contrast":.24,"raster-hue-rotate":8,"raster-brightness-min":.06,"raster-brightness-max":.62}},
   ],
 };
 

@@ -30,3 +30,9 @@ test("fullscreen expands the complete globe frame instead of detaching the map c
   assert.match(source,/new FullscreenControl\(\{container:frame\.current,pseudo:true\}\)/);
   assert.match(source,/ref=\{frame\} className="ownerMapFrame ownerWorldGlobe"/);
 });
+
+test("the dark globe palette keeps the labeled geographic map",()=>{
+  const source=readFileSync(new URL("../app/administrador/WorldDemandGlobe.tsx",import.meta.url),"utf8");
+  assert.match(source,/tile\.openstreetmap\.org/);
+  assert.match(source,/"raster-brightness-max":\.62/);
+});
