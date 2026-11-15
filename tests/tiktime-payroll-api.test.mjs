@@ -2,32 +2,38 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {tsLoader} from './helpers/load-ts.mjs';
 
-test('owner payroll API calculates a month and stores rates by TikTime worker identity',async t=>{
+test('owner payroll API keeps a fixed monthly salary and builds daily attendance filters',async t=>{
   const previous=process.env.TIKTIME_COMPANY_CODE;process.env.TIKTIME_COMPANY_CODE='empresa-uno';
   t.after(()=>{if(previous===undefined)delete process.env.TIKTIME_COMPANY_CODE;else process.env.TIKTIME_COMPANY_CODE=previous;});
-  let saved;
+  let saved,savedAdjustment;
   const route=tsLoader({
     '../../../../lib/owner-request':{ownerRequest:async()=>true},
     '../../../../db/payroll':{
-      payrollRates:async()=>[{worker_ref:'empresa-uno:2',worker_email:'',hourly_rate_cents:1250}],
-      savePayrollRate:async(...args)=>(saved=args,{worker_ref:args[0],worker_email:args[1],hourly_rate_cents:args[2]}),
+      payrollRates:async()=>[{worker_ref:'empresa-uno:2',worker_email:'',monthly_salary_cents:65000}],
+      savePayrollSalary:async(...args)=>(saved=args,{worker_ref:args[0],worker_email:args[1],monthly_salary_cents:args[2]}),
+      payrollAdjustments:async()=>[{worker_ref:'empresa-uno:2',work_date:'2026-11-03',started_at:'2026-11-03T13:00:00Z',ended_at:'2026-11-03T18:00:00Z',break_seconds:0,note:'Olvidó marcar.',updated_at:'2026-11-15T18:00:00Z'}],
+      savePayrollAdjustment:async(...args)=>(savedAdjustment=args,{worker_ref:args[0],work_date:args[1]}),
     },
     '../../../../lib/tiktime-payroll-server':{
       TikTimeConfigurationError:class extends Error{},
-      fetchTikTimePayroll:async()=>({from:'2026-11-01',to:'2026-11-30',generatedAt:'2026-12-01T00:00:00Z',summaries:[{workerId:2,workerName:'Ana',email:'',daysWorked:1,completedDays:1,incompleteDays:0,totalEffectiveSeconds:5400,totalBreakSeconds:0,totalDeficitSeconds:0,totalExtraSeconds:0}]}),
+      fetchTikTimePayroll:async()=>({from:'2026-11-01',to:'2026-11-30',generatedAt:'2026-11-15T18:00:00Z',summaries:[{workerId:2,workerName:'Ana',email:'',daysWorked:1,completedDays:1,incompleteDays:0,totalEffectiveSeconds:5400,totalBreakSeconds:0,totalDeficitSeconds:0,totalExtraSeconds:0}],days:[{workerId:2,workerName:'Ana',workDate:'2026-11-02',startedAt:'2026-11-02T13:00:00Z',endedAt:'2026-11-02T14:30:00Z',effectiveSeconds:5400,breakSeconds:0,deficitSeconds:0,extraSeconds:0,status:'JornadaCompletada',statusLabel:'Jornada completada'}]}),
     },
   })('app/api/owner/payroll/route.ts');
   const get=await route.GET(new Request('https://rahy.test/api/owner/payroll?month=2026-11'));
-  assert.equal(get.status,200);const data=await get.json();assert.equal(data.rows[0].paymentCents,1875);assert.equal(data.totalPaymentCents,1875);
-  const patch=await route.PATCH(new Request('https://rahy.test/api/owner/payroll',{method:'PATCH',headers:{Origin:'https://rahy.test','Content-Type':'application/json'},body:JSON.stringify({workerId:2,email:'',hourlyRateCents:1500})}));
-  assert.equal(patch.status,200);assert.deepEqual(saved,['empresa-uno:2','',1500]);
+  assert.equal(get.status,200);const data=await get.json();assert.equal(data.rows[0].paymentCents,65000);assert.equal(data.totalPaymentCents,65000);assert.ok(data.rows[0].notWorkedDays>0);assert.equal(data.rows[0].daysWorked,2);assert.equal(data.rows[0].totalEffectiveSeconds,23400);assert.ok(data.days.some(day=>day.status==='SinRegistro'));assert.ok(data.days.some(day=>day.status==='AsistenciaManual'&&day.note==='Olvidó marcar.'));
+  const patch=await route.PATCH(new Request('https://rahy.test/api/owner/payroll',{method:'PATCH',headers:{Origin:'https://rahy.test','Content-Type':'application/json'},body:JSON.stringify({workerId:2,email:'',monthlySalaryCents:65000})}));
+  assert.equal(patch.status,200);assert.deepEqual(saved,['empresa-uno:2','',65000]);
+  const put=await route.PUT(new Request('https://rahy.test/api/owner/payroll',{method:'PUT',headers:{Origin:'https://rahy.test','Content-Type':'application/json'},body:JSON.stringify({workerId:2,workDate:'2026-11-03',startTime:'08:00',endTime:'13:00',breakMinutes:0,note:'Asistencia confirmada por encargado.'})}));
+  assert.equal(put.status,200);assert.deepEqual(savedAdjustment,['empresa-uno:2','2026-11-03','2026-11-03T13:00:00.000Z','2026-11-03T18:00:00.000Z',0,'Asistencia confirmada por encargado.']);
+  const conflict=await route.PUT(new Request('https://rahy.test/api/owner/payroll',{method:'PUT',headers:{Origin:'https://rahy.test','Content-Type':'application/json'},body:JSON.stringify({workerId:2,workDate:'2026-11-02',startTime:'08:00',endTime:'13:00',breakMinutes:0,note:'No debe reemplazar TikTime.'})}));
+  assert.equal(conflict.status,409);
 });
 
 test('payroll API rejects invalid months, foreign origins and unauthenticated reads',async()=>{
   let owner=true;
   const route=tsLoader({
     '../../../../lib/owner-request':{ownerRequest:async()=>owner},
-    '../../../../db/payroll':{payrollRates:async()=>[],savePayrollRate:async()=>{}},
+    '../../../../db/payroll':{payrollRates:async()=>[],savePayrollSalary:async()=>{},payrollAdjustments:async()=>[],savePayrollAdjustment:async()=>{}},
     '../../../../lib/tiktime-payroll-server':{TikTimeConfigurationError:class extends Error{},fetchTikTimePayroll:async()=>{throw new Error('should not fetch');}},
   })('app/api/owner/payroll/route.ts');
   assert.equal((await route.GET(new Request('https://rahy.test/api/owner/payroll?month=bad'))).status,400);

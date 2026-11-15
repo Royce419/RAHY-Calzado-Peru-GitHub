@@ -38,7 +38,7 @@ export async function provisionDatabase() {
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE ON public.rahy_billing_drafts TO rahy_web_runtime; END IF; END $$`;
  await sql.query(PRESENCE_SCHEMA);
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_team_push,public.rahy_owner_push TO rahy_web_runtime; END IF; END $$`;
- await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE ON public.rahy_payroll_rates TO rahy_web_runtime; END IF; END $$`;
+ await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE ON public.rahy_payroll_rates,public.rahy_payroll_adjustments TO rahy_web_runtime; END IF; END $$`;
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT ON public.rahy_catalog_audit TO rahy_web_runtime; END IF; END $$`;
  await sql`CREATE INDEX IF NOT EXISTS rahy_presence_last_seen ON rahy_presence(last_seen)`;
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_presence TO rahy_web_runtime; END IF; END $$`;

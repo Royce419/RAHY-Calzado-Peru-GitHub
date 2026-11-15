@@ -1,13 +1,24 @@
-import {payrollRates, savePayrollRate} from '../../../../db/payroll';
+import {payrollAdjustments, payrollRates, savePayrollAdjustment, savePayrollSalary} from '../../../../db/payroll';
 import {ownerRequest} from '../../../../lib/owner-request';
 import {checkMutationRequest, readJsonBody, RequestBodyError} from '../../../../lib/request-security';
-import {paymentForSeconds, payrollMonthRange} from '../../../../lib/tiktime-payroll';
+import {expectedPayrollDates, payrollMonthRange} from '../../../../lib/tiktime-payroll';
 import {fetchTikTimePayroll, TikTimeConfigurationError} from '../../../../lib/tiktime-payroll-server';
 
 const headers = {'Cache-Control': 'private, no-store', Vary: 'Cookie'};
 const reply = (body: unknown, status = 200) => Response.json(body, {status, headers});
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function workerRef(workerId: number) { return `${process.env.TIKTIME_COMPANY_CODE?.trim() || 'main'}:${workerId}`; }
+function databaseDate(value: Date | string) {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  const match = /^\d{4}-\d{2}-\d{2}/.exec(String(value));
+  if (!match) throw new Error('La corrección manual contiene una fecha inválida.');
+  return match[0];
+}
+function databaseInstant(value: Date | string) {
+  const instant = new Date(value).toISOString();
+  if (!Number.isFinite(Date.parse(instant))) throw new Error('La corrección manual contiene una hora inválida.');
+  return instant;
+}
 
 export async function GET(request: Request) {
   if (!await ownerRequest(request)) return reply({error: 'Acceso exclusivo del propietario.'}, 403);
@@ -15,16 +26,69 @@ export async function GET(request: Request) {
   try { payrollMonthRange(month); }
   catch (cause) { return reply({error: (cause as Error).message}, 400); }
   try {
-    const [report, savedRates] = await Promise.all([fetchTikTimePayroll(month), payrollRates()]);
-    const rates = new Map(savedRates.map(rate => [rate.worker_ref, Number(rate.hourly_rate_cents)]));
-    const rows = report.summaries.map(summary => {
-      const hourlyRateCents = rates.get(workerRef(summary.workerId)) ?? 0;
-      return {...summary, hourlyRateCents, paymentCents: paymentForSeconds(summary.totalEffectiveSeconds, hourlyRateCents)};
+    const range = payrollMonthRange(month);
+    const [report, savedRates, adjustments] = await Promise.all([fetchTikTimePayroll(month), payrollRates(), payrollAdjustments(range.from, range.to)]);
+    const salaries = new Map(savedRates.map(rate => [rate.worker_ref, Number(rate.monthly_salary_cents)]));
+    const expectedDates = expectedPayrollDates(report.from, report.to);
+    const actualKeys = new Set(report.days.map(day => `${workerRef(day.workerId)}:${day.workDate}`));
+    const workerNames = new Map(report.summaries.map(summary => [workerRef(summary.workerId), summary.workerName]));
+    const manualDays = adjustments.flatMap(adjustment => {
+      const workDate = databaseDate(adjustment.work_date), workerName = workerNames.get(adjustment.worker_ref);
+      if (!workerName || actualKeys.has(`${adjustment.worker_ref}:${workDate}`)) return [];
+      const workerId = Number(adjustment.worker_ref.split(':').at(-1)), startedAt = databaseInstant(adjustment.started_at), endedAt = databaseInstant(adjustment.ended_at);
+      const breakSeconds = Number(adjustment.break_seconds), effectiveSeconds = Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 1000) - breakSeconds);
+      return [{workerId, workerName, workDate, startedAt, endedAt, effectiveSeconds, breakSeconds, deficitSeconds: 0, extraSeconds: 0, status: 'AsistenciaManual', statusLabel: 'Asistencia manual', manual: true, note: adjustment.note, updatedAt: databaseInstant(adjustment.updated_at)}];
     });
-    return reply({...report, rows, totalPaymentCents: rows.reduce((sum, row) => sum + row.paymentCents, 0)});
+    const rows = report.summaries.map(summary => {
+      const monthlySalaryCents = salaries.get(workerRef(summary.workerId)) ?? 0;
+      const manual = manualDays.filter(day => day.workerId === summary.workerId);
+      const workedDates = new Set([...report.days.filter(day => day.workerId === summary.workerId), ...manual].map(day => day.workDate));
+      return {...summary, daysWorked: summary.daysWorked + manual.length, completedDays: summary.completedDays + manual.length,
+        totalEffectiveSeconds: summary.totalEffectiveSeconds + manual.reduce((sum, day) => sum + day.effectiveSeconds, 0),
+        totalBreakSeconds: summary.totalBreakSeconds + manual.reduce((sum, day) => sum + day.breakSeconds, 0),
+        notWorkedDays: expectedDates.filter(date => !workedDates.has(date)).length, monthlySalaryCents, paymentCents: monthlySalaryCents};
+    });
+    const days = rows.flatMap(worker => {
+      const actual = report.days.filter(day => day.workerId === worker.workerId).map(day => ({...day, manual: false, note: '', updatedAt: null}));
+      const manual = manualDays.filter(day => day.workerId === worker.workerId);
+      const workedDates = new Set([...actual, ...manual].map(day => day.workDate));
+      const missing = expectedDates.filter(date => !workedDates.has(date)).map(workDate => ({workerId: worker.workerId, workerName: worker.workerName, workDate, startedAt: null, endedAt: null, effectiveSeconds: 0, breakSeconds: 0, deficitSeconds: 0, extraSeconds: 0, status: 'SinRegistro', statusLabel: 'Sin registro', manual: false, note: '', updatedAt: null}));
+      return [...actual, ...manual, ...missing];
+    }).sort((a, b) => b.workDate.localeCompare(a.workDate) || a.workerName.localeCompare(b.workerName, 'es'));
+    return reply({...report, rows, days, expectedWorkDays: expectedDates.length, totalPaymentCents: rows.reduce((sum, row) => sum + row.paymentCents, 0)});
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : 'No se pudo sincronizar con TikTime.';
     return reply({error: message, configurationRequired: cause instanceof TikTimeConfigurationError}, cause instanceof TikTimeConfigurationError ? 503 : 502);
+  }
+}
+
+export async function PUT(request: Request) {
+  const blocked = checkMutationRequest(request); if (blocked) return blocked;
+  if (!await ownerRequest(request)) return reply({error: 'Acceso exclusivo del propietario.'}, 403);
+  let input: Record<string, unknown>;
+  try { input = await readJsonBody(request) as Record<string, unknown>; }
+  catch (cause) { return reply({error: 'No se pudo leer la asistencia.'}, cause instanceof RequestBodyError ? 413 : 400); }
+  const workerId = input.workerId, workDate = typeof input.workDate === 'string' ? input.workDate : '';
+  const startTime = typeof input.startTime === 'string' ? input.startTime : '', endTime = typeof input.endTime === 'string' ? input.endTime : '';
+  const breakMinutes = input.breakMinutes, note = typeof input.note === 'string' ? input.note.trim() : '';
+  if (!Number.isSafeInteger(workerId) || Number(workerId) <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(workDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime) || !Number.isSafeInteger(breakMinutes) || Number(breakMinutes) < 0 || Number(breakMinutes) > 1440 || !note || note.length > 300) return reply({error: 'Completa la fecha, las horas, el refrigerio y una observación válida.'}, 400);
+  let range: {from: string; to: string};
+  try { range = payrollMonthRange(workDate.slice(0, 7)); }
+  catch (cause) { return reply({error: (cause as Error).message}, 400); }
+  if (!expectedPayrollDates(range.from, range.to).includes(workDate)) return reply({error: 'Solo puedes corregir un día transcurrido de lunes a sábado.'}, 400);
+  const startedAt = new Date(`${workDate}T${startTime}:00-05:00`), endedAt = new Date(`${workDate}T${endTime}:00-05:00`);
+  const durationSeconds = Math.round((endedAt.getTime() - startedAt.getTime()) / 1000), breakSeconds = Number(breakMinutes) * 60;
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 18 * 3600 || breakSeconds >= durationSeconds) return reply({error: 'La salida debe ser posterior a la entrada, la jornada no puede superar 18 horas y el refrigerio debe ser menor que la jornada.'}, 400);
+  try {
+    const report = await fetchTikTimePayroll(workDate.slice(0, 7));
+    const worker = report.summaries.find(summary => summary.workerId === Number(workerId));
+    if (!worker) return reply({error: 'El trabajador ya no está disponible en TikTime.'}, 404);
+    if (report.days.some(day => day.workerId === Number(workerId) && day.workDate === workDate)) return reply({error: 'TikTime ya tiene una jornada para ese día; no se reemplazó el registro original.'}, 409);
+    const adjustment = await savePayrollAdjustment(workerRef(Number(workerId)), workDate, startedAt.toISOString(), endedAt.toISOString(), breakSeconds, note);
+    return reply({adjustment});
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : 'No se pudo guardar la asistencia manual.';
+    return reply({error: message}, cause instanceof TikTimeConfigurationError ? 503 : 502);
   }
 }
 
@@ -35,8 +99,8 @@ export async function PATCH(request: Request) {
   try { input = await readJsonBody(request) as Record<string, unknown>; }
   catch (cause) { return reply({error: 'No se pudo leer la tarifa.'}, cause instanceof RequestBodyError ? 413 : 400); }
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
-  const workerId = input.workerId, hourlyRateCents = input.hourlyRateCents;
-  if (!Number.isSafeInteger(workerId) || Number(workerId) <= 0 || (email !== '' && (!emailPattern.test(email) || email.length > 254)) || !Number.isSafeInteger(hourlyRateCents) || Number(hourlyRateCents) < 0 || Number(hourlyRateCents) > 10000000) return reply({error: 'Indica un trabajador de TikTime y una tarifa por hora válida.'}, 400);
-  try { return reply({rate: await savePayrollRate(workerRef(Number(workerId)), email, Number(hourlyRateCents))}); }
-  catch { return reply({error: 'No se pudo guardar la tarifa. Comprueba que la migración de base de datos esté aplicada.'}, 503); }
+  const workerId = input.workerId, monthlySalaryCents = input.monthlySalaryCents;
+  if (!Number.isSafeInteger(workerId) || Number(workerId) <= 0 || (email !== '' && (!emailPattern.test(email) || email.length > 254)) || !Number.isSafeInteger(monthlySalaryCents) || Number(monthlySalaryCents) < 0 || Number(monthlySalaryCents) > 100000000) return reply({error: 'Indica un trabajador de TikTime y un sueldo mensual válido.'}, 400);
+  try { return reply({rate: await savePayrollSalary(workerRef(Number(workerId)), email, Number(monthlySalaryCents))}); }
+  catch { return reply({error: 'No se pudo guardar el sueldo. Comprueba que la migración de base de datos esté aplicada.'}, 503); }
 }

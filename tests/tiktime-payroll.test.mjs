@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {currentLimaMonth, parseTikTimePayrollReport, paymentForSeconds, payrollMonthRange} from '../lib/tiktime-payroll.ts';
+import {currentLimaMonth, expectedPayrollDates, parseTikTimePayrollReport, payrollMonthRange} from '../lib/tiktime-payroll.ts';
 
 test('monthly TikTime range includes the exact calendar month',()=>{
   assert.deepEqual(payrollMonthRange('2026-02'),{from:'2026-02-01',to:'2026-02-28'});
@@ -9,16 +9,18 @@ test('monthly TikTime range includes the exact calendar month',()=>{
   for(const month of ['','2026-00','2026-13','19-01']) assert.throws(()=>payrollMonthRange(month));
 });
 
-test('payment uses effective seconds and rounds once to the nearest cent',()=>{
-  assert.equal(paymentForSeconds(3600,1250),1250);
-  assert.equal(paymentForSeconds(5400,1250),1875);
-  assert.equal(paymentForSeconds(1,1000),0);
-  assert.throws(()=>paymentForSeconds(-1,1000));
+test('expected attendance dates include Monday through Saturday only up to today in Lima',()=>{
+  const dates=expectedPayrollDates('2026-11-01','2026-11-30',new Date('2026-11-15T18:00:00Z'));
+  assert.equal(dates.length,12);assert.equal(dates[0],'2026-11-02');assert.equal(dates.at(-1),'2026-11-14');
+  assert.deepEqual(expectedPayrollDates('2026-12-01','2026-12-31',new Date('2026-11-15T18:00:00Z')),[]);
 });
 
 test('TikTime payroll responses are normalized and reject unsafe values',()=>{
-  const report=parseTikTimePayrollReport({from:'2026-10-01',to:'2026-10-31',generatedAt:'2026-11-01T00:00:00Z',summaries:[{workerId:2,workerName:' Ana ',email:'ANA@EXAMPLE.COM',daysWorked:20,completedDays:19,incompleteDays:1,totalEffectiveSeconds:360000,totalBreakSeconds:36000,totalDeficitSeconds:1800,totalExtraSeconds:7200}]});
+  const day={workerId:2,workerName:'Ana',workDate:'2026-10-02',startedAt:'2026-10-02T13:00:00Z',endedAt:'2026-10-02T18:00:00Z',effectiveSeconds:18000,breakSeconds:0,deficitSeconds:0,extraSeconds:0,status:'JornadaCompletada',statusLabel:'Jornada completada'};
+  const report=parseTikTimePayrollReport({from:'2026-10-01',to:'2026-10-31',generatedAt:'2026-11-01T00:00:00Z',summaries:[{workerId:2,workerName:' Ana ',email:'ANA@EXAMPLE.COM',daysWorked:20,completedDays:19,incompleteDays:1,totalEffectiveSeconds:360000,totalBreakSeconds:36000,totalDeficitSeconds:1800,totalExtraSeconds:7200}],days:[day]});
   assert.equal(report.summaries[0].email,'ana@example.com');
   assert.equal(report.summaries[0].workerName,'Ana');
+  assert.equal(report.days[0].effectiveSeconds,18000);
   assert.throws(()=>parseTikTimePayrollReport({...report,summaries:[{...report.summaries[0],totalEffectiveSeconds:-1}]}));
+  assert.throws(()=>parseTikTimePayrollReport({...report,days:[{...day,effectiveSeconds:-1}]}));
 });

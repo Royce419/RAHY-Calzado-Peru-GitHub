@@ -23,8 +23,10 @@ TIKTIME_RAHY_SECRET=el-mismo-secreto-de-tiktime
 
 `TIKTIME_COMPANY_CODE` puede dejarse vacío cuando se usa el negocio principal de TikTime. Ninguna de estas variables debe llevar el prefijo `NEXT_PUBLIC_`.
 
-Después de desplegar ambos proyectos, ejecuta la migración de RAHY para crear `rahy_payroll_rates`. El propietario podrá abrir **Administración → Equipo y permisos → Horas y pago mensual**, asignar una tarifa por hora a cada trabajador de TikTime y consultar el total del mes. El correo se usa para indicar si también existe una cuenta RAHY, pero no es obligatorio para calcular el pago.
+Después de desplegar ambos proyectos, ejecuta la migración de RAHY para crear `rahy_payroll_rates`. El propietario podrá abrir **Administración → Equipo y permisos → Asistencia y pago mensual**, asignar un sueldo fijo a cada trabajador de TikTime y consultar el detalle diario. El correo se usa para indicar si también existe una cuenta RAHY, pero no es obligatorio.
 
-## Regla de cálculo
+La migración también crea `rahy_payroll_adjustments`. Desde el detalle diario, un día **Sin registro** permite guardar una asistencia manual con entrada, salida, refrigerio y observación. RAHY la identifica como **Asistencia manual**, la suma a los días y horas del mes y conserva intactos los datos originales de TikTime. Si TikTime luego recibe una jornada para esa fecha, prevalece el registro original de TikTime.
 
-El pago mostrado es `segundos efectivos × tarifa por hora ÷ 3600`, redondeado una sola vez al céntimo. Bonos, descuentos, impuestos y beneficios laborales no forman parte de este cálculo.
+## Sueldo y asistencia
+
+El pago mostrado es el sueldo fijo mensual guardado. Las horas efectivas, horas extra, déficit y días sin registro son informativos y no descuentan ni incrementan automáticamente el sueldo. Los días sin registro consideran lunes a sábado transcurridos dentro del mes; domingos y fechas futuras quedan excluidos.
