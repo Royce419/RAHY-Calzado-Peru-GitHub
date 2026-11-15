@@ -5,6 +5,7 @@ export const PAYROLL_RATES_SCHEMA = `CREATE TABLE IF NOT EXISTS rahy_payroll_rat
  worker_email TEXT NOT NULL DEFAULT '' CHECK(worker_email=lower(worker_email) AND length(worker_email)<=254),
  hourly_rate_cents INTEGER NOT NULL DEFAULT 0 CHECK(hourly_rate_cents>=0 AND hourly_rate_cents<=10000000),
  monthly_salary_cents INTEGER NOT NULL DEFAULT 0 CHECK(monthly_salary_cents>=0 AND monthly_salary_cents<=100000000),
+ rahy_actor_ref TEXT NOT NULL DEFAULT '' CHECK(length(rahy_actor_ref)<=120),
  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 )`;
 
@@ -26,14 +27,16 @@ export async function ensurePayrollRatesTable() {
   if (!ready) ready = (async () => {
     const sql = getDb();
     if (process.env.DATABASE_SCHEMA_MODE === 'provisioned') {
-      await sql`SELECT worker_ref,worker_email,monthly_salary_cents,updated_at FROM rahy_payroll_rates LIMIT 0`;
+      await sql`SELECT worker_ref,worker_email,monthly_salary_cents,rahy_actor_ref,updated_at FROM rahy_payroll_rates LIMIT 0`;
       await sql`SELECT worker_ref,work_date,started_at,ended_at,break_seconds,note,updated_at FROM rahy_payroll_adjustments LIMIT 0`;
       return;
     }
     await sql.query(PAYROLL_RATES_SCHEMA);
     await sql.query(PAYROLL_ADJUSTMENTS_SCHEMA);
     await sql`ALTER TABLE rahy_payroll_rates ADD COLUMN IF NOT EXISTS monthly_salary_cents INTEGER NOT NULL DEFAULT 0 CHECK(monthly_salary_cents>=0 AND monthly_salary_cents<=100000000)`;
+    await sql`ALTER TABLE rahy_payroll_rates ADD COLUMN IF NOT EXISTS rahy_actor_ref TEXT NOT NULL DEFAULT '' CHECK(length(rahy_actor_ref)<=120)`;
     await sql`ALTER TABLE rahy_payroll_rates ALTER COLUMN hourly_rate_cents SET DEFAULT 0`;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS rahy_payroll_rates_actor_unique ON rahy_payroll_rates(rahy_actor_ref) WHERE rahy_actor_ref<>''`;
   })();
   try { await ready; } catch (cause) { ready = null; throw cause; }
 }
@@ -46,14 +49,35 @@ export type PayrollAdjustment = {
 export async function payrollRates() {
   await ensurePayrollRatesTable();
   const sql = getDb();
-  return await sql`SELECT worker_ref,worker_email,monthly_salary_cents,updated_at FROM rahy_payroll_rates` as {worker_ref: string; worker_email: string; monthly_salary_cents: number; updated_at: Date | string}[];
+  return await sql`SELECT worker_ref,worker_email,monthly_salary_cents,rahy_actor_ref,updated_at FROM rahy_payroll_rates` as {worker_ref: string; worker_email: string; monthly_salary_cents: number; rahy_actor_ref: string; updated_at: Date | string}[];
 }
 
-export async function savePayrollSalary(workerRef: string, email: string, monthlySalaryCents: number) {
+export async function savePayrollSalary(workerRef: string, email: string, monthlySalaryCents: number, rahyActorRef: string) {
   await ensurePayrollRatesTable();
   const sql = getDb();
-  const rows = await sql`INSERT INTO rahy_payroll_rates(worker_ref,worker_email,monthly_salary_cents) VALUES(${workerRef},${email},${monthlySalaryCents}) ON CONFLICT(worker_ref) DO UPDATE SET worker_email=EXCLUDED.worker_email,monthly_salary_cents=EXCLUDED.monthly_salary_cents,updated_at=NOW() RETURNING worker_ref,worker_email,monthly_salary_cents,updated_at`;
-  return rows[0] as {worker_ref: string; worker_email: string; monthly_salary_cents: number; updated_at: Date | string};
+  const rows = await sql`INSERT INTO rahy_payroll_rates(worker_ref,worker_email,monthly_salary_cents,rahy_actor_ref) VALUES(${workerRef},${email},${monthlySalaryCents},${rahyActorRef}) ON CONFLICT(worker_ref) DO UPDATE SET worker_email=EXCLUDED.worker_email,monthly_salary_cents=EXCLUDED.monthly_salary_cents,rahy_actor_ref=EXCLUDED.rahy_actor_ref,updated_at=NOW() RETURNING worker_ref,worker_email,monthly_salary_cents,rahy_actor_ref,updated_at`;
+  return rows[0] as {worker_ref: string; worker_email: string; monthly_salary_cents: number; rahy_actor_ref: string; updated_at: Date | string};
+}
+
+export async function payrollActorExists(actorRef: string) {
+  if (actorRef === '' || actorRef === 'owner') return true;
+  const id = actorRef.startsWith('staff:') ? actorRef.slice(6) : '';
+  if (!id) return false;
+  const sql = getDb();
+  const rows = await sql`SELECT id FROM rahy_staff WHERE id=${id}::uuid LIMIT 1`;
+  return rows.length > 0;
+}
+
+export type PayrollActivity = {at: Date | string; actor: unknown; category: string; action: string; reference: string};
+export async function payrollActivities(from: string, to: string) {
+  const sql = getDb();
+  return await sql`SELECT at,actor,category,action,reference FROM (
+    SELECT at,actor,'Pedido'::text AS category,action,order_id::text AS reference FROM rahy_order_audit
+      WHERE at >= (${from}::date::timestamp AT TIME ZONE 'America/Lima') AND at < ((${to}::date+1)::timestamp AT TIME ZONE 'America/Lima')
+    UNION ALL
+    SELECT at,actor,'Calzado'::text AS category,action,product_id::text AS reference FROM rahy_catalog_audit
+      WHERE at >= (${from}::date::timestamp AT TIME ZONE 'America/Lima') AND at < ((${to}::date+1)::timestamp AT TIME ZONE 'America/Lima')
+  ) AS activity ORDER BY at DESC LIMIT 2000` as PayrollActivity[];
 }
 
 export async function payrollAdjustments(from: string, to: string) {

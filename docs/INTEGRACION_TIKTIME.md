@@ -27,6 +27,8 @@ Después de desplegar ambos proyectos, ejecuta la migración de RAHY para crear 
 
 La migración también crea `rahy_payroll_adjustments`. Desde el detalle diario, un día **Sin registro** permite guardar una asistencia manual con entrada, salida, refrigerio y observación. RAHY la identifica como **Asistencia manual**, la suma a los días y horas del mes y conserva intactos los datos originales de TikTime. Si TikTime luego recibe una jornada para esa fecha, prevalece el registro original de TikTime.
 
+Cada trabajador de TikTime puede vincularse con **Propietario RAHY** o con una cuenta individual del equipo. El panel actualiza automáticamente las jornadas cada 30 segundos y, usando las auditorías existentes, muestra las acciones atribuidas en pedidos y calzados durante el mes. Una cuenta RAHY solo puede vincularse a un trabajador de TikTime para evitar atribuciones duplicadas.
+
 ## Sueldo y asistencia
 
 El pago mostrado es el sueldo fijo mensual guardado. Las horas efectivas, horas extra, déficit y días sin registro son informativos y no descuentan ni incrementan automáticamente el sueldo. Los días sin registro consideran lunes a sábado transcurridos dentro del mes; domingos y fechas futuras quedan excluidos.

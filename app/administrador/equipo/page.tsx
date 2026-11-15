@@ -40,7 +40,7 @@ export default async function TeamPage() {
           </div>
           <Link prefetch={false} className="ownerAction" href="/administrador">Volver al resumen <span aria-hidden="true">←</span></Link>
         </div>
-        <Payroll initialMonth={currentLimaMonth()} memberEmails={rows.map(member => member.email)} />
+        <Payroll initialMonth={currentLimaMonth()} members={rows.map(member=>({id:member.id,name:member.name,email:member.email,active:member.active}))} />
         <Team members={rows} />
       </div>
     </main>
