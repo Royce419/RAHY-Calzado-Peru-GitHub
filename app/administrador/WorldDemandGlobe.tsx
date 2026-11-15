@@ -19,10 +19,10 @@ const filters:Array<{key:DemandFilterKey;label:string;short:string}>=[
 
 const worldStyle={
   version:8 as const,
-  sources:{earthSatellite:{type:"raster" as const,tiles:["https://gibs.earthdata.nasa.gov/wmts/epsg3857/std/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg"],tileSize:256,maxzoom:8,attribution:'Earth imagery: <a href="https://www.earthdata.nasa.gov/gibs">NASA EOSDIS GIBS</a>'}},
+  sources:{openStreetMap:{type:"raster" as const,tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},
   layers:[
     {id:"space",type:"background" as const,paint:{"background-color":"#010610"}},
-    {id:"world",type:"raster" as const,source:"earthSatellite",paint:{"raster-saturation":.14,"raster-contrast":.16,"raster-brightness-min":.04,"raster-brightness-max":.94}},
+    {id:"world",type:"raster" as const,source:"openStreetMap",paint:{"raster-saturation":-.12,"raster-contrast":.12,"raster-brightness-min":.04,"raster-brightness-max":.96}},
   ],
 };
 
