@@ -14,6 +14,7 @@ import {useAdminSection} from "./use-admin-section";
 import {useAmountVisibility} from "../../lib/use-amount-visibility";
 import AmountVisibilityToggle from "../components/AmountVisibilityToggle";
 import SalesDestinationMap from "./SalesDestinationMap";
+import ServiceRenewals from "./ServiceRenewals";
 import type {customerInsights} from "../../lib/customer-insights";
 import type {CommercialPeriodKey} from "../../lib/commercial-insights";
 
@@ -57,6 +58,7 @@ export default function Dashboard({data}: {data: ReturnType<typeof customerInsig
     {section === "resumen" && <>
       <div className="ownerOverviewLabel"><h2>Panorama general</h2><span>Historial registrado en la tienda</span></div>
       <section className="ownerStats" aria-label="Indicadores del negocio">{metrics.map(metric => <article key={metric.label} data-tone={metric.tone}><div className="ownerMetricLabel"><span>{metric.label}</span><i><AdminIcon name={metric.icon}/></i></div><strong>{metric.value}</strong><small>{metric.note}</small></article>)}</section>
+      <ServiceRenewals compact/>
       <details className="ownerNote"><summary>Cómo se calculan estos indicadores</summary><p>El valor corresponde a pedidos registrados, no a cobros confirmados. El saldo pendiente, los saldos por cliente y los pedidos sin entregar incluyen únicamente pedidos desde el 1 de septiembre de 2026 (hora de Perú). Se excluyen cancelados, anulados y devueltos ({data.excluded}). Los pedidos sin cliente vinculado ({data.unlinked}) cuentan en los totales, pero no en el ranking.</p></details>
       <section className="ownerSalesAnalytics" aria-labelledby="sales-analytics-title">
         <div className="ownerAnalyticsHeading"><div><p>LECTURA COMERCIAL</p><h2 id="sales-analytics-title">Qué calzado sale más y desde dónde compran</h2><span>{commercial.label} · {commercial.range}. No se incluyen cancelados, anulados ni devueltos.</span></div><span className="ownerLiveBadge"><i/> Datos reales</span></div>
@@ -94,7 +96,7 @@ export default function Dashboard({data}: {data: ReturnType<typeof customerInsig
   <p>{rows.length} clientes encontrados</p><div className="ownerTable" tabIndex={0} role="region" aria-label="Tabla con desplazamiento horizontal"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Registro</th><th>Pedidos / pares</th><th>Valor</th><th>Saldo desde 01/09/2026</th><th>Último pedido</th></tr></thead><tbody>{rows.slice((currentPage-1)*20,currentPage*20).map(row=><tr key={row.id}><td><b>{row.full_name}</b><small>{row.email}</small></td><td>{row.phone}</td><td>{date(row.created_at)}</td><td>{row.orders} / {row.pairs}</td><td>{money(row.amount)}</td><td>{money(row.balance)}</td><td>{date(row.lastOrder)}</td></tr>)}</tbody></table></div>{!rows.length&&<p>No hay clientes que coincidan con la búsqueda.</p>}
   <nav aria-label="Páginas de clientes"><button disabled={currentPage===1} onClick={()=>setPage(currentPage-1)}>Anterior</button><span>{currentPage} de {pages}</span><button disabled={currentPage>=pages} onClick={()=>setPage(currentPage+1)}>Siguiente</button></nav></section>}
     </>}
-    {section === "recursos" && <><DatabaseConsumption/><div className="ownerResourcesGrid"><StorageCapacity/><OnlineUsers/></div></>}
+    {section === "recursos" && <><ServiceRenewals/><DatabaseConsumption/><div className="ownerResourcesGrid"><StorageCapacity/><OnlineUsers/></div></>}
     {section === "historial-catalogo" && <CatalogHistory hideAmounts={amountsHidden !== false}/>}
   </main>;
 }

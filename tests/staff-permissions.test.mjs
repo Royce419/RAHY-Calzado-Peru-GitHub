@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {staffAllowed} from "../lib/staff-permissions.ts";
 test("workers can perform routine order tasks",()=>{
- for(const [method,path] of [["GET","/admin-pedidos"],["POST","/api/seguimiento"],["GET","/api/admin/orders/list"],["POST","/api/admin/orders"],["PATCH","/api/admin/orders"],["POST","/api/admin/orders/payment"]])assert.equal(staffAllowed("operator",method,path),true);
+ for(const [method,path] of [["GET","/admin-pedidos"],["POST","/api/seguimiento"],["GET","/api/admin/orders/list"],["GET","/api/admin/search"],["POST","/api/admin/orders"],["PATCH","/api/admin/orders"],["POST","/api/admin/orders/payment"]])assert.equal(staffAllowed("operator",method,path),true);
 });
 test("workers cannot delete, export or change inventory even by calling the API",()=>{
  for(const [method,path] of [["DELETE","/api/admin/orders"],["GET","/api/admin/orders/export"],["POST","/api/admin/inventory"],["PATCH","/api/admin/inventory"],["DELETE","/api/admin/inventory"],["POST","/api/owner/team"]])assert.equal(staffAllowed("operator",method,path),false);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode} from "react";
 import AdminIcon, {type AdminIconName} from "../administrador/AdminIcon";
+import AdminGlobalSearch, {AdminWorkspaceSwitch} from "../administrador/AdminGlobalSearch";
 
 export const orderAreas = {
   pedidos: {title: "Gestión de pedidos", label: "OPERACIÓN DIARIA", description: "Busca, registra y gestiona los pedidos de tu tienda."},
@@ -87,7 +88,8 @@ export default function OrdersShell({children, canManage, staffName}: {children:
   return <AreaContext.Provider value={area}><div className={`ownerPanel adminShell ordersShell${menuOpen ? " adminMenuOpen" : ""}`}>
     <a className="adminSkip" href="#order-workspace" onClick={event => {event.preventDefault(); document.getElementById("order-workspace")?.focus();}}>Ir a los pedidos</a>
     {menuOpen && <button type="button" className="adminMenuBackdrop" aria-label="Cerrar menú de pedidos" onClick={() => setMenuOpen(false)}/>}
-    <aside className="adminSidebar" id="orders-navigation" aria-label="Menú de pedidos"><div className="adminSidebarHeader"><Link className="adminBrand" href="/admin-pedidos">RAHY <span>PERÚ</span></Link><span className="adminBrandCaption">Gestión de pedidos</span><button type="button" className="adminMobileClose" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)}><AdminIcon name="close"/></button></div>
+    <aside className="adminSidebar" id="orders-navigation" aria-label="Menú de pedidos"><div className="adminSidebarHeader"><Link className="adminBrand" href="/admin-pedidos">RAHY <span>PERÚ</span></Link><span className="adminBrandCaption">Centro de gestión</span><button type="button" className="adminMobileClose" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)}><AdminIcon name="close"/></button></div>
+      <AdminWorkspaceSwitch current="pedidos" onNavigate={()=>setMenuOpen(false)}/>
       <nav className="adminNavigation" aria-label="Categorías de gestión de pedidos">{groups.map(group => <details className="adminNavGroup" key={group.label} open={group.label === "Operación diaria" || group.links.some(link => link.area === area)}><summary>{group.label}<AdminIcon name="chevron" size={13}/></summary><div>{group.links.filter(link => !link.restricted || canManage).map(link => {
         const active = link.area === area;
         const contents = <>{active && <i className="adminActivePill" aria-hidden="true"/>}<AdminIcon name={link.icon}/><span>{link.label}</span>{active && <i className="adminActiveDot"/>}</>;
@@ -96,6 +98,6 @@ export default function OrdersShell({children, canManage, staffName}: {children:
       })}</div></details>)}</nav>
       <div className="ordersSidebarAccount"><div className="adminSidebarFooter"><span className="adminAvatar">{staffName?.slice(0, 1).toUpperCase() || "R"}</span><div><strong>{staffName || "Administración RAHY"}</strong><small>{canManage ? "Gestión del negocio" : "Equipo de pedidos"}</small></div></div><form action="/api/admin/logout" method="post"><button type="submit" className="ordersLogoutButton"><AdminIcon name="external" size={16}/>Cerrar sesión</button></form></div>
     </aside>
-    <div className="adminMain"><div className="adminTopbar"><div className="adminBreadcrumb"><button className="adminMenuToggle" type="button" aria-label="Abrir menú de pedidos" aria-expanded={menuOpen} aria-controls="orders-navigation" onClick={() => setMenuOpen(value => !value)}><AdminIcon name="menu"/></button><span>Pedidos</span><span aria-hidden="true">/</span><b>{orderAreas[area].title}</b></div><Link className="adminStoreLink" href="/">Ver tienda <AdminIcon name="external" size={15}/></Link></div><div ref={contentRef} className="adminContent" id="order-workspace" tabIndex={-1}>{children}</div><footer className="adminFooter"><span>RAHY Perú · Gestión de pedidos</span><span>Acceso del equipo autorizado</span></footer></div>
+    <div className="adminMain"><div className="adminTopbar"><div className="adminBreadcrumb"><button className="adminMenuToggle" type="button" aria-label="Abrir menú de pedidos" aria-expanded={menuOpen} aria-controls="orders-navigation" onClick={() => setMenuOpen(value => !value)}><AdminIcon name="menu"/></button><span>Pedidos</span><span aria-hidden="true">/</span><b>{orderAreas[area].title}</b></div><div className="adminTopbarActions"><AdminGlobalSearch canManage={canManage}/><Link className="adminStoreLink" href="/">Ver tienda <AdminIcon name="external" size={15}/></Link></div></div><div ref={contentRef} className="adminContent" id="order-workspace" tabIndex={-1}>{children}</div><footer className="adminFooter"><span>RAHY Perú · Gestión de pedidos</span><span>Acceso del equipo autorizado</span></footer></div>
   </div></AreaContext.Provider>;
 }

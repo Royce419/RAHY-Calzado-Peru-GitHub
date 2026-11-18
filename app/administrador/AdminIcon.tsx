@@ -23,6 +23,9 @@ const paths = {
   close: "m6 6 12 12 M6 18 18 6",
   chevron: "m9 5 7 7-7 7",
   history: "M3 11a9 9 0 1 1 2.6 7 M3 4v7h7 M12 7v5l3 2",
+  search: "m21 21-4.35-4.35 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
+  calendar: "M6 2v4 M18 2v4 M3 9h18 M5 4h14a2 2 0 0 1 2 2v15H3V6a2 2 0 0 1 2-2Z M7 13h4 M7 17h3 M14 13h3",
+  plus: "M12 5v14 M5 12h14",
 } as const;
 
 export type AdminIconName = keyof typeof paths;

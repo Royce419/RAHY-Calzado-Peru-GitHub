@@ -12,6 +12,6 @@ const serverSnapshot = () => "resumen";
 
 export function useAdminSection() {
   const hash = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
-  const section = ["consumo-neon", "almacenamiento", "conectados"].includes(hash) ? "recursos" : hash;
+  const section = ["renovaciones", "consumo-neon", "almacenamiento", "conectados"].includes(hash) ? "recursos" : hash;
   return ["resumen", "atencion", "notificaciones", "clientes", "ranking", "recursos", "historial-catalogo"].includes(section) ? section : "resumen";
 }
