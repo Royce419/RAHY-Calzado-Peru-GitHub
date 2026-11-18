@@ -33,4 +33,4 @@ El cálculo referencial de descuentos se guarda por trabajador y mes en `rahy_pa
 
 ## Sueldo y asistencia
 
-El pago mostrado es el sueldo fijo mensual guardado. Las horas efectivas, horas extra, déficit y días sin registro son informativos y no descuentan ni incrementan automáticamente el sueldo. Los días sin registro consideran lunes a sábado transcurridos dentro del mes; domingos y fechas futuras quedan excluidos.
+El pago mostrado es el sueldo fijo mensual guardado. Las horas efectivas, horas extra, déficit y días sin registro son informativos y no descuentan ni incrementan automáticamente el sueldo. Los días sin registro consideran lunes a sábado transcurridos dentro del mes y excluyen las fechas futuras. Royce Kevin tiene un horario individual de 30 horas semanales: miércoles 10 horas y jueves, viernes, sábado y domingo 5 horas; lunes y martes quedan libres solamente para él. RAHY usa esa distribución para sus ausencias, déficit y horas extra sin cambiar el horario de los demás trabajadores. La conexión continúa siendo de solo lectura: las marcaciones originales deben realizarse en TikTime.

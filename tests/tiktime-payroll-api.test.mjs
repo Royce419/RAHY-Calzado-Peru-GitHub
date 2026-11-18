@@ -46,3 +46,20 @@ test('payroll API rejects invalid months, foreign origins and unauthenticated re
   assert.equal((await route.PATCH(new Request('https://rahy.test/api/owner/payroll',{method:'PATCH',headers:{Origin:'https://evil.test','Content-Type':'application/json'},body:'{}'}))).status,403);
   owner=false;assert.equal((await route.GET(new Request('https://rahy.test/api/owner/payroll?month=2026-11'))).status,403);
 });
+
+test('payroll API applies the Wednesday to Sunday schedule only to Royce Kevin',async()=>{
+  const route=tsLoader({
+    '../../../../lib/owner-request':{ownerRequest:async()=>true},
+    '../../../../db/payroll':{payrollRates:async()=>[],savePayrollSalary:async()=>{},payrollActorExists:async()=>true,payrollAdjustments:async()=>[],savePayrollAdjustment:async()=>{},payrollActivities:async()=>[],payrollDeductions:async()=>[],savePayrollDeduction:async()=>{}},
+    '../../../../lib/tiktime-payroll-server':{
+      TikTimeConfigurationError:class extends Error{},
+      fetchTikTimePayroll:async()=>({from:'2026-10-01',to:'2026-10-31',generatedAt:'2026-11-01T18:00:00Z',summaries:[{workerId:9,workerName:'Royce Kevin',email:'',daysWorked:1,completedDays:1,incompleteDays:0,totalEffectiveSeconds:28800,totalBreakSeconds:0,totalDeficitSeconds:0,totalExtraSeconds:0}],days:[{workerId:9,workerName:'Royce Kevin',workDate:'2026-10-07',startedAt:'2026-10-07T13:00:00Z',endedAt:'2026-10-07T21:00:00Z',effectiveSeconds:28800,breakSeconds:0,deficitSeconds:0,extraSeconds:0,status:'JornadaCompletada',statusLabel:'Jornada completada'}]}),
+    },
+  })('app/api/owner/payroll/route.ts');
+  const response=await route.GET(new Request('https://rahy.test/api/owner/payroll?month=2026-10'));
+  assert.equal(response.status,200);const data=await response.json(),row=data.rows[0];
+  assert.equal(row.customSchedule,true);assert.equal(row.weeklyScheduledMinutes,1800);assert.equal(row.totalDeficitSeconds,7200);assert.equal(row.deductionMinutes,120);
+  const missing=new Set(data.days.filter(day=>day.status==='SinRegistro').map(day=>day.workDate));
+  assert.equal(missing.has('2026-10-04'),true);assert.equal(missing.has('2026-10-05'),false);assert.equal(missing.has('2026-10-06'),false);
+  assert.equal(data.days.find(day=>day.workDate==='2026-10-07').scheduledMinutes,600);
+});

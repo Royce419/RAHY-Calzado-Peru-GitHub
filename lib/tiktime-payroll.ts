@@ -43,14 +43,38 @@ export function currentLimaDate(now = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+export type PayrollSchedule = {custom: boolean; weeklyMinutes: number; label: string; minutesByDay: Readonly<Record<number, number>>};
+const DEFAULT_PAYROLL_SCHEDULE: PayrollSchedule = {custom:false,weeklyMinutes:1800,label:'Lunes a sábado · 5 h diarias',minutesByDay:{0:0,1:300,2:300,3:300,4:300,5:300,6:300}};
+const ROYCE_KEVIN_SCHEDULE: PayrollSchedule = {custom:true,weeklyMinutes:1800,label:'Miércoles 10 h · jueves a domingo 5 h',minutesByDay:{0:300,1:0,2:0,3:600,4:300,5:300,6:300}};
+
+function normalizedWorkerName(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+}
+
+/** Royce Kevin has an individual 30-hour schedule. Every other worker keeps the existing schedule. */
+export function payrollScheduleForWorker(workerName: string): PayrollSchedule {
+  const names = normalizedWorkerName(workerName);
+  return names.includes('royce') && names.includes('kevin') ? ROYCE_KEVIN_SCHEDULE : DEFAULT_PAYROLL_SCHEDULE;
+}
+
+export function scheduledPayrollMinutes(workerName: string, workDate: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(workDate)) return 0;
+  return payrollScheduleForWorker(workerName).minutesByDay[new Date(`${workDate}T00:00:00Z`).getUTCDay()] || 0;
+}
+
 /** Monday through Saturday, capped at today in Lima. Sundays are not absences. */
 export function expectedPayrollDates(from: string, to: string, now = new Date()) {
+  return expectedPayrollDatesForWorker(from, to, '', now);
+}
+
+export function expectedPayrollDatesForWorker(from: string, to: string, workerName: string, now = new Date()) {
   const today = currentLimaDate(now), last = to < today ? to : today;
   if (last < from) return [];
   const result: string[] = [];
   for (let cursor = Date.parse(`${from}T00:00:00Z`); cursor <= Date.parse(`${last}T00:00:00Z`); cursor += 86400000) {
     const date = new Date(cursor);
-    if (date.getUTCDay() !== 0) result.push(date.toISOString().slice(0, 10));
+    const workDate = date.toISOString().slice(0, 10);
+    if (scheduledPayrollMinutes(workerName, workDate) > 0) result.push(workDate);
   }
   return result;
 }

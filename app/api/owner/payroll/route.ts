@@ -1,7 +1,7 @@
 import {payrollActivities, payrollActorExists, payrollAdjustments, payrollDeductions, payrollRates, savePayrollAdjustment, savePayrollDeduction, savePayrollSalary} from '../../../../db/payroll';
 import {ownerRequest} from '../../../../lib/owner-request';
 import {checkMutationRequest, readJsonBody, RequestBodyError} from '../../../../lib/request-security';
-import {expectedPayrollDates, payrollMonthRange} from '../../../../lib/tiktime-payroll';
+import {expectedPayrollDates, expectedPayrollDatesForWorker, payrollMonthRange, payrollScheduleForWorker, scheduledPayrollMinutes} from '../../../../lib/tiktime-payroll';
 import {fetchTikTimePayroll, TikTimeConfigurationError} from '../../../../lib/tiktime-payroll-server';
 
 const headers = {'Cache-Control': 'private, no-store', Vary: 'Cookie'};
@@ -37,35 +37,51 @@ export async function GET(request: Request) {
     const salaries = new Map(savedRates.map(rate => [rate.worker_ref, Number(rate.monthly_salary_cents)]));
     const actorRefs = new Map(savedRates.map(rate => [rate.worker_ref, rate.rahy_actor_ref || '']));
     const deductions = new Map(savedDeductions.map(deduction => [deduction.worker_ref, deduction]));
-    const expectedDates = expectedPayrollDates(report.from, report.to);
-    const actualKeys = new Set(report.days.map(day => `${workerRef(day.workerId)}:${day.workDate}`));
     const workerNames = new Map(report.summaries.map(summary => [workerRef(summary.workerId), summary.workerName]));
+    const scheduledReportDays = report.days.map(day => {
+      const workerName = workerNames.get(workerRef(day.workerId)) || day.workerName;
+      const schedule = payrollScheduleForWorker(workerName), scheduledMinutes = scheduledPayrollMinutes(workerName, day.workDate);
+      if (!schedule.custom) return {...day, workerName, scheduledMinutes};
+      const scheduledSeconds = scheduledMinutes * 60;
+      return {...day, workerName, scheduledMinutes, deficitSeconds: Math.max(0, scheduledSeconds - day.effectiveSeconds), extraSeconds: Math.max(0, day.effectiveSeconds - scheduledSeconds)};
+    });
+    const actualKeys = new Set(scheduledReportDays.map(day => `${workerRef(day.workerId)}:${day.workDate}`));
     const manualDays = adjustments.flatMap(adjustment => {
       const workDate = databaseDate(adjustment.work_date), workerName = workerNames.get(adjustment.worker_ref);
       if (!workerName || actualKeys.has(`${adjustment.worker_ref}:${workDate}`)) return [];
       const workerId = Number(adjustment.worker_ref.split(':').at(-1)), startedAt = databaseInstant(adjustment.started_at), endedAt = databaseInstant(adjustment.ended_at);
       const breakSeconds = Number(adjustment.break_seconds), effectiveSeconds = Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 1000) - breakSeconds);
-      return [{workerId, workerName, workDate, startedAt, endedAt, effectiveSeconds, breakSeconds, deficitSeconds: 0, extraSeconds: 0, status: 'AsistenciaManual', statusLabel: 'Asistencia manual', manual: true, note: adjustment.note, updatedAt: databaseInstant(adjustment.updated_at)}];
+      const schedule = payrollScheduleForWorker(workerName), scheduledMinutes = scheduledPayrollMinutes(workerName, workDate), scheduledSeconds = scheduledMinutes * 60;
+      return [{workerId, workerName, workDate, startedAt, endedAt, effectiveSeconds, breakSeconds, scheduledMinutes,
+        deficitSeconds: schedule.custom ? Math.max(0, scheduledSeconds - effectiveSeconds) : 0,
+        extraSeconds: schedule.custom ? Math.max(0, effectiveSeconds - scheduledSeconds) : 0,
+        status: 'AsistenciaManual', statusLabel: 'Asistencia manual', manual: true, note: adjustment.note, updatedAt: databaseInstant(adjustment.updated_at)}];
     });
     const rows = report.summaries.map(summary => {
+      const schedule = payrollScheduleForWorker(summary.workerName), expectedDates = expectedPayrollDatesForWorker(report.from, report.to, summary.workerName);
       const monthlySalaryCents = salaries.get(workerRef(summary.workerId)) ?? 0;
       const manual = manualDays.filter(day => day.workerId === summary.workerId);
-      const workedDates = new Set([...report.days.filter(day => day.workerId === summary.workerId), ...manual].map(day => day.workDate));
+      const actual = scheduledReportDays.filter(day => day.workerId === summary.workerId);
+      const workedDates = new Set([...actual, ...manual].map(day => day.workDate));
       const notWorkedDays = expectedDates.filter(date => !workedDates.has(date)).length, savedDeduction = deductions.get(workerRef(summary.workerId));
-      const deductionDays = savedDeduction?.absent_days ?? notWorkedDays, deductionMinutes = savedDeduction?.absent_minutes ?? Math.round(summary.totalDeficitSeconds / 60);
-      const workdayMinutes = savedDeduction?.workday_minutes ?? 300;
+      const totalDeficitSeconds = schedule.custom ? [...actual, ...manual].reduce((sum, day) => sum + day.deficitSeconds, 0) : summary.totalDeficitSeconds;
+      const totalExtraSeconds = schedule.custom ? [...actual, ...manual].reduce((sum, day) => sum + day.extraSeconds, 0) : summary.totalExtraSeconds;
+      const deductionDays = savedDeduction?.absent_days ?? notWorkedDays, deductionMinutes = savedDeduction?.absent_minutes ?? Math.round(totalDeficitSeconds / 60);
+      const workdayMinutes = savedDeduction?.workday_minutes ?? (schedule.custom ? Math.round(schedule.weeklyMinutes / 5) : 300);
       const deductionCents = Math.min(monthlySalaryCents, Math.round(monthlySalaryCents * (deductionDays + deductionMinutes / workdayMinutes) / 30));
       return {...summary, daysWorked: summary.daysWorked + manual.length, completedDays: summary.completedDays + manual.length,
         totalEffectiveSeconds: summary.totalEffectiveSeconds + manual.reduce((sum, day) => sum + day.effectiveSeconds, 0),
         totalBreakSeconds: summary.totalBreakSeconds + manual.reduce((sum, day) => sum + day.breakSeconds, 0),
+        totalDeficitSeconds, totalExtraSeconds, customSchedule: schedule.custom, weeklyScheduledMinutes: schedule.weeklyMinutes, scheduleLabel: schedule.label, expectedWorkDays: expectedDates.length,
         notWorkedDays, monthlySalaryCents, paymentCents: monthlySalaryCents, rahyActorRef: actorRefs.get(workerRef(summary.workerId)) || '',
         deductionDays, deductionMinutes, workdayMinutes, deductionCents, netPaymentCents: monthlySalaryCents - deductionCents, deductionSaved: Boolean(savedDeduction), deductionNote: savedDeduction?.note || ''};
     });
     const days = rows.flatMap(worker => {
-      const actual = report.days.filter(day => day.workerId === worker.workerId).map(day => ({...day, manual: false, note: '', updatedAt: null}));
+      const expectedDates = expectedPayrollDatesForWorker(report.from, report.to, worker.workerName);
+      const actual = scheduledReportDays.filter(day => day.workerId === worker.workerId).map(day => ({...day, manual: false, note: '', updatedAt: null}));
       const manual = manualDays.filter(day => day.workerId === worker.workerId);
       const workedDates = new Set([...actual, ...manual].map(day => day.workDate));
-      const missing = expectedDates.filter(date => !workedDates.has(date)).map(workDate => ({workerId: worker.workerId, workerName: worker.workerName, workDate, startedAt: null, endedAt: null, effectiveSeconds: 0, breakSeconds: 0, deficitSeconds: 0, extraSeconds: 0, status: 'SinRegistro', statusLabel: 'Sin registro', manual: false, note: '', updatedAt: null}));
+      const missing = expectedDates.filter(date => !workedDates.has(date)).map(workDate => ({workerId: worker.workerId, workerName: worker.workerName, workDate, startedAt: null, endedAt: null, effectiveSeconds: 0, breakSeconds: 0, scheduledMinutes: scheduledPayrollMinutes(worker.workerName, workDate), deficitSeconds: 0, extraSeconds: 0, status: 'SinRegistro', statusLabel: 'Sin registro', manual: false, note: '', updatedAt: null}));
       return [...actual, ...manual, ...missing];
     }).sort((a, b) => b.workDate.localeCompare(a.workDate) || a.workerName.localeCompare(b.workerName, 'es'));
     const workersByActor = new Map(rows.filter(row => row.rahyActorRef).map(row => [row.rahyActorRef, row]));
@@ -74,7 +90,7 @@ export async function GET(request: Request) {
       if (!worker) return [];
       return [{workerId: worker.workerId, workerName: worker.workerName, at: databaseInstant(activity.at), category: activity.category, action: activity.action, reference: activity.reference}];
     });
-    return reply({...report, rows, days, activities, expectedWorkDays: expectedDates.length,
+    return reply({...report, rows, days, activities, expectedWorkDays: expectedPayrollDates(report.from, report.to).length,
       totalPaymentCents: rows.reduce((sum, row) => sum + row.paymentCents, 0), totalDeductionCents: rows.reduce((sum, row) => sum + row.deductionCents, 0), totalNetCents: rows.reduce((sum, row) => sum + row.netPaymentCents, 0)});
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : 'No se pudo sincronizar con TikTime.';
@@ -115,7 +131,6 @@ export async function PUT(request: Request) {
   let range: {from: string; to: string};
   try { range = payrollMonthRange(workDate.slice(0, 7)); }
   catch (cause) { return reply({error: (cause as Error).message}, 400); }
-  if (!expectedPayrollDates(range.from, range.to).includes(workDate)) return reply({error: 'Solo puedes corregir un día transcurrido de lunes a sábado.'}, 400);
   const startedAt = new Date(`${workDate}T${startTime}:00-05:00`), endedAt = new Date(`${workDate}T${endTime}:00-05:00`);
   const durationSeconds = Math.round((endedAt.getTime() - startedAt.getTime()) / 1000), breakSeconds = Number(breakMinutes) * 60;
   if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 18 * 3600 || breakSeconds >= durationSeconds) return reply({error: 'La salida debe ser posterior a la entrada, la jornada no puede superar 18 horas y el refrigerio debe ser menor que la jornada.'}, 400);
@@ -123,6 +138,7 @@ export async function PUT(request: Request) {
     const report = await fetchTikTimePayroll(workDate.slice(0, 7));
     const worker = report.summaries.find(summary => summary.workerId === Number(workerId));
     if (!worker) return reply({error: 'El trabajador ya no está disponible en TikTime.'}, 404);
+    if (!expectedPayrollDatesForWorker(range.from, range.to, worker.workerName).includes(workDate)) return reply({error: 'La fecha no corresponde al horario laboral configurado para este trabajador o todavía no ha transcurrido.'}, 400);
     if (report.days.some(day => day.workerId === Number(workerId) && day.workDate === workDate)) return reply({error: 'TikTime ya tiene una jornada para ese día; no se reemplazó el registro original.'}, 409);
     const adjustment = await savePayrollAdjustment(workerRef(Number(workerId)), workDate, startedAt.toISOString(), endedAt.toISOString(), breakSeconds, note);
     return reply({adjustment});
