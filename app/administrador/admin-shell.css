@@ -7,13 +7,15 @@
 .ownerPanel .adminNavigation{display:block;position:static;inset:auto;flex:1;min-height:0;height:auto;width:100%;margin:0;padding:18px 14px 22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#75b8ff transparent;background:transparent;box-shadow:none;transform:none;order:initial}
 .adminNavGroup+.adminNavGroup{margin-top:23px}
 .adminNavGroup>p{margin:0 12px 9px;font-size:9px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase;color:#bfdcff}
-.adminShell .adminNavLink{position:relative;display:flex;align-items:center;gap:11px;min-height:39px;margin:3px 0;padding:10px 12px;border-radius:7px;font-size:12px;line-height:1.4;font-weight:450;color:#e6f2ff;transition:background .15s,color .15s}
+.adminShell .adminNavLink{position:relative;isolation:isolate;display:flex;align-items:center;gap:11px;min-height:39px;margin:3px 0;padding:10px 12px;border-radius:7px;font-size:12px;line-height:1.4;font-weight:450;color:#e6f2ff;transition:background .15s,color .15s,transform .18s ease}
+.adminNavLink>*{position:relative;z-index:1}
 .adminNavLink>svg{flex-shrink:0;width:18px;height:18px;color:#bfdcff}
 .adminNavLink>span{flex:1;min-width:0}
-.adminShell .adminNavLink:hover{background:#ffffff09;color:#fff}
-.adminShell .adminNavActive{background:#0054b3;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #fff}
+.adminShell .adminNavLink:hover{background:#ffffff09;color:#fff;transform:translateX(2px)}
+.adminShell .adminNavActive{background:transparent;color:#fff;font-weight:600}
+.adminActivePill{position:absolute;z-index:0;inset:0;border:1px solid #ffffff18;border-radius:7px;background:linear-gradient(100deg,#0052aa,#0878e7);box-shadow:inset 3px 0 0 #fff,0 7px 18px #003d8335;view-transition-name:admin-active-pill}
 .adminNavActive>svg{color:#fff}
-.adminActiveDot{width:5px;height:5px;border-radius:50%;background:#fff;flex-shrink:0}
+.adminActiveDot{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ffffff18;flex-shrink:0}
 .adminSidebarFooter{flex-shrink:0;display:flex;gap:10px;align-items:center;margin:0 20px;padding:17px 0 20px;border-top:1px solid #ffffff12}
 .adminAvatar{display:grid;place-items:center;flex-shrink:0;width:33px;height:33px;border-radius:9px;background:#0054b3;border:1px solid #75b8ff;color:#fff;font-size:13px;font-weight:600}
 .adminSidebarFooter>div{flex:1;min-width:0}
@@ -27,6 +29,13 @@
 .adminShell .adminStoreLink{display:flex;align-items:center;flex-shrink:0;gap:8px;min-height:34px;padding:7px 11px;border:1px solid #e1e6ed;border-radius:7px;color:#4c637e;font-size:11px;font-weight:550}
 .adminStoreLink:hover{background:#f7f9fc}
 .adminContent{flex:1;min-width:0;width:100%;max-width:1660px;margin:0 auto;padding:32px 34px 38px;outline:none}
+.adminContentEnter{animation:adminContentReveal .28s cubic-bezier(.2,.8,.2,1) both}
+.adminContentEnter :is(.ownerStats>article,.ownerSection,.ownerSalesAnalytics,.ownerGeoCard,.ownerShortcutList>a,.ownerSummaryFooter){animation:adminCardReveal .36s cubic-bezier(.2,.8,.2,1) both}
+.adminContentEnter :is(.ownerStats>article,.ownerShortcutList>a):nth-child(2){animation-delay:35ms}
+.adminContentEnter :is(.ownerStats>article,.ownerShortcutList>a):nth-child(3){animation-delay:70ms}
+.adminContentEnter :is(.ownerStats>article,.ownerShortcutList>a):nth-child(4){animation-delay:105ms}
+.adminContentEnter .ownerStats>article:nth-child(5){animation-delay:140ms}
+.adminContentEnter .ownerStats>article:nth-child(6){animation-delay:175ms}
 .adminContent>*{min-width:0}
 .adminShell .adminContent>main{min-height:0;max-width:none;margin:0;padding:0!important;background:transparent;font-family:inherit}
 .adminContent .ownerWorkspace{max-width:none;margin:0;padding:0;min-width:0}
@@ -46,7 +55,11 @@
 @media(max-width:1100px){.ownerPanel.adminShell{--sidebar-width:226px}.adminContent{padding:26px 24px}.adminShell .adminTopbar{padding-inline:24px}.adminShell .adminFooter{margin-inline:24px}.adminSidebarHeader{padding-inline:24px}.adminShell .adminNavLink{font-size:11px;padding:10px}}
 @media(max-width:800px){.adminShell .adminSidebar{transform:translateX(-100%);transition:transform .18s;width:264px}.adminMenuOpen .adminSidebar{transform:translateX(0)}.adminMain{margin-left:0}.adminShell .adminTopbar{padding:12px 18px;min-height:62px}.adminContent{padding:24px 18px}.adminBreadcrumb{gap:9px}.adminBreadcrumb>span:first-of-type{display:none}.adminBreadcrumb>span:nth-of-type(2){display:none}.adminShell .adminMenuToggle,.adminShell .adminMobileClose{display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #dfe6ee;background:#fff;border-radius:7px;color:#4c637e;cursor:pointer;flex-shrink:0}.adminShell .adminMobileClose{position:absolute;top:24px;right:17px;border-color:#ffffff18;background:#ffffff08;color:#b1c5de}.adminMenuOpen .adminMenuBackdrop{display:block;position:fixed;inset:0;z-index:45;background:#101e3290;border:0;cursor:pointer}.adminShell .adminNavLink{min-height:44px;font-size:12px}.adminShell .adminFooter{margin-inline:18px;font-size:9px}.adminShell .adminSkip{left:16px}.adminShell .adminStoreLink{font-size:10px;gap:6px}.adminNavGroup+.adminNavGroup{margin-top:19px}}
 @media(max-width:400px){.adminContent{padding-inline:14px}.adminShell .adminTopbar{padding-inline:14px}.adminBreadcrumb>b{font-size:11px;max-width:175px}.adminShell .adminStoreLink{padding:7px 9px}.adminShell .adminStoreLink svg{display:none}}
-@media(prefers-reduced-motion:reduce){.adminShell .adminSidebar,.adminNavLink{transition:none}}
+@keyframes adminContentReveal{from{opacity:0;filter:blur(3px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes adminCardReveal{from{opacity:0;transform:translateY(13px) scale(.99)}to{opacity:1;transform:none}}
+::view-transition-group(admin-active-pill){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(admin-active-pill),::view-transition-new(admin-active-pill){height:100%;mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){.adminShell .adminSidebar,.adminNavLink{transition:none}.adminContentEnter,.adminContentEnter :is(.ownerStats>article,.ownerSection,.ownerSalesAnalytics,.ownerGeoCard,.ownerShortcutList>a,.ownerSummaryFooter){animation:none!important}::view-transition-group(admin-active-pill){animation-duration:0s}}
 
 /* Keep the existing tools inside the same administration frame. */
 .adminShell .adminContent>main h1{font-size:clamp(26px,2.5vw,34px);line-height:1.2;letter-spacing:-.9px}

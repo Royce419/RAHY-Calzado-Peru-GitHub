@@ -3129,6 +3129,14 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                       </div>
                       <b>✓</b>
                     </div>
+                    <div className="checkoutYapeQr">
+                      <Image src="/yape-qr.jpg" alt="QR de Yape de Compras Peruvian Group Inc Sac" width={494} height={448} unoptimized />
+                      <div>
+                        <strong>Escanea con Yape</strong>
+                        <span>Paga S/ {Math.min(50, total).toFixed(2)}</span>
+                        <small>Compras Peruvian Group Inc Sac</small>
+                      </div>
+                    </div>
                     <p className="paymentInstruction">Yapea <strong>S/ {Math.min(50, total).toFixed(2)}</strong> al número <strong>912 512 980</strong> para separar tu pedido y luego adjunta tu comprobante. El saldo de <strong>S/ {Math.max(0, total - 50).toFixed(2)}</strong> se paga cuando el pedido llegue a destino.</p>
                     <div className="orderMiniSummary">
                       <span>Resumen del pedido</span>

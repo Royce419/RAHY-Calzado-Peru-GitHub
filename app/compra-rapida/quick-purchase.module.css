@@ -46,6 +46,7 @@
 .shell .primary{position:relative;overflow:hidden}
 .shell .primary:not(:disabled)::after{content:"";position:absolute;inset:0;transform:translateX(-130%);background:linear-gradient(105deg,transparent 25%,#ffffff26 50%,transparent 75%);animation:buttonShine 5s ease-in-out 1s infinite;pointer-events:none}
 .shell .primary:hover:not(:disabled) svg{animation:arrowGo .65s ease infinite}
+.paymentQr{display:grid;place-items:center;flex:0 0 190px;width:190px;overflow:hidden;border:8px solid #fff;border-radius:14px;background:#fff;box-shadow:0 8px 24px #4f15551f}.paymentQr img{display:block;width:100%;height:auto}.payment>div:last-child{min-width:0}.payment>div:last-child p+p{margin-top:4px}
 @keyframes cardArrive{from{opacity:0;transform:translateY(25px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes selectCard{0%{transform:scale(1)}45%{transform:scale(.95);box-shadow:0 0 0 7px #b9d59970}100%{transform:scale(1);box-shadow:0 0 0 1px var(--green)}}
 @keyframes shoeFloat{0%,100%{transform:translateY(2px) rotate(-1deg)}50%{transform:translateY(-7px) rotate(2deg)}}
@@ -62,4 +63,5 @@
 @keyframes arrowGo{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 @media(max-width:740px){.shell .productCard{height:250px}.shell .productPhoto{height:150px;min-height:150px}.shell .productPhoto :global(.catalogShoeFrame){--shoe-height:150px}.shell .variantImage :global(.catalogShoeFrame){--shoe-height:200px}.shell .summaryImage{flex-basis:65px;width:65px;height:70px}.shell .summaryImage :global(.catalogShoeFrame){--shoe-height:70px}}
 @media(max-width:440px){.shell .productCard{height:244px}.shell .productPhoto{height:145px;min-height:145px}.shell .productPhoto :global(.catalogShoeFrame){--shoe-height:145px}.shell .variantImage :global(.catalogShoeFrame){--shoe-height:190px}}
+@media(max-width:560px){.payment{align-items:stretch;flex-direction:column}.paymentQr{width:min(230px,100%);flex-basis:auto;margin:auto}.payment>div:last-child{text-align:center}}
 @media(prefers-reduced-motion:reduce){.shell *,.shell *::before,.shell *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
