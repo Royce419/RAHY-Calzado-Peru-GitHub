@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode} from "react";
+import {createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode} from "react";
 import AdminIcon, {type AdminIconName} from "../administrador/AdminIcon";
 
 export const orderAreas = {
@@ -58,23 +58,44 @@ export default function OrdersShell({children, canManage, staffName}: {children:
   const hash = useSyncExternalStore(subscribe, snapshot, () => "");
   const area: OrderArea = Object.hasOwn(orderAreas, hash) && (canManage || !["inventario", "caja"].includes(hash)) ? hash as OrderArea : "pedidos";
   const [menuOpen, setMenuOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menuOpen) return;
     const close = (event: KeyboardEvent) => {if (event.key === "Escape") setMenuOpen(false);};
     window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close);
   }, [menuOpen]);
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    content.classList.remove("ordersContentEnter");
+    const frame = window.requestAnimationFrame(() => content.classList.add("ordersContentEnter"));
+    return () => window.cancelAnimationFrame(frame);
+  }, [area]);
+  const followArea = (event: MouseEvent<HTMLAnchorElement>, nextArea: OrderArea) => {
+    setMenuOpen(false);
+    if (nextArea === area) {event.preventDefault(); return;}
+    event.preventDefault();
+    const navigate = () => {
+      window.history.pushState(null, "", `#${nextArea}`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    };
+    const transitionDocument = document as Document & {startViewTransition?: (update: () => void) => unknown};
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && transitionDocument.startViewTransition) {
+      transitionDocument.startViewTransition(navigate);
+    } else navigate();
+  };
   return <AreaContext.Provider value={area}><div className={`ownerPanel adminShell ordersShell${menuOpen ? " adminMenuOpen" : ""}`}>
     <a className="adminSkip" href="#order-workspace" onClick={event => {event.preventDefault(); document.getElementById("order-workspace")?.focus();}}>Ir a los pedidos</a>
     {menuOpen && <button type="button" className="adminMenuBackdrop" aria-label="Cerrar menú de pedidos" onClick={() => setMenuOpen(false)}/>}
     <aside className="adminSidebar" id="orders-navigation" aria-label="Menú de pedidos"><div className="adminSidebarHeader"><Link className="adminBrand" href="/admin-pedidos">RAHY <span>PERÚ</span></Link><span className="adminBrandCaption">Gestión de pedidos</span><button type="button" className="adminMobileClose" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)}><AdminIcon name="close"/></button></div>
       <nav className="adminNavigation" aria-label="Categorías de gestión de pedidos">{groups.map(group => <details className="adminNavGroup" key={group.label} open={group.label === "Operación diaria" || group.links.some(link => link.area === area)}><summary>{group.label}<AdminIcon name="chevron" size={13}/></summary><div>{group.links.filter(link => !link.restricted || canManage).map(link => {
         const active = link.area === area;
-        const contents = <><AdminIcon name={link.icon}/><span>{link.label}</span>{active && <i className="adminActiveDot"/>}</>;
-        const props = {className: `adminNavLink${active ? " adminNavActive" : ""}`, "aria-current": active ? "page" as const : undefined, onClick: () => setMenuOpen(false)};
-        return link.area ? <a key={link.area} href={`#${link.area}`} {...props}>{contents}</a> : <Link prefetch={false} key={link.href} href={link.href!} {...props}>{contents}</Link>;
+        const contents = <>{active && <i className="adminActivePill" aria-hidden="true"/>}<AdminIcon name={link.icon}/><span>{link.label}</span>{active && <i className="adminActiveDot"/>}</>;
+        const props = {className: `adminNavLink${active ? " adminNavActive" : ""}`, "aria-current": active ? "page" as const : undefined};
+        return link.area ? <a key={link.area} href={`#${link.area}`} {...props} onClick={event => followArea(event, link.area!)}>{contents}</a> : <Link prefetch={false} key={link.href} href={link.href!} {...props} onClick={() => setMenuOpen(false)}>{contents}</Link>;
       })}</div></details>)}</nav>
       <div className="ordersSidebarAccount"><div className="adminSidebarFooter"><span className="adminAvatar">{staffName?.slice(0, 1).toUpperCase() || "R"}</span><div><strong>{staffName || "Administración RAHY"}</strong><small>{canManage ? "Gestión del negocio" : "Equipo de pedidos"}</small></div></div><form action="/api/admin/logout" method="post"><button type="submit" className="ordersLogoutButton"><AdminIcon name="external" size={16}/>Cerrar sesión</button></form></div>
     </aside>
-    <div className="adminMain"><div className="adminTopbar"><div className="adminBreadcrumb"><button className="adminMenuToggle" type="button" aria-label="Abrir menú de pedidos" aria-expanded={menuOpen} aria-controls="orders-navigation" onClick={() => setMenuOpen(value => !value)}><AdminIcon name="menu"/></button><span>Pedidos</span><span aria-hidden="true">/</span><b>{orderAreas[area].title}</b></div><Link className="adminStoreLink" href="/">Ver tienda <AdminIcon name="external" size={15}/></Link></div><div className="adminContent" id="order-workspace" tabIndex={-1}>{children}</div><footer className="adminFooter"><span>RAHY Perú · Gestión de pedidos</span><span>Acceso del equipo autorizado</span></footer></div>
+    <div className="adminMain"><div className="adminTopbar"><div className="adminBreadcrumb"><button className="adminMenuToggle" type="button" aria-label="Abrir menú de pedidos" aria-expanded={menuOpen} aria-controls="orders-navigation" onClick={() => setMenuOpen(value => !value)}><AdminIcon name="menu"/></button><span>Pedidos</span><span aria-hidden="true">/</span><b>{orderAreas[area].title}</b></div><Link className="adminStoreLink" href="/">Ver tienda <AdminIcon name="external" size={15}/></Link></div><div ref={contentRef} className="adminContent" id="order-workspace" tabIndex={-1}>{children}</div><footer className="adminFooter"><span>RAHY Perú · Gestión de pedidos</span><span>Acceso del equipo autorizado</span></footer></div>
   </div></AreaContext.Provider>;
 }
