@@ -16,6 +16,12 @@ export type ServiceRenewalInput = {
   status: RenewalStatus;
   notes: string;
 };
+export type ServicePaymentInput = {
+  paidOn: string;
+  amountCents: number;
+  currency: RenewalCurrency;
+  reference: string;
+};
 
 export class ServiceRenewalValidationError extends Error {}
 
@@ -46,6 +52,16 @@ export function parseServiceRenewal(value: unknown): ServiceRenewalInput {
   else throw new ServiceRenewalValidationError("Revisa el importe estimado.");
   if (!Number.isSafeInteger(input?.noticeDays) || Number(input?.noticeDays) < 1 || Number(input?.noticeDays) > 60) throw new ServiceRenewalValidationError("El aviso debe estar entre 1 y 60 días.");
   return {provider, category, nextChargeDate, cycle: input!.cycle!, amountCents, currency: input!.currency!, noticeDays: Number(input!.noticeDays), status: input!.status!, notes};
+}
+
+export function parseServicePayment(value: unknown): ServicePaymentInput {
+  const input = value as Partial<ServicePaymentInput> | null;
+  if (!validRenewalDate(input?.paidOn)) throw new ServiceRenewalValidationError("Revisa la fecha real del pago.");
+  if (!allowed(input?.currency, renewalCurrencies)) throw new ServiceRenewalValidationError("Selecciona una moneda válida.");
+  if (typeof input?.amountCents !== "number" || !Number.isSafeInteger(input.amountCents) || input.amountCents < 0 || input.amountCents > 100_000_000) {
+    throw new ServiceRenewalValidationError("Revisa el monto exacto pagado.");
+  }
+  return {paidOn: input.paidOn, amountCents: input.amountCents, currency: input.currency, reference: clean(input.reference, 160)};
 }
 
 export function limaDate(now = new Date()): string {

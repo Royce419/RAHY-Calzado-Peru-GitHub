@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {advanceRenewalDate, parseServiceRenewal, renewalState} from "../lib/service-renewals.ts";
+import {advanceRenewalDate, parseServicePayment, parseServiceRenewal, renewalState} from "../lib/service-renewals.ts";
 
 const base={provider:"Cloudflare",category:"Alojamiento",nextChargeDate:"2026-12-05",cycle:"monthly",amountCents:500,currency:"USD",noticeDays:10,status:"migrating",notes:"Migrar a Hostinger"};
 
@@ -24,4 +24,12 @@ test("renewal input accepts bounded business data and rejects invented dates or 
  assert.throws(()=>parseServiceRenewal({...base,nextChargeDate:"2026-02-30"}),/fecha/);
  assert.throws(()=>parseServiceRenewal({...base,noticeDays:90}),/1 y 60/);
  assert.throws(()=>parseServiceRenewal({...base,amountCents:-1}),/importe/);
+});
+
+test("confirmed payments require an exact amount, real date and supported currency",()=>{
+ assert.deepEqual(parseServicePayment({paidOn:"2026-11-21",amountCents:1075,currency:"USD",reference:" INV-42 "}),{paidOn:"2026-11-21",amountCents:1075,currency:"USD",reference:"INV-42"});
+ assert.deepEqual(parseServicePayment({paidOn:"2026-11-21",amountCents:0,currency:"PEN",reference:""}),{paidOn:"2026-11-21",amountCents:0,currency:"PEN",reference:""});
+ assert.throws(()=>parseServicePayment({paidOn:"2026-02-30",amountCents:100,currency:"USD",reference:""}),/fecha/);
+ assert.throws(()=>parseServicePayment({paidOn:"2026-11-21",amountCents:1.5,currency:"USD",reference:""}),/monto exacto/);
+ assert.throws(()=>parseServicePayment({paidOn:"2026-11-21",amountCents:100,currency:"EUR",reference:""}),/moneda/);
 });
