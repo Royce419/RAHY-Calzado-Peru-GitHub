@@ -36,6 +36,10 @@ export default function ServiceRenewals({compact=false}: {compact?:boolean}) {
   },[]);
   const evaluated=useMemo(()=>renewals.map(row=>({...row,state:renewalState(rowDate(row.next_charge_date)||null,row.notice_days,row.status)})),[renewals]);
   const attention=evaluated.filter(row=>row.state.kind==="overdue"||row.state.kind==="due");
+  const pending=attention.reduce<Record<RenewalCurrency,number>>((totals,row)=>{
+    if(row.amount_cents!==null)totals[row.currency]+=row.amount_cents;
+    return totals;
+  },{USD:0,PEN:0});
   const unconfigured=evaluated.filter(row=>row.state.kind==="unconfigured");
   const next=evaluated.filter(row=>row.state.kind==="upcoming").sort((a,b)=>(a.state.days||0)-(b.state.days||0))[0];
   const month=limaDate().slice(0,7);
@@ -67,7 +71,7 @@ export default function ServiceRenewals({compact=false}: {compact?:boolean}) {
   if(compact){
     if(loading)return <section className={styles.summary} aria-busy="true"><AdminIcon name="calendar"/><div><b>Revisando próximos cobros…</b><span>Cloudflare, base de datos y servicios conectados.</span></div></section>;
     const important=attention[0];
-    return <section className={`${styles.summary} ${important?styles.summaryAlert:""}`} aria-label="Próximos cobros de servicios"><AdminIcon name={important?"attention":"calendar"}/><div><b>{important?`${important.provider}: ${relative(important)}`:unconfigured.length?`${unconfigured.length} fechas de cobro por configurar`:next?`${next.provider}: ${relative(next)}`:"Calendario de servicios al día"}</b><span>{important&&important.next_charge_date?dateLabel(rowDate(important.next_charge_date)):`Pagado este mes: ${money(confirmed.USD,"USD")} · ${money(confirmed.PEN,"PEN")}`}</span></div><Link href="/administrador#renovaciones">Ver costos <AdminIcon name="arrow" size={15}/></Link></section>;
+    return <section className={`${styles.summary} ${important?styles.summaryAlert:""}`} aria-label="Próximos cobros de servicios"><AdminIcon name={important?"attention":"calendar"}/><div><b>{important?`${important.provider}: ${relative(important)}`:unconfigured.length?`${unconfigured.length} fechas de cobro por configurar`:next?`${next.provider}: ${relative(next)}`:"Calendario de servicios al día"}</b><span>{important&&important.next_charge_date?`${dateLabel(rowDate(important.next_charge_date))} · ${amountLabel(important)}`:`Pagado este mes: ${money(confirmed.USD,"USD")} · ${money(confirmed.PEN,"PEN")}`}</span></div><Link href="/administrador#renovaciones">Ver costos <AdminIcon name="arrow" size={15}/></Link></section>;
   }
 
   return <section className={`ownerSection ${styles.panel}`} id="renovaciones" aria-labelledby="renewals-title">
@@ -76,7 +80,7 @@ export default function ServiceRenewals({compact=false}: {compact?:boolean}) {
     {loading&&<p role="status">Cargando costos…</p>}
     {error&&<p className={styles.error} role="alert">{error}</p>}
     {message&&<p className={styles.success} role="status">{message}</p>}
-    {!loading&&<div className={styles.overview}><article data-tone="alert"><small>REQUIEREN ATENCIÓN</small><strong>{attention.length}</strong><span>próximos o vencidos</span></article><article><small>PAGADO EN {month} · USD</small><strong>{money(confirmed.USD,"USD")}</strong><span>pagos confirmados</span></article><article><small>PAGADO EN {month} · SOLES</small><strong>{money(confirmed.PEN,"PEN")}</strong><span>pagos confirmados</span></article></div>}
+    {!loading&&<div className={styles.overview}><article data-tone={pending.USD>0?"alert":undefined}><small>SALDO A PAGAR AHORA · USD</small><strong>{money(pending.USD,"USD")}</strong><span>{attention.length} {attention.length===1?"cobro próximo o vencido":"cobros próximos o vencidos"}</span></article><article data-tone={pending.PEN>0?"alert":undefined}><small>SALDO A PAGAR AHORA · SOLES</small><strong>{money(pending.PEN,"PEN")}</strong><span>se actualiza al confirmar pagos</span></article><article><small>PAGADO EN {month} · USD</small><strong>{money(confirmed.USD,"USD")}</strong><span>pagos confirmados</span></article><article><small>PAGADO EN {month} · SOLES</small><strong>{money(confirmed.PEN,"PEN")}</strong><span>pagos confirmados</span></article></div>}
     <div className={styles.list}>{evaluated.map(row=>{const latest=latestByService.get(row.id);return <article key={row.id} data-state={row.state.kind}>
       <header><div><span className={styles.serviceIcon}><AdminIcon name={row.status==="migrating"?"delivery":"server"}/></span><div><h3>{row.provider}</h3><p>{row.category}</p></div></div><span className={styles.status}>{statusLabels[row.status]}</span></header>
       <div className={styles.details}><div><small>PRÓXIMO COBRO</small><b>{row.next_charge_date?dateLabel(rowDate(row.next_charge_date)):"Sin fecha"}</b><span>{relative(row)}</span></div><div><small>MONTO PREVISTO</small><b>{amountLabel(row)}</b><span>{cycleLabels[row.cycle]} · aviso {row.notice_days} días antes</span></div><div><small>ÚLTIMO PAGO REAL</small><b>{latest?money(latest.amount_cents,latest.currency):"Sin pagos"}</b><span>{latest?dateLabel(rowDate(latest.paid_on)):"Registra el total de la factura"}</span></div></div>
