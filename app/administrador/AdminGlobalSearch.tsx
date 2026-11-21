@@ -32,8 +32,8 @@ const normalize=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/
 
 export function AdminWorkspaceSwitch({current,onNavigate}: {current: Workspace; onNavigate?: () => void}) {
   return <nav className="adminWorkspaceSwitch" aria-label="Cambiar espacio de trabajo">
-    <Link href="/administrador" aria-current={current==="administracion"?"page":undefined} onClick={onNavigate}><AdminIcon name="overview" size={15}/>Administración</Link>
-    <Link href="/admin-pedidos" aria-current={current==="pedidos"?"page":undefined} onClick={onNavigate}><AdminIcon name="orders" size={15}/>Pedidos</Link>
+    <Link href="/administrador" prefetch={current!=="administracion"} aria-current={current==="administracion"?"page":undefined} onClick={onNavigate}><AdminIcon name="overview" size={15}/>Administración</Link>
+    <Link href="/admin-pedidos" prefetch={current!=="pedidos"} aria-current={current==="pedidos"?"page":undefined} onClick={onNavigate}><AdminIcon name="orders" size={15}/>Pedidos</Link>
   </nav>;
 }
 
