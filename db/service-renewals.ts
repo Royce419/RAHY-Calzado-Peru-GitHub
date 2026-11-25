@@ -44,7 +44,7 @@ export async function ensureServiceRenewals() {
     await sql`CREATE INDEX IF NOT EXISTS rahy_service_payments_paid_on ON rahy_service_payments(paid_on DESC)`;
     await sql`INSERT INTO rahy_service_renewals(id,provider,category,cycle,currency,notice_days,status,notes) VALUES
       ('10000000-0000-4000-8000-000000000001','Cloudflare','Alojamiento actual','monthly','USD',10,'migrating','Migración prevista a Hostinger.'),
-      ('10000000-0000-4000-8000-000000000002','Neon','Base de datos PostgreSQL','monthly','USD',7,'active',''),
+      ('10000000-0000-4000-8000-000000000002','Neon','PostgreSQL · neondb (principal)','monthly','USD',7,'active','Proyecto Neon: neon-green-pillow · Rama: main · Base secundaria: worker_industrial.'),
       ('10000000-0000-4000-8000-000000000003','Vercel Blob','Fotos y comprobantes','monthly','USD',7,'active',''),
       ('10000000-0000-4000-8000-000000000004','Hostinger','Próximo alojamiento','annual','USD',15,'planned','Configurar antes de la migración.'),
       ('10000000-0000-4000-8000-000000000005','Dominio rahy-peru.com','Renovación del dominio','annual','USD',30,'active','')
