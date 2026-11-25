@@ -1,6 +1,8 @@
 /** One document-wide lock, retained until the last overlay closes. */
 export function watchOverlayScroll(document: Document, view: Window) {
-  const selector = 'dialog[open], [aria-modal="true"], .cart.show, .megaMenuBackdrop, header.mobileMenuOpen';
+  // Navigation menus are disclosures, not modal overlays. Locking the body for
+  // them makes the visible storefront feel frozen on touch devices.
+  const selector = 'dialog[open], [aria-modal="true"], .cart.show';
   let restore: (() => void) | undefined;
 
   const update = () => {

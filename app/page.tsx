@@ -2121,7 +2121,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
           {["Dama", "Hombre"].map((x) => (
             <button
               key={x}
-              className={g === x ? "active" : ""}
+              className={`genderNav ${(menuGender ?? (g === "Dama" || g === "Hombre" ? g : null)) === x ? "active" : ""}`}
               aria-expanded={menuGender === x}
               aria-controls="category-mega-menu"
               onPointerEnter={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setMenuGender(x as "Hombre" | "Dama"); }}
@@ -2312,7 +2312,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
               <div className="catalogFilters">
                 <label>
                   PRECIO
-                  <select value={priceRange} onChange={(event) => { setPriceRange(event.target.value); setVisibleCount(24); }}>
+                  <select id="catalog-price-filter" name="catalogPriceFilter" value={priceRange} onChange={(event) => { setPriceRange(event.target.value); setVisibleCount(24); }}>
                     {["Todos", "Menos de S/ 180", "S/ 180 a S/ 250", "Más de S/ 250"].map((option) => (
                       <option key={option}>{option}</option>
                     ))}
@@ -2320,7 +2320,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 </label>
                 <label>
                   ORDENAR
-                  <select value={sortOrder} onChange={(event) => { setSortOrder(event.target.value); setVisibleCount(24); }}>
+                  <select id="catalog-sort-order" name="catalogSortOrder" value={sortOrder} onChange={(event) => { setSortOrder(event.target.value); setVisibleCount(24); }}>
                     {["Destacados", "Menor precio", "Mayor precio"].map((option) => (
                       <option key={option}>{option}</option>
                     ))}

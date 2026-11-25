@@ -167,6 +167,20 @@
  #inicio .storefrontBag .cartCount{position:absolute;top:0;right:0;display:grid;place-items:center;min-width:18px;height:18px;padding:2px 4px;border-radius:12px;font-size:10px;line-height:1;background:#16778b;color:#fff}
  #inicio header.mobileMenuOpen{max-height:calc(100dvh - env(safe-area-inset-top));overflow-y:auto;box-shadow:0 14px 24px #173e4914}
  #inicio header.mobileMenuOpen nav>a,#inicio header.mobileMenuOpen nav>button{border-radius:8px!important;min-height:48px!important}
+ #inicio header.mobileMenuOpen nav>button.genderNav{transition:background-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease}
+ #inicio header.mobileMenuOpen nav>button.genderNav:after{display:none!important}
+ #inicio header.mobileMenuOpen nav>button.genderNav.active{
+  padding-left:16px!important;
+  border-bottom-color:transparent!important;
+  background:linear-gradient(105deg,#173e49,#0e5968)!important;
+  color:#fff!important;
+  box-shadow:0 6px 16px #173e4929!important;
+ }
+ #inicio header.mobileMenuOpen nav>button.genderNav.active:after{
+  content:"✓";position:static;display:grid!important;place-items:center;
+  width:24px;height:24px;margin-left:auto;border-radius:50%;
+  background:#fff;color:#173e49;font-size:13px;font-weight:900;line-height:1;
+ }
  #inicio header.mobileMenuOpen nav .navSearchActions{width:100%;min-width:0}
  #inicio header.mobileMenuOpen nav .navSearchActions>.textSearchToggle{width:auto;min-width:0}
  #inicio .campaignCover{margin:10px 16px 0;padding:26px 20px;min-height:320px;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;box-shadow:0 8px 24px #173e490c;background:#151b19}

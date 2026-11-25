@@ -5,6 +5,7 @@ import {watchOverlayScroll} from '../lib/overlay-scroll-lock.ts';
 function environment(t) {
   let notify;
   let overlays = 0;
+  let queriedSelector = '';
   const values = new Map([['position', ['relative', '']], ['top', ['3px', 'important']]]);
   const attributes = new Set();
   const calls = [];
@@ -17,7 +18,10 @@ function environment(t) {
     disconnect() { disconnected = true; }
   };
   const document = {
-    querySelector: () => overlays > 0 ? {} : null,
+    querySelector: selector => {
+      queriedSelector = selector;
+      return overlays > 0 ? {} : null;
+    },
     body: {style: {
       getPropertyValue: key => values.get(key)?.[0] ?? '',
       getPropertyPriority: key => values.get(key)?.[1] ?? '',
@@ -32,9 +36,19 @@ function environment(t) {
   const view = {scrollX: 0, scrollY: 1240, scrollTo: options => calls.push(options)};
   return {document, view, values, attributes, calls,
     change(count) { overlays = count; notify(); },
+    queriedSelector: () => queriedSelector,
     disconnected: () => disconnected,
   };
 }
+
+test('navigation disclosures never freeze the document scroll', t => {
+  const env = environment(t);
+  const stop = watchOverlayScroll(env.document, env.view);
+  assert.doesNotMatch(env.queriedSelector(), /mobileMenuOpen|megaMenuBackdrop|categoryMegaMenu/);
+  assert.match(env.queriedSelector(), /dialog\[open\]|aria-modal|cart\.show/);
+  assert.equal(env.values.get('position')[0], 'relative');
+  stop();
+});
 
 test('nested panels retain the initial position until the final panel closes', t => {
   const env = environment(t);

@@ -6,8 +6,7 @@ html[data-overlay-scroll-locked] { overflow: hidden !important; }
    wheel/touch gestures in non-overflowing rails and hidden image crops. */
 dialog,
 [aria-modal="true"],
-.cart.show,
-header.mobileMenuOpen {
+.cart.show {
   overscroll-behavior: contain !important;
 }
 
@@ -23,7 +22,12 @@ header.mobileMenuOpen {
 @media (max-width: 700px) {
   header.mobileMenuOpen {
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto !important;
     touch-action: pan-y;
+  }
+
+  header.mobileMenuOpen:has(.categoryMegaMenu) {
+    overscroll-behavior-y: contain !important;
   }
 
   header.mobileMenuOpen .categoryMegaMenu {
