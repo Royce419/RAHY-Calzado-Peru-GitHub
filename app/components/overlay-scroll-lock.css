@@ -7,9 +7,29 @@ html[data-overlay-scroll-locked] { overflow: hidden !important; }
 dialog,
 [aria-modal="true"],
 .cart.show,
-.categoryMegaMenu,
-header.mobileMenuOpen nav {
+header.mobileMenuOpen {
   overscroll-behavior: contain !important;
+}
+
+/* On desktop the category panel scrolls by itself. On phones it is part of
+   the header scroller, so containing it here would swallow vertical swipes
+   before they can reach header.mobileMenuOpen. */
+@media (min-width: 701px) {
+  .categoryMegaMenu {
+    overscroll-behavior: contain !important;
+  }
+}
+
+@media (max-width: 700px) {
+  header.mobileMenuOpen {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  header.mobileMenuOpen .categoryMegaMenu {
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y;
+  }
 }
 
 /* Inner content can hand vertical scrolling to its containing panel. */
