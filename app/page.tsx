@@ -2099,7 +2099,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
       {catalogError && <p role="alert">{catalogError}</p>}
       <div className="promo">APARTA TU CALZADO CON S/ 50 · CAMBIOS FÁCILES</div>
       <header className={mobileMenuOpen ? "mobileMenuOpen" : ""} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setMenuGender(null); }} onKeyDown={(event) => { if (event.key === "Escape") { setMenuGender(null); setMobileMenuOpen(false); } }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenuGender(null); }}>
-        <button className="mobileMenuToggle" type="button" aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileMenuOpen} aria-controls="storefront-navigation" onClick={() => { setMobileMenuOpen(!mobileMenuOpen); setMenuGender(null); }}>
+        <button className="mobileMenuToggle" type="button" aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileMenuOpen} aria-controls="storefront-navigation" onClick={() => { setMobileMenuOpen(current => !current); setMenuGender(null); }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={mobileMenuOpen ? "M6 6l12 12M6 18 18 6" : "M4 6h16M4 12h16M4 18h10"}/></svg>
         </button>
         <a
@@ -2110,9 +2110,11 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
         >
           <img src="/rahy-navbar-logo.webp" alt="RAHY" width={180} height={60}/>
         </a>
-        <nav id="storefront-navigation" onClick={(event) => { const action = (event.target as HTMLElement).closest("a, button"); if (action && !action.hasAttribute("aria-expanded")) { setMobileMenuOpen(false); setMenuGender(null); } }}>
+        <nav id="storefront-navigation" aria-label="Navegación principal" onClick={(event) => { const action = (event.target as HTMLElement).closest("a, button"); if (action && !action.hasAttribute("aria-expanded")) { setMobileMenuOpen(false); setMenuGender(null); } }}>
+          <div className="mobileMenuHeading" aria-hidden="true"><span>EXPLORAR RAHY</span><b>Elige una colección</b></div>
           <a
             className={`homeNav ${g === "Todos" ? "active" : ""}`}
+            aria-current={g === "Todos" ? "page" : undefined}
             href="#inicio"
             onClick={(event) => { event.preventDefault(); goHome(); }}
           >
@@ -2122,16 +2124,18 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
             <button
               key={x}
               className={`genderNav ${(menuGender ?? (g === "Dama" || g === "Hombre" ? g : null)) === x ? "active" : ""}`}
+              aria-current={g === x && cat !== "Originales CAT" ? "page" : undefined}
               aria-expanded={menuGender === x}
               aria-controls="category-mega-menu"
               onPointerEnter={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setMenuGender(x as "Hombre" | "Dama"); }}
-              onClick={() => setMenuGender(window.matchMedia("(hover: hover) and (pointer: fine)").matches ? x as "Hombre" | "Dama" : menuGender === x ? null : x as "Hombre" | "Dama")}
+              onClick={() => { if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setMenuGender(x as "Hombre" | "Dama"); else showGenderCategories(x as "Hombre" | "Dama"); }}
             >
               {x === "Dama" ? "MUJER" : x.toUpperCase()}
             </button>
           ))}
           <button
             className={cat === "Originales CAT" ? "active" : ""}
+            aria-current={cat === "Originales CAT" ? "page" : undefined}
             onClick={() => chooseCollection("CAT", "Originales CAT")}
           >
             CAT ORIGINALES
@@ -2167,7 +2171,12 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
           <div className="megaMenuBottom"><button type="button" onClick={() => chooseCollection(menuGender, "Todos")}>Todo el calzado de {menuGender === "Dama" ? "mujer" : "hombre"} →</button><button type="button" onClick={() => setMenuGender(null)}>Cerrar menú ✕</button></div>
         </div>}
       </header>
-      {menuGender && <button type="button" className="megaMenuBackdrop" aria-label="Cerrar menú de categorías" onClick={() => setMenuGender(null)}/>}
+      {mobileMenuOpen && (
+        <button type="button" className="mobileNavigationBackdrop" aria-label="Cerrar menú principal" onClick={() => { setMobileMenuOpen(false); setMenuGender(null); }}/>
+      )}
+      {menuGender && (
+        <button type="button" className="megaMenuBackdrop" aria-label="Cerrar menú de categorías" onClick={() => setMenuGender(null)}/>
+      )}
       <section className="campaignCover" aria-labelledby="cover-title">
         <div className="campaignHeading">
           <small>CIUDAD · TRABAJO · AVENTURA</small>
