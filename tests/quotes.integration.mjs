@@ -1,3 +1,4 @@
+import {orderDestination} from "../lib/order-destination.ts";
 import * as securityLogMocks from "../lib/security-log.ts";
 import * as securityRequestMocks from "../lib/request-security.ts";
 import * as securityReceiptMocks from "../lib/receipt-validation.ts";
@@ -17,7 +18,11 @@ const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglit
 const db=new PGlite();
 await db.exec(`CREATE TABLE rahy_orders (
  id TEXT PRIMARY KEY,legacy_id TEXT,created_at TIMESTAMPTZ DEFAULT NOW(),full_name TEXT,dni TEXT,phone TEXT,
- shalom_agency TEXT,proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,
+ shalom_agency TEXT,
+ destination_country TEXT NOT NULL DEFAULT '',destination_department TEXT NOT NULL DEFAULT '',
+ destination_province TEXT NOT NULL DEFAULT '',destination_district TEXT NOT NULL DEFAULT '',
+ destination_agency_id INTEGER,destination_latitude DOUBLE PRECISION,destination_longitude DOUBLE PRECISION,
+ destination_source TEXT NOT NULL DEFAULT 'manual',proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,
  balance_cents INTEGER,status TEXT,shipping_status TEXT,balance_status TEXT,tracking_number TEXT,seller TEXT,
  admin_notes TEXT,pickup_code TEXT,status_history JSONB,payments JSONB DEFAULT '[]',balance_proof_key TEXT,
  request_key TEXT,customer_id UUID,preparation JSONB NOT NULL DEFAULT '{}');
@@ -35,7 +40,7 @@ sql.transaction=async queries=>{
 let allowed=true,owner=true,uploaded=0,deleted=0,afterUpload=null;
 const catalog=[{id:178,code:'020',model:'TUNDRA',price:189,gender:'Hombre',category:'Botines',image:'/test.jpg',colors:[{name:'Nuez',hex:'#654321'},{name:'Marrón',hex:'#432100'}]}];
 const scheduledPushes=[];
-globalThis.quotationMocks={scheduleOwnerPush:(id,kind='payment')=>scheduledPushes.push({id,kind}),...catalogColors,
+globalThis.quotationMocks={scheduleOwnerPush:(id,kind='payment')=>scheduledPushes.push({id,kind}),...catalogColors,orderDestination,
  ...quoteHelpers,validReviewQuantities,dispatchReady,getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>owner,
  customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,fullCatalog:async()=>catalog,
@@ -96,6 +101,8 @@ test('quotations persist separately and convert atomically into ordinary orders'
   const saved=await quoteDb.findQuote(accepted.id);assert.equal(saved.status,'Convertida');assert.equal(saved.orderId,order.id);
   assert.equal((await sql`SELECT stock FROM rahy_inventory WHERE product_id=178`)[0].stock,8);
   assert.match((await read(order.id)).status_history[0].status,/Cotización COT-/);
+  assert.equal((await read(order.id)).destination_source,'manual');
+  assert.equal((await read(order.id)).destination_agency_id,null);
   const correction=await patch(order.id,{edit:{fullName:draft.clientName,dni:draft.document,phone:draft.phone,shalomAgency:'Agencia corregida',adminNotes:'Actualizar entrega',items:draft.items}});
   assert.equal(correction.status,200);assert.equal((await correction.json()).order.total,299.80,'customer corrections must retain the agreed quote price');
 
@@ -122,3 +129,4 @@ test('quotations persist separately and convert atomically into ordinary orders'
  });
  await db.close();
 });
+

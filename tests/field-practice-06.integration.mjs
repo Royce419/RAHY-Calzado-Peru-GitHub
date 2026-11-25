@@ -15,7 +15,11 @@ test('S06 CU-01 registro completo con PostgreSQL aislado y servicios externos si
  t.after(async()=>{await db.close();if(previous===undefined)delete process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;else process.env.BLOB_PRIVATE_READ_WRITE_TOKEN=previous;});
  await db.exec(`CREATE TABLE rahy_customers(id UUID PRIMARY KEY,full_name TEXT,dni TEXT,phone TEXT);
  CREATE TABLE rahy_inventory(product_id INTEGER,color TEXT,size NUMERIC,stock INTEGER,updated_at TIMESTAMPTZ);
- CREATE TABLE rahy_orders(id TEXT PRIMARY KEY,full_name TEXT,dni TEXT,phone TEXT,shalom_agency TEXT,proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,status TEXT,shipping_status TEXT,balance_cents INTEGER,status_history JSONB,request_key TEXT,customer_id UUID,payments JSONB);
+ CREATE TABLE rahy_orders(id TEXT PRIMARY KEY,full_name TEXT,dni TEXT,phone TEXT,shalom_agency TEXT,
+ destination_country TEXT NOT NULL DEFAULT '',destination_department TEXT NOT NULL DEFAULT '',
+ destination_province TEXT NOT NULL DEFAULT '',destination_district TEXT NOT NULL DEFAULT '',
+ destination_agency_id INTEGER,destination_latitude DOUBLE PRECISION,destination_longitude DOUBLE PRECISION,
+ destination_source TEXT NOT NULL DEFAULT 'manual',proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,status TEXT,shipping_status TEXT,balance_cents INTEGER,status_history JSONB,request_key TEXT,customer_id UUID,payments JSONB);
  CREATE UNIQUE INDEX request_once ON rahy_orders(request_key) WHERE request_key IS NOT NULL;`);
  await db.query('INSERT INTO rahy_customers VALUES($1,$2,$3,$4)',Object.values(fixture.customer));
  await db.query('INSERT INTO rahy_inventory VALUES($1,$2,$3,$4,NOW())',[fixture.product.id,'Negro',40,fixture.stockInicial]);
@@ -69,3 +73,4 @@ test('S06 CU-01 registro completo con PostgreSQL aislado y servicios externos si
   assert.equal(await count(),1);assert.equal(await stock(),3);
  });
 });
+

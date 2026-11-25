@@ -1,3 +1,4 @@
+import {orderDestination} from "../lib/order-destination.ts";
 import * as securityLogMocks from "../lib/security-log.ts";
 import * as securityRequestMocks from "../lib/request-security.ts";
 import * as securityReceiptMocks from "../lib/receipt-validation.ts";
@@ -16,7 +17,11 @@ const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglit
 const db=new PGlite();
 await db.exec(`CREATE TABLE rahy_orders (
  id TEXT PRIMARY KEY,legacy_id TEXT,created_at TIMESTAMPTZ DEFAULT NOW(),full_name TEXT,dni TEXT,phone TEXT,
- shalom_agency TEXT,proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,
+ shalom_agency TEXT,
+ destination_country TEXT NOT NULL DEFAULT '',destination_department TEXT NOT NULL DEFAULT '',
+ destination_province TEXT NOT NULL DEFAULT '',destination_district TEXT NOT NULL DEFAULT '',
+ destination_agency_id INTEGER,destination_latitude DOUBLE PRECISION,destination_longitude DOUBLE PRECISION,
+ destination_source TEXT NOT NULL DEFAULT 'manual',proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,
  balance_cents INTEGER,status TEXT,shipping_status TEXT,balance_status TEXT,tracking_number TEXT,seller TEXT,
  admin_notes TEXT,pickup_code TEXT,status_history JSONB,payments JSONB DEFAULT '[]',balance_proof_key TEXT,
  request_key TEXT,customer_id UUID,preparation JSONB NOT NULL DEFAULT '{}');
@@ -34,7 +39,7 @@ sql.transaction=async queries=>{
 let allowed=true;
 const catalog=[{id:178,code:'020',model:'TUNDRA',price:189,gender:'Hombre',category:'Botines',image:'/test.jpg',colors:[{name:'Nuez',hex:'#654321'},{name:'Marrón',hex:'#432100'}]}];
 const scheduledPushes=[];
-globalThis.warehouseMocks={scheduleOwnerPush:(id,kind='payment')=>scheduledPushes.push({id,kind}),...catalogColors,
+globalThis.warehouseMocks={scheduleOwnerPush:(id,kind='payment')=>scheduledPushes.push({id,kind}),...catalogColors,orderDestination,
  validReviewQuantities,dispatchReady,getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>false,
  customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,fullCatalog:async()=>catalog,
@@ -68,10 +73,16 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
   assert.equal((await prepare('1',false,0)).status,409);
   assert.equal((await read('1')).preparation.separated,true);
  });
- const edit={fullName:'Cliente Prueba',dni:'12345678',phone:'900000000',shalomAgency:'Agencia Lima',seller:'Ana',adminNotes:'Nota nueva',items:[{productId:178,color:'Nuez',size:41.5,quantity:1}]};
+ const edit={fullName:'Cliente Prueba',dni:'12345678',phone:'900000000',shalomAgency:'Chile',seller:'Ana',adminNotes:'Nota nueva',items:[{productId:178,color:'Nuez',size:41.5,quantity:1}]};
  await t.test('notes and address edits retain the preparation even with reordered product fields',async()=>{
   const response=await patch('1',{edit});assert.equal(response.status,200,await response.clone().text());
   assert.equal((await response.json()).order.preparation.separated,true);
+  const destination=await read('1');
+  assert.equal(destination.destination_country,'Chile');
+  assert.equal(destination.destination_source,'country');
+  assert.equal(destination.destination_agency_id,null);
+  assert.equal(destination.destination_latitude,orderDestination('Chile').latitude);
+  assert.equal(destination.destination_longitude,orderDestination('Chile').longitude);
  });
  await t.test('changing the size resets preparation and rejects the prior version',async()=>{
   assert.equal((await patch('1',{edit:{...edit,items:[{...edit.items[0],size:42}]}})).status,200);
@@ -207,3 +218,4 @@ test('warehouse preparation and payment recording persist atomically in PostgreS
  });
  await db.close();
 });
+
