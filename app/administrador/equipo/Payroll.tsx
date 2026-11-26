@@ -1,6 +1,7 @@
 "use client";
 import {useCallback, useEffect, useMemo, useState} from "react";
 import type {FormEvent} from "react";
+import {createPortal} from "react-dom";
 
 type PayrollRow = {
   workerId: number; workerName: string; email: string; daysWorked: number; notWorkedDays: number; completedDays: number; incompleteDays: number;
@@ -111,7 +112,7 @@ export default function Payroll({initialMonth, members}: {initialMonth: string; 
       {!visibleActivities.length&&<div className="ownerEmpty"><h3>Sin actividad vinculada</h3><p>Selecciona la cuenta RAHY del trabajador y guarda el vínculo, o cambia el mes consultado.</p></div>}
       <p className="payrollUpdated">Sincronizado: {new Date(data.generatedAt).toLocaleString("es-PE",{timeZone:"America/Lima"})}</p>
     </>}
-    {attendance&&<div className="teamOverlay"><form className="teamDialog payrollAttendanceDialog" onSubmit={saveAttendance} role="dialog" aria-modal="true" aria-labelledby="attendance-title">
+    {attendance&&createPortal(<div className="teamOverlay"><form className="teamDialog payrollAttendanceDialog" onSubmit={saveAttendance} role="dialog" aria-modal="true" aria-labelledby="attendance-title">
       <p>CORRECCIÓN MANUAL</p><h2 id="attendance-title">Registrar asistencia</h2>
       <div className="payrollAttendanceSummary"><b>{attendance.day.workerName}</b><span>{dateLabel(attendance.day.workDate)}</span></div>
       <p className="teamConfirmCopy">Úsalo cuando el trabajador sí asistió, pero olvidó registrar su jornada en TikTime. El cambio quedará marcado como manual.</p>
@@ -119,6 +120,6 @@ export default function Payroll({initialMonth, members}: {initialMonth: string; 
       <div className="payrollAttendanceFields"><label>Hora de entrada<input type="time" required value={attendance.startTime} onChange={event=>setAttendance(current=>current&&({...current,startTime:event.target.value}))}/></label><label>Hora de salida<input type="time" required value={attendance.endTime} onChange={event=>setAttendance(current=>current&&({...current,endTime:event.target.value}))}/></label><label>Refrigerio (minutos)<input type="number" required min="0" max="1440" step="1" value={attendance.breakMinutes} onChange={event=>setAttendance(current=>current&&({...current,breakMinutes:event.target.value}))}/></label></div>
       <label>Observación <span>Obligatoria para dejar constancia de la corrección.</span><textarea required maxLength={300} value={attendance.note} onChange={event=>setAttendance(current=>current&&({...current,note:event.target.value}))}/></label>
       <div className="teamDialogActions"><button type="button" disabled={savingAttendance} onClick={()=>setAttendance(null)}>Cancelar</button><button className="teamPrimary" disabled={savingAttendance} type="submit">{savingAttendance?"Guardando…":"Guardar asistencia"}</button></div>
-    </form></div>}
+    </form></div>,document.body)}
   </section>;
 }
