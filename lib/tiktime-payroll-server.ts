@@ -1,10 +1,11 @@
 import 'server-only';
-import {parseTikTimePayrollReport, payrollMonthRange} from './tiktime-payroll';
+import {parseTikTimePayrollReport, payrollPeriodRange} from './tiktime-payroll';
 
 export class TikTimeConfigurationError extends Error {}
 
-export async function fetchTikTimePayroll(month: string) {
-  const {from, to} = payrollMonthRange(month);
+/** Horas de TikTime del periodo pagado en `month`; `cycleStartDay` 1 = mes calendario, 20 = del 20 al 19. */
+export async function fetchTikTimePayroll(month: string, cycleStartDay = 1) {
+  const {from, to} = payrollPeriodRange(month, cycleStartDay);
   const base = process.env.TIKTIME_API_URL?.trim(), secret = process.env.TIKTIME_RAHY_SECRET?.trim();
   if (!base || !secret) throw new TikTimeConfigurationError('Configura la conexión segura con TikTime para consultar las horas.');
   let url: URL;

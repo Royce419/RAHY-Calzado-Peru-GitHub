@@ -35,3 +35,20 @@ test('TikTime payroll responses are normalized and reject unsafe values',()=>{
   assert.throws(()=>parseTikTimePayrollReport({...report,summaries:[{...report.summaries[0],totalEffectiveSeconds:-1}]}));
   assert.throws(()=>parseTikTimePayrollReport({...report,days:[{...day,effectiveSeconds:-1}]}));
 });
+
+test('Thalia Rodriguez is paid on the 20th for the 20th-to-19th cycle; everyone else keeps the calendar month',async()=>{
+  const {payrollCycleForWorker,payrollPeriodRange,payrollPeriodForWorker}=await import('../lib/tiktime-payroll.ts');
+  assert.equal(payrollCycleForWorker('Thalia Rodriguez').startDay,20);
+  assert.equal(payrollCycleForWorker('THALÍA RODRÍGUEZ').startDay,20);
+  assert.equal(payrollCycleForWorker('Royce Kevin Ramirez Cruz').startDay,27);
+  for(const name of ['Anghi Pérez','Royce','Thalia']) assert.equal(payrollCycleForWorker(name).startDay,1);
+  assert.deepEqual(payrollPeriodRange('2026-12',27),{from:'2026-11-27',to:'2026-12-26'});
+  assert.deepEqual(payrollPeriodRange('2027-01',27),{from:'2026-12-27',to:'2027-01-26'});
+  assert.deepEqual(payrollPeriodRange('2027-03',27),{from:'2027-02-27',to:'2027-03-26'});
+  assert.deepEqual(payrollPeriodRange('2026-12',20),{from:'2026-11-20',to:'2026-12-19'});
+  assert.deepEqual(payrollPeriodRange('2027-01',20),{from:'2026-12-20',to:'2027-01-19'});
+  assert.deepEqual(payrollPeriodRange('2026-11',1),{from:'2026-11-01',to:'2026-11-30'});
+  assert.deepEqual(payrollPeriodForWorker('2026-12','Thalia Rodriguez').from,'2026-11-20');
+  assert.deepEqual(payrollPeriodForWorker('2026-12','Anghi Pérez').from,'2026-12-01');
+  for(const day of [0,29,1.5]) assert.throws(()=>payrollPeriodRange('2026-12',day));
+});

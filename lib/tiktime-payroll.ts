@@ -51,6 +51,45 @@ function normalizedWorkerName(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/).filter(Boolean);
 }
 
+/**
+ * Ciclo de pago. startDay 1 = mes calendario. startDay 20 = del 20 del mes anterior al 19 del mes de pago
+ * (el pago del 20 de diciembre cubre del 20 de noviembre al 19 de diciembre); startDay 27 = del 27 al 26.
+ * El mes elegido en la planilla siempre es el mes en que se paga.
+ */
+export type PayrollCycle = {startDay: number; label: string};
+const CALENDAR_PAYROLL_CYCLE: PayrollCycle = {startDay: 1, label: 'Mes calendario'};
+const TWENTIETH_PAYROLL_CYCLE: PayrollCycle = {startDay: 20, label: 'Del 20 al 19 · pago el día 20'};
+const TWENTY_SEVENTH_PAYROLL_CYCLE: PayrollCycle = {startDay: 27, label: 'Del 27 al 26 · pago el día 27'};
+/** Días de inicio de ciclo en uso; la API consulta TikTime una vez por cada uno. */
+export const PAYROLL_CYCLE_START_DAYS = [CALENDAR_PAYROLL_CYCLE.startDay, TWENTIETH_PAYROLL_CYCLE.startDay, TWENTY_SEVENTH_PAYROLL_CYCLE.startDay] as const;
+
+/** Thalia Rodriguez cobra el día 20 y Royce Kevin el 27. El resto del equipo mantiene el mes calendario. */
+export function payrollCycleForWorker(workerName: string): PayrollCycle {
+  const names = normalizedWorkerName(workerName);
+  if (names.includes('thalia') && names.includes('rodriguez')) return TWENTIETH_PAYROLL_CYCLE;
+  if (names.includes('royce') && names.includes('kevin')) return TWENTY_SEVENTH_PAYROLL_CYCLE;
+  return CALENDAR_PAYROLL_CYCLE;
+}
+
+/** Periodo que se paga en `month` para un ciclo que empieza el día `startDay`. */
+export function payrollPeriodRange(month: string, startDay = 1) {
+  const calendar = payrollMonthRange(month);
+  if (startDay === 1) return calendar;
+  if (!Number.isSafeInteger(startDay) || startDay < 2 || startDay > 28) throw new Error('El ciclo de pago no es válido.');
+  const [year, monthIndex] = month.split('-').map(Number);
+  const previous = new Date(Date.UTC(year, monthIndex - 2, 1));
+  const day = (value: number) => String(value).padStart(2, '0');
+  return {
+    from: `${previous.getUTCFullYear()}-${day(previous.getUTCMonth() + 1)}-${day(startDay)}`,
+    to: `${month}-${day(startDay - 1)}`,
+  };
+}
+
+export function payrollPeriodForWorker(month: string, workerName: string) {
+  const cycle = payrollCycleForWorker(workerName);
+  return {...payrollPeriodRange(month, cycle.startDay), cycle};
+}
+
 /** Royce Kevin has an individual 30-hour schedule. Every other worker keeps the existing schedule. */
 export function payrollScheduleForWorker(workerName: string): PayrollSchedule {
   const names = normalizedWorkerName(workerName);
