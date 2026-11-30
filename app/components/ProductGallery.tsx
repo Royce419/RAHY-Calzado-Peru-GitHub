@@ -1,5 +1,6 @@
 "use client";
 
+import "../styles/product-gallery.css";
 import Image from "next/image";
 import AiShoeViewer from "./AiShoeViewer";
 import { useRef, useState } from "react";

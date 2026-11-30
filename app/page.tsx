@@ -5,11 +5,9 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import { analyticsItem, trackEvent } from "../lib/analytics";
-import MenuShoeCarousel from "./components/MenuShoeCarousel";
-import ProductGallery from "./components/ProductGallery";
 import { intruderDamaPhotoColor, flexDamaPhotoColor, crossDamaPhotoColor, timAjaDPhotoColor, timAjaDImages, timAjaIColors, timAjaIIColors, timAjaIIIColors } from "../lib/catalog-color";
 import { catOriginalProducts, originalCatalogCode } from "../lib/cat-original-catalog";
-import { catalogSearchScore } from "../lib/catalog-search";
+import { catalogSearchCode, catalogSearchScore, normalizeCatalogSearch } from "../lib/catalog-search";
 import { scheduleStoreScroll } from "../lib/store-navigation";
 import { SHIPPING_POLICY, EXCHANGE_POLICY } from "../lib/store-policies";
 import { maxusCatalog } from "../lib/maxus-catalog";
@@ -43,6 +41,9 @@ import { ecot485Catalog } from "../lib/ecot-485-catalog";
 import { botin028HombreCatalog, botin028DamaCatalog } from "../lib/botin-028-catalog";
 import { tundraCatalog } from "../lib/tundra-catalog";
 import { raptorDamaCatalog } from "../lib/raptor-dama-catalog";
+
+const MenuShoeCarousel = dynamic(() => import("./components/MenuShoeCarousel"));
+const ProductGallery = dynamic(() => import("./components/ProductGallery"));
 import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
 import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
@@ -52,7 +53,6 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } 
 import { baseProductId } from "../lib/catalog-prices";
 import CustomerAccount from "./CustomerAccount";
 import TextSearchButton from "./components/TextSearchButton";
-import WelcomeIntro from "./components/WelcomeIntro";
 import {rotatingFeaturedSelection} from "../lib/featured-rotation";
 import {useFeaturedRotation} from "../lib/use-featured-rotation";
 const ShalomAgencyInput = dynamic(() => import("./components/ShalomAgencyInput"), {
@@ -1676,7 +1676,7 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
         {products.map((product) => (
           <article className="featuredCard" key={product.id}>
             <button type="button" onClick={() => onOpen(product)} aria-label={`Ver ${modelName(product)}`}>
-              <CatalogShoeImage unoptimized={Boolean(product.published)} src={product.im} alt={modelName(product)} />
+              <CatalogShoeImage unoptimized={Boolean(product.published)} src={product.im} alt={modelName(product)} sizes="(max-width: 540px) 50vw, (max-width: 900px) 50vw, 25vw" />
               <span className="featuredCategory">{customerGender(product)} · {product.c}</span>
               <h3>{modelName(product).toLocaleLowerCase("es-PE").replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase("es-PE"))}</h3>
               <span className="featuredPrice">{product.p > 0 ? `S/ ${product.p.toFixed(2)}` : "Consultar"}</span>
@@ -1698,7 +1698,7 @@ export default function Home() {
     const setting = settings.find(setting => setting.id === baseProductId(product.id));
     return pricedProduct({...product, regularPrice:setting?.price ?? product.p, regularOriginalPrice:setting?.originalPrice ?? product.op, promotion:setting?.promotion, featured: setting?.featured ?? [versage525Catalog.id, maxusCatalog.id, raptorProDamaCatalog.id, tundraCatalog.id, 2].includes(baseProductId(product.id)), published: product.published ? {...product.published, price: setting?.price ?? product.p, originalPrice: setting?.originalPrice ?? product.published.originalPrice} : undefined}, undefined, now);
   }), [published, settings, now]);
-  return <><WelcomeIntro /><StoreHome products={products} catalogError={catalogError} promotionSection={!catalogError && <PromotionShowcase products={[...manualOrderCatalog,...published]} settings={settings} now={now}/>}/></>;
+  return <StoreHome products={products} catalogError={catalogError} promotionSection={!catalogError && <PromotionShowcase products={[...manualOrderCatalog,...published]} settings={settings} now={now}/>}/>;
 }
 // INTERACCIÓN DEL CLIENTE: navegación, filtros, detalle, carrito y compra.
 function StoreHome({products: ps, catalogError, promotionSection}: {products: P[]; catalogError: string; promotionSection: ReactNode}) {
@@ -1854,6 +1854,10 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
   const normalizedSearch = search.trim().toLocaleLowerCase("es-PE");
   const normalizedCodeSearch = normalizedTerm(search);
   const isSearching = normalizedSearch.length > 0;
+  const searchCode = useMemo(
+    () => catalogSearchCode(search, ps.map(productCode)),
+    [search, ps],
+  );
   const locatedProduct = useMemo(() => {
     if (normalizedSearch.length < 3) return null;
     const uniqueModels = Array.from(
@@ -1889,14 +1893,15 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
   const filtered = useMemo(
     () =>
       ps.filter((x) => {
-        const matchesSearch = catalogSearchScore(search, productCode(x), modelName(x), [x.b, x.g, x.c, x.d, customerColor(x)]) >= 0;
+        const matchesSearch = (!searchCode || normalizeCatalogSearch(productCode(x)) === searchCode)
+          && catalogSearchScore(search, productCode(x), modelName(x), [x.b, x.g, x.c, x.d, customerColor(x)]) >= 0;
         const matchesSelection =
           cat === "Originales CAT"
             ? x.c === "Originales CAT"
             : belongsToGender(x, g) && (cat === "Todos" || x.c === cat);
         return matchesSearch && (isSearching || matchesSelection);
       }),
-    [g, cat, search, isSearching, ps],
+    [g, cat, search, searchCode, isSearching, ps],
   );
   const catalogList = useMemo(
     () =>
@@ -2187,7 +2192,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
           <button type="button" onClick={() => {setMobileMenuOpen(false); setNavigation({target: "catalogo"});}}>VER MODELOS <span aria-hidden="true">→</span></button>
         </div>
         <div className="campaignVisual">
-          <Image className="campaignPoster" src="/portada-rahy-rocas.png" alt="Calzado sport, industrial y trekking sobre rocas: zapatilla negra y amarilla, bota marrón y botín gris." width={1536} height={1024} sizes="(max-width: 700px) 100vw, 60vw" priority />
+          <Image className="campaignPoster" src="/portada-rahy-rocas.png" alt="Calzado sport, industrial y trekking sobre rocas: zapatilla negra y amarilla, bota marrón y botín gris." width={1536} height={1024} sizes="(max-width: 700px) 100vw, 60vw" loading="eager" fetchPriority="high" />
         </div>
       </section>
       <section className="collectionShortcuts" aria-label="Explora por tipo de calzado">
@@ -2195,7 +2200,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
           {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/raptor/beige.webp"},
           {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/versage-525/amarillo.webp"},
           {title:"Industrial dama", subtitle:"RAPTOR PRO · Protección y estilo", gender:"Dama", category:"Industrial dama", image:"/catalog/raptor-pro-dama/lila.webp"},
-        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={catalogDisplayImage(collection.image)} alt={`Calzado ${collection.title}`}/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
+        ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={catalogDisplayImage(collection.image)} alt={`Calzado ${collection.title}`} sizes="(max-width: 700px) 34vw, 25vw"/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <FeaturedProducts products={featuredProducts} onOpen={showProduct} />
       {promotionSection}
@@ -2919,7 +2924,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 }
                 setAuthMessage("");
                 trackEvent("begin_checkout", { currency: "PEN", value: total, items: cart.map(x => analyticsItem(x, x.s, x.cn, x.q)) });
-                setCheck(true);
+                void import("./styles/checkout.css").then(() => setCheck(true));
               }}
             >
               CONTINUAR CON EL PEDIDO <span>→</span>

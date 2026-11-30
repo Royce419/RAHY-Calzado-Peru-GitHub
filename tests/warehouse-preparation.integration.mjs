@@ -10,8 +10,10 @@ import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
 import {adminOrderData} from '../lib/admin-order-data.ts';
 import {isValidShoeSize} from '../lib/shoe-size.ts';
+import {orderDestination} from '../lib/order-destination.ts';
 import {validReviewQuantities,dispatchReady} from '../lib/order-operations.ts';
 import {dailyCash} from '../lib/daily-cash.ts';
+import {ORDER_DESTINATION_COLUMNS} from './helpers/order-destination-columns.mjs';
 const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglite');
 const db=new PGlite();
 await db.exec(`CREATE TABLE rahy_orders (
@@ -20,7 +22,7 @@ await db.exec(`CREATE TABLE rahy_orders (
  balance_cents INTEGER,status TEXT,shipping_status TEXT,balance_status TEXT,tracking_number TEXT,seller TEXT,
  admin_notes TEXT,pickup_code TEXT,status_history JSONB,payments JSONB DEFAULT '[]',balance_proof_key TEXT,
  request_key TEXT,customer_id UUID,preparation JSONB NOT NULL DEFAULT '{}');
- CREATE UNIQUE INDEX requests ON rahy_orders(request_key) WHERE request_key IS NOT NULL;
+ CREATE UNIQUE INDEX requests ON rahy_orders(request_key) WHERE request_key IS NOT NULL;${ORDER_DESTINATION_COLUMNS}
  CREATE TABLE rahy_customers(id UUID,dni TEXT);
  CREATE TABLE rahy_inventory(product_id INTEGER,color TEXT,size NUMERIC,stock INTEGER,updated_at TIMESTAMPTZ);`);
 function query(text,values=[]){return {text,values,then(resolve,reject){return db.query(text,values).then(result=>result.rows).then(resolve,reject);}};}
@@ -34,7 +36,7 @@ sql.transaction=async queries=>{
 let allowed=true;
 const catalog=[{id:178,code:'020',model:'TUNDRA',price:189,gender:'Hombre',category:'Botines',image:'/test.jpg',colors:[{name:'Nuez',hex:'#654321'},{name:'Marrón',hex:'#432100'}]}];
 const scheduledPushes=[];
-globalThis.warehouseMocks={scheduleOwnerPush:(id,kind='payment')=>scheduledPushes.push({id,kind}),...catalogColors,
+globalThis.warehouseMocks={orderDestination,scheduleOwnerPush:(id,kind='payment')=>scheduledPushes.push({id,kind}),...catalogColors,
  validReviewQuantities,dispatchReady,getDb:()=>sql,ensureOrdersTable:async()=>{},ensureInventoryTable:async()=>{},ensureCustomersTable:async()=>{},
  staffFromRequest:async()=>({id:'ana',name:'Ana',role:'operator'}),ownerRequest:async()=>false,
  customerIdFromRequest:()=>null,isAdminRequest:async()=>allowed,adminOrderData,isValidShoeSize,manualOrderCatalog:catalog,fullCatalog:async()=>catalog,

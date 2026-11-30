@@ -20,8 +20,8 @@ const chelse084Profiles = new Set([6, 2120, 2121, 2122, 2123, 2124, 2125]
 const compactChelseProfiles = new Set([...chelse084Profiles, ...chelse050Colors.map(color => catalogDisplayImage(color.image))]);
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
-export default function CatalogShoeImage({ src: source, alt, unoptimized = false, priority = false }: {
-  src: string; alt: string; unoptimized?: boolean; priority?: boolean;
+export default function CatalogShoeImage({ src: source, alt, unoptimized = false, priority = false, sizes }: {
+  src: string; alt: string; unoptimized?: boolean; priority?: boolean; sizes?: string;
 }) {
   const src = catalogDisplayImage(source);
   const [lastLoaded, setLastLoaded] = useState<{src: string; alt: string; unoptimized: boolean} | null>(null);
@@ -29,21 +29,21 @@ export default function CatalogShoeImage({ src: source, alt, unoptimized = false
     const retainPrevious = lastLoaded !== null && lastLoaded.src !== src;
     return <div className="catalogShoeSwap">
       {retainPrevious && <div className="catalogShoePrevious" aria-hidden="true">
-        <ShoeImage {...lastLoaded} priority initialLoaded />
+        <ShoeImage {...lastLoaded} priority sizes={sizes} initialLoaded />
       </div>}
-      <ShoeImage key={src} src={src} alt={alt} unoptimized={unoptimized} priority
+      <ShoeImage key={src} src={src} alt={alt} unoptimized={unoptimized} priority sizes={sizes}
         retainPrevious={retainPrevious}
         onReady={() => setLastLoaded({src, alt, unoptimized})} />
     </div>;
   }
   // A new source needs a new image element: browsers retain the old bitmap
   // while downloading a replacement, which would receive the new crop.
-  return <ShoeImage key={src} src={src} alt={alt} unoptimized={unoptimized} priority={priority} />;
+  return <ShoeImage key={src} src={src} alt={alt} unoptimized={unoptimized} priority={priority} sizes={sizes} />;
 }
 
-function ShoeImage({ src, alt, unoptimized, priority, retainPrevious = false, initialLoaded = false, onReady }: {
+function ShoeImage({ src, alt, unoptimized, priority, sizes, retainPrevious = false, initialLoaded = false, onReady }: {
   src: string; alt: string; unoptimized: boolean; priority: boolean;
-  retainPrevious?: boolean; initialLoaded?: boolean; onReady?: () => void;
+  sizes?: string; retainPrevious?: boolean; initialLoaded?: boolean; onReady?: () => void;
 }) {
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(initialLoaded ? "loaded" : "loading");
   const [useOriginal, setUseOriginal] = useState(unoptimized);
@@ -73,7 +73,7 @@ function ShoeImage({ src, alt, unoptimized, priority, retainPrevious = false, in
               if (!useOriginal) setUseOriginal(true);
               else setStatus("error");
             }}
-            sizes={priority ? "(max-width: 900px) 100vw, 55vw" : "(max-width: 540px) 90vw, (max-width: 900px) 50vw, 25vw"}
+            sizes={sizes ?? (priority ? "(max-width: 900px) 100vw, 55vw" : "(max-width: 540px) 90vw, (max-width: 900px) 50vw, 25vw")}
             style={{ visibility: status === "loaded" ? "visible" : "hidden", "--source-width": `${100 / width}%`, "--source-height": `${100 / height}%`,
               "--source-left": `${-100 * x / width}%`, "--source-top": `${-100 * y / height}%` } as CSSProperties} />
         </div>

@@ -28,6 +28,29 @@ test('public catalog shares reads, bypasses fresh, invalidates after edits and n
 });
 
 test('catalog remains available when edge cache is unavailable',async()=>{
+ await invalidatePublicCatalog(new Request('http://localhost/api/catalog'));
  const response=await publicCatalogResponse(new Request('http://localhost/api/catalog'),async()=>({products:[],settings:[]}));
  assert.equal(response.status,200);assert.equal(response.headers.get('x-catalog-cache'),'MISS');
+});
+
+test('catalog uses a short local cache and shares an in-flight read without the edge Cache API',async()=>{
+ const previous=globalThis.caches;delete globalThis.caches;
+ let reads=0,finish;
+ try {
+  const request=new Request('http://local.test/api/catalog');
+  await invalidatePublicCatalog(request);
+  const first=publicCatalogResponse(request,()=>new Promise(resolve=>{reads++;finish=resolve;}));
+  while(!finish)await new Promise(resolve=>setImmediate(resolve));
+  const shared=publicCatalogResponse(request,async()=>{reads++;return {products:[],settings:[]};});
+  finish({products:[{id:1}],settings:[]});
+  assert.equal((await first).headers.get('x-catalog-cache'),'MISS');
+  assert.equal((await shared).headers.get('x-catalog-cache'),'HIT');
+  assert.equal((await publicCatalogResponse(request,async()=>{reads++;return {};})).headers.get('x-catalog-cache'),'HIT');
+  assert.equal(reads,1);
+  assert.equal((await publicCatalogResponse(new Request(request.url+'?fresh=1'),async()=>{reads++;return {products:[],settings:[]};})).headers.get('x-catalog-cache'),'BYPASS');
+  assert.equal(reads,2);
+  await invalidatePublicCatalog(request);
+  assert.equal((await publicCatalogResponse(request,async()=>{reads++;return {products:[],settings:[]};})).headers.get('x-catalog-cache'),'MISS');
+  assert.equal(reads,3);
+ }finally{if(previous===undefined)delete globalThis.caches;else globalThis.caches=previous;}
 });

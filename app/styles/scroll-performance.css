@@ -101,6 +101,12 @@ main:has(> .promo) {
   contain: layout paint;
 }
 
+/* Skip layout and paint for storefront sections until they approach the viewport. */
+#inicio > :is(.featuredProducts, .trustStrip, .catalog, .workFinder, .businessQuote, .helpCenter, footer) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
 .catalogLoadSentinel {
   min-height: 72px;
   display: grid;

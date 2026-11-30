@@ -4,6 +4,8 @@
  */
 "use client";
 
+import "../styles/payment-admin.css";
+import "../styles/tracking.css";
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 

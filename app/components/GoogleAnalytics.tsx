@@ -1,10 +1,11 @@
 "use client";
 import Script from "next/script";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { analyticsCommand, GA_MEASUREMENT_ID, trackEvent } from "../../lib/analytics";
 
 export default function GoogleAnalytics() {
   const initialized = useRef(false);
+  const [scriptReady, setScriptReady] = useState(false);
   useEffect(() => {
     if (!GA_MEASUREMENT_ID || initialized.current) return;
     initialized.current = true;
@@ -28,6 +29,18 @@ export default function GoogleAnalytics() {
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
   }, []);
+  useEffect(() => {
+    if (!GA_MEASUREMENT_ID) return;
+    const load = () => setScriptReady(true);
+    const timer = window.setTimeout(load, 12_000);
+    window.addEventListener("pointerdown", load, { once: true, passive: true });
+    window.addEventListener("keydown", load, { once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", load);
+      window.removeEventListener("keydown", load);
+    };
+  }, []);
   if (!GA_MEASUREMENT_ID) return null;
-  return <Script id="rahy-google-analytics" src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />;
+  return scriptReady ? <Script id="rahy-google-analytics" src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" /> : null;
 }

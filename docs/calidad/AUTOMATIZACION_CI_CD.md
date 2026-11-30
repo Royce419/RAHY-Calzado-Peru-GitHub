@@ -10,7 +10,7 @@ Este documento corresponde al criterio **2. Automatización y CI/CD** de la T3. 
 | Lógica crítica en `lib/` y rutas API en `app/api/` (precios, pedidos, cobros, sesiones, PDF firmados) | La mayor parte del riesgo se valida con pruebas unitarias y de API, sin navegador. |
 | Persistencia en PostgreSQL (Neon) con transacciones, idempotencia y concurrencia | Las pruebas de integración necesitan un PostgreSQL real pero aislado y desechable. |
 | Despliegue en Cloudflare/Vercel con secretos | El pipeline no debe depender de credenciales reales ni de servicios externos. |
-| 60 casos CP-RP en `Matriz_Trazabilidad.xlsx` | Cada ejecución automática debe poder relacionarse con su caso y requisito. |
+| 109 casos CP-RP en `Matriz_Trazabilidad.xlsx`, ordenados por requisito (RF-01 a RF-28 y RNF-01 a RNF-04) | Cada ejecución automática debe poder relacionarse con su caso y requisito. |
 
 ## 2. Herramientas seleccionadas y justificación
 
@@ -64,8 +64,8 @@ Estados que asigna el reporte:
 | **Lógica aprobada · UI pendiente** | La lógica pasó en CI; falta la aceptación en navegador (equivale a «Bloqueado» en la matriz). |
 | **Fallido** | Al menos una prueba vinculada falló. El pipeline se detiene. |
 | **No ejecutado** | El caso tiene archivos vinculados sin resultados. El pipeline se detiene. |
-| **Histórico** | Evidencia TDD de la semana 7 (CP-RP-049 a 051), que no se repite en CI. |
-| **Pendiente** | Casos no funcionales (CP-RP-052 a 060) que requieren k6/Lighthouse en un ambiente desplegado. |
+| **Histórico** | Evidencia TDD de la semana 7 (CP-RP-098 a 100), que no se repite en CI. |
+| **Pendiente** | Casos no funcionales (CP-RP-101 a 109) que requieren k6/Lighthouse en un ambiente desplegado. |
 
 Cuando cambie la matriz:
 
@@ -77,7 +77,7 @@ git add tests/casos/casos.json
 
 ## 5. Alcance y límites
 
-- **Automatizado en CI:** 48 de 60 casos (41 aprobados por completo y 7 con la lógica aprobada y la UI pendiente).
+- **Automatizado en CI:** 97 de 109 casos (90 aprobados por completo y 7 con la lógica aprobada en CI; su aceptación UI se ejecutó en navegador). Los códigos anteriores a la renumeración del 30/11/2026 están en la hoja «Equivalencias» de la matriz.
 - **Fuera del pipeline:** los 9 casos no funcionales (k6, Lighthouse y benchmark) necesitan la aplicación desplegada con PostgreSQL y datos sembrados. Los 7 de aceptación UI necesitan el navegador contra un ambiente desplegado. Ninguno de esos casos se marca como aprobado sin evidencia.
 - **Despliegue (CD):** el pipeline valida cada cambio, pero no despliega. El despliegue a Cloudflare o Vercel requiere secretos del propietario del proyecto, que no deben guardarse en el repositorio.
 

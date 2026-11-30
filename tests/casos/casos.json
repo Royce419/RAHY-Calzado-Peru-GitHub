@@ -13,7 +13,7 @@
    "tests/tundra-catalog.test.mjs"
   ],
   "requiereUI": true,
-  "estadoExcel": "Bloqueado",
+  "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
   "herramientaPendiente": null
  },
@@ -31,7 +31,7 @@
    "tests/quick-purchase.test.mjs"
   ],
   "requiereUI": true,
-  "estadoExcel": "Bloqueado",
+  "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
   "herramientaPendiente": null
  },
@@ -65,7 +65,7 @@
    "tests/catalog-search.test.mjs"
   ],
   "requiereUI": true,
-  "estadoExcel": "Bloqueado",
+  "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
   "herramientaPendiente": null
  },
@@ -82,7 +82,7 @@
    "tests/catalog-search.test.mjs"
   ],
   "requiereUI": true,
-  "estadoExcel": "Bloqueado",
+  "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
   "herramientaPendiente": null
  },
@@ -93,13 +93,13 @@
   "funcionalidad": "Búsqueda de productos",
   "tipo": "Aceptación UI",
   "prioridad": "Media",
-  "caso": "La búsqueda combinada no devuelve un modelo cuyo color no coincide",
-  "resultadoEsperado": "El modelo 084 Marrón no aparece como resultado y la interfaz informa que no hay una coincidencia válida.",
+  "caso": "La búsqueda combinada 084 Rojo no devuelve el modelo cuando el color no existe",
+  "resultadoEsperado": "El modelo 084 no aparece como resultado y la interfaz informa que no hay una coincidencia válida para el color Rojo.",
   "archivos": [
    "tests/catalog-search.test.mjs"
   ],
   "requiereUI": true,
-  "estadoExcel": "Bloqueado",
+  "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
   "herramientaPendiente": null
  },
@@ -320,7 +320,7 @@
    "tests/warehouse-preparation.integration.mjs"
   ],
   "requiereUI": true,
-  "estadoExcel": "Bloqueado",
+  "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
   "herramientaPendiente": null
  },
@@ -337,7 +337,7 @@
    "tests/warehouse-preparation.integration.mjs"
   ],
   "requiereUI": true,
-  "estadoExcel": "Bloqueado",
+  "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
   "herramientaPendiente": null
  },
@@ -819,6 +819,839 @@
  },
  {
   "codigo": "CP-RP-049",
+  "requisito": "RF-13",
+  "criterio": "CA-HU13-01",
+  "funcionalidad": "Autenticación de clientes",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "El checkout exige un cliente autenticado",
+  "resultadoEsperado": "Sin sesión de cliente el checkout se rechaza y no se registra ningún pedido.",
+  "archivos": [
+   "tests/customer-auth.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-050",
+  "requisito": "RF-13",
+  "criterio": "CA-HU13-01",
+  "funcionalidad": "Autenticación de clientes",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Cambiar la contraseña invalida las sesiones anteriores",
+  "resultadoEsperado": "Una sesión válida deja de funcionar después del cambio de contraseña; las sesiones de cliente duran 7 días y las del propietario 30.",
+  "archivos": [
+   "tests/customer-auth.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-051",
+  "requisito": "RF-13",
+  "criterio": "CA-HU13-02",
+  "funcionalidad": "Autenticación de clientes",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "El login limita los intentos de contraseña a cinco, incluso en paralelo",
+  "resultadoEsperado": "Con intentos simultáneos se reservan como máximo cinco verificaciones antes de bloquear la cuenta.",
+  "archivos": [
+   "tests/login-rate-limit.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-052",
+  "requisito": "RF-13",
+  "criterio": "CA-HU13-02",
+  "funcionalidad": "Autenticación de clientes",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "El acceso con Google rechaza correos no verificados y callbacks inválidos",
+  "resultadoEsperado": "Un state o PKCE inválido nunca intercambia el código; un correo no verificado se rechaza y no se exponen tokens de acceso.",
+  "archivos": [
+   "tests/google-auth.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-053",
+  "requisito": "RF-14",
+  "criterio": "CA-HU14-01",
+  "funcionalidad": "Seguimiento de invitado",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "El enlace privado del invitado no expone el DNI en la URL",
+  "resultadoEsperado": "La credencial viaja en el fragmento del enlace, sin DNI ni parámetros de consulta.",
+  "archivos": [
+   "tests/guest-order-link.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-054",
+  "requisito": "RF-14",
+  "criterio": "CA-HU14-01",
+  "funcionalidad": "Seguimiento de invitado",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "El invitado con credencial válida ve solo su pedido sin campos internos",
+  "resultadoEsperado": "La credencial se verifica, los pedidos quedan aislados, el recojo se controla y no se filtran campos internos.",
+  "archivos": [
+   "tests/guest-order-tracking.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-055",
+  "requisito": "RF-14",
+  "criterio": "CA-HU14-02",
+  "funcionalidad": "Seguimiento de invitado",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un usuario anónimo no puede ver el seguimiento ni subir comprobantes aunque conozca el DNI",
+  "resultadoEsperado": "La consulta y la carga de comprobante se rechazan sin leer pedidos; un DNI inválido no consulta la base de datos.",
+  "archivos": [
+   "tests/tracking-security.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-056",
+  "requisito": "RF-15",
+  "criterio": "CA-HU15-01",
+  "funcionalidad": "Seguridad de archivos y solicitudes",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Se rechazan comprobantes con MIME falso, SVG, vacíos o demasiado grandes",
+  "resultadoEsperado": "Solo se aceptan imágenes reales dentro del límite; las descargas del servidor no pueden apuntar a direcciones internas ni a otros hosts.",
+  "archivos": [
+   "tests/receipt-security.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-057",
+  "requisito": "RF-15",
+  "criterio": "CA-HU15-02",
+  "funcionalidad": "Seguridad de archivos y solicitudes",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Se rechazan solicitudes cross-site y cuerpos que exceden el límite",
+  "resultadoEsperado": "Las solicitudes con cookie sin origen confiable se rechazan y los cuerpos grandes o fragmentados quedan acotados.",
+  "archivos": [
+   "tests/request-security.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-058",
+  "requisito": "RF-15",
+  "criterio": "CA-HU15-02",
+  "funcionalidad": "Seguridad de archivos y solicitudes",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un pedido anónimo se rechaza antes de leer los archivos adjuntos",
+  "resultadoEsperado": "El envío sin sesión se rechaza sin procesar el multipart, y los reintentos solo revelan el pedido del cliente autenticado.",
+  "archivos": [
+   "tests/order-submission-security.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-059",
+  "requisito": "RF-16",
+  "criterio": "CA-HU16-01",
+  "funcionalidad": "Promociones",
+  "tipo": "Unitaria",
+  "prioridad": "Media",
+  "caso": "La promoción dura exactamente 24 horas y no altera el precio regular",
+  "resultadoEsperado": "La promoción vence en el límite exacto y el precio regular del producto permanece igual.",
+  "archivos": [
+   "tests/promotions.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-060",
+  "requisito": "RF-16",
+  "criterio": "CA-HU16-01",
+  "funcionalidad": "Promociones",
+  "tipo": "Unitaria",
+  "prioridad": "Media",
+  "caso": "La promoción no se aplica a colores ni tallas que no participan",
+  "resultadoEsperado": "El descuento solo afecta las variantes y tallas incluidas en el alcance de la promoción.",
+  "archivos": [
+   "tests/promotions.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-061",
+  "requisito": "RF-16",
+  "criterio": "CA-HU16-02",
+  "funcionalidad": "Promociones",
+  "tipo": "Seguridad API",
+  "prioridad": "Alta",
+  "caso": "La API de promociones exige permisos y registra auditoría",
+  "resultadoEsperado": "Un usuario sin permiso es rechazado; los cambios se guardan de forma atómica, quedan auditados y cancelar no modifica precios.",
+  "archivos": [
+   "tests/promotions.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-062",
+  "requisito": "RF-17",
+  "criterio": "CA-HU17-01",
+  "funcionalidad": "Libro de reclamaciones",
+  "tipo": "Integración API",
+  "prioridad": "Alta",
+  "caso": "El reclamo recibe su número solo después de guardarse",
+  "resultadoEsperado": "La API devuelve el número de reclamo únicamente cuando el registro quedó persistido; se aceptan reclamos sin número de pedido.",
+  "archivos": [
+   "tests/complaints.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-063",
+  "requisito": "RF-17",
+  "criterio": "CA-HU17-01",
+  "funcionalidad": "Libro de reclamaciones",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "El reclamo valida campos obligatorios, monto y representante de menor de edad",
+  "resultadoEsperado": "Se rechazan campos faltantes, valores fuera de lista, longitudes excedidas, montos inválidos y menores sin representante.",
+  "archivos": [
+   "tests/complaints.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-064",
+  "requisito": "RF-17",
+  "criterio": "CA-HU17-02",
+  "funcionalidad": "Libro de reclamaciones",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Reintentar un reclamo con otros datos no devuelve datos del consumidor anterior",
+  "resultadoEsperado": "El reintento con datos distintos no expone información previa y el límite de envíos se reserva antes de guardar.",
+  "archivos": [
+   "tests/complaints.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-065",
+  "requisito": "RF-18",
+  "criterio": "CA-HU18-01",
+  "funcionalidad": "Caja, cierre y exportación",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "La caja diaria usa el día de Lima e incluye abonos de ventas anteriores",
+  "resultadoEsperado": "La caja agrupa por fecha de pago en Lima, incluye adelantos y abonos de ventas antiguas y no inventa devoluciones.",
+  "archivos": [
+   "tests/daily-cash.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-066",
+  "requisito": "RF-18",
+  "criterio": "CA-HU18-01",
+  "funcionalidad": "Caja, cierre y exportación",
+  "tipo": "Unitaria",
+  "prioridad": "Media",
+  "caso": "El cierre mensual respeta los límites de fecha de Perú",
+  "resultadoEsperado": "El cierre de agosto incluye todo el 31 en hora de Perú, no cierra pedidos de septiembre y los cerrados siguen siendo consultables.",
+  "archivos": [
+   "tests/order-period-closure.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-067",
+  "requisito": "RF-18",
+  "criterio": "CA-HU18-02",
+  "funcionalidad": "Caja, cierre y exportación",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "La exportación a Excel rechaza usuarios no autorizados y fechas inválidas",
+  "resultadoEsperado": "La exportación se rechaza antes de leer pedidos; el Excel diario excluye anulados y pedidos de días adyacentes.",
+  "archivos": [
+   "tests/admin-orders-export.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-068",
+  "requisito": "RF-19",
+  "criterio": "CA-HU19-01",
+  "funcionalidad": "Facturación y documentos",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "La facturación separa el IGV incluido en céntimos exactos",
+  "resultadoEsperado": "Base imponible e IGV suman exactamente el total de la venta sin modificarla; se rechazan ventas anuladas o con totales inconsistentes.",
+  "archivos": [
+   "tests/billing.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-069",
+  "requisito": "RF-19",
+  "criterio": "CA-HU19-01",
+  "funcionalidad": "Facturación y documentos",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "La factura exige un RUC con dígito verificador válido",
+  "resultadoEsperado": "Un RUC con dígito verificador incorrecto impide crear el borrador de factura.",
+  "archivos": [
+   "tests/billing.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-070",
+  "requisito": "RF-19",
+  "criterio": "CA-HU19-02",
+  "funcionalidad": "Facturación y documentos",
+  "tipo": "Aceptación",
+  "prioridad": "Media",
+  "caso": "El PDF de una cotización de 30 modelos cabe en una hoja A4",
+  "resultadoEsperado": "Con 4, 8 o 30 productos el PDF mantiene fotos, vigencia, totales y medios de pago en una sola hoja, sin declarar un pago.",
+  "archivos": [
+   "tests/quote-pdf.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-071",
+  "requisito": "RF-20",
+  "criterio": "CA-HU20-01",
+  "funcionalidad": "Reposición y envíos",
+  "tipo": "Unitaria",
+  "prioridad": "Media",
+  "caso": "La reposición descuenta el stock disponible y nunca sugiere compras negativas",
+  "resultadoEsperado": "Se agregan variantes y medias tallas, se resta el stock y se redondea hacia arriba; el stock desconocido se distingue de cero.",
+  "archivos": [
+   "tests/replenishment.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-072",
+  "requisito": "RF-20",
+  "criterio": "CA-HU20-02",
+  "funcionalidad": "Reposición y envíos",
+  "tipo": "Unitaria",
+  "prioridad": "Baja",
+  "caso": "La búsqueda de agencias Shalom tolera tildes, mayúsculas y varios términos",
+  "resultadoEsperado": "Las agencias se encuentran por ubicación con la dirección oficial, sin importar tildes, mayúsculas ni orden de los términos.",
+  "archivos": [
+   "tests/shalom-agencies.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-073",
+  "requisito": "RF-21",
+  "criterio": "CA-HU21-01",
+  "funcionalidad": "Panel administrativo de pedidos",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "La lista administrativa pagina 822 pedidos de 20 en 20 sin perder registros",
+  "resultadoEsperado": "Todas las páginas suman los 822 pedidos sin duplicados ni faltantes; al eliminar o filtrar, la página se ajusta a los resultados disponibles.",
+  "archivos": [
+   "tests/admin-order-view.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-074",
+  "requisito": "RF-21",
+  "criterio": "CA-HU21-01",
+  "funcionalidad": "Panel administrativo de pedidos",
+  "tipo": "Unitaria",
+  "prioridad": "Media",
+  "caso": "La búsqueda administrativa por código de calzado y cliente ignora tildes y mayúsculas",
+  "resultadoEsperado": "El código de calzado no se confunde con números de cliente o pedido y la búsqueda de cliente ignora tildes, mayúsculas y espacios.",
+  "archivos": [
+   "tests/admin-order-view.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-075",
+  "requisito": "RF-21",
+  "criterio": "CA-HU21-02",
+  "funcionalidad": "Panel administrativo de pedidos",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "La actualización de la lista de pedidos rechaza usuarios no autorizados sin exponer la base de datos",
+  "resultadoEsperado": "Las solicitudes no autorizadas se rechazan antes de leer datos y los errores no revelan detalles de la base de datos.",
+  "archivos": [
+   "tests/admin-orders-list.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-076",
+  "requisito": "RF-22",
+  "criterio": "CA-HU22-01",
+  "funcionalidad": "Edición de ventas y caja",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "Corregir un precio de 199 a 169 reduce ventas y saldo en 30 conservando los pagos",
+  "resultadoEsperado": "Las ventas registradas y el saldo bajan exactamente 30 y los pagos ya registrados se mantienen.",
+  "archivos": [
+   "tests/admin-sales-edit.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-077",
+  "requisito": "RF-22",
+  "criterio": "CA-HU22-01",
+  "funcionalidad": "Edición de ventas y caja",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "Una edición de venta fallida no altera ventas ni caja",
+  "resultadoEsperado": "Si la edición falla, las ventas registradas y la caja quedan como estaban; una conclusión de pago rechazada restaura el estado.",
+  "archivos": [
+   "tests/admin-sales-edit.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-078",
+  "requisito": "RF-22",
+  "criterio": "CA-HU22-02",
+  "funcionalidad": "Edición de ventas y caja",
+  "tipo": "Integración API",
+  "prioridad": "Alta",
+  "caso": "La API de caja separa ventas y cobros e incluye pagos de pedidos antiguos y anulados",
+  "resultadoEsperado": "Ventas y cobros aparecen separados; los pagos se cuentan en su día de liquidación en Lima, incluidos reembolsos resueltos.",
+  "archivos": [
+   "tests/admin-orders-cash.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-079",
+  "requisito": "RF-22",
+  "criterio": "CA-HU22-02",
+  "funcionalidad": "Edición de ventas y caja",
+  "tipo": "Seguridad API",
+  "prioridad": "Alta",
+  "caso": "La API de caja rechaza usuarios no autorizados y fechas inválidas",
+  "resultadoEsperado": "Las solicitudes sin permiso o con fecha inválida se rechazan sin leer pedidos.",
+  "archivos": [
+   "tests/admin-orders-cash.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-080",
+  "requisito": "RF-23",
+  "criterio": "CA-HU23-01",
+  "funcionalidad": "PDF de pedidos",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "El PDF del pedido muestra el precio corregido y totales exactos en céntimos",
+  "resultadoEsperado": "El PDF muestra 169 y nunca el precio anterior 199; varias líneas reparten la corrección con totales exactos.",
+  "archivos": [
+   "tests/order-pdf-prices.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-081",
+  "requisito": "RF-23",
+  "criterio": "CA-HU23-01",
+  "funcionalidad": "PDF de pedidos",
+  "tipo": "Unitaria",
+  "prioridad": "Media",
+  "caso": "El PDF de almacén incluye todos los pedidos y fotos en hojas A4",
+  "resultadoEsperado": "Todos los pedidos y fotos aparecen con referencias válidas; si una imagen no está disponible, el detalle del producto sigue legible.",
+  "archivos": [
+   "tests/order-pdf-images.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-082",
+  "requisito": "RF-23",
+  "criterio": "CA-HU23-02",
+  "funcionalidad": "PDF de pedidos",
+  "tipo": "Aceptación",
+  "prioridad": "Media",
+  "caso": "Compartir el PDF del pedido no lo sube ni lo descarga si el usuario cancela",
+  "resultadoEsperado": "El PDF se comparte en el mismo clic sin subirlo; cancelar no descarga ni abre WhatsApp y en escritorio hay alternativa de descarga.",
+  "archivos": [
+   "tests/order-pdf-share.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-083",
+  "requisito": "RF-24",
+  "criterio": "CA-HU24-01",
+  "funcionalidad": "Pagos y conciliación",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "Varias capturas de pago se guardan y se limpian si la operación falla",
+  "resultadoEsperado": "Las capturas quedan persistidas y legibles; ante un fallo no quedan capturas huérfanas.",
+  "archivos": [
+   "tests/payment-captures.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-084",
+  "requisito": "RF-24",
+  "criterio": "CA-HU24-01",
+  "funcionalidad": "Pagos y conciliación",
+  "tipo": "Integración",
+  "prioridad": "Alta",
+  "caso": "La conciliación de saldos pagados es repetible y conserva los cobros",
+  "resultadoEsperado": "Solo se respaldan deudas pagadas activas, los cobros se conservan y repetir la conciliación no cambia el resultado.",
+  "archivos": [
+   "tests/paid-balance-reconciliation.integration.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-085",
+  "requisito": "RF-24",
+  "criterio": "CA-HU24-02",
+  "funcionalidad": "Pagos y conciliación",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "El comprobante que no es imagen o excede el tamaño se rechaza antes de enviarse",
+  "resultadoEsperado": "Un archivo renombrado que no es imagen o un comprobante demasiado grande se rechazan en el cliente; los esquemas no soportados no se ejecutan.",
+  "archivos": [
+   "tests/proof-image.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-086",
+  "requisito": "RF-25",
+  "criterio": "CA-HU25-01",
+  "funcionalidad": "Gestión del catálogo",
+  "tipo": "Unitaria",
+  "prioridad": "Alta",
+  "caso": "El servidor rechaza un código de modelo duplicado dentro del mismo género",
+  "resultadoEsperado": "El mismo código se acepta para géneros distintos y se rechaza si se repite en el mismo género.",
+  "archivos": [
+   "tests/catalog-draft.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-087",
+  "requisito": "RF-25",
+  "criterio": "CA-HU25-01",
+  "funcionalidad": "Gestión del catálogo",
+  "tipo": "Unitaria",
+  "prioridad": "Media",
+  "caso": "El catálogo público se invalida tras una edición y no guarda fallas en caché",
+  "resultadoEsperado": "Las lecturas se comparten, una edición invalida la caché, las fallas no se guardan y el catálogo sigue disponible sin caché de borde.",
+  "archivos": [
+   "tests/public-catalog-cache.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-088",
+  "requisito": "RF-25",
+  "criterio": "CA-HU25-02",
+  "funcionalidad": "Gestión del catálogo",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Solo el propietario y un gerente activo pueden administrar el catálogo",
+  "resultadoEsperado": "El propietario y el gerente activo acceden; el operador y el usuario sin sesión son rechazados.",
+  "archivos": [
+   "tests/catalog-access.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-089",
+  "requisito": "RF-26",
+  "criterio": "CA-HU26-01",
+  "funcionalidad": "Sesiones y permisos del personal",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Cookies falsificadas, antiguas o de otro tipo nunca dan acceso administrativo",
+  "resultadoEsperado": "Solo se guarda el hash de los tokens y las cookies alteradas o de otro tipo se rechazan; cerrar sesión aplica en la siguiente solicitud.",
+  "archivos": [
+   "tests/device-sessions.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-090",
+  "requisito": "RF-26",
+  "criterio": "CA-HU26-01",
+  "funcionalidad": "Sesiones y permisos del personal",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "La revocación global de sesiones se audita y solo la ejecuta el propietario",
+  "resultadoEsperado": "La revocación cierra todas las sesiones de forma atómica y auditada; se rechazan no propietarios, falta de confirmación, contraseña errónea y otro origen.",
+  "archivos": [
+   "tests/global-sessions.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-091",
+  "requisito": "RF-26",
+  "criterio": "CA-HU26-02",
+  "funcionalidad": "Sesiones y permisos del personal",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Un rol desconocido no obtiene permisos y la reposición queda reservada a gerentes",
+  "resultadoEsperado": "Los roles desconocidos fallan cerrados; operadores separan pedidos pero la caja y la reposición quedan reservadas a gerentes.",
+  "archivos": [
+   "tests/staff-permissions.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-092",
+  "requisito": "RF-26",
+  "criterio": "CA-HU26-02",
+  "funcionalidad": "Sesiones y permisos del personal",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "Retirar a un miembro del equipo elimina su autorización aunque falle la limpieza de sesiones",
+  "resultadoEsperado": "La autorización se elimina aunque la limpieza de sesiones falle.",
+  "archivos": [
+   "tests/team-removal.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-093",
+  "requisito": "RF-27",
+  "criterio": "CA-HU27-01",
+  "funcionalidad": "Respaldos y base de datos",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "El respaldo cifrado se restaura y rechaza manipulaciones o una clave distinta",
+  "resultadoEsperado": "El respaldo descifrado coincide byte a byte; un archivo alterado o una clave distinta se rechazan.",
+  "archivos": [
+   "tests/backup-crypto.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-094",
+  "requisito": "RF-27",
+  "criterio": "CA-HU27-01",
+  "funcionalidad": "Respaldos y base de datos",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "El respaldo externo solo sube contenido cifrado y niega el acceso anónimo",
+  "resultadoEsperado": "Solo se sube el texto cifrado, se verifica que los bytes coincidan y el acceso anónimo queda denegado.",
+  "archivos": [
+   "tests/backup-offsite.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-095",
+  "requisito": "RF-27",
+  "criterio": "CA-HU27-02",
+  "funcionalidad": "Respaldos y base de datos",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "El rol de ejecución registra pedidos auditados pero no puede cambiar el esquema ni la auditoría",
+  "resultadoEsperado": "El rol de la aplicación crea pedidos numerados y auditados, pero no puede alterar el esquema ni los registros de auditoría.",
+  "archivos": [
+   "tests/database-runtime-role.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-096",
+  "requisito": "RF-28",
+  "criterio": "CA-HU28-01",
+  "funcionalidad": "Vista móvil de pedidos",
+  "tipo": "Unitaria",
+  "prioridad": "Media",
+  "caso": "La vista móvil solo acepta los cinco estados de envío y dos de pago",
+  "resultadoEsperado": "Se aceptan solo los estados válidos, 'Todos' es solo un filtro y una selección desactualizada devuelve el estado actual sin sobrescribir.",
+  "archivos": [
+   "tests/mobile-order-status.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-097",
+  "requisito": "RF-28",
+  "criterio": "CA-HU28-02",
+  "funcionalidad": "Vista móvil de pedidos",
+  "tipo": "Seguridad",
+  "prioridad": "Alta",
+  "caso": "La vista móvil impide escrituras no permitidas y oculta errores internos",
+  "resultadoEsperado": "Los operadores solo actualizan estados; solicitudes no autorizadas o inválidas no leen ni cambian registros y los errores no revelan la conexión.",
+  "archivos": [
+   "tests/mobile-order-status.test.mjs"
+  ],
+  "requiereUI": false,
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
+ },
+ {
+  "codigo": "CP-RP-098",
   "requisito": "RNF-01",
   "criterio": "CA-NF01-01",
   "funcionalidad": "TDD y calidad",
@@ -833,7 +1666,7 @@
   "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-050",
+  "codigo": "CP-RP-099",
   "requisito": "RNF-01",
   "criterio": "CA-NF01-02",
   "funcionalidad": "TDD y calidad",
@@ -848,7 +1681,7 @@
   "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-051",
+  "codigo": "CP-RP-100",
   "requisito": "RNF-01",
   "criterio": "CA-NF01-03",
   "funcionalidad": "TDD y calidad",
@@ -863,7 +1696,7 @@
   "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-052",
+  "codigo": "CP-RP-101",
   "requisito": "RNF-02",
   "criterio": "CA-NF02-01",
   "funcionalidad": "Carga de catálogo",
@@ -871,14 +1704,18 @@
   "prioridad": "Alta",
   "caso": "El catálogo y la búsqueda soportan 50 usuarios virtuales concurrentes",
   "resultadoEsperado": "p95 menor o igual a 800 ms, tasa de error menor a 1% y ninguna respuesta funcionalmente incorrecta.",
-  "archivos": [],
+  "archivos": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs",
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-052.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "k6"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-053",
+  "codigo": "CP-RP-102",
   "requisito": "RNF-02",
   "criterio": "CA-NF02-02",
   "funcionalidad": "Carga de seguimiento",
@@ -886,14 +1723,18 @@
   "prioridad": "Alta",
   "caso": "La API de seguimiento mantiene aislamiento con 100 consultas concurrentes",
   "resultadoEsperado": "p95 menor o igual a 1 segundo, error menor a 1% y cero exposición de pedidos ajenos.",
-  "archivos": [],
+  "archivos": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs",
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-053.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "k6"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-054",
+  "codigo": "CP-RP-103",
   "requisito": "RNF-02",
   "criterio": "CA-NF02-03",
   "funcionalidad": "Carga de pedidos",
@@ -901,14 +1742,18 @@
   "prioridad": "Alta",
   "caso": "Cincuenta reintentos concurrentes de una request_key crean un solo pedido",
   "resultadoEsperado": "Existe un solo pedido y un solo descuento de stock; todas las respuestas son coherentes y p95 no supera 1,5 segundos.",
-  "archivos": [],
+  "archivos": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs",
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-054.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "k6"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-055",
+  "codigo": "CP-RP-104",
   "requisito": "RNF-03",
   "criterio": "CA-NF03-01",
   "funcionalidad": "Rendimiento web",
@@ -916,14 +1761,16 @@
   "prioridad": "Alta",
   "caso": "La portada y el catálogo cumplen los umbrales web en perfil móvil",
   "resultadoEsperado": "En ambas páginas: LCP menor o igual a 2,5 s, INP menor o igual a 200 ms y CLS menor o igual a 0,1.",
-  "archivos": [],
+  "archivos": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-055-summary.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "Lighthouse"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-056",
+  "codigo": "CP-RP-105",
   "requisito": "RNF-03",
   "criterio": "CA-NF03-02",
   "funcionalidad": "Rendimiento de API",
@@ -931,14 +1778,17 @@
   "prioridad": "Alta",
   "caso": "El catálogo responde dentro del umbral en arranque frío y caliente",
   "resultadoEsperado": "p95 frío menor o igual a 1,5 s; p95 caliente menor o igual a 500 ms; error menor a 1%.",
-  "archivos": [],
+  "archivos": [
+   "tests/nonfunctional/k6-cases.js",
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-056.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "k6"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-057",
+  "codigo": "CP-RP-106",
   "requisito": "RNF-03",
   "criterio": "CA-NF03-03",
   "funcionalidad": "Rendimiento de pedidos",
@@ -946,14 +1796,17 @@
   "prioridad": "Alta",
   "caso": "La lista administrativa pagina 822 pedidos sin degradación excesiva",
   "resultadoEsperado": "p95 menor o igual a 300 ms, paginación completa sin pérdida de registros y sin errores de consulta.",
-  "archivos": [],
+  "archivos": [
+   "tests/nonfunctional/orders-benchmark.mjs",
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-057.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "Node.js benchmark"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-058",
+  "codigo": "CP-RP-107",
   "requisito": "RNF-04",
   "criterio": "CA-NF04-01",
   "funcionalidad": "Estrés de catálogo",
@@ -961,14 +1814,17 @@
   "prioridad": "Alta",
   "caso": "El sistema identifica su punto de saturación y se recupera después del pico",
   "resultadoEsperado": "El punto de saturación queda documentado, no hay corrupción de datos y el servicio vuelve a los umbrales normales en 60 segundos.",
-  "archivos": [],
+  "archivos": [
+   "tests/nonfunctional/k6-cases.js",
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-058.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "k6"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-059",
+  "codigo": "CP-RP-108",
   "requisito": "RNF-04",
   "criterio": "CA-NF04-02",
   "funcionalidad": "Estrés de base de datos",
@@ -976,14 +1832,18 @@
   "prioridad": "Alta",
   "caso": "La saturación del pool rechaza de forma controlada sin dejar transacciones parciales",
   "resultadoEsperado": "Las solicitudes excedentes fallan de forma controlada, no quedan cambios parciales y la base se recupera sin intervención manual.",
-  "archivos": [],
+  "archivos": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs",
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-059.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "k6"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  },
  {
-  "codigo": "CP-RP-060",
+  "codigo": "CP-RP-109",
   "requisito": "RNF-04",
   "criterio": "CA-NF04-03",
   "funcionalidad": "Estrés de archivos",
@@ -991,10 +1851,14 @@
   "prioridad": "Alta",
   "caso": "Las cargas simultáneas cercanas al límite no agotan el servicio ni aceptan archivos inválidos",
   "resultadoEsperado": "Los archivos excedidos se rechazan, los válidos se procesan sin duplicados, no quedan temporales y el servicio recupera sus métricas normales.",
-  "archivos": [],
+  "archivos": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs",
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-060.json"
+  ],
   "requiereUI": false,
-  "estadoExcel": "Pendiente",
-  "ejecucion": "pendiente",
-  "herramientaPendiente": "k6"
+  "estadoExcel": "Aprobado",
+  "ejecucion": "automatizada",
+  "herramientaPendiente": null
  }
 ]

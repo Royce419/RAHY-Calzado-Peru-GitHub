@@ -3,8 +3,9 @@
 // Uso: node scripts/ci/reporte-casos.mjs [carpeta-reportes] [carpeta-salida]
 import {readFile, readdir, writeFile, mkdir, appendFile} from 'node:fs/promises';
 import {join, relative, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
-const raiz = resolve(new URL('../..', import.meta.url).pathname);
+const raiz = fileURLToPath(new URL('../..', import.meta.url));
 const carpetaReportes = resolve(process.argv[2] || 'reportes');
 const carpetaSalida = resolve(process.argv[3] || 'reportes');
 const casos = JSON.parse(await readFile(join(raiz, 'tests/casos/casos.json'), 'utf8'));

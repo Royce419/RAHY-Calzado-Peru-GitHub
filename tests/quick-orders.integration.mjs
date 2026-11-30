@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
 import {tsLoader} from './helpers/load-ts.mjs';
+import {ORDER_DESTINATION_COLUMNS} from './helpers/order-destination-columns.mjs';
 
 test('guest quick order persists in existing orders, deduplicates and validates before uploads',async t=>{
  const db=new PGlite();
@@ -9,7 +10,7 @@ test('guest quick order persists in existing orders, deduplicates and validates 
  t.after(async()=>{await db.close();if(previous===undefined)delete process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;else process.env.BLOB_PRIVATE_READ_WRITE_TOKEN=previous;});
  await db.exec(`CREATE TABLE rahy_inventory(product_id INTEGER,color TEXT,size NUMERIC,stock INTEGER,updated_at TIMESTAMPTZ);
  CREATE TABLE rahy_orders(id TEXT PRIMARY KEY,full_name TEXT,dni TEXT,phone TEXT,shalom_agency TEXT,proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,status TEXT,shipping_status TEXT,balance_cents INTEGER,status_history JSONB,request_key TEXT,customer_id UUID,payments JSONB);
- CREATE UNIQUE INDEX request_once ON rahy_orders(request_key) WHERE request_key IS NOT NULL;
+ CREATE UNIQUE INDEX request_once ON rahy_orders(request_key) WHERE request_key IS NOT NULL;${ORDER_DESTINATION_COLUMNS}
  INSERT INTO rahy_inventory VALUES(5,'Arena',38,2,NOW());`);
  const sql=(parts,...values)=>({text:parts.reduce((s,p,i)=>s+(i?'$'+i:'')+p,''),values,then(resolve,reject){return db.query(this.text,this.values).then(r=>r.rows).then(resolve,reject);}});
  sql.transaction=async queries=>db.transaction(async tx=>{const out=[];for(const q of queries)out.push((await tx.query(q.text,q.values)).rows);return out;});

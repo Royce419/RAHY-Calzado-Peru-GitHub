@@ -3,6 +3,8 @@
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
 "use client";
+import "../styles/payment-admin.css";
+import "../styles/customer-orders.css";
 import {readApiJson} from "../../lib/read-api-json";
 import Link from "next/link";
 import { useEffect,useState } from "react";

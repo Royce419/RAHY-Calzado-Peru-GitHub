@@ -3,6 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {tsLoader} from './helpers/load-ts.mjs';
+import {ORDER_DESTINATION_COLUMNS} from './helpers/order-destination-columns.mjs';
 
 const fixture=JSON.parse(readFileSync(new URL('../docs/trabajo-de-campo/semana-6/datos/pedido-prueba.json',import.meta.url),'utf8'));
 // A generated one-pixel PNG represents a fixture, never an actual payment.
@@ -16,7 +17,7 @@ test('S06 CU-01 registro completo con PostgreSQL aislado y servicios externos si
  await db.exec(`CREATE TABLE rahy_customers(id UUID PRIMARY KEY,full_name TEXT,dni TEXT,phone TEXT);
  CREATE TABLE rahy_inventory(product_id INTEGER,color TEXT,size NUMERIC,stock INTEGER,updated_at TIMESTAMPTZ);
  CREATE TABLE rahy_orders(id TEXT PRIMARY KEY,full_name TEXT,dni TEXT,phone TEXT,shalom_agency TEXT,proof_url TEXT,proof_key TEXT,proof_name TEXT,proof_type TEXT,items_json TEXT,total_cents INTEGER,status TEXT,shipping_status TEXT,balance_cents INTEGER,status_history JSONB,request_key TEXT,customer_id UUID,payments JSONB);
- CREATE UNIQUE INDEX request_once ON rahy_orders(request_key) WHERE request_key IS NOT NULL;`);
+ CREATE UNIQUE INDEX request_once ON rahy_orders(request_key) WHERE request_key IS NOT NULL;${ORDER_DESTINATION_COLUMNS}`);
  await db.query('INSERT INTO rahy_customers VALUES($1,$2,$3,$4)',Object.values(fixture.customer));
  await db.query('INSERT INTO rahy_inventory VALUES($1,$2,$3,$4,NOW())',[fixture.product.id,'Negro',40,fixture.stockInicial]);
  function query(text,values=[]){return {text,values,then(resolve,reject){return db.query(text,values).then(r=>r.rows).then(resolve,reject);}};}

@@ -5,6 +5,7 @@
 import {staffFromRequest} from "../../lib/staff-auth";
 import { Suspense } from "react";
 import OrdersLoading from "./OrdersLoading";
+import "../styles/payment-admin.css";
 import "./admin-panel.css";
 import "./staff-order-guide.css";
 import "./panel-responsive.css";

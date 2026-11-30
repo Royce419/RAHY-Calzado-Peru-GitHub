@@ -2,6 +2,17 @@
 export function normalizeCatalogSearch(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
+
+/** Returns the exact catalog code explicitly present in the query, if any. */
+export function catalogSearchCode(query: string, codes: string[]): string | null {
+  const normalizedQuery = normalizeCatalogSearch(query);
+  if (!normalizedQuery) return null;
+  const paddedQuery = ` ${normalizedQuery} `;
+  return Array.from(new Set(codes.map(normalizeCatalogSearch).filter(Boolean)))
+    .sort((a, b) => b.length - a.length)
+    .find(code => paddedQuery.includes(` ${code} `)) ?? null;
+}
+
 export function catalogSearchScore(query: string, code: string, name: string, fields: string[]): number {
   const normalized = normalizeCatalogSearch(query);
   if (!normalized) return query.trim() ? -1 : 0;

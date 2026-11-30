@@ -3,7 +3,7 @@
 .ordersOrganized [hidden]{display:none!important}
 .ordersShell .ordersOrganized:before,.ordersShell .ordersOrganized:after{display:none}
 .ordersShell .ordersOrganized>section{max-width:none}
-.ordersShell .ordersContentEnter{animation:ordersContentReveal .28s cubic-bezier(.2,.8,.2,1) both}
+.ordersShell .ordersContentEnter{animation:ordersContentReveal .28s cubic-bezier(.2,.8,.2,1) backwards}
 .ordersShell .ordersContentEnter :is(.ordersAreaHeading,.orderFilters,.ordersExportBar,.ordersWarehouseHint,.ordersResults,.monthlyOrdersSummary,.dailyCashPanel,.ordersInventoryIntro,.inventoryPanel,.warehousePanel,.ordersPushSettings,.ordersAttention){animation:ordersPanelReveal .38s cubic-bezier(.2,.8,.2,1) both}
 .ordersShell .ordersContentEnter :is(.orderFilters,.monthlyOrdersSummary,.dailyCashPanel,.ordersInventoryIntro,.ordersPushSettings){animation-delay:45ms}
 .ordersShell .ordersContentEnter :is(.ordersExportBar,.ordersWarehouseHint,.inventoryPanel,.ordersAttention){animation-delay:80ms}
@@ -126,7 +126,7 @@
 .ordersShell .ordersOrganized .ordersPagination{margin-top:24px;font-size:12px;color:#7487a1}
 .ordersShell .ordersOrganized .ordersPagination button{min-height:38px;padding:9px 13px;border:1px solid #dce5f1;border-radius:7px;font-size:11px;color:#58769c}
 .ordersShell .ordersOrganized :focus-visible{outline:3px solid #81a8eb;outline-offset:3px}
-@keyframes ordersContentReveal{from{opacity:0;filter:blur(3px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes ordersContentReveal{from{opacity:0;filter:blur(3px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
 @keyframes ordersPanelReveal{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
 @media(max-width:1250px){.ordersAreaHeading{flex-wrap:wrap}.ordersAreaActions{padding-top:0}.ordersShell .ordersOrganized .orderCardBody{grid-template-columns:1fr 1fr}.ordersShell .ordersOrganized .orderAmounts{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}.ordersShell .ordersOrganized .orderAmounts>span{flex:1;min-width:140px}}
 @media(max-width:900px){.ordersShell .ordersOrganized .adminDashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
