@@ -1356,11 +1356,12 @@ export const catOriginalProducts: OriginalProduct[] = [
     d: "Producto Caterpillar original, código P311740. Consulta la ficha completa del catálogo para materiales y características.",
   },
 ];
+/** Código de la ficha CAT. Los códigos reales llevan dígitos (P311740); "código por confirmar" no es un código. */
 export function originalCatalogCode(description: string): string {
-  return description.match(/código\s+([A-Z0-9]+)/i)?.[1] || "";
+  return description.match(/código\s+([A-Z]*\d[A-Z0-9]*)\b/i)?.[1] || "";
 }
 export const catOriginalCatalog: ManualCatalogProduct[] = catOriginalProducts.map(product => ({
   id:product.id, code:originalCatalogCode(product.d), model:product.n, gender:product.g,
   category:product.c, price:product.p, image:product.im,
-  colors:[{name:`Según ficha ${originalCatalogCode(product.d)}`,hex:"#777777",image:product.im}],
+  colors:[{name:`Según ficha ${originalCatalogCode(product.d) || "por confirmar"}`,hex:"#777777",image:product.im}],
 }));

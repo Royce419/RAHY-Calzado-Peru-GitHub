@@ -3,12 +3,16 @@ export function normalizeCatalogSearch(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-/** Returns the exact catalog code explicitly present in the query, if any. */
+/**
+ * Returns the exact catalog code explicitly present in the query, if any.
+ * Only codes with digits (084, 850 D, P311740) act as exact filters: word codes such as
+ * CROSS or AJÁ are also model names, so "cross dama" must still reach CROSS D.
+ */
 export function catalogSearchCode(query: string, codes: string[]): string | null {
   const normalizedQuery = normalizeCatalogSearch(query);
   if (!normalizedQuery) return null;
   const paddedQuery = ` ${normalizedQuery} `;
-  return Array.from(new Set(codes.map(normalizeCatalogSearch).filter(Boolean)))
+  return Array.from(new Set(codes.map(normalizeCatalogSearch).filter(code => /\d/.test(code))))
     .sort((a, b) => b.length - a.length)
     .find(code => paddedQuery.includes(` ${code} `)) ?? null;
 }

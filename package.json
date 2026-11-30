@@ -36,7 +36,7 @@
     "fflate": "0.7.5",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^6.18.0",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "nodemailer": "10.0.16",
     "qrcode": "^1.5.4",
     "react": "19.2.6",
@@ -55,12 +55,15 @@
     "@types/web-push": "^3.6.4",
     "c8": "^12.0.0",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "wrangler": "4.149.0",
     "ws": "8.21.0"
   },
   "type": "module",
-  "displayName": "RAHY Calzado Perú"
+  "displayName": "RAHY Calzado Perú",
+  "overrides": {
+    "zod": "4.6.7"
+  }
 }

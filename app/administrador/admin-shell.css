@@ -44,7 +44,7 @@
 .adminShell .adminStoreLink{display:flex;align-items:center;flex-shrink:0;gap:8px;min-height:34px;padding:7px 11px;border:1px solid #e1e6ed;border-radius:7px;color:#4c637e;font-size:11px;font-weight:550}
 .adminStoreLink:hover{background:#f7f9fc}
 .adminContent{flex:1;min-width:0;width:100%;max-width:1660px;margin:0 auto;padding:32px 34px 38px;outline:none}
-.adminContentEnter{animation:adminContentReveal .28s cubic-bezier(.2,.8,.2,1) both}
+.adminContentEnter{animation:adminContentReveal .28s cubic-bezier(.2,.8,.2,1) backwards}
 .adminContentEnter :is(.ownerStats>article,.ownerSection,.ownerSalesAnalytics,.ownerGeoCard,.ownerShortcutList>a,.ownerSummaryFooter){animation:adminCardReveal .36s cubic-bezier(.2,.8,.2,1) both}
 .adminContentEnter :is(.ownerStats>article,.ownerShortcutList>a):nth-child(2){animation-delay:35ms}
 .adminContentEnter :is(.ownerStats>article,.ownerShortcutList>a):nth-child(3){animation-delay:70ms}
@@ -70,7 +70,7 @@
 @media(max-width:1100px){.ownerPanel.adminShell{--sidebar-width:226px}.adminContent{padding:26px 24px}.adminShell .adminTopbar{padding-inline:24px}.adminShell .adminFooter{margin-inline:24px}.adminSidebarHeader{padding-inline:24px}.adminShell .adminNavLink{font-size:11px;padding:10px}}
 @media(max-width:800px){.adminShell .adminSidebar{transform:translateX(-100%);transition:transform .18s;width:264px}.adminMenuOpen .adminSidebar{transform:translateX(0)}.adminMain{margin-left:0}.adminShell .adminTopbar{padding:12px 18px;min-height:62px}.adminContent{padding:24px 18px}.adminBreadcrumb{gap:9px}.adminBreadcrumb>span:first-of-type{display:none}.adminBreadcrumb>span:nth-of-type(2){display:none}.adminShell .adminMenuToggle,.adminShell .adminMobileClose{display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #dfe6ee;background:#fff;border-radius:7px;color:#4c637e;cursor:pointer;flex-shrink:0}.adminShell .adminMobileClose{position:absolute;top:24px;right:17px;border-color:#ffffff18;background:#ffffff08;color:#b1c5de}.adminMenuOpen .adminMenuBackdrop{display:block;position:fixed;inset:0;z-index:45;background:#101e3290;border:0;cursor:pointer}.adminShell .adminNavLink{min-height:44px;font-size:12px}.adminShell .adminFooter{margin-inline:18px;font-size:9px}.adminShell .adminSkip{left:16px}.adminShell .adminStoreLink{font-size:10px;gap:6px}.adminNavGroup+.adminNavGroup{margin-top:19px}}
 @media(max-width:400px){.adminContent{padding-inline:14px}.adminShell .adminTopbar{padding-inline:14px}.adminBreadcrumb>b{font-size:11px;max-width:175px}.adminShell .adminStoreLink{padding:7px 9px}.adminShell .adminStoreLink svg{display:none}}
-@keyframes adminContentReveal{from{opacity:0;filter:blur(3px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes adminContentReveal{from{opacity:0;filter:blur(3px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
 @keyframes adminCardReveal{from{opacity:0;transform:translateY(13px) scale(.99)}to{opacity:1;transform:none}}
 @keyframes adminSearchBackdrop{from{opacity:0}to{opacity:1}}
 @keyframes adminSearchDialogIn{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}

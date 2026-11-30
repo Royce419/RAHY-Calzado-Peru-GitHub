@@ -200,7 +200,7 @@ test("all CAT originals share store IDs, codes and prices and preserve their cat
  for(const original of originals){
   const product=manualOrderCatalog.find(p=>p.id===original.id);
   assert.ok(product);assert.equal(product.category,"Originales CAT");
-  assert.equal(product.code,original.d.match(/código\s+([A-Z0-9]+)/i)[1]);
+  assert.equal(product.code,original.d.match(/código\s+([A-Z]*\d[A-Z0-9]*)\b/i)?.[1]||"");
   assert.equal(product.image,original.im);assert.equal(product.price,catalogPrice(original.id));
   assert.ok(existsSync(new URL(`../public${product.image}`,import.meta.url)));
  }

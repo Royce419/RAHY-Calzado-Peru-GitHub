@@ -2924,7 +2924,8 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
                 }
                 setAuthMessage("");
                 trackEvent("begin_checkout", { currency: "PEN", value: total, items: cart.map(x => analyticsItem(x, x.s, x.cn, x.q)) });
-                void import("./styles/checkout.css").then(() => setCheck(true));
+                // Si la hoja no llega (red inestable o despliegue nuevo), se abre igual: nunca bloquear la compra.
+                void import("./styles/checkout.css").catch(() => undefined).finally(() => setCheck(true));
               }}
             >
               CONTINUAR CON EL PEDIDO <span>→</span>
