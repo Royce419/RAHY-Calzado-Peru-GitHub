@@ -18,7 +18,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 const tundra = load("../lib/tundra-catalog.ts");
-const dependencies = { "./infi-catalog": load("../lib/infi-catalog.ts"), "./botin-028-catalog": load("../lib/botin-028-catalog.ts"), "./k3-catalog": load("../lib/k3-catalog.ts"), "./keneddy-catalog": load("../lib/keneddy-catalog.ts"), "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts") };
+const dependencies = { "./infi-catalog": load("../lib/infi-catalog.ts"), "./botin-028-catalog": load("../lib/botin-028-catalog.ts"), "./k3-catalog": load("../lib/k3-catalog.ts"), "./keneddy-catalog": load("../lib/keneddy-catalog.ts"), "./botin-versage-556-catalog": load("../lib/botin-versage-556-catalog.ts"), "./versage-525-catalog": load("../lib/versage-525-catalog.ts"), "./cat-original-catalog": load("../lib/cat-original-catalog.ts"), "./maxus-catalog": load("../lib/maxus-catalog.ts"), "./ecot-485-catalog": load("../lib/ecot-485-catalog.ts"), "./tundra-catalog": tundra, "./raptor-dama-catalog": load("../lib/raptor-dama-catalog.ts"), "./raptor-pro-dama-catalog": load("../lib/raptor-pro-dama-catalog.ts"), "./raptor-851-dama-catalog": load("../lib/raptor-851-dama-catalog.ts"), "./maxus-886-dama-catalog": load("../lib/maxus-886-dama-catalog.ts"), "./blezz-852-dama-catalog": load("../lib/blezz-852-dama-catalog.ts") };
 for (const file of ["tim-tbr-dama-catalog","catalog-color","oufusen-catalog","invader-colors","flex-hombre-colors","crail-low-colors","tim-tbr-colors","botin-intruder-colors","chelse-083-colors","chelse-050-colors","intruder-blanco-rojo"]) dependencies["./"+file]=await import("../lib/"+file+".ts");
 
 
@@ -74,6 +74,68 @@ test("RAPTOR PRO dama offers five colors under 850 D with the discounted checkou
   assert.notEqual(product.id, dependencies["./raptor-dama-catalog"].raptorDamaCatalog.id);
 });
 
+test("RAPTOR CARUBI dama 851 D is a separate product from 850 D with its own price and five colors", () => {
+  const { raptor851DamaCatalog: catalog } = dependencies["./raptor-851-dama-catalog"];
+  const product = manualOrderCatalog.find(item => item.id === catalog.id);
+  assert.equal(product.code, "851 D");
+  assert.equal(product.model, "RAPTOR CARUBI");
+  assert.equal(product.gender, "Dama");
+  assert.equal(product.price, 119);
+  assert.equal(catalog.originalPrice, 229);
+  assert.equal(product.colors.length, 5);
+  assert.equal(new Set(product.colors.map(color => color.image)).size, 5);
+  product.colors.forEach((color, index) => {
+    const id = index === 0 ? product.id : 4000 + product.id * 20 + index - 1;
+    assert.equal(baseProductId(id), product.id);
+    assert.equal(catalogPrice(id), 119);
+    assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)), color.image);
+    assert.equal(color.name, catalog.colors[index].name);
+  });
+  const raptorPro = dependencies["./raptor-pro-dama-catalog"].raptorProDamaCatalog;
+  assert.notEqual(product.id, raptorPro.id);
+  assert.notEqual(product.code, raptorPro.code);
+  assert.equal(manualOrderCatalog.filter(item => item.code === "851 D").length, 1);
+});
+
+test("MAXUS CARUBI dama 886 D has its own product, discounted price and four colors", () => {
+  const { maxus886DamaCatalog: catalog } = dependencies["./maxus-886-dama-catalog"];
+  const product = manualOrderCatalog.find(item => item.id === catalog.id);
+  assert.equal(product.code, "886 D");
+  assert.equal(product.model, "MAXUS CARUBI");
+  assert.equal(product.gender, "Dama");
+  assert.equal(product.price, 119);
+  assert.equal(catalog.originalPrice, 229);
+  assert.equal(product.colors.length, 4);
+  assert.equal(new Set(product.colors.map(color => color.image)).size, 4);
+  product.colors.forEach((color, index) => {
+    const id = index === 0 ? product.id : 4000 + product.id * 20 + index - 1;
+    assert.equal(baseProductId(id), product.id);
+    assert.equal(catalogPrice(id), 119);
+    assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)), color.image);
+  });
+  assert.notEqual(product.id, dependencies["./maxus-catalog"].maxusCatalog.id);
+  assert.equal(manualOrderCatalog.filter(item => item.code === "886 D").length, 1);
+});
+
+test("BLEZZ CARUBI dama 852 D has its own product, discounted price and three colors", () => {
+  const { blezz852DamaCatalog: catalog } = dependencies["./blezz-852-dama-catalog"];
+  const product = manualOrderCatalog.find(item => item.id === catalog.id);
+  assert.equal(product.code, "852 D");
+  assert.equal(product.model, "BLEZZ CARUBI");
+  assert.equal(product.gender, "Dama");
+  assert.equal(product.price, 119);
+  assert.equal(catalog.originalPrice, 229);
+  assert.equal(product.colors.length, 3);
+  assert.equal(new Set(product.colors.map(color => color.image)).size, 3);
+  product.colors.forEach((color, index) => {
+    const id = index === 0 ? product.id : 4000 + product.id * 20 + index - 1;
+    assert.equal(baseProductId(id), product.id);
+    assert.equal(catalogPrice(id), 119);
+    assert.ok(existsSync(new URL(`../public${color.image}`, import.meta.url)), color.image);
+  });
+  assert.equal(manualOrderCatalog.filter(item => item.code === "852 D").length, 1);
+});
+
 test("TUNDRA variants retain their own product and discounted checkout price", () => {
   for (const id of [178, 5560, 5561, 5562, 5563, 5564]) {
     assert.equal(baseProductId(id), 178);
@@ -127,7 +189,7 @@ test("storefront colors, codes and images agree with registration for the correc
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
   const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor, pricedProduct};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
-  const context = {activePromotion,...Object.assign({},...Object.values(dependencies)),...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"]};
+  const context = {activePromotion,...Object.assign({},...Object.values(dependencies)),...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"], ...dependencies["./raptor-851-dama-catalog"], ...dependencies["./maxus-886-dama-catalog"], ...dependencies["./blezz-852-dama-catalog"]};
   vm.runInNewContext(code, context);
   const {ps, productCode, customerColor, variantsFor, pricedProduct} = context.result;
   const k3=ps.find(p=>p.id===186);

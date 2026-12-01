@@ -25,6 +25,9 @@ import { ecot485Catalog } from "./ecot-485-catalog";
 import { tundraCatalog } from "./tundra-catalog";
 import { raptorDamaCatalog } from "./raptor-dama-catalog";
 import { raptorProDamaCatalog } from "./raptor-pro-dama-catalog";
+import { raptor851DamaCatalog } from "./raptor-851-dama-catalog";
+import { maxus886DamaCatalog } from "./maxus-886-dama-catalog";
+import { blezz852DamaCatalog } from "./blezz-852-dama-catalog";
 
 export type ManualCatalogColor = { name: string; hex: string; image?: string };
 export type ManualCatalogProduct = {
@@ -52,6 +55,9 @@ const catalog: ManualCatalogProduct[] = [
   item(maxusCatalog.id,maxusCatalog.code,maxusCatalog.model,"Hombre",maxusCatalog.price,maxusCatalog.colors[0].image,maxusCatalog.colors,"Construcción"),
   item(ecot485Catalog.id,ecot485Catalog.code,ecot485Catalog.model,"Hombre",ecot485Catalog.price,ecot485Catalog.colors[0].image,ecot485Catalog.colors,"Construcción"),
   item(raptorProDamaCatalog.id,raptorProDamaCatalog.code,raptorProDamaCatalog.model,"Dama",raptorProDamaCatalog.price,raptorProDamaCatalog.colors[0].image,raptorProDamaCatalog.colors,"Industrial dama"),
+  item(raptor851DamaCatalog.id,raptor851DamaCatalog.code,raptor851DamaCatalog.model,"Dama",raptor851DamaCatalog.price,raptor851DamaCatalog.colors[0].image,raptor851DamaCatalog.colors,"Industrial dama"),
+  item(maxus886DamaCatalog.id,maxus886DamaCatalog.code,maxus886DamaCatalog.model,"Dama",maxus886DamaCatalog.price,maxus886DamaCatalog.colors[0].image,maxus886DamaCatalog.colors,"Industrial dama"),
+  item(blezz852DamaCatalog.id,blezz852DamaCatalog.code,blezz852DamaCatalog.model,"Dama",blezz852DamaCatalog.price,blezz852DamaCatalog.colors[0].image,blezz852DamaCatalog.colors,"Industrial dama"),
   item(raptorDamaCatalog.id,raptorDamaCatalog.code,raptorDamaCatalog.model,"Dama",raptorDamaCatalog.price,raptorDamaCatalog.colors[0].image,raptorDamaCatalog.colors,"Industrial dama"),
   item(tundraCatalog.id,tundraCatalog.code,tundraCatalog.model,"Hombre",tundraCatalog.price,tundraCatalog.colors[0].image,tundraCatalog.colors,"Construcción"),
   item(1,"090","GP Anti Clavo","Hombre",209,"/catalog/industrial/page-02.jpg",standard,"Industriales"),
@@ -130,6 +136,9 @@ const specialImages: Record<number, string[]> = {
   [ecot485Catalog.id]: ecot485Catalog.colors.map(color => color.image),
   12: ["/catalog/hombre-white/eqt-white.webp", ...["negro", "marron", "plomo", "gris-claro", "amarillo"].map(name=>`/catalog/hombre-variants/eqt/${name}.webp`), "/catalog/eqt/beige.webp", "/catalog/eqt/habano.webp"],
   [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
+  [raptor851DamaCatalog.id]: raptor851DamaCatalog.colors.map(color => color.image),
+  [maxus886DamaCatalog.id]: maxus886DamaCatalog.colors.map(color => color.image),
+  [blezz852DamaCatalog.id]: blezz852DamaCatalog.colors.map(color => color.image),
   [raptorDamaCatalog.id]: raptorDamaCatalog.colors.map(color => color.image),
   [tundraCatalog.id]: tundraCatalog.colors.map((color) => color.image),
   30: chelse083Images,

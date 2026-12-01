@@ -45,6 +45,9 @@ import { raptorDamaCatalog } from "../lib/raptor-dama-catalog";
 const MenuShoeCarousel = dynamic(() => import("./components/MenuShoeCarousel"));
 const ProductGallery = dynamic(() => import("./components/ProductGallery"));
 import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
+import { raptor851DamaCatalog } from "../lib/raptor-851-dama-catalog";
+import { maxus886DamaCatalog } from "../lib/maxus-886-dama-catalog";
+import { blezz852DamaCatalog } from "../lib/blezz-852-dama-catalog";
 import { readApiJson } from "../lib/read-api-json";
 import Image from "next/image";
 import CatalogShoeImage from "./CatalogShoeImage";
@@ -721,6 +724,42 @@ const damaIndustrial: P[] = [
     d: "Botín RAPTOR PRO para dama con cordones, cuello acolchado y refuerzos exteriores. Disponible en cinco colores.",
   },
   {
+    id: raptor851DamaCatalog.id,
+    n: raptor851DamaCatalog.model,
+    b: "CARUBI",
+    g: "Dama",
+    c: "Industrial dama",
+    p: raptor851DamaCatalog.price,
+    op: raptor851DamaCatalog.originalPrice,
+    r: 0,
+    im: raptor851DamaCatalog.colors[0].image,
+    d: "Botín RAPTOR CARUBI para dama con cordones, cuello acolchado, refuerzos exteriores y suela antideslizante. Disponible en cinco colores.",
+  },
+  {
+    id: maxus886DamaCatalog.id,
+    n: maxus886DamaCatalog.model,
+    b: "CARUBI",
+    g: "Dama",
+    c: "Industrial dama",
+    p: maxus886DamaCatalog.price,
+    op: maxus886DamaCatalog.originalPrice,
+    r: 0,
+    im: maxus886DamaCatalog.colors[0].image,
+    d: "Botín MAXUS CARUBI dieléctrico para dama con cordones, cuello acolchado, paneles de malla y suela antideslizante. Disponible en cuatro colores.",
+  },
+  {
+    id: blezz852DamaCatalog.id,
+    n: blezz852DamaCatalog.model,
+    b: "CARUBI",
+    g: "Dama",
+    c: "Industrial dama",
+    p: blezz852DamaCatalog.price,
+    op: blezz852DamaCatalog.originalPrice,
+    r: 0,
+    im: blezz852DamaCatalog.colors[0].image,
+    d: "Botín BLEZZ CARUBI Outdoor Pro dieléctrico para dama con cordones, cuello acolchado y suela antideslizante. Disponible en tres colores.",
+  },
+  {
     id: raptorDamaCatalog.id,
     n: raptorDamaCatalog.model,
     b: "GOLDPIERS",
@@ -1216,6 +1255,9 @@ const damaPaths = (page: number, count: number) =>
 const damaVariantImages: Record<number, string[]> = {
   [botin028DamaCatalog.id]: botin028DamaCatalog.colors.map(color => color.image),
   [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
+  [raptor851DamaCatalog.id]: raptor851DamaCatalog.colors.map(color => color.image),
+  [maxus886DamaCatalog.id]: maxus886DamaCatalog.colors.map(color => color.image),
+  [blezz852DamaCatalog.id]: blezz852DamaCatalog.colors.map(color => color.image),
   [raptorDamaCatalog.id]: raptorDamaCatalog.colors.map(color => color.image),
   46: damaPaths(2, 4),
   47: damaPaths(4, 7),
@@ -1317,6 +1359,9 @@ const productCode = (p: P) =>
   p.c === "Originales CAT" && !p.published ? originalCatalogCode(p.d) :
   p.published ? p.published.code : baseProductId(p.id) === maxusCatalog.id ? maxusCatalog.code : baseProductId(p.id) === ecot485Catalog.id ? ecot485Catalog.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
   baseProductId(p.id) === raptorProDamaCatalog.id ? raptorProDamaCatalog.code :
+  baseProductId(p.id) === raptor851DamaCatalog.id ? raptor851DamaCatalog.code :
+  baseProductId(p.id) === maxus886DamaCatalog.id ? maxus886DamaCatalog.code :
+  baseProductId(p.id) === blezz852DamaCatalog.id ? blezz852DamaCatalog.code :
   baseProductId(p.id) === raptorDamaCatalog.id ? raptorDamaCatalog.code :
   baseProductId(p.id) === 30 ? "083" :
   baseProductId(p.id) === 6 ? "084" :
@@ -1564,6 +1609,9 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === 13) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#9a6a45" }][i];
   if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
   if (baseProductId(p.id) === raptorProDamaCatalog.id) return raptorProDamaCatalog.colors[i % raptorProDamaCatalog.colors.length];
+  if (baseProductId(p.id) === raptor851DamaCatalog.id) return raptor851DamaCatalog.colors[i % raptor851DamaCatalog.colors.length];
+  if (baseProductId(p.id) === maxus886DamaCatalog.id) return maxus886DamaCatalog.colors[i % maxus886DamaCatalog.colors.length];
+  if (baseProductId(p.id) === blezz852DamaCatalog.id) return blezz852DamaCatalog.colors[i % blezz852DamaCatalog.colors.length];
   if (baseProductId(p.id) === raptorDamaCatalog.id) return raptorDamaCatalog.colors[i % raptorDamaCatalog.colors.length];
   if (baseProductId(p.id) === 2) return raptorColors[i % raptorColors.length];
   if (baseProductId(p.id) === tundraCatalog.id) return tundraCatalog.colors[i % tundraCatalog.colors.length];

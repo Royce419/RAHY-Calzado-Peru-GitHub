@@ -14,6 +14,9 @@ import { ecot485Catalog } from "./ecot-485-catalog";
 import { tundraCatalog } from "./tundra-catalog";
 import { raptorDamaCatalog } from "./raptor-dama-catalog";
 import { raptorProDamaCatalog } from "./raptor-pro-dama-catalog";
+import { raptor851DamaCatalog } from "./raptor-851-dama-catalog";
+import { maxus886DamaCatalog } from "./maxus-886-dama-catalog";
+import { blezz852DamaCatalog } from "./blezz-852-dama-catalog";
 
 const prices = new Map<number, number>([
   [infiDamaCatalog.id, infiDamaCatalog.price],
@@ -28,6 +31,9 @@ const prices = new Map<number, number>([
   [maxusCatalog.id, maxusCatalog.price],
   [ecot485Catalog.id, ecot485Catalog.price],
   [raptorProDamaCatalog.id, raptorProDamaCatalog.price],
+  [raptor851DamaCatalog.id, raptor851DamaCatalog.price],
+  [maxus886DamaCatalog.id, maxus886DamaCatalog.price],
+  [blezz852DamaCatalog.id, blezz852DamaCatalog.price],
   [raptorDamaCatalog.id, raptorDamaCatalog.price],
   [tundraCatalog.id, tundraCatalog.price],
   [1,209],[2,199],[3,179],[4,189],[5,189],[6,179],[7,179],[8,179],[9,179],[10,159],
