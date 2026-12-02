@@ -21,9 +21,12 @@ Este documento corresponde al criterio **2. Automatización y CI/CD** de la T3. 
 | **ESLint** y **TypeScript** (`tsc --noEmit`) | Análisis estático | Detectan errores de tipos y patrones peligrosos antes de ejecutar pruebas. |
 | **GitHub Actions** | Orquestación CI/CD | El código ya está en GitHub; no requiere instalar ni mantener un servidor (Jenkins sí lo requiere). Ofrece *runners* Linux gratuitos, artefactos y resumen por ejecución. |
 | **Docker** (`Dockerfile.pruebas`) | Ejecución reproducible de la suite completa | Fija el sistema operativo y la versión exacta de Node (24.21.0). La misma imagen corre en el pipeline y en cualquier computadora del equipo. |
-| **Selenium** (`tests/functional/*.py`), **k6** (`k6/`), **Lighthouse** | Aceptación UI, carga, rendimiento y estrés | Se mantienen para los casos que requieren la aplicación desplegada (ver sección 5). No se ejecutan en cada *push* porque necesitan un ambiente con base de datos y datos sembrados. |
+| **Selenium** + **axe-core**, **k6**, **Chrome** (Web Vitals) | Aceptación E2E, accesibilidad, carga, rendimiento y estrés | Desde el 02/12/2026 se ejecutan en cada *push* (etapas 4 y 5) contra la app compilada y un arnés local con PGlite, sin producción. Ver `PIPELINE_CI_CD.md`. |
+| **Semgrep**, **npm audit**, **OWASP ZAP** | Seguridad SAST, dependencias y DAST | Etapas 6 y 7, con puerta de seguridad (`scripts/ci/puerta-seguridad.mjs`). |
 
 ## 3. Pipeline (`.github/workflows/ci-pruebas.yml`)
+
+> Actualizado el 02/12/2026: el pipeline tiene 12 etapas. El diagrama y los criterios de salida vigentes están en [PIPELINE_CI_CD.md](PIPELINE_CI_CD.md); el diagrama siguiente corresponde a la versión inicial.
 
 Se ejecuta en cada `push`, en cada *pull request* hacia `main` y manualmente desde **Actions → CI pruebas RAHY → Run workflow**.
 
@@ -65,7 +68,8 @@ Estados que asigna el reporte:
 | **Fallido** | Al menos una prueba vinculada falló. El pipeline se detiene. |
 | **No ejecutado** | El caso tiene archivos vinculados sin resultados. El pipeline se detiene. |
 | **Histórico** | Evidencia TDD de la semana 7 (CP-RP-098 a 100), que no se repite en CI. |
-| **Pendiente** | Casos no funcionales (CP-RP-101 a 109) que requieren k6/Lighthouse en un ambiente desplegado. |
+| **Pendiente** | Caso sin herramienta automatizada todavía. Desde el 02/12/2026 ninguno: CP-RP-101 a 109 se ejecutan en las etapas 4 y 5. |
+| **Fuera de alcance (sin navegador)** | Solo en la etapa Docker: casos que se prueban en Chrome (etapa 5). |
 
 Cuando cambie la matriz:
 
@@ -78,7 +82,7 @@ git add tests/casos/casos.json
 ## 5. Alcance y límites
 
 - **Automatizado en CI:** 97 de 109 casos (90 aprobados por completo y 7 con la lógica aprobada en CI; su aceptación UI se ejecutó en navegador). Los códigos anteriores a la renumeración del 30/11/2026 están en la hoja «Equivalencias» de la matriz.
-- **Fuera del pipeline:** los 9 casos no funcionales (k6, Lighthouse y benchmark) necesitan la aplicación desplegada con PostgreSQL y datos sembrados. Los 7 de aceptación UI necesitan el navegador contra un ambiente desplegado. Ninguno de esos casos se marca como aprobado sin evidencia.
+- **Casos no funcionales:** desde el 02/12/2026 los 9 casos (CP-RP-101 a 109) se ejecutan en el pipeline contra un arnés local; antes se ejecutaban a mano. Los 7 de aceptación UI conservan su estado «Lógica aprobada · UI pendiente»; la etapa 5 agrega una prueba E2E de compra completa en navegador.
 - **Despliegue (CD):** el pipeline valida cada cambio, pero no despliega. El despliegue a Cloudflare o Vercel requiere secretos del propietario del proyecto, que no deben guardarse en el repositorio.
 
 ## 6. Cómo reproducir una ejecución
