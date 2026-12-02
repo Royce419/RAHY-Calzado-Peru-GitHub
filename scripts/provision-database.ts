@@ -7,6 +7,7 @@ import {ensureServiceRenewals} from '../db/service-renewals';
 import {CUSTOMER_ACCESS_SCHEMA} from '../db/customer-access';
 import {GOOGLE_CUSTOMERS_SCHEMA} from '../db/google-customers';
 import {SESSION_RESETS_SCHEMA} from '../db/session-resets';
+import {CUSTOMER_VIEWS_SCHEMA} from '../db/customer-views';
 import {ensureOwnerPush} from '../lib/push-notifications';
 import {ensureCatalogAudit} from '../lib/catalog-audit';
 /** Offline administrative migration. Never imported into the Worker. */
@@ -46,6 +47,8 @@ export async function provisionDatabase() {
  await sql`CREATE INDEX IF NOT EXISTS rahy_presence_last_seen ON rahy_presence(last_seen)`;
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_presence TO rahy_web_runtime; END IF; END $$`;
  await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE ON public.rahy_catalog_settings TO rahy_web_runtime; END IF; END $$`;
+ for(const statement of CUSTOMER_VIEWS_SCHEMA.split(';').filter(s=>s.trim()))await sql.query(statement);
+ await sql`DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='rahy_web_runtime') THEN GRANT SELECT,INSERT,UPDATE,DELETE ON public.rahy_customer_views TO rahy_web_runtime; END IF; END $$`;
 }
 export async function verifyDatabaseSchema() {
  for(const ensure of [ensureOrdersTable,ensureInventoryTable,ensureCustomersTable,ensureCatalogTable,ensureCatalogSettingsTable,ensureCatalogAudit,ensureQuotesTable,ensureBillingTable,ensurePayrollRatesTable,ensureTeamFilesTable,ensureTeamCallsTable,ensureOwnerMailTable,ensureServiceRenewals,ensureStaff,ensureDeviceSessions,ensureOwnerPush,ensureOrderTrackingArchive,ensureComplaintsTable,ensureOrderAudit,provisionBusinessTables])await ensure();

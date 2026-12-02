@@ -6,7 +6,11 @@ const secondaryOwnerEmails = new Set([
   "esleytergomez@gmail.com",
 ]);
 
-export function isReservedOwnerEmail(email:string){return secondaryOwnerEmails.has(email.trim().toLowerCase())||email.trim().toLowerCase()==="royceramirez0409@gmail.com";}
+/** The primary owner: the only recipient of owner alert emails and of customer activity. */
+export const PRIMARY_OWNER_EMAIL = "royceramirez0409@gmail.com";
+export const OWNER_EMAILS = [PRIMARY_OWNER_EMAIL, ...secondaryOwnerEmails];
+
+export function isReservedOwnerEmail(email:string){return secondaryOwnerEmails.has(email.trim().toLowerCase())||email.trim().toLowerCase()===PRIMARY_OWNER_EMAIL;}
 
 export function isOwnerCustomer(customer: { id: string; email: string }) {
   const email = customer.email.trim().toLowerCase();
