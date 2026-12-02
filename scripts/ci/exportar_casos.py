@@ -57,6 +57,14 @@ for f in tabla("Ejecución"):
         continue
     evidencia = str(f["Evidencia de ejecución"] or "")
     archivos = sorted({a for a in re.findall(r"tests/[\w./-]+\.(?:mjs|py)", evidencia) if "/semana-" not in a})
+    # Casos con una prueba dedicada en el pipeline (k6/benchmark o navegador): esa prueba es su vínculo CI;
+    # los scripts citados en la evidencia quedan como apoyo en «scripts».
+    codigo = f["Código"].lower()
+    dedicadas = [r for r in (f"tests/nonfunctional/{codigo}.nonfunctional.mjs", f"tests/e2e/{codigo}.e2e.mjs")
+                 if (destino.parents[2] / r).is_file()]
+    if dedicadas:
+        caso["scripts"] = [a for a in archivos if a not in dedicadas]
+        archivos = dedicadas
     caso["archivos"] = archivos
     caso["requiereUI"] = "aceptación UI pendiente" in evidencia
     caso["estadoExcel"] = f["Estado"]

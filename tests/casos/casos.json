@@ -1705,14 +1705,19 @@
   "caso": "El catálogo y la búsqueda soportan 50 usuarios virtuales concurrentes",
   "resultadoEsperado": "p95 menor o igual a 800 ms, tasa de error menor a 1% y ninguna respuesta funcionalmente incorrecta.",
   "archivos": [
-   "tests/nonfunctional/k6-cases.js",
-   "tests/nonfunctional/harness.mjs",
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-052.json"
+   "tests/nonfunctional/cp-rp-101.nonfunctional.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-052.json"
+  ]
  },
  {
   "codigo": "CP-RP-102",
@@ -1724,14 +1729,19 @@
   "caso": "La API de seguimiento mantiene aislamiento con 100 consultas concurrentes",
   "resultadoEsperado": "p95 menor o igual a 1 segundo, error menor a 1% y cero exposición de pedidos ajenos.",
   "archivos": [
-   "tests/nonfunctional/k6-cases.js",
-   "tests/nonfunctional/harness.mjs",
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-053.json"
+   "tests/nonfunctional/cp-rp-102.nonfunctional.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-053.json"
+  ]
  },
  {
   "codigo": "CP-RP-103",
@@ -1743,14 +1753,19 @@
   "caso": "Cincuenta reintentos concurrentes de una request_key crean un solo pedido",
   "resultadoEsperado": "Existe un solo pedido y un solo descuento de stock; todas las respuestas son coherentes y p95 no supera 1,5 segundos.",
   "archivos": [
-   "tests/nonfunctional/k6-cases.js",
-   "tests/nonfunctional/harness.mjs",
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-054.json"
+   "tests/nonfunctional/cp-rp-103.nonfunctional.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-054.json"
+  ]
  },
  {
   "codigo": "CP-RP-104",
@@ -1762,12 +1777,18 @@
   "caso": "La portada y el catálogo cumplen los umbrales web en perfil móvil",
   "resultadoEsperado": "En ambas páginas: LCP menor o igual a 2,5 s, INP menor o igual a 200 ms y CLS menor o igual a 0,1.",
   "archivos": [
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-055-summary.json"
+   "tests/e2e/cp-rp-104.e2e.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/measure-web-vitals.mjs"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-055-summary.json"
+  ]
  },
  {
   "codigo": "CP-RP-105",
@@ -1779,13 +1800,18 @@
   "caso": "El catálogo responde dentro del umbral en arranque frío y caliente",
   "resultadoEsperado": "p95 frío menor o igual a 1,5 s; p95 caliente menor o igual a 500 ms; error menor a 1%.",
   "archivos": [
-   "tests/nonfunctional/k6-cases.js",
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-056.json"
+   "tests/nonfunctional/cp-rp-105.nonfunctional.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/k6-cases.js"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-056.json"
+  ]
  },
  {
   "codigo": "CP-RP-106",
@@ -1797,13 +1823,18 @@
   "caso": "La lista administrativa pagina 822 pedidos sin degradación excesiva",
   "resultadoEsperado": "p95 menor o igual a 300 ms, paginación completa sin pérdida de registros y sin errores de consulta.",
   "archivos": [
-   "tests/nonfunctional/orders-benchmark.mjs",
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-057.json"
+   "tests/nonfunctional/cp-rp-106.nonfunctional.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/orders-benchmark.mjs"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-057.json"
+  ]
  },
  {
   "codigo": "CP-RP-107",
@@ -1815,13 +1846,18 @@
   "caso": "El sistema identifica su punto de saturación y se recupera después del pico",
   "resultadoEsperado": "El punto de saturación queda documentado, no hay corrupción de datos y el servicio vuelve a los umbrales normales en 60 segundos.",
   "archivos": [
-   "tests/nonfunctional/k6-cases.js",
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-058.json"
+   "tests/nonfunctional/cp-rp-107.nonfunctional.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/k6-cases.js"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-058.json"
+  ]
  },
  {
   "codigo": "CP-RP-108",
@@ -1833,14 +1869,19 @@
   "caso": "La saturación del pool rechaza de forma controlada sin dejar transacciones parciales",
   "resultadoEsperado": "Las solicitudes excedentes fallan de forma controlada, no quedan cambios parciales y la base se recupera sin intervención manual.",
   "archivos": [
-   "tests/nonfunctional/k6-cases.js",
-   "tests/nonfunctional/harness.mjs",
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-059.json"
+   "tests/nonfunctional/cp-rp-108.nonfunctional.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-059.json"
+  ]
  },
  {
   "codigo": "CP-RP-109",
@@ -1852,13 +1893,18 @@
   "caso": "Las cargas simultáneas cercanas al límite no agotan el servicio ni aceptan archivos inválidos",
   "resultadoEsperado": "Los archivos excedidos se rechazan, los válidos se procesan sin duplicados, no quedan temporales y el servicio recupera sus métricas normales.",
   "archivos": [
-   "tests/nonfunctional/k6-cases.js",
-   "tests/nonfunctional/harness.mjs",
-   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-060.json"
+   "tests/nonfunctional/cp-rp-109.nonfunctional.mjs"
   ],
   "requiereUI": false,
   "estadoExcel": "Aprobado",
   "ejecucion": "automatizada",
-  "herramientaPendiente": null
+  "herramientaPendiente": null,
+  "scripts": [
+   "tests/nonfunctional/k6-cases.js",
+   "tests/nonfunctional/harness.mjs"
+  ],
+  "evidenciaHistorica": [
+   "outputs/matriz-trazabilidad-aprobada-2026-11-28/evidencias-no-funcionales/cp-rp-060.json"
+  ]
  }
 ]

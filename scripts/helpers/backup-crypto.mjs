@@ -15,7 +15,7 @@ export function decryptBackup(bytes, key) {
     throw new Error("Respaldo o clave inválidos.");
   }
   const offset = magic.length;
-  const decipher = createDecipheriv("aes-256-gcm", key, bytes.subarray(offset, offset + 12));
+  const decipher = createDecipheriv("aes-256-gcm", key, bytes.subarray(offset, offset + 12), {authTagLength: 16});
   decipher.setAAD(magic);
   decipher.setAuthTag(bytes.subarray(offset + 12, offset + 28));
   return Buffer.concat([decipher.update(bytes.subarray(offset + 28)), decipher.final()]);

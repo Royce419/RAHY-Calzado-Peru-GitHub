@@ -56,6 +56,22 @@ await db.exec(`
   );
   CREATE TABLE pool_probe(id UUID PRIMARY KEY, marker TEXT NOT NULL, committed_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
   INSERT INTO rahy_inventory(product_id,color,size,stock) VALUES(5,'Arena',38,10000);
+  -- Published catalog served by the real app/api/catalog route (CI has no Neon database).
+  CREATE TABLE rahy_catalog_products(
+    id INTEGER PRIMARY KEY, code TEXT NOT NULL, model TEXT NOT NULL, gender TEXT NOT NULL, category TEXT NOT NULL,
+    price_cents INTEGER NOT NULL, original_price_cents INTEGER NOT NULL, description TEXT NOT NULL DEFAULT '',
+    colors JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+  CREATE TABLE rahy_catalog_settings(product_id INTEGER PRIMARY KEY, settings JSONB NOT NULL DEFAULT '{}'::jsonb);
+  INSERT INTO rahy_catalog_products(id,code,model,gender,category,price_cents,original_price_cents,description,colors,created_at)
+  SELECT 1000000 + value * 100, lpad(value::text,3,'0'), 'MODELO ' || value,
+    CASE WHEN value % 2 = 0 THEN 'Hombre' ELSE 'Dama' END, 'Industriales', 11900 + value * 100, 22900 + value * 100,
+    'Calzado de prueba para carga', jsonb_build_array(
+      jsonb_build_object('name','Negro','hex','#242424','image','/catalog/prueba/' || value || '-negro.webp'),
+      jsonb_build_object('name','Marrón','hex','#5e3e2e','image','/catalog/prueba/' || value || '-marron.webp')),
+    NOW() - (value || ' minutes')::interval
+  FROM generate_series(1,120) AS value;
+  INSERT INTO rahy_catalog_settings(product_id,settings) VALUES(5,'{"featured":true}');
 `);
 
 const trackingKey = `q-${'b'.repeat(64)}`;
@@ -118,6 +134,10 @@ const trackingLoader = tsLoader({
 });
 const { POST: trackOrder } = trackingLoader('app/api/orders/guest/route.ts');
 
+// Real catalog route and cache, reading the seeded PGlite catalog instead of Neon.
+const catalogLoader = tsLoader({'./index': {getDb: () => sql}});
+const { GET: catalogRoute } = catalogLoader('app/api/catalog/route.ts');
+
 const searchLoader = tsLoader();
 const { catalogSearchCode, catalogSearchScore } = searchLoader('lib/catalog-search.ts');
 const searchCatalog = Array.from({length:2000}, (_, index) => ({
@@ -175,6 +195,7 @@ const server = createServer(async (request, response) => {
     if (url.pathname === '/health') result = json({ok:true});
     else if (url.pathname === '/reset' && request.method === 'POST') { await reset(); result = json({ok:true}); }
     else if (url.pathname === '/control') result = json(await control());
+    else if (url.pathname === '/api/catalog' && request.method === 'GET') result = await catalogRoute(new Request(`https://test.local${url.pathname}${url.search}`));
     else if (url.pathname === '/search') {
       const query = url.searchParams.get('q') || '084 rojo';
       const exact = catalogSearchCode(query, searchCatalog.map(item => item.code));

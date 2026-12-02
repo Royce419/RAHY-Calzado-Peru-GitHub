@@ -6,8 +6,12 @@ import {join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const raiz = fileURLToPath(new URL('../..', import.meta.url));
-const carpetaReportes = resolve(process.argv[2] || 'reportes');
-const carpetaSalida = resolve(process.argv[3] || 'reportes');
+const posicionales = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
+const carpetaReportes = resolve(posicionales[0] || 'reportes');
+const carpetaSalida = resolve(posicionales[1] || 'reportes');
+// --sin-navegador: entornos sin Chrome (contenedor Docker). Los casos que solo se prueban en navegador
+// (tests/e2e/) se informan como fuera de alcance en lugar de fallar; la etapa 4 los exige completos.
+const sinNavegador = process.argv.includes('--sin-navegador');
 const casos = JSON.parse(await readFile(join(raiz, 'tests/casos/casos.json'), 'utf8'));
 
 let archivosXml;
@@ -44,6 +48,7 @@ for (const xml of archivosXml) {
 const resultados = casos.map(caso => {
   if (caso.ejecucion === 'historica') return {...caso, estadoCI: 'Histórico', detalle: 'Evidencia TDD de la semana 7 (no se repite en CI).'};
   if (caso.ejecucion === 'pendiente') return {...caso, estadoCI: 'Pendiente', detalle: `Requiere ${caso.herramientaPendiente} en un ambiente desplegado.`};
+  if (sinNavegador && caso.archivos.every(f => f.startsWith('tests/e2e/'))) return {...caso, estadoCI: 'Fuera de alcance (sin navegador)', detalle: 'Se ejecuta en la etapa de aceptación con Chrome.'};
   const archivos = caso.archivos.map(f => ({archivo: f, ...(porArchivo.get(f) || {pruebas: 0, fallidas: 0, omitidas: 0})}));
   const faltantes = archivos.filter(a => a.pruebas === 0);
   const fallidos = archivos.filter(a => a.fallidas > 0);
