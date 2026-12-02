@@ -45,7 +45,6 @@ import { raptorDamaCatalog } from "../lib/raptor-dama-catalog";
 const MenuShoeCarousel = dynamic(() => import("./components/MenuShoeCarousel"));
 const ProductGallery = dynamic(() => import("./components/ProductGallery"));
 import { raptorProDamaCatalog } from "../lib/raptor-pro-dama-catalog";
-import { raptor851DamaCatalog } from "../lib/raptor-851-dama-catalog";
 import { maxus886DamaCatalog } from "../lib/maxus-886-dama-catalog";
 import { blezz852DamaCatalog } from "../lib/blezz-852-dama-catalog";
 import { readApiJson } from "../lib/read-api-json";
@@ -721,18 +720,6 @@ const damaIndustrial: P[] = [
     op: raptorProDamaCatalog.originalPrice,
     r: 0,
     im: raptorProDamaCatalog.colors[0].image,
-    d: "Botín RAPTOR PRO para dama con cordones, cuello acolchado y refuerzos exteriores. Disponible en cinco colores.",
-  },
-  {
-    id: raptor851DamaCatalog.id,
-    n: raptor851DamaCatalog.model,
-    b: "CARUBI",
-    g: "Dama",
-    c: "Industrial dama",
-    p: raptor851DamaCatalog.price,
-    op: raptor851DamaCatalog.originalPrice,
-    r: 0,
-    im: raptor851DamaCatalog.colors[0].image,
     d: "Botín RAPTOR CARUBI para dama con cordones, cuello acolchado, refuerzos exteriores y suela antideslizante. Disponible en cinco colores.",
   },
   {
@@ -1255,7 +1242,6 @@ const damaPaths = (page: number, count: number) =>
 const damaVariantImages: Record<number, string[]> = {
   [botin028DamaCatalog.id]: botin028DamaCatalog.colors.map(color => color.image),
   [raptorProDamaCatalog.id]: raptorProDamaCatalog.colors.map(color => color.image),
-  [raptor851DamaCatalog.id]: raptor851DamaCatalog.colors.map(color => color.image),
   [maxus886DamaCatalog.id]: maxus886DamaCatalog.colors.map(color => color.image),
   [blezz852DamaCatalog.id]: blezz852DamaCatalog.colors.map(color => color.image),
   [raptorDamaCatalog.id]: raptorDamaCatalog.colors.map(color => color.image),
@@ -1359,7 +1345,6 @@ const productCode = (p: P) =>
   p.c === "Originales CAT" && !p.published ? originalCatalogCode(p.d) :
   p.published ? p.published.code : baseProductId(p.id) === maxusCatalog.id ? maxusCatalog.code : baseProductId(p.id) === ecot485Catalog.id ? ecot485Catalog.code : baseProductId(p.id) === tundraCatalog.id ? tundraCatalog.code :
   baseProductId(p.id) === raptorProDamaCatalog.id ? raptorProDamaCatalog.code :
-  baseProductId(p.id) === raptor851DamaCatalog.id ? raptor851DamaCatalog.code :
   baseProductId(p.id) === maxus886DamaCatalog.id ? maxus886DamaCatalog.code :
   baseProductId(p.id) === blezz852DamaCatalog.id ? blezz852DamaCatalog.code :
   baseProductId(p.id) === raptorDamaCatalog.id ? raptorDamaCatalog.code :
@@ -1609,7 +1594,6 @@ const variantColor = (p: P, i: number) => {
   if (baseProductId(p.id) === 13) return [...gpColors.slice(0, 6), { name: "Habano", hex: "#9a6a45" }][i];
   if (p.published) return p.published.colors[p.id - p.published.id] || p.published.colors[0];
   if (baseProductId(p.id) === raptorProDamaCatalog.id) return raptorProDamaCatalog.colors[i % raptorProDamaCatalog.colors.length];
-  if (baseProductId(p.id) === raptor851DamaCatalog.id) return raptor851DamaCatalog.colors[i % raptor851DamaCatalog.colors.length];
   if (baseProductId(p.id) === maxus886DamaCatalog.id) return maxus886DamaCatalog.colors[i % maxus886DamaCatalog.colors.length];
   if (baseProductId(p.id) === blezz852DamaCatalog.id) return blezz852DamaCatalog.colors[i % blezz852DamaCatalog.colors.length];
   if (baseProductId(p.id) === raptorDamaCatalog.id) return raptorDamaCatalog.colors[i % raptorDamaCatalog.colors.length];
@@ -2247,7 +2231,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
         {[
           {title:"Industrial", subtitle:"Para tu jornada de trabajo", gender:"Hombre", category:"Industriales", image:"/catalog/raptor/beige.webp"},
           {title:"Sport", subtitle:"Para moverte todos los días", gender:"Todos", category:"Sport", image:"/catalog/versage-525/amarillo.webp"},
-          {title:"Industrial dama", subtitle:"RAPTOR PRO · Protección y estilo", gender:"Dama", category:"Industrial dama", image:"/catalog/raptor-pro-dama/lila.webp"},
+          {title:"Industrial dama", subtitle:"RAPTOR CARUBI · Protección y estilo", gender:"Dama", category:"Industrial dama", image:"/catalog/raptor-pro-dama/lila.webp"},
         ].map((collection)=><button type="button" key={collection.title} onClick={()=>chooseCollection(collection.gender,collection.category)}><CatalogShoeImage src={catalogDisplayImage(collection.image)} alt={`Calzado ${collection.title}`} sizes="(max-width: 700px) 34vw, 25vw"/><span><b>{collection.title}</b><small>{collection.subtitle}</small><strong>VER MODELOS →</strong></span></button>)}
       </section>
       <FeaturedProducts products={featuredProducts} onOpen={showProduct} />

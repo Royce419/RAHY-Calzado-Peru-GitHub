@@ -1,10 +1,10 @@
-/** Datos compartidos de RAPTOR PRO dama, código 850 D. */
+/** Datos compartidos de RAPTOR CARUBI dama, código 850 D. */
 export const raptorProDamaCatalog = {
   id: 180,
   code: "850 D",
-  model: "RAPTOR PRO",
-  price: 209,
-  originalPrice: 219,
+  model: "RAPTOR CARUBI",
+  price: 119,
+  originalPrice: 229,
   colors: [
     { name: "Habano", hex: "#a16a34", file: "habano" },
     { name: "Gris y lila", hex: "#a981b5", file: "lila" },
