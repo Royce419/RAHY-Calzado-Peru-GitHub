@@ -18,6 +18,16 @@ const expiesReferenceRatio = bounds["/catalog/hombre-perfil/14.webp"][4];
 const chelse084Profiles = new Set([6, 2120, 2121, 2122, 2123, 2124, 2125]
   .map(id => catalogDisplayImage(`/catalog/hombre-perfil/${id}.webp`)));
 const compactChelseProfiles = new Set([...chelse084Profiles, ...chelse050Colors.map(color => catalogDisplayImage(color.image))]);
+// MAXUS 886 D and BLEZZ 852 D are longer boots: give them RAPTOR CARUBI's frame by adding
+// white space above the shoe (never stretching it), so all three show at the same width
+// with the sole on the same line at every screen size.
+const raptorCarubiRatio = bounds["/catalog/raptor-pro-dama/lila.webp"][4];
+const raptorCarubiFramed = /^\/catalog\/(maxus-886|blezz-852)-dama\//;
+function frameLikeRaptorCarubi([x, y, width, height]: number[]): number[] {
+  const framedHeight = Math.min(1, width / raptorCarubiRatio);
+  const framedTop = Math.max(0, Math.min(y + height - framedHeight, 1 - framedHeight));
+  return [x, framedTop, width, framedHeight, width / framedHeight];
+}
 
 /** Fit the visible shoe, including its original margins, into a common display area. */
 export default function CatalogShoeImage({ src: source, alt, unoptimized = false, priority = false, sizes }: {
@@ -49,7 +59,7 @@ function ShoeImage({ src, alt, unoptimized, priority, sizes, retainPrevious = fa
   const [useOriginal, setUseOriginal] = useState(unoptimized);
   const [attempt, setAttempt] = useState(0);
   const key = src.split("?")[0];
-  const measured = bounds[key];
+  const measured = bounds[key] && raptorCarubiFramed.test(key) ? frameLikeRaptorCarubi(bounds[key]) : bounds[key];
   const uniformHolton = holtonProfiles.has(key);
   const uniformExpies = expiesProfiles.has(key);
   const [x, y, width, height, ratio] = measured ?? [0, 0, 1, 1, 1];
