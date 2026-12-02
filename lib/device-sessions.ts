@@ -51,6 +51,12 @@ export async function createDeviceSession(kind: SessionKind, subject: string, ma
   await sql`DELETE FROM rahy_device_sessions WHERE kind=${kind} AND subject=${subject} AND expires_at<=NOW()`;
   await sql`INSERT INTO rahy_device_sessions(id,token_hash,kind,subject,credential_hash,device,expires_at)
     VALUES(${randomUUID()},${hash(token)},${kind},${subject},${fingerprint},${deviceName(request)},NOW()+${maxAge}::double precision * INTERVAL '1 second')`;
+  // Every customer sign-up and login (password, Google, Microsoft, email code) ends here.
+  // Loaded lazily so this module stays usable outside a Next request; an alert never blocks a login.
+  if (kind === "customer") {
+    try { (await import("./owner-alerts")).scheduleCustomerAccessAlert(subject, deviceName(request)); }
+    catch { /* Alerts are optional. */ }
+  }
   return token;
 }
 

@@ -1778,6 +1778,15 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
     viewedAnalyticsProduct.current = product?.id ?? null;
   }, [selectedProduct]);
   const [customer, setCustomer] = useState<{ name: string; email: string } | null>(null);
+  // Signed-in customers only: the owner sees which models they open. Anonymous visits stay in Analytics.
+  const recordedCustomerView = useRef<number | null>(null);
+  useEffect(() => {
+    const product = selectedProduct;
+    if (!product) { recordedCustomerView.current = null; return; }
+    if (!customer || recordedCustomerView.current === product.id) return;
+    recordedCustomerView.current = product.id;
+    fetch("/api/customer/views", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({productId: product.id}), keepalive: true}).catch(() => {});
+  }, [customer, selectedProduct]);
   const [publicStock, setPublicStock] = useState<PublicStock[]>([]);
   const [visibleCount, setVisibleCount] = useState(24);
   const catalogSentinelRef = useRef<HTMLDivElement>(null);

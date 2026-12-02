@@ -13,6 +13,7 @@ const groups: {label: string; items: Item[]}[] = [
     {label: "Resumen", href: "/administrador#resumen", icon: "overview", sections: ["resumen"]},
     {label: "Pendientes", href: "/administrador#atencion", icon: "attention", sections: ["atencion"]},
     {label: "Clientes", href: "/administrador#clientes", icon: "people", sections: ["clientes", "ranking"]},
+    {label: "Clientes y visitas", href: "/administrador/clientes-actividad", icon: "people"},
   ]},
   {label: "Gestión del negocio", items: [
     {label: "Pedidos", href: "/admin-pedidos", icon: "orders"},
