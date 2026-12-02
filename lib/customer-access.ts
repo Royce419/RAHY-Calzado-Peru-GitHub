@@ -16,7 +16,7 @@ export function readAccessCookie<T>(request:Request,name:string):T|null{
  try{
   const value=(request.headers.get('cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1);
   if(!value||value.length>4096)return null;
-  const bytes=Buffer.from(value,'base64url'),cipher=createDecipheriv('aes-256-gcm',key(),bytes.subarray(0,12));
+  const bytes=Buffer.from(value,'base64url'),cipher=createDecipheriv('aes-256-gcm',key(),bytes.subarray(0,12),{authTagLength:16});
   cipher.setAAD(Buffer.from(name));cipher.setAuthTag(bytes.subarray(12,28));
   const payload=JSON.parse(Buffer.concat([cipher.update(bytes.subarray(28)),cipher.final()]).toString());
   return Number.isFinite(payload.expires)&&payload.expires>Date.now()?payload.data as T:null;

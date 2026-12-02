@@ -23,7 +23,7 @@ export function readGoogleCookie<T>(request:Request,name:string):T|null{
  try{
   const value=(request.headers.get('cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1);
   if(!value||value.length>4096)return null;
-  const bytes=Buffer.from(value,'base64url'),decipher=createDecipheriv('aes-256-gcm',key(),bytes.subarray(0,12));
+  const bytes=Buffer.from(value,'base64url'),decipher=createDecipheriv('aes-256-gcm',key(),bytes.subarray(0,12),{authTagLength:16});
   decipher.setAAD(Buffer.from(name));decipher.setAuthTag(bytes.subarray(12,28));
   const payload=JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)),decipher.final()]).toString());
   return Number.isFinite(payload.expires)&&payload.expires>Date.now()?payload.data as T:null;

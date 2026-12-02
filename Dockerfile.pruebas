@@ -1,4 +1,4 @@
-# Imagen reproducible para ejecutar la suite automatizada de RAHY (node:test + PGlite).
+# Imagen reproducible para ejecutar la suite automatizada de RAHY (node:test + PGlite + k6).
 # Construir:  docker build -f Dockerfile.pruebas -t rahy-pruebas .
 # Ejecutar:   docker run --rm -v "$PWD/reportes:/app/reportes" rahy-pruebas
 FROM node:24.21.0-bookworm-slim
@@ -8,11 +8,17 @@ ENV CI=true \
     NEXT_TELEMETRY_DISABLED=1 \
     TZ=America/Lima
 
+# k6 fijado por versión para las pruebas de carga, rendimiento y estrés (CP-RP-101 a 109).
+ARG K6_VERSION=v2.4.0
+ARG TARGETARCH
+ADD https://github.com/grafana/k6/releases/download/${K6_VERSION}/k6-${K6_VERSION}-linux-${TARGETARCH}.tar.gz /tmp/k6.tar.gz
+RUN tar -xzf /tmp/k6.tar.gz -C /tmp && mv /tmp/k6-${K6_VERSION}-linux-${TARGETARCH}/k6 /usr/local/bin/k6 && rm -rf /tmp/k6* && k6 version
+
 # Dependencias primero para aprovechar la caché de capas.
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
 
-# Pruebas unitarias/API y de integración con reportes JUnit en /app/reportes.
-CMD ["sh", "-c", "npm run test:ci && npm run test:integration:ci && npm run test:trazabilidad"]
+# Unitarias/API, integración y no funcionales con reportes JUnit en /app/reportes, luego la trazabilidad.
+CMD ["sh", "-c", "npm run test:ci && npm run test:integration:ci && npm run test:nonfunctional:ci && node scripts/ci/reporte-casos.mjs reportes reportes/trazabilidad --sin-navegador"]

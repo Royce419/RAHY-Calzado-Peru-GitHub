@@ -181,7 +181,8 @@ def main():
   wait.until(EC.element_to_be_clickable((By.XPATH,"//aside[contains(@class,'show')]//button[contains(.,'CONTINUAR CON EL PEDIDO')]"))).click()
   wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,'form.checkout')))
   for key,value in FIXTURE['cliente'].items():
-   if key!='email':driver.find_element(By.NAME,key).send_keys(value)
+   # El buscador de agencias se carga de forma diferida (dynamic, ssr:false): esperar a que exista.
+   if key!='email':wait.until(EC.element_to_be_clickable((By.NAME,key))).send_keys(value)
   driver.find_element(By.CSS_SELECTOR,'.checkoutSubmit').click()
   assert driver.find_element(By.NAME,'yapeProof').get_property('validity')['valueMissing']
   assert len(submissions)==0

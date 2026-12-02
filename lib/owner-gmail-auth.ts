@@ -28,7 +28,7 @@ export function sealOwnerMail(purpose: string, data: unknown, ttlSeconds: number
 export function openOwnerMail<T>(purpose: string, value: string, persistent = false): T | null {
   try {
     if (!value || value.length > 10000) return null;
-    const bytes = Buffer.from(value, "base64url"), decipher = createDecipheriv("aes-256-gcm", encryptionKey(), bytes.subarray(0, 12));
+    const bytes = Buffer.from(value, "base64url"), decipher = createDecipheriv("aes-256-gcm", encryptionKey(), bytes.subarray(0, 12), {authTagLength: 16});
     decipher.setAAD(Buffer.from(purpose)); decipher.setAuthTag(bytes.subarray(12, 28));
     const result = JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString());
     if (persistent ? result.expires !== null : !Number.isFinite(result.expires) || result.expires <= Date.now()) return null;
