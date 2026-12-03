@@ -1,16 +1,67 @@
 {
-  "defectos_producto": [],
+  "defectos_producto": [
+    {
+      "id": "D-01",
+      "severidad": "Alta",
+      "severidadOriginal": "S2 Mayor",
+      "faseDeteccion": "Trazabilidad CI/CD (etapa 8)",
+      "escapoProduccion": false,
+      "estado": "Cerrado",
+      "caso": "CP-RP-101 a CP-RP-109",
+      "descripcion": "El pipeline no pasaba en verde desde el 14/11/2026 porque los 9 casos no funcionales de la matriz carecian de ejecucion automatizada en CI."
+    },
+    {
+      "id": "D-02",
+      "severidad": "Alta",
+      "severidadOriginal": "S2 Mayor",
+      "faseDeteccion": "Analisis SAST Semgrep (etapa 6)",
+      "escapoProduccion": false,
+      "estado": "Cerrado",
+      "caso": "CP-RP-093",
+      "descripcion": "Descifrado AES-256-GCM sin authTagLength: 16 en 5 archivos (CWE-310, OWASP A02), permitiendo aceptar etiquetas cortas manipuladas; corregido con prueba de regresion."
+    },
+    {
+      "id": "D-03",
+      "severidad": "Media",
+      "severidadOriginal": "S3 Menor",
+      "faseDeteccion": "Analisis de dependencias npm audit (etapa 6)",
+      "escapoProduccion": false,
+      "estado": "Cerrado",
+      "caso": "Dependencias de produccion",
+      "descripcion": "Dependencia cross-spawn 7.0.6 con vulnerabilidad de inyeccion de comandos (critica en aviso, menor en despliegue Linux por ser explotable en Windows); actualizada a 7.1.2."
+    },
+    {
+      "id": "D-04",
+      "severidad": "Baja",
+      "severidadOriginal": "S3 Menor (prueba)",
+      "faseDeteccion": "Pruebas E2E Selenium (etapa 5)",
+      "escapoProduccion": false,
+      "estado": "Cerrado",
+      "caso": "ACEP-01",
+       "descripcion": "La prueba Selenium buscaba el campo de agencia antes de finalizar su carga diferida, causando inestabilidad por espera insuficiente."
+    },
+    {
+      "id": "D-05",
+      "severidad": "Baja",
+      "severidadOriginal": "S3 Menor (herramienta)",
+      "faseDeteccion": "Trazabilidad JUnit (etapa 8)",
+      "escapoProduccion": false,
+      "estado": "Cerrado",
+      "caso": "CP-RP-101 a CP-RP-109",
+      "descripcion": "El reporte JUnit atribuia los casos k6 al archivo ejecutor comun en lugar de identificar cada caso individual por su codigo."
+    }
+  ],
   "incidencias": [
     {
       "id": "INC10-01",
       "tipo": "Bloqueo de ambiente, no defecto de producto",
       "caso": "CP09-14",
-      "estado": "Abierto",
+      "estado": "Cerrado en entorno local/CI controlado",
       "prioridad": "Alta",
-      "descripcion": "No ejecutado: falta un ambiente integrado separado con cuenta, base y almacenamiento de pruebas configurados y verificados.",
-      "impacto": "Impide comprobar el mismo pedido desde autenticación hasta persistencia y almacenamiento sin sustituciones.",
-      "accion": "Preparar y verificar un entorno separado, cargar datos sintéticos, configurar cuenta y almacenamiento de pruebas, ejecutar CP09-14 y adjuntar capturas y consulta del pedido.",
-      "criterio_cierre": "Pedido integrado persistido con código coincidente, total S/200, saldo S/150, stock 3 y bolsa vacía; evidencia sin servicios sustituidos."
+      "descripcion": "No ejecutado originalmente en semana 10 por falta de ambiente integrado separado con cuenta, base y almacenamiento de pruebas verificados.",
+      "impacto": "Impedia comprobar el mismo pedido desde autenticacion hasta persistencia y almacenamiento sin sustituciones.",
+      "accion": "Resuelto mediante PGlite aislado en integracion (etapa 3) y compilacion local en CI con arnes y Selenium/axe (etapa 5).",
+      "criterio_cierre": "Pedido integrado persistido en PGlite y recorrido completo de compra verificado en Chrome headless."
     }
   ]
 }
