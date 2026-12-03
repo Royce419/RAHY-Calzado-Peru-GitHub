@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { uploadVerifiedBackup } from "./helpers/backup-offsite.mjs";
 import { startNeonBackupTunnel } from "./helpers/neon-backup-tunnel.mjs";
 import { decryptBackup, encryptBackup } from "./helpers/backup-crypto.mjs";
+import { stripNeonColumnOptions } from "./helpers/backup-sql.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const storage = join(root, ".local-security");
@@ -46,7 +47,12 @@ async function restoreLocally(archive, work) {
   try {
     await run("pg_ctl", ["-D", cluster, "-l", join(work, "server.log"), "-o", `-h 127.0.0.1 -p ${port} -k ${work}`, "-w", "start"]);
     started = true;
-    await run("pg_restore", ["--exit-on-error", "--no-owner", "--no-acl", "--dbname=postgres", archive], env);
+    // Restore through a SQL script so Neon-only column options can be removed first.
+    const script = join(work, "restore.sql");
+    await run("pg_restore", ["--no-owner", "--no-acl", "--file", script, archive]);
+    const { sql: portable } = stripNeonColumnOptions(await readFile(script, "utf8"));
+    await writeFile(script, portable, { mode: 0o600 });
+    await run("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", "-f", script], env);
     const count = await run("psql", ["-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'"], env);
     // Read only aggregate counts from the restored copy, never production.
     const orders = await run("psql", ["-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", "SELECT count(*) FROM public.rahy_orders"], env);
