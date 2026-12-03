@@ -34,6 +34,7 @@ import { usePublishedCatalog } from "../lib/use-catalog";
 import {activePromotion, promotionScope, type Promotion} from '../lib/promotions';
 import {usePromotionTime} from '../lib/use-promotion-time';
 import {manualOrderCatalog} from '../lib/manual-order-catalog';
+import {groupProductPages, productPath, SITE_URL} from '../lib/product-pages';
 import PromotionShowcase from './components/PromotionShowcase';
 import PromotionCountdown from './components/PromotionCountdown';
 import type { PublishedProduct } from "../lib/dynamic-catalog";
@@ -1723,6 +1724,13 @@ function FeaturedProducts({ products, onOpen }: { products: P[]; onOpen: (produc
 
 // ENTRADA A LA TIENDA: combina el catálogo base con los modelos publicados desde administración.
 
+const sharedModelPages = groupProductPages(manualOrderCatalog);
+// Shared links open the model's own page, whose preview shows the shoe instead of the store cover.
+function shareUrl(product: P) {
+  const id = product.published?.id ?? baseProductId(product.id);
+  const page = product.published ?? sharedModelPages.pages.find((item) => item.id === sharedModelPages.canonicalId.get(id));
+  return page ? `${SITE_URL}${productPath(page)}` : `${SITE_URL}/?producto=${product.id}`;
+}
 export default function Home() {
   const {products: published, settings, error: catalogError} = usePublishedCatalog();
   const now = usePromotionTime(settings.map(setting=>setting.promotion));
@@ -2754,7 +2762,7 @@ function StoreHome({products: ps, catalogError, promotionSection}: {products: P[
               )}
               <a
                 className="shareProduct"
-                href={`https://wa.me/?text=${encodeURIComponent(`Mira el modelo ${modelName(sel)} de RAHY Perú${sel.p > 0 ? ` a S/ ${sel.p.toFixed(2)}` : ""}: https://rahy-peru.com/?producto=${sel.id}`)}`}
+                href={`https://wa.me/?text=${encodeURIComponent(`Mira el modelo ${modelName(sel)} de RAHY Perú${sel.p > 0 ? ` a S/ ${sel.p.toFixed(2)}` : ""}: ${shareUrl(sel)}`)}`}
                 target="_blank"
                 rel="noreferrer"
               >
