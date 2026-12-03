@@ -5,6 +5,7 @@
 import { applyCatalogSettings } from "../lib/catalog-management";
 import { getDb } from "./index";
 import { manualOrderCatalog } from "../lib/manual-order-catalog";
+import { storeBaseDetails } from "../lib/store-base-products";
 import type { PublishedProduct } from "../lib/dynamic-catalog";
 
 let ready: Promise<void> | null = null;
@@ -52,6 +53,6 @@ export async function catalogSettings(): Promise<import('../lib/catalog-manageme
   } catch (cause) {if ((cause as {code?: string}).code === '42P01') return []; throw cause;}
 }
 export async function managedCatalog(includeDeleted = false) {
-  const base = manualOrderCatalog.map(product => ({...product, originalPrice: product.price, description: ''}));
+  const base = manualOrderCatalog.map(product => ({...product, ...storeBaseDetails(product.id, product.price)}));
   return applyCatalogSettings([...base, ...await publishedCatalog()], await catalogSettings(), includeDeleted);
 }

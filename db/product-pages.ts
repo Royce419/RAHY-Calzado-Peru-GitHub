@@ -4,6 +4,7 @@
  */
 import { managedCatalog } from "./catalog";
 import { manualOrderCatalog } from "../lib/manual-order-catalog";
+import { storeBaseDetails } from "../lib/store-base-products";
 import { groupProductPages, type ProductPageProduct } from "../lib/product-pages";
 
 /**
@@ -14,7 +15,7 @@ async function visibleCatalog(): Promise<ProductPageProduct[]> {
   try {
     return (await managedCatalog()).map((product) => ({ ...product, promotion: product.promotion ?? null }));
   } catch {
-    return manualOrderCatalog.map((product) => ({ ...product, promotion: null }));
+    return manualOrderCatalog.map((product) => ({ ...product, ...storeBaseDetails(product.id, product.price), promotion: null }));
   }
 }
 

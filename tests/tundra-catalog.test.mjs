@@ -169,11 +169,11 @@ test("Tacoma offers all four requested colors with distinct photos and valid che
 });
 
 
-test("storefront colors, codes and images agree with registration for the corrected models", () => {
+test("storefront colors, codes and images agree with registration for the corrected models", async () => {
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const source = page.slice(page.indexOf("const co ="), page.indexOf("function FeaturedProducts"));
   const code = ts.transpileModule(source + "\nglobalThis.result = {ps, productCode, customerColor, variantsFor, pricedProduct};", {compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
-  const context = {activePromotion,...Object.assign({},...Object.values(dependencies)),...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"], ...dependencies["./maxus-886-dama-catalog"], ...dependencies["./blezz-852-dama-catalog"]};
+  const context = {...await import("../lib/store-base-products.ts"),activePromotion,...Object.assign({},...Object.values(dependencies)),...dependencies["./k3-catalog"],...dependencies["./keneddy-catalog"],...dependencies["./botin-versage-556-catalog"],...dependencies["./versage-525-catalog"],...dependencies["./cat-original-catalog"],...dependencies["./maxus-catalog"],...dependencies["./ecot-485-catalog"], baseProductId, ...tundra, ...dependencies["./raptor-dama-catalog"], ...dependencies["./raptor-pro-dama-catalog"], ...dependencies["./maxus-886-dama-catalog"], ...dependencies["./blezz-852-dama-catalog"]};
   vm.runInNewContext(code, context);
   const {ps, productCode, customerColor, variantsFor, pricedProduct} = context.result;
   const k3=ps.find(p=>p.id===186);

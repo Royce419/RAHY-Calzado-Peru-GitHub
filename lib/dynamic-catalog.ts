@@ -53,3 +53,26 @@ export function parseCatalogBatch(value: unknown, photoCount: number): CatalogDr
   if (used.size !== photoCount) throw new Error("Hay fotos sin asignar a un modelo.");
   return result;
 }
+
+/** Colores por modelo publicado: cada variante usa el id del modelo + su posición, y los modelos van de 100 en 100. */
+export const MAX_PUBLISHED_COLORS = 40;
+export type NewCatalogColor = { index: number; name: string; hex: string };
+/**
+ * Colores nuevos para un modelo ya publicado. Se agregan al final: los colores existentes
+ * conservan su posición y por eso los pedidos y carritos anteriores siguen siendo válidos.
+ */
+export function parseNewCatalogColors(value: unknown, photoCount: number, existing: readonly { name: string }[]): NewCatalogColor[] {
+  const input = value as { colors?: unknown; whiteBackgroundConfirmed?: unknown };
+  if (!input || input.whiteBackgroundConfirmed !== true) throw new Error("Confirma que las fotos tienen fondo blanco y muestran el calzado completo.");
+  if (!Array.isArray(input.colors) || photoCount < 1 || photoCount > 10 || input.colors.length !== photoCount) throw new Error("Adjunta entre 1 y 10 fotos, una por color.");
+  if (existing.length + photoCount > MAX_PUBLISHED_COLORS) throw new Error(`Un modelo admite hasta ${MAX_PUBLISHED_COLORS} colores.`);
+  const names = new Set(existing.map(color => color.name.trim().toLocaleLowerCase("es")));
+  return input.colors.map((raw, index) => {
+    const color = raw as { name?: unknown; hex?: unknown };
+    const name = required(color?.name, "el nombre de cada color", 60);
+    if (names.has(name.toLocaleLowerCase("es"))) throw new Error(`El color «${name}» ya existe en este modelo.`);
+    names.add(name.toLocaleLowerCase("es"));
+    if (typeof color.hex !== "string" || !/^#[0-9a-f]{6}$/i.test(color.hex)) throw new Error("Selecciona el tono de cada color.");
+    return { index, name, hex: color.hex };
+  });
+}
