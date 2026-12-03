@@ -30,7 +30,7 @@ async function moduleAt(path, extra = '') {
   return import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 }
 Object.assign(globalThis.catalogMocks, await import("../lib/botin-028-catalog.ts"), await import("../lib/infi-catalog.ts"), await import("../lib/tim-tbr-dama-catalog.ts"), await import("../lib/k3-catalog.ts"), await import("../lib/keneddy-catalog.ts"), await import("../lib/botin-versage-556-catalog.ts"), await import("../lib/versage-525-catalog.ts"), await import("../lib/maxus-catalog.ts"), await import("../lib/ecot-485-catalog.ts"), await import("../lib/raptor-dama-catalog.ts"), await import("../lib/raptor-pro-dama-catalog.ts"), await import("../lib/maxus-886-dama-catalog.ts"), await import("../lib/blezz-852-dama-catalog.ts"));
-const {unzlibSync} = await import('fflate'); Object.assign(globalThis.catalogMocks, {unzlibSync, tundraCatalog: {id:178,price:189}});
+const {unzlibSync} = await import('fflate'); Object.assign(globalThis.catalogMocks, {unzlibSync, tundraCatalog: {id:178,price:189}, storeBaseDetails: (await import('../lib/store-base-products.ts')).storeBaseDetails});
 const pixels = new Uint8Array(900 * 900 * 4).fill(255);
 for (let y=240;y<670;y++) for(let x=100;x<800;x++) {const i=(y*900+x)*4;pixels[i]=35;pixels[i+1]=30;pixels[i+2]=25;}
 function png(pixels) {
@@ -119,6 +119,24 @@ test('catalog publication, photos, checkout and quotations use one persistent ca
    assert.equal((await catalogDb.publishedCatalog()).some(p=>p.id===saved.id),true);
    assert.equal((await patch({id:saved.id,deleted:false})).status,200);
    assert.equal((await catalogDb.fullCatalog()).find(p=>p.id===saved.id).price,180);
+ });
+ await t.test('owner adds colors to a published model without moving the existing ones', async () => {
+   const colorsApi = await moduleAt('../app/api/owner/catalog/colors/route.ts');
+   const add = (colors, files = colors.map(() => photo), productId = saved.id) => {const form = new FormData(); form.set('productId', String(productId)); form.set('data', JSON.stringify({colors, whiteBackgroundConfirmed: true})); files.forEach(file => form.append('photos', file)); return colorsApi.POST(new Request('https://example.test/api/owner/catalog/colors', {method: 'POST', body: form}));};
+   const before = (await catalogDb.publishedCatalog()).find(p => p.id === saved.id).colors;
+   owner = false; assert.equal((await add([{name: 'Azul', hex: '#123456'}])).status, 403); owner = true;
+   assert.equal((await add([{name: 'Azul', hex: '#123456'}], [photo], 2)).status, 400, 'los modelos base no se editan por aquí');
+   assert.equal((await add([{name: 'Azul', hex: '#123456'}], [photo], 1000000 + 99900)).status, 404);
+   assert.equal((await add([{name: 'negro', hex: '#000000'}])).status, 400, 'no repite un color existente');
+   const uploadsBefore = uploads;
+   const response = await add([{name: 'Azul', hex: '#123456'}, {name: 'Vino', hex: '#5a1020'}]);
+   assert.equal(response.status, 201, await response.clone().text());
+   assert.equal(uploads, uploadsBefore + 2);
+   const after = (await catalogDb.publishedCatalog()).find(p => p.id === saved.id).colors;
+   assert.deepEqual(after.slice(0, before.length), before, 'los colores anteriores conservan su posición');
+   assert.deepEqual(after.slice(before.length).map(c => c.name), ['Azul', 'Vino']);
+   const item = {productId: saved.id + before.length + 1, color: 'Vino', quantity: 1, size: 41};
+   assert.equal(checkout.validatedItems(JSON.stringify([item]), await catalogDb.publishedCatalog(), await catalogDb.catalogSettings())[0].color, 'Vino');
  });
  await t.test('the chosen cover persists as the model image without losing colors', async () => {
    const response=await send(batch([{...draft,code:'COVER-NUEVO',photos:[draft.photos[1],draft.photos[0]]}]));
