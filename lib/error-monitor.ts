@@ -14,8 +14,11 @@ async function recordServerError(report: ServerErrorReport) {
   let sql: Parameters<typeof claimErrorAlert>[1] = null;
   try { sql = getDb() as unknown as NonNullable<typeof sql>; } catch { /* Sin base configurada. */ }
   const occurrences = await claimErrorAlert(report, sql);
-  if (occurrences === null || !recoveryEmailConfigured()) return;
+  if (occurrences === null) return;
+  if (!recoveryEmailConfigured()) { console.warn("owner_error_alert_skipped", {event: report.event, reason: "email_not_configured"}); return; }
   await sendRecoveryEmail(ownerAlertEmail(serverErrorAlert(report, occurrences)));
+  // Constancia en los registros de Cloudflare de que el servicio de correo aceptó el aviso.
+  console.info("owner_error_alert_sent", {event: report.event, route: report.route || "", occurrences});
 }
 
 function schedule(report: ServerErrorReport) {
