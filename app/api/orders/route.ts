@@ -13,6 +13,7 @@ import { publishedCatalog, catalogSettings } from "../../../db/catalog";
 import type { CatalogSetting } from "../../../lib/catalog-management";
 import type { PublishedProduct } from "../../../lib/dynamic-catalog";
 import { uploadErrorCode } from "../../../lib/upload-error";
+import { reportServerError } from "../../../lib/security-log";
 import { deleteReceipt, putReceipt } from "../../../lib/receipt-storage";
 import { ensureCustomersTable, ensureInventoryTable, ensureOrdersTable, getDb } from "../../../db";
 import { baseProductId, catalogPrice } from "../../../lib/catalog-prices";
@@ -174,6 +175,8 @@ export async function POST(request: Request) {
     const rawCode = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
     const code = stage === "receipt" ? uploadErrorCode(cause) : /^[A-Z0-9_]{2,40}$/.test(rawCode) ? rawCode : "UNKNOWN";
     console.error("order_save_failed", { reference, stage, code });
+    // Un formulario ilegible suele venir de bots; los fallos al guardar sí se avisan al propietario.
+    if (stage !== "form") reportServerError({ event: `order_save_failed:${stage}`, code, route: "/api/orders" });
     if (proofKey) await deleteReceipt(proofKey).catch(() => undefined);
     const message = stage === "receipt"
       ? "No se pudo subir el comprobante."

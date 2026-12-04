@@ -3,6 +3,7 @@ import { checkMutationRequest, readJsonBody } from "../../../../lib/request-secu
  * FUNCIÓN PRINCIPAL: Operaciones de autenticación y registro de clientes.
  * Mapa del proyecto: docs/GUIA_DEL_CODIGO.md
  */
+import {reportServerError} from "../../../../lib/security-log";
 import { reserveLoginAttempt, clearLoginFailures } from "../../../../lib/login-rate-limit";
 import { isOwnerCustomer, isReservedOwnerEmail } from "../../../../lib/owner-access";
 import { ADMIN_SESSION_MAX_AGE } from "../../../../lib/admin-session";
@@ -54,6 +55,7 @@ export async function POST(request:Request){
   if(code==="23505")return json({error:"Ya existe una cuenta con ese correo o DNI."},409);
   // Never log the request, database URL, credentials or provider error text.
   console.error("customer_auth_failed",{category:databasePhase?"database_or_credentials":"session"});
+  reportServerError({event:"customer_auth_failed",code:databasePhase?"DATABASE":"SESSION",route:"/api/customer/auth"});
   return json({error:databasePhase?"No pudimos consultar o guardar tu cuenta. El servicio de datos no está disponible; inténtalo más tarde.":"No pudimos iniciar la sesión. Inténtalo más tarde o comunícate con la tienda."},databasePhase?503:500);
  }
 }

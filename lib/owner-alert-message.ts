@@ -46,6 +46,26 @@ export function newOrderAlert(order: {id: string; full_name: string; total_cents
   return {subject: `Pedido nuevo ${order.id}: ${name}`, lines, href: `https://rahy-peru.com/admin-pedidos?pedido=${encodeURIComponent(order.id)}`};
 }
 
+/** Nombres legibles de los fallos que más importan; los demás se muestran con su nombre técnico. */
+const errorLabels: Record<string, string> = {
+  "order_save_failed:database": "Un pedido de la tienda no se pudo guardar",
+  "order_save_failed:receipt": "No se pudo subir el comprobante de un pedido",
+  "customer_auth_failed": "Un cliente no pudo crear su cuenta o iniciar sesión",
+  "Unable to create admin order": "No se pudo registrar un pedido desde el panel",
+  "Unable to register payment": "No se pudo registrar un pago",
+  "Owner alert email unavailable": "No se pudo enviar un aviso por correo",
+};
+
+/** A server failure, with only the event name, a short code and the route: never messages or customer data. */
+export function serverErrorAlert(report: {event: string; code: string; route?: string}, occurrences: number, now = new Date()): OwnerAlert {
+  const event = clean(report.event, 120) || "Error";
+  const what = errorLabels[event] || (event.startsWith("Error no controlado") ? "Una página o función del servidor falló" : event);
+  const lines: OwnerAlert["lines"] = [["Qué pasó", what], ["Evento", event], ["Código", clean(report.code, 40) || "UNKNOWN"]];
+  if (report.route) lines.push(["Ruta", clean(report.route, 160)]);
+  lines.push(["Veces registrado", String(Math.max(1, Math.floor(occurrences)))], ["Último", limaTime(now)]);
+  return {subject: `Error en la tienda: ${what}`, lines, href: "https://rahy-peru.com/administrador"};
+}
+
 export function ownerAlertEmail(alert: OwnerAlert) {
   const text = [...alert.lines.map(([label, value]) => `${label}: ${value}`), "", `Ver en el panel: ${alert.href}`].join("\n");
   const rows = alert.lines.map(([label, value]) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${escapeHtml(label)}</td><td style="padding:4px 0"><b>${escapeHtml(value)}</b></td></tr>`).join("");
